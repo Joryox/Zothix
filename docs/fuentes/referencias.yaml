@@ -103,3 +103,19 @@
   url: https://www.eso.org/public/news/eso0846/
   contiene: ["Orbiting Milky Way Black Hole"]
   apa: "European Southern Observatory. (2008, 10 de diciembre). Unprecedented 16-year long study tracks stars orbiting Milky Way black hole (eso0846). https://www.eso.org/public/news/eso0846/"
+- id: jpl_ssd_api
+  url: https://ssd-api.jpl.nasa.gov/
+  contiene: ["Fair Use Policy"]
+  apa: "NASA Jet Propulsion Laboratory, Solar System Dynamics. (s. f.). SSD/CNEOS API service: Small-Body Database and Close-Approach Data APIs. https://ssd-api.jpl.nasa.gov/"
+- id: exoplanet_archive
+  url: https://exoplanetarchive.ipac.caltech.edu/
+  contiene: ["Exoplanet Archive"]
+  apa: "NASA Exoplanet Science Institute. (s. f.). NASA Exoplanet Archive. https://exoplanetarchive.ipac.caltech.edu/"
+- id: rubin_brokers
+  url: https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers
+  contiene: ["broker"]
+  apa: "Vera C. Rubin Observatory. (2026). Alerts and brokers. https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers"
+- id: alerce_lsst
+  url: https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632
+  contiene: ["ALeRCE"]
+  apa: "ALeRCE. (2026). ALeRCE is now live processing Rubin alerts [Mensaje en el foro de la comunidad de Rubin]. https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632"

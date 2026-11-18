@@ -35,6 +35,18 @@
  ['Imágenes de agujeros negros', 'Event Horizon Telescope y ESO (boletines eso1907, eso2208, eso2105, eso0846)', 'Galería; enlace desde AGN y cuásares', 'CC BY 4.0, citando el crédito'],
  ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
 
+## Otras fuentes públicas evaluadas
+
+Se comprobó qué otras fuentes públicas se pueden consultar y en qué condiciones. Ninguna se integró todavía: la decisión queda pendiente con su costo.
+
+{{ tabla('Fuentes evaluadas (consultadas el 18 de noviembre de 2026)', ['Fuente', 'Acceso', 'Licencia y límites', 'Estado'], [
+ ['JPL: aproximaciones cercanas y base de cuerpos menores (NASA)', 'API pública sin llave; respondió con datos reales (29 aproximaciones en 30 días)', 'Uso razonable: una petición a la vez, caché y respeto a los errores; exige un User-Agent con contacto del responsable', 'No integrada: requiere autorizar un dato de contacto del alumno'],
+ ['Archivo de Exoplanetas de la NASA', 'TAP público sin llave; respondió (6470 planetas confirmados)', 'Datos públicos con reconocimiento al archivo', 'No integrada: no aporta a la tarea de SothiX'],
+ ['Rubin a través de ALeRCE', 'TAP público sin cuenta (tablas lsst_dia_object, lsst_detection); se hizo una consulta real', 'Alertas públicas de Rubin; citar a ALeRCE', 'No integrada: ver el costo abajo'],
+ ['Rubin Science Platform', 'Requiere cuenta de datos de Rubin', 'Acceso restringido', 'Descartada']]) }}
+
+{{ nota('Conectar Rubin requiere: una ingesta nueva por TAP (los flujos vienen en nanojansky y hay que convertirlos a magnitud; hay seis bandas, u a y), obtener sus recortes por otra vía, y reentrenar y volver a evaluar la red neuronal (otra escala de píxel y otro telescopio) y el clasificador de curvas (otra cadencia y más bandas). Estimación: alrededor de un día de ingesta y de uno a dos días de reentrenamiento y evaluación. Además, Rubin está en Chile, así que parte de sus objetos no se ven desde México.', 'Costo de conectar Rubin') }}
+
 ## Supuestos y restricciones
 
 - Las etiquetas públicas no son verdad absoluta: son reglas explícitas o clases de los clasificadores de ALeRCE. Los modelos se miden contra ellas y así se dice siempre.

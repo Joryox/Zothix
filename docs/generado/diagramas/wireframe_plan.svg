@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-18T04:39:51.633823</dc:date>
+    <dc:date>2026-11-18T04:46:03.861985</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -35,7 +35,7 @@ L 171.252 45.276192
 L 171.252 30.950496 
 L 10.548 30.950496 
 z
-" clip-path="url(#p33c39acc93)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p181da86d8f)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 10.548 73.927584 
@@ -43,7 +43,7 @@ L 110.988 73.927584
 L 110.988 56.020464 
 L 10.548 56.020464 
 z
-" clip-path="url(#p33c39acc93)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p181da86d8f)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 10.548 102.578976 
@@ -51,7 +51,7 @@ L 171.252 102.578976
 L 171.252 84.671856 
 L 10.548 84.671856 
 z
-" clip-path="url(#p33c39acc93)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p181da86d8f)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 10.548 127.648944 
@@ -59,7 +59,7 @@ L 171.252 127.648944
 L 171.252 109.741824 
 L 10.548 109.741824 
 z
-" clip-path="url(#p33c39acc93)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p181da86d8f)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 10.548 152.718912 
@@ -67,7 +67,7 @@ L 171.252 152.718912
 L 171.252 134.811792 
 L 10.548 134.811792 
 z
-" clip-path="url(#p33c39acc93)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#p181da86d8f)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Wireframe · Plan de observación -->
@@ -1342,7 +1342,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p33c39acc93">
+  <clipPath id="p181da86d8f">
    <rect x="7.2" y="7.2" width="167.4" height="188.496"/>
   </clipPath>
  </defs>

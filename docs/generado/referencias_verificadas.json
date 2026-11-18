@@ -200,9 +200,9 @@
  {
   "id": "eso1907",
   "url": "https://www.eso.org/public/news/eso1907/",
-  "verificada": false,
-  "nota": "HTTP 502",
-  "bytes": 213,
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 112090,
   "apa": "European Southern Observatory. (2019, 10 de abril). Astronomers capture first image of a black hole (eso1907). https://www.eso.org/public/news/eso1907/",
   "fecha": "2026-11-18"
  },
@@ -227,10 +227,46 @@
  {
   "id": "eso0846",
   "url": "https://www.eso.org/public/news/eso0846/",
-  "verificada": false,
-  "nota": "HTTP 502",
-  "bytes": 213,
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 88584,
   "apa": "European Southern Observatory. (2008, 10 de diciembre). Unprecedented 16-year long study tracks stars orbiting Milky Way black hole (eso0846). https://www.eso.org/public/news/eso0846/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "jpl_ssd_api",
+  "url": "https://ssd-api.jpl.nasa.gov/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 14514,
+  "apa": "NASA Jet Propulsion Laboratory, Solar System Dynamics. (s. f.). SSD/CNEOS API service: Small-Body Database and Close-Approach Data APIs. https://ssd-api.jpl.nasa.gov/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "exoplanet_archive",
+  "url": "https://exoplanetarchive.ipac.caltech.edu/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 60318,
+  "apa": "NASA Exoplanet Science Institute. (s. f.). NASA Exoplanet Archive. https://exoplanetarchive.ipac.caltech.edu/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "rubin_brokers",
+  "url": "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 275512,
+  "apa": "Vera C. Rubin Observatory. (2026). Alerts and brokers. https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "alerce_lsst",
+  "url": "https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 34835,
+  "apa": "ALeRCE. (2026). ALeRCE is now live processing Rubin alerts [Mensaje en el foro de la comunidad de Rubin]. https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632",
   "fecha": "2026-11-18"
  }
 ]

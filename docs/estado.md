@@ -15,7 +15,8 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - **Bloque 3 · explorador del cielo — TERMINADO.** Esfera celeste en canvas (sin WebGL) con constelaciones y estrellas de d3-celestial (BSD-3, `frontend/public/datos/`), «volar hasta», ficha lateral con imagen real (SkyView), «el cielo de esta noche» (`/cielo/noche`, astropy) para observatorio o ubicación con permiso.
 - **Bloque 4 · galería de agujeros negros — TERMINADO.** 4 imágenes reales verificadas (EHT/ESO, CC BY 4.0) en `frontend/public/galeria/` (comprimidas), datos en `backend/sothix/galeria.yaml` tomados de los boletines de ESO, `/galeria` con los AGN y cuásares reales de SothiX y enlace desde sus fichas.
 - **Bloque 5 · «Pregúntale a SothiX» — TERMINADO.** Agente conversacional sin modelo de lenguaje: Bayes ingenuo (85.2 % en 27 frases de prueba frente a 63.0 % de palabras clave) + reglas + consultas con fuentes y «no lo sé»; tabla `chat_turn` (migración 0005) con traza; `/preguntar`, `/preguntar/evaluacion`, `/conversaciones/{id}`; página «Pregúntale»; menú reorganizado con «Más».
-- Bloques 6–8: ver «Pendiente».
+- **Bloque 6 · fuentes del mundo — INVESTIGADO, sin integrar (decisión del alumno).** JPL CAD/SBDB: público, sin llave, pero su política exige User-Agent con contacto (pedir permiso para usar un contacto del alumno). Archivo de Exoplanetas NASA: público, no aporta. **Rubin**: abierto en el TAP de ALeRCE (`alerce_tap.lsst_dia_object`, `lsst_detection`); costo de conectar ≈ 1 día de ingesta + 1–2 días de reentrenamiento. Documentado en la sección 3.
+- Bloques 7–8: ver «Pendiente».
 
 ## Versión 2 (18-nov-2026, madrugada)
 - Etiqueta `v1.0-entrega` y copia en `~/Escritorio/Proyecto/SothiX_v1_entrega/` (respaldo por si se entrega la 1).
@@ -28,7 +29,7 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - Documentación PDF (`make docs`), guía personal (`make guia`), carpeta de entrega (`make entrega`).
 
 ## Pendiente v3 (en orden)
-- Bloque 6 fuentes del mundo · Bloque 7 extras · Bloque 8 documentación final.
+- Bloque 7 extras · Bloque 8 documentación final.
 
 ## Pendiente (solo el alumno puede dar)
 - Sonificación de curvas de luz (no se hizo).
