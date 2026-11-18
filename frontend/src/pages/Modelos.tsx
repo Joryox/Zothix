@@ -11,11 +11,11 @@ const f3 = (v: unknown) => (typeof v === "number" ? v.toFixed(3) : "—");
 
 export default function Modelos() {
   const m = useApi<Modelo[]>("/modelos");
-  const r = useApi<{ vision: Res; curvas: Res }>("/resultados");
+  const r = useApi<{ vision: Res; curvas: Res; rubin?: Res }>("/resultados");
   const v = useApi<Vocab>("/vocabulario");
   if (m.error || r.error) return <p className="aviso" role="alert">{T.error}</p>;
   if (!m.datos || !r.datos || !v.datos) return <p className="muted">{T.cargando}</p>;
-  const vis = r.datos.vision, cur = r.datos.curvas, met = v.datos.metricas;
+  const vis = r.datos.vision, cur = r.datos.curvas, rub = r.datos.rubin, met = v.datos.metricas;
   const nombre = (c: string) => m.datos!.find((x) => x.codigo === c)?.nombre ?? c;
   const nombresClase = Object.fromEntries(Object.entries(v.datos.clases).map(([k, x]) => [k, x.es]));
   const fila = (x: Modelo) => (
@@ -53,6 +53,19 @@ export default function Modelos() {
         <img src="/api/v1/figuras/vision_gradcam.png" alt="Ejemplos de Grad-CAM: arriba la imagen de diferencia, abajo dónde miró la red" style={{ width: "100%", borderRadius: 12, background: "#fff" }} />
         <ComoLeer>Arriba, la imagen de diferencia de ocho casos de prueba (aciertos y errores); abajo, la misma imagen con la atención de la red (más claro = más atención). En los reales suele mirar el punto central; en los falsos, bordes o ruido.</ComoLeer>
       </section>
+
+      {rub?.prueba && (
+        <section className="glass card" style={{ marginTop: 18 }}>
+          <Cabecera titulo="Rubin: ¿sirve la red de ZTF en otro telescopio?" materia="VCML" />
+          <p className="muted" style={{ maxWidth: 760 }}>Los recortes de Rubin miden 31×31 píxeles a 0.2″ por píxel (ZTF: 63×63 a 1″). Primero se probó la red de ZTF tal cual; después se entrenó la misma arquitectura desde cero y también se ajustó la de ZTF con datos de Rubin (aprendizaje por transferencia). El principal se eligió con validación; la prueba solo se reporta.</p>
+          <table><thead><tr><th>Modelo</th><th>Papel</th><th>AUC en validación</th><th>Exactitud (prueba)</th><th>F1 (prueba)</th><th>AUC (prueba)</th></tr></thead>
+            <tbody>{m.datos.filter((x) => x.tarea === "vision_rubin").map(fila)}</tbody></table>
+          <p className="pista">Elegido: <strong>{nombre(rub.principal)}</strong> (AUC en validación {f3(rub.validacion?.[rub.principal])}). La red de ZTF sin reentrenar logra AUC {f3(rub.cambio_de_dominio?.auc_red_ztf_en_rubin)} en Rubin, contra {f3(rub.cambio_de_dominio?.auc_red_ztf_en_ztf)} en ZTF: eso mide el cambio de dominio. Muestra: {rub.n} objetos ({rub.reales} reales y {rub.falsos} falsos).</p>
+          <h3>Comparación en prueba (AUC)</h3>
+          <Barras resaltar={nombre(rub.principal)} datos={Object.entries(rub.prueba as Record<string, Res>).map(([c, x]) => ({ etiqueta: nombre(c), valor: x.auc_roc }))} />
+          <ComoLeer titulo="Qué es «falso» en Rubin">Rubin ya filtra con su propio modelo: no emite alertas con confiabilidad menor a 0.5. Por eso aquí «falso» es una detección única que el clasificador de ALeRCE para Rubin llama artefacto (p ≥ 0.9), y el puntaje de Rubin sí compite como referencia justa porque no interviene en la etiqueta.</ComoLeer>
+        </section>
+      )}
 
       <section className="glass card" style={{ marginTop: 18 }}>
         <Cabecera titulo="¿Qué tipo de objeto es? (curvas de luz)" materia="VCML" />

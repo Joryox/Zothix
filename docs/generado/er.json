@@ -193,12 +193,24 @@
     "pk": false,
     "fk": null,
     "unico": false
+   },
+   {
+    "nombre": "survey_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "survey",
+     "id"
+    ],
+    "unico": true
    }
   ],
   "indices": [
    {
-    "nombre": "sys_c009398",
+    "nombre": "uq_band_survey_name",
     "columnas": [
+     "survey_id",
      "name"
     ],
     "unico": true
@@ -206,6 +218,7 @@
   ],
   "unicas": [
    [
+    "survey_id",
     "name"
    ]
   ],
@@ -567,7 +580,7 @@
    },
    {
     "nombre": "ck_task",
-    "sql": "task IN ('vision','curvas','anomalias')"
+    "sql": "task IN ('vision','curvas','anomalias','vision_rubin')"
    }
   ]
  },

@@ -3,7 +3,7 @@ import { Modal } from "./Modal";
 
 const PASOS = [
   { t: "¿Qué es una alerta?", d: "Los telescopios fotografían el cielo noche tras noche. Cuando algo cambia entre dos fotos —una estrella que brilla más, algo que aparece o se mueve— se genera una alerta. El observatorio Rubin ya emite millones por noche." },
-  { t: "¿Qué hace SothiX?", d: "Revisa alertas reales del telescopio ZTF. Una red neuronal descarta los defectos de cámara, otros modelos leen cómo cambia el brillo y miden qué tan raro es, y un agente de inteligencia artificial decide qué conviene mirar primero y a qué hora observarlo desde México." },
+  { t: "¿Qué hace SothiX?", d: "Revisa alertas reales de los telescopios ZTF y Rubin. Una red neuronal descarta los defectos de cámara, otros modelos leen cómo cambia el brillo y miden qué tan raro es, y un agente de inteligencia artificial decide qué conviene mirar primero y a qué hora observarlo desde México." },
   { t: "¿Cómo lo uso?", d: "Empieza por el panel: la lista ya está ordenada. Abre un candidato para ver la evidencia explicada. «Cómo piensa SothiX» muestra el recorrido completo de una alerta, el mapa ubica los candidatos en el cielo y el reto te deja competir con la red neuronal. Las palabras técnicas están en el glosario." },
 ];
 const CLAVE = "sothix-bienvenida-vista";

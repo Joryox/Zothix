@@ -19,7 +19,7 @@ export default function Panel() {
   const [vista, setVista] = useState<number | null>(null);
   if (r.error || c.error) return <p className="aviso" role="alert">{T.error}</p>;
   const kpis: [string, number | undefined, string][] = [
-    ["Objetos analizados", r.datos?.objetos, "Puntos del cielo con alertas reales de ZTF guardados en la base."],
+    ["Objetos analizados", r.datos?.objetos, "Puntos del cielo con alertas reales de ZTF y Rubin guardados en la base."],
     ["Mediciones de brillo", r.datos?.detecciones, "Cada vez que el telescopio midió a uno de esos objetos."],
     ["Candidatos por revisar", r.datos?.candidatos_pendientes, "Los que el agente recomienda mirar."],
     ["Descartados", r.datos?.descartados, "Defectos de cámara, asteroides u otros que el agente o una persona descartó."],
@@ -44,7 +44,7 @@ export default function Panel() {
       <div className="cabecera" style={{ margin: "32px 4px 6px" }}><h2>{T.panel.lista}</h2><span style={{ display: "flex", gap: 6 }}><Materia m="VCML" /><Materia m="IA" /></span></div>
       <ComoLeer titulo="Cómo leer esta lista">
         <ul>
-          <li>El <strong>nombre</strong> (como ZTF18aabiuar) lo pone el telescopio <Termino t="ZTF" />: «ZTF», el año en que se vio por primera vez (18 = 2018) y un código de letras.</li>
+          <li>El <strong>nombre</strong> (como ZTF18aabiuar) lo pone el telescopio <Termino t="ZTF" />: «ZTF», el año en que se vio por primera vez (18 = 2018) y un código de letras. Los de <Termino t="Rubin (Observatorio)">Rubin</Termino> son un número largo.</li>
           <li><strong>¿Es real?</strong> lo responde la red neuronal mirando las fotos <Materia m="VCML" />. <strong>Rareza</strong> mide qué tan diferente es su <Termino t="Curva de luz">curva de luz</Termino> <Materia m="VCML" />. La <strong>prioridad</strong> la decide el agente de IA combinando todo <Materia m="IA" />.</li>
         </ul>
       </ComoLeer>
@@ -55,6 +55,7 @@ export default function Panel() {
             <span className="rank">{String(i + 1).padStart(2, "0")}</span>
             <button className="fila-boton" onClick={() => setVista(x.id)} aria-haspopup="dialog" aria-label={`Vista rápida de ${x.oid}, ${x.clase.es}`}>
               <strong className="mono">{x.oid}</strong>{" "}
+              {x.survey && <span className="chip survey" title={x.survey === "Rubin" ? "Alerta pública del Observatorio Vera C. Rubin" : "Alerta de Zwicky Transient Facility"}>{x.survey}</span>}{" "}
               <span className="chip" title={x.clase.que_es}>{x.clase.es}</span>
               {x.banderas.map((b) => <span key={b} className={`chip ${b}`}>{b}</span>)}
               <span className="muted" style={{ display: "block", fontSize: ".86rem", marginTop: 2 }}>

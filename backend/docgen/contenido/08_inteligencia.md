@@ -1,4 +1,4 @@
-{% set v = m.vision %}{% set c = m.curvas %}
+{% set v = m.vision %}{% set c = m.curvas %}{% set r = m.rubin %}
 # Componentes de inteligencia
 
 ## Qué corresponde a cada materia
@@ -87,7 +87,7 @@ Responde preguntas en lenguaje natural **sin modelo de lenguaje**: nada sale de 
 
 ### Datos y etiquetas
 
-Los datos son {{ d.objetos }} objetos reales de ZTF con {{ d.detecciones }} mediciones y {{ d.recortes }} imágenes, descargados de ALeRCE {{ cita('forster2021') }}. No existe un conjunto público de verdad absoluta que cubra todo lo necesario, así que las etiquetas se construyeron con reglas explícitas:
+Los datos son {{ d.objetos_ztf }} objetos reales de ZTF y {{ rubin.objetos }} de Rubin ({{ d.detecciones }} mediciones y {{ d.recortes }} imágenes en total), descargados de ALeRCE {{ cita('forster2021') }}. No existe un conjunto público de verdad absoluta que cubra todo lo necesario, así que las etiquetas se construyeron con reglas explícitas:
 
 - **Real o falso (visión).** «Falso» es un objeto reciente con una sola detección y puntaje real/falso del telescopio menor a 0.25. «Real» es un objeto que persiste (3 o más detecciones) o que ALeRCE clasifica como asteroide con probabilidad de 0.9 o más. Los casos ambiguos se excluyen.
 - **Tipo de objeto (curvas).** La clase más probable del clasificador de curvas de ALeRCE {{ cita('sanchez2021') }} con probabilidad de al menos 0.5. El modelo de SothiX aprende a reproducirla con variables más simples.
@@ -109,6 +109,22 @@ La red tiene cuatro bloques de convolución y una salida; entra con tres canales
 {{ figura_ruta(raiz ~ '/modelos/resultados/vision_gradcam.png', 'Grad-CAM: arriba, la imagen de diferencia; abajo, dónde se fijó la red (más claro = más atención)') }}
 
 {{ figura_ruta(raiz ~ '/modelos/resultados/vision_curva_aprendizaje.png', 'Curva de aprendizaje: error de entrenamiento y AUC de validación por época', ancho='62%') }}
+
+### Rubin: ¿sirve la red de ZTF en otro telescopio?
+
+{% if r %}
+Desde la versión 3.1, SothiX también recibe las alertas públicas del Observatorio Rubin vía ALeRCE {{ cita('rubin_politica_datos') }} {{ cita('alerce_cliente_multisurvey') }}. Sus recortes miden 31 × 31 píxeles a 0.2″ por píxel (ZTF: 63 × 63 a 1″): es otro **dominio**. Primero se midió la red de ZTF tal cual y después se compararon tres formas de adaptarse, eligiendo con validación.
+
+{{ tabla('Modelos de visión para Rubin (' ~ r.n ~ ' objetos: ' ~ r.reales ~ ' reales y ' ~ r.falsos ~ ' falsos)', ['Modelo', 'Papel', 'AUC validación', 'Exactitud prueba', 'F1 prueba', 'AUC prueba'], filas_modelos('vision_rubin')) }}
+
+La red de ZTF sin reentrenar logró AUC {{ '%.3f' % r.cambio_de_dominio.auc_red_ztf_en_rubin }} en Rubin, contra {{ '%.3f' % r.cambio_de_dominio.auc_red_ztf_en_ztf }} en ZTF. Se eligió **{{ nombre_modelo(r.principal) }}** (AUC de validación {{ '%.3f' % r.validacion[r.principal] }}); en prueba ({{ r.prueba[r.principal].n }} objetos) logró AUC {{ '%.3f' % r.prueba[r.principal].auc_roc }}.
+
+{{ nota('Rubin ya filtra con su propio modelo: en las ' ~ rubin.rel_n ~ ' detecciones de Rubin guardadas, la confiabilidad mínima es ' ~ rubin.rel_min ~ ', y en 1100 objetos de una sola detección revisados no hubo ninguno por debajo de 0.25. La etiqueta «falso» de ZTF no existe en Rubin; aquí «falso» es una detección única que el clasificador de recortes de ALeRCE para Rubin llama artefacto con probabilidad de 0.9 o más, y «real» es un asteroide o un objeto con 3 o más detecciones que ALeRCE no llama artefacto. El modelo es un segundo filtro, y la confiabilidad de Rubin compite de forma justa porque no interviene en la etiqueta.', 'Qué es «falso» en Rubin') }}
+
+{{ figura_ruta(raiz ~ '/modelos/resultados/rubin_comparacion.png', 'AUC en prueba con recortes de Rubin', ancho='66%') }}
+
+El clasificador de curvas y el detector de rarezas se entrenaron con ZTF y **no se aplican a Rubin** hasta validarlos: ALeRCE aún no publica etiquetas de curvas para Rubin, y aplicarlos sin medir sería inventar.
+{% endif %}
 
 ### Curvas de luz: ¿qué tipo de objeto es?
 

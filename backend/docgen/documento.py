@@ -69,10 +69,24 @@ def imagen_inline(p: Path, ancho="6cm") -> str:
 def contexto() -> dict:
     ctx: dict = {}
     ctx["m"] = dict(vision=carga_json(RAIZ / "modelos/resultados/vision_metricas.json"),
-                    curvas=carga_json(RAIZ / "modelos/resultados/curvas_metricas.json"))
+                    curvas=carga_json(RAIZ / "modelos/resultados/curvas_metricas.json"),
+                    rubin=carga_json(RAIZ / "modelos/resultados/vision_rubin_metricas.json"))
     with session() as s:
         q = lambda sql: s.execute(text(sql)).scalar()  # noqa: E731
+        ctx["rubin"] = dict(
+            objetos=q("select count(*) from astro_object where survey_id=2"),
+            detecciones=q("select count(*) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
+            recortes=q("select count(*) from stamp t join detection d on d.id=t.detection_id "
+                       "join astro_object o on o.id=d.object_id where o.survey_id=2"),
+            minutos_ingesta=q("select round(sum((cast(finished_at as date) - cast(started_at as date)) * 1440)) "
+                              "from ingest_run where note like 'Rubin%' and finished_at is not null"),
+            dec_max=q("select round(max(dec_deg), 1) from astro_object where survey_id=2"),
+            rel_min=q("select round(min(d.broker_rb), 3) from detection d join astro_object o on o.id=d.object_id "
+                      "where o.survey_id=2"),
+            rel_n=q("select count(d.broker_rb) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
+            al_norte_de_menos30=q("select count(*) from astro_object where survey_id=2 and dec_deg > -30"))
         ctx["d"] = dict(objetos=q("select count(*) from astro_object"), detecciones=q("select count(*) from detection"),
+                        objetos_ztf=q("select count(*) from astro_object where survey_id=1"),
                         recortes=q("select count(*) from stamp"), candidatos=q("select count(*) from candidate where status='pendiente'"),
                         descartados=q("select count(*) from candidate where status='descartado'"),
                         clases_broker=q("select count(*) from class_label"), modelos=q("select count(*) from ml_model"),
@@ -363,7 +377,7 @@ def construir(salida: Path) -> dict:
 
 
 def est_control(ctx) -> str:
-    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "3.0"), ("Fecha", "18 de noviembre de 2026"),
+    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "3.1"), ("Fecha", "18 de noviembre de 2026"),
             ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
             ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
     hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
@@ -371,7 +385,9 @@ def est_control(ctx) -> str:
                                   "sesión, selección de modelos por validación y documentación con formato profesional."),
             ("3.0", "2026-11-18", "Correcciones (recorrido sin control del scroll, mapa con imágenes reales sin WebGL, ventanas accesibles), "
                                   "centro de control en vivo, explorador del cielo, galería de agujeros negros, «Pregúntale a SothiX», "
-                                  "sonido de la curva, modo presentación y fuentes públicas evaluadas.")]
+                                  "sonido de la curva, modo presentación y fuentes públicas evaluadas."),
+            ("3.1", "2026-11-18", "Conexión con las alertas públicas de Rubin vía ALeRCE (seis filtros, flujos en nJy, recortes "
+                                  "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin.")]
     t1 = "".join(f"<tr><th style='width:28%'>{a}</th><td>{b}</td></tr>" for a, b in info)
     t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
     return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
@@ -386,7 +402,7 @@ def css() -> str:
     return faces + """
 @page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
   @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
-  @top-right { content: "Versión 3.0"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: "Versión 3.1"; font: 8pt "Inter"; color: #6b7280; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
   @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
 @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }

@@ -21,14 +21,15 @@ export async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
 
 export type MateriaClave = "IA" | "VCML";
 export interface Clase { codigo: string | null; es: string; que_es: string }
-export interface Resumen { objetos: number; detecciones: number; candidatos_pendientes: number; descartados: number; revisados: number }
+export interface Resumen { objetos: number; detecciones: number; candidatos_pendientes: number; descartados: number; revisados: number; por_survey?: Record<string, number> }
+export type Survey = "ZTF" | "Rubin";
 export interface Candidato {
-  id: number; oid: string; ra: number; dec: number; observaciones: number; prioridad: number; prioridad_frase: string;
+  id: number; oid: string; survey?: Survey; ra: number; dec: number; observaciones: number; prioridad: number; prioridad_frase: string;
   p_real: number; p_real_frase: string; anomalia: number | null; anomalia_frase: string; banderas: string[];
   clase: Clase; resumen: string; estado: string;
 }
 export interface Detalle extends Candidato {
-  nombre_explicado: string; anio_deteccion: string | null;
+  nombre_explicado: string; anio_deteccion: string | null; nota_survey?: string;
   razonamiento: { frases: string[]; traza: string[]; posterior: number | null; difusa: Record<string, number>; familia: string | null };
   curva: { mjd: number; mag: number | null; err: number | null; banda: string }[];
   curva_descripcion: string[] | null;
@@ -41,7 +42,7 @@ export interface Detalle extends Candidato {
 }
 export interface Paso { n: number; materia: MateriaClave; titulo: string; texto: string; datos: Record<string, unknown> }
 export interface Recorrido { candidato_id: number; oid: string; clase: Clase; pasos: Paso[] }
-export interface PuntoCielo { id: number; oid: string; ra: number; dec: number; prioridad: number; prioridad_frase: string; clase: string; en_plan: boolean }
+export interface PuntoCielo { id: number; oid: string; survey?: Survey; ra: number; dec: number; prioridad: number; prioridad_frase: string; clase: string; en_plan: boolean }
 export interface Observatorio { id: number; nombre: string; zona: string }
 export interface Plan {
   noche: string; observatorio: string; zona: string; explicacion: string; inicio_noche: string | null; fin_noche: string | null;

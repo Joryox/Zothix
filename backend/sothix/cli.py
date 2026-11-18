@@ -21,9 +21,18 @@ def main() -> None:
     i.add_argument("--solo-curvas", action="store_true")
     sub.add_parser("candidatos")
     sub.add_parser("usuario-demo")
+    r = sub.add_parser("rubin", help="Alertas públicas de Rubin (LSST) vía ALeRCE")
+    r.add_argument("--falsos", type=int, default=220)
+    r.add_argument("--reales", type=int, default=220)
+    r.add_argument("--asteroides", type=int, default=80)
+    r.add_argument("--por-clase", type=int, default=30, help="AGN, SN y VS con curva (20 a 400 detecciones)")
     a = ap.parse_args()
     with session() as s:
-        if a.cmd == "usuario-demo":
+        if a.cmd == "rubin":
+            from sothix import rubin
+            clases = {"asteroid": a.asteroides} | {k: a.por_clase for k in ("AGN", "SN", "VS")}
+            print(f"objetos nuevos de Rubin: {rubin.ingest(s, a.falsos, a.reales, clases)}")
+        elif a.cmd == "usuario-demo":
             from sothix.config import get_settings
             from sothix.seguridad import crear_o_actualizar
             st = get_settings()

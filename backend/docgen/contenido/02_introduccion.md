@@ -14,16 +14,16 @@ Un telescopio moderno fotografía el cielo cada noche y compara cada foto con un
 
 ## Justificación
 
-Las alertas de Rubin se distribuyen por los mismos brokers que ya publican las del telescopio ZTF {{ cita('bellm2019') }}. SothiX se construyó sobre ALeRCE y ZTF porque su API es pública, no pide cuenta y entrega curvas de luz e imágenes reales con clasificaciones de referencia {{ cita('forster2021') }}; cambiar el origen de la ingesta bastaría para trabajar con Rubin. El volumen de ZTF permite entrenar y evaluar en una computadora personal.
+Las alertas de Rubin se distribuyen por los mismos brokers que ya publican las del telescopio ZTF {{ cita('bellm2019') }}. SothiX se construyó sobre ALeRCE y ZTF porque su API es pública, no pide cuenta y entrega curvas de luz e imágenes reales con clasificaciones de referencia {{ cita('forster2021') }}. En la versión 3.1 se conectó también Rubin, y quedó claro que no bastaba con cambiar el origen: hubo que convertir sus flujos, redefinir qué es «falso» y reentrenar la red (sección 8). El volumen de los datos permite entrenar y evaluar en una computadora personal.
 
 ## Objetivos
 
-**Objetivo general.** Desarrollar SothiX, un sistema web que analiza alertas astronómicas públicas del survey ZTF con visión por computadora, machine learning e inteligencia artificial, para identificar los objetos reales y poco comunes y proponer a una persona cuáles revisar primero y en qué horario observarlos desde un observatorio mexicano.
+**Objetivo general.** Desarrollar SothiX, un sistema web que analiza alertas astronómicas públicas de los surveys ZTF y Rubin con visión por computadora, machine learning e inteligencia artificial, para identificar los objetos reales y poco comunes y proponer a una persona cuáles revisar primero y en qué horario observarlos desde un observatorio mexicano.
 
 **Objetivos específicos.**
 
-1. Obtener y almacenar, en una base de datos Oracle normalizada hasta tercera forma normal, una muestra real de alertas de ZTF a través del broker ALeRCE, con sus recortes de imagen y curvas de luz.
-2. Entrenar una red neuronal convolucional que distinga detecciones reales de falsas en los recortes de imagen, y compararla con dos modelos base mediante exactitud, F1 y AUC en un conjunto de prueba independiente.
+1. Obtener y almacenar, en una base de datos Oracle normalizada hasta tercera forma normal, una muestra real de alertas de ZTF y del Observatorio Rubin a través del broker ALeRCE, con sus recortes de imagen y curvas de luz.
+2. Entrenar una red neuronal convolucional que distinga detecciones reales de falsas en los recortes de imagen, compararla con dos modelos base mediante exactitud, F1 y AUC en un conjunto de prueba independiente, y medir y corregir su desempeño en otro telescopio (Rubin).
 3. Entrenar un clasificador de curvas de luz y un detector de anomalías, y evaluarlos con métricas en datos de prueba: el clasificador frente a un modelo base y el detector frente al azar.
 4. Implementar un agente inteligente que priorice los candidatos con reglas, razonamiento bayesiano y lógica difusa, que explique cada decisión y que responda preguntas en lenguaje natural citando sus fuentes.
 5. Generar un plan de observación nocturno mediante búsqueda con restricciones (altura, Luna y horario) para observatorios de México.

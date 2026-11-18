@@ -37,15 +37,15 @@
 
 ## Otras fuentes públicas evaluadas
 
-Se comprobó qué otras fuentes públicas se pueden consultar y en qué condiciones. Ninguna se integró todavía: la decisión queda pendiente con su costo.
+Se comprobó qué otras fuentes públicas se pueden consultar y en qué condiciones. Con la autorización del alumno, en la versión 3.1 se integró Rubin; las demás siguen pendientes con su motivo.
 
 {{ tabla('Fuentes evaluadas (consultadas el 18 de noviembre de 2026)', ['Fuente', 'Acceso', 'Licencia y límites', 'Estado'], [
  ['JPL: aproximaciones cercanas y base de cuerpos menores (NASA)', 'API pública sin llave; respondió con datos reales (29 aproximaciones en 30 días)', 'Uso razonable: una petición a la vez, caché y respeto a los errores; exige un User-Agent con contacto del responsable', 'No integrada: requiere autorizar un dato de contacto del alumno'],
  ['Archivo de Exoplanetas de la NASA', 'TAP público sin llave; respondió (6470 planetas confirmados)', 'Datos públicos con reconocimiento al archivo', 'No integrada: no aporta a la tarea de SothiX'],
- ['Rubin a través de ALeRCE', 'TAP público sin cuenta (tablas lsst_dia_object, lsst_detection); se hizo una consulta real', 'Alertas públicas de Rubin; citar a ALeRCE', 'No integrada: ver el costo abajo'],
+ ['Rubin a través de ALeRCE', 'API pública sin cuenta (api-lsst.alerce.online): objetos, curvas, probabilidades y recortes; también TAP', 'Alertas públicas para todo el mundo y sin embargo; citar a ALeRCE y a Rubin', 'Integrada en la versión 3.1'],
  ['Rubin Science Platform', 'Requiere cuenta de datos de Rubin', 'Acceso restringido', 'Descartada']]) }}
 
-{{ nota('Conectar Rubin requiere: una ingesta nueva por TAP (los flujos vienen en nanojansky y hay que convertirlos a magnitud; hay seis bandas, u a y), obtener sus recortes por otra vía, y reentrenar y volver a evaluar la red neuronal (otra escala de píxel y otro telescopio) y el clasificador de curvas (otra cadencia y más bandas). Estimación: alrededor de un día de ingesta y de uno a dos días de reentrenamiento y evaluación. Además, Rubin está en Chile, así que parte de sus objetos no se ven desde México.', 'Costo de conectar Rubin') }}
+{{ nota('Se había estimado alrededor de un día de ingesta y de uno a dos días de reentrenamiento. Lo medido fue menor: la API de ALeRCE para Rubin entrega también los recortes, así que la ingesta de ' ~ rubin.objetos ~ ' objetos tomó unos ' ~ rubin.minutos_ingesta ~ ' minutos, y entrenar y comparar los cinco modelos de visión tomó ' ~ ((m.rubin.segundos_entrenamiento / 60) | round(1) if m.rubin else '—') ~ ' minutos en CPU. Lo que no se pudo hacer es reentrenar el clasificador de curvas: ALeRCE todavía no publica etiquetas de curvas para Rubin. Rubin está en Chile: de sus objetos guardados, ' ~ rubin.al_norte_de_menos30 ~ ' están al norte de −30° de declinación, la zona que se alcanza a ver bien desde México.', 'Costo real de conectar Rubin') }}
 
 ## Supuestos y restricciones
 

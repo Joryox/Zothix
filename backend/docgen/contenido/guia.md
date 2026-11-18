@@ -131,7 +131,7 @@ Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar 
 | ¿Qué corrigieron en la versión 2? | El agente contaba como «poca evidencia» a objetos con muchas observaciones (funciones difusas mal cerradas); se corrigió. |
 | ¿Por qué FastAPI y no Django? | Es asíncrono, valida con Pydantic, genera la documentación OpenAPI sola y es el estándar para servir modelos; el admin y el ORM de Django no hacían falta. |
 | ¿Por qué Oracle? | Fue un requisito suyo y la imagen ya estaba en Docker. Se creó un esquema aparte y un usuario de solo lectura. |
-| ¿De dónde salen los datos? | De la API pública de ALeRCE sobre ZTF, citada con su licencia. Rubin distribuye por los mismos brokers. |
+| ¿De dónde salen los datos? | De las APIs públicas de ALeRCE para ZTF y para Rubin, citadas con su licencia. Las alertas de Rubin son públicas para todo el mundo y sin embargo. |
 | ¿Las etiquetas son la verdad? | No: son reglas explícitas (visión) o clases del clasificador del broker (curvas). Los modelos son «estudiantes»; se mide cuánto las reproducen. Está dicho en limitaciones. |
 | ¿Cómo evitó el sobreajuste? | Particiones por objeto con semilla fija, validación para elegir la época y prueba intocada; comparación contra líneas base. |
 | ¿La CNN gana a la base? | Sección 8.3 del documento: gana en AUC {{ '%.3f' % v.cnn.auc_roc }} a {{ '%.3f' % v.base_logistica.auc_roc }} (logística); contra la regla del survey ({{ '%.3f' % v.base_rb.auc_roc }}) hay que aclarar que esa regla ayudó a definir las etiquetas. |
@@ -141,4 +141,4 @@ Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar 
 | ¿Cómo sabe que el diagrama ER es igual a la base? | Se genera desde Oracle y una prueba falla si difiere. |
 | ¿Reporta descubrimientos? | Nunca: solo prepara candidatos para revisión humana. |
 | ¿Por qué no usa un modelo de lenguaje? | El núcleo debe ser explicable; podría añadirse solo para redactar, no para decidir. |
-| ¿Qué falta? | Datos de Rubin, etiquetas confirmadas, calibrar supuestos con astrónomos y despliegue (sección 16). |
+| ¿Qué falta? | Curvas de luz de Rubin (ALeRCE aún no publica sus etiquetas), etiquetas confirmadas, calibrar supuestos con astrónomos y despliegue (sección 16). |

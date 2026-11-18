@@ -27,10 +27,12 @@ KINDS = ("science", "template", "difference")
 
 
 class Alerce:
-    def __init__(self, eventos: bool = True) -> None:
+    def __init__(self, eventos: bool = True, base: str | None = None, etiqueta: str = "ALeRCE") -> None:
         self.eventos = eventos
         st = get_settings()
         self.st = st
+        self.base = base or st.alerce_base_url
+        self.etiqueta = etiqueta
         self.http = httpx.Client(
             headers={"User-Agent": st.alerce_user_agent}, timeout=60, follow_redirects=True)
 
@@ -39,23 +41,24 @@ class Alerce:
             time.sleep(self.st.alerce_pause_seconds)
             t0 = time.monotonic()
             try:
-                r = self.http.get(f"{self.st.alerce_base_url}{path}", params=params)
+                r = self.http.get(f"{self.base}{path}", params=params)
                 ms = round((time.monotonic() - t0) * 1000)
                 if self.eventos:
-                    registrar("peticion", f"ALeRCE {path} → {r.status_code}", {"ruta": path, "estado": r.status_code, "ms": ms})
+                    registrar("peticion", f"{self.etiqueta} {path} → {r.status_code}",
+                              {"ruta": path, "estado": r.status_code, "ms": ms, "fuente": self.etiqueta})
                 if r.status_code == 429 or r.status_code >= 500:
                     espera = min(90, 3 * 2 ** intento)  # espera creciente si el servicio pide calma
                     if self.eventos:
-                        registrar("espera", f"ALeRCE pidió calma ({r.status_code}): espero {espera} s", {"segundos": espera, "estado": r.status_code})
+                        registrar("espera", f"{self.etiqueta} pidió calma ({r.status_code}): espero {espera} s", {"segundos": espera, "estado": r.status_code})
                     time.sleep(espera)
                     continue
                 r.raise_for_status()
                 return r.json()
             except httpx.TransportError as e:
                 if self.eventos:
-                    registrar("error", f"ALeRCE no responde: {type(e).__name__}", {"ruta": path})
+                    registrar("error", f"{self.etiqueta} no responde: {type(e).__name__}", {"ruta": path})
                 time.sleep(2 ** intento)
-        raise RuntimeError(f"ALeRCE no respondió: {path}")
+        raise RuntimeError(f"{self.etiqueta} no respondió: {path}")
 
     def stamp(self, oid: str, candid: int, kind: str) -> bytes | None:
         for intento in range(3):

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     alerce_base_url: str = "https://api.alerce.online/ztf/v1"
     alerce_stamp_url: str = "https://avro.alerce.online/get_stamp"
+    alerce_lsst_url: str = "https://api-lsst.alerce.online"  # alertas públicas de Rubin (LSST)
     alerce_user_agent: str = "SothiX-proyecto-escolar/0.1"
     alerce_max_concurrency: int = 4
     alerce_pause_seconds: float = 0.15

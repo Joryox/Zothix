@@ -57,7 +57,7 @@ def test_metricas_en_vivo_salen_de_la_bitacora(cli):
 
 def test_ingesta_en_vivo_respeta_candado_y_espera(cli, monkeypatch):
     from sothix import vivo
-    monkeypatch.setattr(vivo, "_trabajo", lambda n: vivo.ESTADO.update(activa=False))
+    monkeypatch.setattr(vivo, "_trabajo", lambda n, survey="ztf": vivo.ESTADO.update(activa=False))
     monkeypatch.setattr(vivo, "_ultima", 0.0)
     assert cli.post("/api/v1/vivo/ingerir?n=2").status_code == 403  # sin cabecera propia
     assert cli.post("/api/v1/vivo/ingerir?n=2", headers={"X-SothiX": "1"}).status_code == 200

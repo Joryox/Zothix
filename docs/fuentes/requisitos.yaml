@@ -342,3 +342,21 @@
   caso_uso: CU-01
   componente: frontend/src/components/Presentacion.tsx
   prueba: frontend/src/__tests__/v3.test.tsx::el_modo_presentacion_guia_paso_a_paso
+- id: RF-28
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe ingerir alertas públicas del Observatorio Rubin (LSST) vía ALeRCE con sus seis filtros, convertir sus flujos (nJy) a magnitud AB y repetir la descarga sin duplicar objetos."
+  verificacion: "Guardar dos veces el mismo paquete de Rubin no duplica; las bandas son las de Rubin y la magnitud sale de 31.4 − 2.5·log10(|flujo|)."
+  historia: {id: HU-39, texto: "Como operador quiero sumar las alertas de Rubin para no depender solo de ZTF.", criterios: ["Bandas u, g, r, i, z, y propias de Rubin.", "Misma pausa, concurrencia y bitácora que con ZTF."]}
+  caso_uso: CU-06
+  componente: backend/sothix/rubin.py
+  prueba: tests/test_rubin.py::test_guardar_objeto_de_rubin_con_bandas_y_magnitudes
+- id: RF-29
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe medir si la red de ZTF sirve tal cual en Rubin (cambio de dominio) y elegir con validación entre entrenar desde cero, ajustar la red de ZTF o un modelo lineal."
+  verificacion: "Se reportan las métricas de prueba de los cinco modelos de Rubin y el elegido con validación."
+  historia: {id: HU-40, texto: "Como revisor quiero saber si el detector funciona con otro telescopio.", criterios: ["Se compara con la confiabilidad que calcula Rubin.", "Se explica qué es «falso» en Rubin."]}
+  caso_uso: CU-02
+  componente: backend/sothix/vision_rubin.py
+  prueba: tests/test_rubin.py::test_etiqueta_debil_de_rubin

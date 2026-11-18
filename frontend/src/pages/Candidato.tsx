@@ -27,9 +27,13 @@ export default function Candidato() {
       <p><Link to="/">← {T.detalle.volver}</Link></p>
       <h1 className="mono" style={{ fontSize: "clamp(1.6rem,3.6vw,2.4rem)", marginBottom: 6 }}>{d.oid}</h1>
       <p className="muted" style={{ marginBottom: 6 }}>
-        <span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}
+        {d.survey && <span className="chip survey">{d.survey}</span>} <span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}
       </p>
-      <p className="pista">Nombre: {d.anio_deteccion ? `el telescopio ZTF lo detectó por primera vez en ${d.anio_deteccion}; ` : ""}las letras son su código único. Posición en el cielo: ascensión recta {d.ra.toFixed(3)}°, declinación {d.dec.toFixed(3)}°.</p>
+      <p className="pista">Nombre: {d.survey === "Rubin"
+        ? `el Observatorio Rubin lo detectó por primera vez en ${d.anio_deteccion}; el número es su identificador único. `
+        : `${d.anio_deteccion ? `el telescopio ZTF lo detectó por primera vez en ${d.anio_deteccion}; ` : ""}las letras son su código único. `}
+        Posición en el cielo: ascensión recta {d.ra.toFixed(3)}°, declinación {d.dec.toFixed(3)}°.</p>
+      {d.nota_survey && <p className="pista">{d.nota_survey}</p>}
 
       {["AGN", "QSO", "Blazar"].includes(d.clase.codigo ?? "") && (
         <Link to="/galeria" className="glass card enlace-galeria" style={{ textDecoration: "none", color: "inherit", margin: "12px 0" }}>

@@ -26,6 +26,7 @@ from sothix.db import get_session
 from sothix.models import (
     AppUser,
     AstroObject,
+    Band,
     BrokerClassification,
     Candidate,
     ClassLabel,
@@ -51,14 +52,22 @@ from sothix.seguridad import (
     verificar,
 )
 
-app = FastAPI(title="SothiX API", version="2.0.0",
-              description="Filtrado, clasificación y priorización de alertas astronómicas (ZTF vía ALeRCE). "
+app = FastAPI(title="SothiX API", version="3.1.0",
+              description="Filtrado, clasificación y priorización de alertas astronómicas (ZTF y Rubin vía ALeRCE). "
                           "Los candidatos son para revisión humana: el sistema no reporta a catálogos oficiales.",
               docs_url="/api/docs", redoc_url="/api/redoc", openapi_url="/api/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-SothiX"], allow_credentials=True)
 RES = RAIZ / "modelos" / "resultados"
-BANDAS = {1: "g", 2: "r", 3: "i"}
+SURVEYS = {1: "ZTF", 2: "Rubin"}
+_BANDAS: dict[int, str] = {}
+
+
+def _banda(s: Session, band_id: int) -> str:
+    """Nombre del filtro (u, g, r, i, z, y); la tabla band dice a qué survey pertenece cada código."""
+    if band_id not in _BANDAS:
+        _BANDAS.update({b.id: b.name for b in s.scalars(select(Band))})
+    return _BANDAS.get(band_id, "?")
 
 
 # ---------- utilidades ----------
@@ -94,7 +103,8 @@ def _prediccion(s: Session, object_id: int, tarea: str):
 def _fila_candidato(c: Candidate, o: AstroObject) -> dict:
     an = None if c.anomaly_score < 0 else c.anomaly_score
     cl = V.clase(c.reasoning.get("clase_broker"))
-    return dict(id=c.id, oid=o.oid, ra=o.ra_deg, dec=o.dec_deg, observaciones=o.n_det, prioridad=c.priority,
+    return dict(id=c.id, oid=o.oid, survey=SURVEYS.get(o.survey_id, "?"), ra=o.ra_deg, dec=o.dec_deg,
+                observaciones=o.n_det, prioridad=c.priority,
                 prioridad_frase=V.frase_prioridad(c.priority), p_real=c.p_real, p_real_frase=V.frase_p_real(c.p_real),
                 anomalia=an, anomalia_frase=V.frase_anomalia(an), banderas=c.reasoning.get("banderas", []),
                 clase=cl, resumen=c.reasoning.get("resumen", ""), estado=c.status)
@@ -188,7 +198,9 @@ def resumen(s: Session = Depends(get_session)):
         candidatos_pendientes=s.scalar(select(func.count(Candidate.id)).where(Candidate.status == "pendiente")) or 0,
         descartados=s.scalar(select(func.count(Candidate.id)).where(Candidate.status == "descartado")) or 0,
         revisados=s.scalar(select(func.count(Candidate.id)).where(Candidate.status == "revisado")) or 0,
-        ultima_deteccion_mjd=s.scalar(select(func.max(AstroObject.last_mjd))), survey="ZTF (vía ALeRCE)")
+        ultima_deteccion_mjd=s.scalar(select(func.max(AstroObject.last_mjd))), survey="ZTF y Rubin (vía ALeRCE)",
+        por_survey={SURVEYS.get(k, str(k)): n for k, n in s.execute(
+            select(AstroObject.survey_id, func.count(AstroObject.id)).group_by(AstroObject.survey_id)).all()})
 
 
 @app.get("/api/v1/candidatos", tags=["candidatos"])
@@ -221,16 +233,19 @@ def detalle(cid: int, s: Session = Depends(get_session)):
                                  .where(BrokerClassification.object_id == o.id, BrokerClassification.ranking == 1)
                                  .order_by(BrokerClassification.classifier)).all()]
     principal = next((b for b in broker if b["codigo"] == "lc_classifier"), None) or \
-        next((b for b in broker if b["codigo"] == "stamp_classifier"), None)
+        next((b for b in broker if b["codigo"] == "stamp_classifier"), None) or \
+        next((b for b in broker if b["codigo"] == "stamp_classifier_rubin_beta_20260421"), None)
     revs = [dict(estado=r.status, comentario=r.note, por=u.display_name, cuando=r.created_at.isoformat())
             for r, u in s.execute(select(HumanReview, AppUser).join(AppUser, AppUser.id == HumanReview.user_id)
                                   .where(HumanReview.object_id == o.id).order_by(HumanReview.created_at.desc())).all()]
     return dict(_fila_candidato(c, o), nombre_explicado=V.vocab()["nombre_objeto"],
-                anio_deteccion=f"20{o.oid[3:5]}" if o.oid.startswith("ZTF") else None,
+                anio_deteccion=f"20{o.oid[3:5]}" if o.oid.startswith("ZTF") else
+                str((dt.date(1858, 11, 17) + dt.timedelta(days=o.first_mjd)).year),  # MJD 0 = 17-nov-1858
+                nota_survey=V.vocab()["surveys"].get(SURVEYS.get(o.survey_id, ""), ""),
                 razonamiento=dict(frases=c.reasoning.get("frases", []), traza=c.reasoning.get("traza", []),
                                   posterior=c.reasoning.get("posterior"), difusa=c.reasoning.get("difusa", {}),
                                   familia=c.reasoning.get("familia")),
-                curva=[dict(mjd=d[0], mag=d[1], err=d[2], banda=BANDAS.get(d[3], "?")) for d in dets],
+                curva=[dict(mjd=d[0], mag=d[1], err=d[2], banda=_banda(s, d[3])) for d in dets],
                 curva_descripcion=_descripcion_curva(dets), modelos=modelos, broker=broker,
                 broker_resumen=(f"{principal['clasificador']}: «{principal['clase']}» con "
                                 f"{principal['probabilidad'] * 100:.0f} % de probabilidad.") if principal else None,
@@ -242,12 +257,14 @@ def detalle(cid: int, s: Session = Depends(get_session)):
 def recorte(oid: str, tipo: str, s: Session = Depends(get_session)):
     if tipo not in KINDS:
         raise HTTPException(404, "Tipo de recorte inválido")
-    blob = s.scalar(select(Stamp.fits_gz).join(Detection, Detection.id == Stamp.detection_id)
-                    .join(AstroObject, AstroObject.id == Detection.object_id)
-                    .where(AstroObject.oid == oid, Stamp.kind == tipo))
-    if blob is None:
+    fila = s.execute(select(Stamp.fits_gz, AstroObject.survey_id).join(Detection, Detection.id == Stamp.detection_id)
+                     .join(AstroObject, AstroObject.id == Detection.object_id)
+                     .where(AstroObject.oid == oid, Stamp.kind == tipo)).first()
+    if fila is None:
         raise HTTPException(404, "Sin recorte")
-    a = (normalizar(leer_fits(blob)) + 1) / 2
+    blob, survey_id = fila
+    # ZTF: lienzo de 63×63 como siempre; Rubin: su tamaño natural (31×31), ampliado igual a 252 px
+    a = (normalizar(leer_fits(blob), *((None, False) if survey_id == 2 else (63, False))) + 1) / 2
     return _png((np.clip(a, 0, 1) * 255).astype("uint8"))
 
 
@@ -270,10 +287,17 @@ def gradcam_objeto(oid: str, s: Session = Depends(get_session)):
 
     from sothix.vision import gradcam
     o = s.scalar(select(AstroObject).where(AstroObject.oid == oid))
-    x = tripleta(s, o.id) if o else None
+    x = tripleta(s, o.id, o.survey_id) if o else None
     if x is None:
         raise HTTPException(404, "Sin recortes")
-    cam = gradcam(_red(), x)
+    if o.survey_id == 2:
+        from sothix import vision_rubin
+        red = vision_rubin.red()
+        if red is None:
+            raise HTTPException(404, "El modelo principal de Rubin no es una red neuronal: no tiene mapa de atención")
+    else:
+        red = _red()
+    cam = gradcam(red, x)
     gris = (x[2] + 1) / 2
     color = matplotlib.colormaps["magma"](cam)[..., :3]
     mezcla = 0.5 * np.stack([gris] * 3, -1) + 0.5 * color
@@ -338,9 +362,10 @@ def modelos(s: Session = Depends(get_session)):
 def resultados():
     """Métricas completas guardadas al entrenar (para dibujar las gráficas en la interfaz)."""
     leer = lambda n: json.loads((RES / n).read_text()) if (RES / n).exists() else {}  # noqa: E731
-    v, c = leer("vision_metricas.json"), leer("curvas_metricas.json")
+    v, c, r = leer("vision_metricas.json"), leer("curvas_metricas.json"), leer("vision_rubin_metricas.json")
     v.pop("errores_prueba", None)
-    return dict(vision=v, curvas=c)
+    r.pop("errores_prueba", None)
+    return dict(vision=v, curvas=c, rubin=r)
 
 
 @app.get("/api/v1/figuras/{nombre}.png", tags=["modelos"])
@@ -373,23 +398,33 @@ def recorrido(cid: int | None = None, s: Session = Depends(get_session)):
                      .join(ObservationPlan, ObservationPlan.id == PlanItem.plan_id)
                      .join(Observatory, Observatory.id == ObservationPlan.observatory_id)
                      .where(PlanItem.candidate_id == c.id).order_by(Observatory.id)).first()
+    rubin = o.survey_id == 2
     desc = _descripcion_curva(dets)
+    if rubin:
+        pc = None
     pasos = [
         dict(n=1, materia="VCML", titulo="La foto del telescopio",
-             texto="ZTF fotografió esta zona del cielo y la comparó con una foto anterior. Lo que cambió generó la alerta.",
-             datos=dict(oid=o.oid, recortes=[dict(tipo=k, **V.vocab()["recortes"][k]) for k in KINDS])),
+             texto=("El Observatorio Rubin (Chile) fotografió esta zona y la comparó con una plantilla; lo que cambió "
+                    "generó la alerta pública. Cada recorte mide 6″ de lado, diez veces menos que en ZTF." if rubin else
+                    "ZTF fotografió esta zona del cielo y la comparó con una foto anterior. Lo que cambió generó la alerta."),
+             datos=dict(oid=o.oid, survey=SURVEYS.get(o.survey_id),
+                        recortes=[dict(tipo=k, **V.vocab()["recortes"][k]) for k in KINDS])),
         dict(n=2, materia="VCML", titulo="La red neuronal decide si es real",
-             texto=f"La red neuronal mira las tres imágenes: {V.frase_p_real(c.p_real).lower()} ({c.p_real * 100:.0f} %). "
-                   "El mapa de calor (Grad-CAM) muestra dónde se fijó.",
+             texto=(f"{'El modelo reentrenado con Rubin' if rubin else 'La red neuronal'} mira las tres imágenes: "
+                    f"{V.frase_p_real(c.p_real).lower()} ({c.p_real * 100:.0f} %). "
+                    "El mapa de calor (Grad-CAM) muestra dónde se fijó."),
              datos=dict(p_real=c.p_real, gradcam=f"/api/v1/objetos/{o.oid}/gradcam.png")),
         dict(n=3, materia="VCML", titulo="El clasificador lee la curva de luz",
-             texto=(f"Con {len(dets)} mediciones de brillo, el clasificador de curvas sugiere «{V.clase(pc.label)['es']}» "
+             texto=(f"Tiene {len(dets)} mediciones de Rubin. El clasificador de curvas se entrenó con ZTF y todavía no se "
+                    "aplica a Rubin: primero hay que validarlo con etiquetas de Rubin." if rubin else
+                    f"Con {len(dets)} mediciones de brillo, el clasificador de curvas sugiere «{V.clase(pc.label)['es']}» "
                     f"({pc.score * 100:.0f} %)." if pc else
                     f"Tiene {len(dets)} mediciones; el clasificador necesita al menos 20 para opinar."),
-             datos=dict(descripcion=desc or [], modelo=V.modelo(mc.name)["nombre"] if mc else None,
-                        curva=[dict(mjd=d[0], mag=d[1], banda=BANDAS.get(d[3], "?")) for d in dets][-400:])),
+             datos=dict(descripcion=desc or [], modelo=V.modelo(mc.name)["nombre"] if mc and not rubin else None,
+                        curva=[dict(mjd=d[0], mag=d[1], banda=_banda(s, d[3])) for d in dets][-400:])),
         dict(n=4, materia="VCML", titulo="El detector mide qué tan raro es",
-             texto=("No hay mediciones suficientes para medir su rareza." if an is None else
+             texto=("El detector de rarezas se entrenó con curvas de ZTF; en Rubin no se usa hasta validarlo." if rubin else
+                    "No hay mediciones suficientes para medir su rareza." if an is None else
                     f"Comparada con cientos de curvas, la suya es {V.frase_anomalia(an).lower()} ({an:.2f} de 1)."),
              datos=dict(anomalia=an)),
         dict(n=5, materia="IA", titulo="El agente aplica su conocimiento",
@@ -450,7 +485,8 @@ def cielo_noche(observatorio_id: int | None = None, lat: float | None = Query(No
         raise HTTPException(422, "Indica un observatorio o una latitud y longitud")
     filas = s.execute(select(Candidate, AstroObject).join(AstroObject, AstroObject.id == Candidate.object_id)
                       .where(Candidate.status != "descartado").order_by(Candidate.priority.desc()).limit(300)).all()
-    puntos = [dict(id=c.id, oid=o2.oid, ra=o2.ra_deg, dec=o2.dec_deg, prioridad=c.priority,
+    puntos = [dict(id=c.id, oid=o2.oid, survey=SURVEYS.get(o2.survey_id), ra=o2.ra_deg, dec=o2.dec_deg,
+                   prioridad=c.priority,
                    clase=V.clase(c.reasoning.get("clase_broker"))["es"]) for c, o2 in filas]
     return dict(noche(lat, lon, elev, puntos), nombre=nombre)
 
@@ -460,8 +496,8 @@ def cielo(limite: int = Query(300, ge=1, le=1000), s: Session = Depends(get_sess
     en_plan = set(s.scalars(select(PlanItem.candidate_id)).all())
     filas = s.execute(select(Candidate, AstroObject).join(AstroObject, AstroObject.id == Candidate.object_id)
                       .where(Candidate.status != "descartado").order_by(Candidate.priority.desc()).limit(limite)).all()
-    return [dict(id=c.id, oid=o.oid, ra=o.ra_deg, dec=o.dec_deg, prioridad=c.priority,
-                 prioridad_frase=V.frase_prioridad(c.priority), clase=V.clase(c.reasoning.get("clase_broker"))["es"],
+    return [dict(id=c.id, oid=o.oid, survey=SURVEYS.get(o.survey_id), ra=o.ra_deg, dec=o.dec_deg,
+                 prioridad=c.priority, prioridad_frase=V.frase_prioridad(c.priority), clase=V.clase(c.reasoning.get("clase_broker"))["es"],
                  en_plan=c.id in en_plan) for c, o in filas]
 
 
@@ -494,10 +530,10 @@ def vivo():
 
 
 @app.post("/api/v1/vivo/ingerir", tags=["en vivo"], dependencies=[Depends(exige_cabecera)])
-def vivo_ingerir(n: int = Query(6, ge=1, le=10)):
-    """Dispara una ingesta real y pequeña (máximo 10 objetos, una cada minuto como mínimo)."""
+def vivo_ingerir(n: int = Query(6, ge=1, le=10), survey: str = Query("ztf", pattern="^(ztf|rubin)$")):
+    """Dispara una ingesta real y pequeña de ZTF o de Rubin (máximo 10 objetos, una cada minuto como mínimo)."""
     from sothix.vivo import lanzar
-    ok, msg = lanzar(n)
+    ok, msg = lanzar(n, survey)
     if not ok:
         raise HTTPException(429, msg)
     return {"ok": True, "mensaje": msg}

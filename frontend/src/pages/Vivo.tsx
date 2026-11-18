@@ -10,7 +10,7 @@ interface M {
   esperas_10min: number; segundos_espera_10min: number; errores_10min: string[]; inferencias_segundo: number;
   ms_por_inferencia: number | null; filas: Record<string, number>; objetos_nuevos_10min: number;
   ultima_peticion: { cuando: string; estado: number } | null; modelo_vision: string | null;
-  ingesta: { activa: boolean; fase: string; total: number; hechos: number; nuevos: number; error: string | null; fin: string | null };
+  ingesta: { activa: boolean; fase: string; total: number; hechos: number; nuevos: number; error: string | null; fin: string | null; survey?: string | null };
 }
 const NOMBRE_TABLA: Record<string, string> = { astro_object: "Objetos", detection: "Detecciones", stamp: "Imágenes", prediction: "Predicciones", candidate: "Candidatos", human_review: "Revisiones humanas", system_event: "Eventos en la bitácora" };
 const ICONO: Record<string, string> = { peticion: "↗", espera: "⏸", objeto_nuevo: "✦", inferencia: "◉", candidato_nuevo: "★", ingesta_inicio: "▶", ingesta_fin: "■", error: "⚠", aviso: "ℹ" };
@@ -27,9 +27,9 @@ export default function Vivo() {
     const t = setInterval(leer, m?.ingesta.activa ? 1500 : 4000);
     return () => { vivo = false; clearInterval(t); };
   }, [m?.ingesta.activa]);
-  const ingerir = async () => {
+  const ingerir = async (survey: "ztf" | "rubin") => {
     setMsg("");
-    try { const r = await enviar<{ mensaje: string }>("/vivo/ingerir?n=6"); setMsg(r.mensaje); } catch (e) { setMsg((e as Error).message); }
+    try { const r = await enviar<{ mensaje: string }>(`/vivo/ingerir?n=6&survey=${survey}`); setMsg(r.mensaje); } catch (e) { setMsg((e as Error).message); }
   };
   return (
     <>
@@ -48,12 +48,15 @@ export default function Vivo() {
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", marginTop: 18 }}>
             <section className="glass card">
               <h2>Ingerir más ahora</h2>
-              <p className="pista">Pide a ALeRCE hasta 6 objetos recientes que aún no estén en la base, los analiza con la red neuronal, el clasificador y el detector, y el agente decide su prioridad. Máximo una ingesta por minuto.</p>
-              <button className="btn primary" onClick={ingerir} disabled={m.ingesta.activa}>{m.ingesta.activa ? "Ingiriendo…" : "Ingerir más ahora"}</button>
+              <p className="pista">Pide a ALeRCE hasta 6 objetos recientes que aún no estén en la base, los analiza con la red neuronal (y, en ZTF, con el clasificador de curvas y el detector de rarezas) y el agente decide su prioridad. Máximo una ingesta por minuto.</p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button className="btn primary" onClick={() => ingerir("ztf")} disabled={m.ingesta.activa}>{m.ingesta.activa ? "Ingiriendo…" : "Ingerir de ZTF"}</button>
+                <button className="btn" onClick={() => ingerir("rubin")} disabled={m.ingesta.activa}>{m.ingesta.activa ? "Ingiriendo…" : "Ingerir de Rubin"}</button>
+              </div>
               {msg && <p className="pista" role="status">{msg}</p>}
               {(m.ingesta.activa || m.ingesta.fin) && (
                 <div style={{ marginTop: 12 }}>
-                  <div className="pista">{m.ingesta.fase} · {m.ingesta.hechos} de {m.ingesta.total} · {m.ingesta.nuevos} nuevos</div>
+                  <div className="pista">{m.ingesta.survey ? `${m.ingesta.survey} · ` : ""}{m.ingesta.fase} · {m.ingesta.hechos} de {m.ingesta.total} · {m.ingesta.nuevos} nuevos</div>
                   <Medidor valor={m.ingesta.total ? m.ingesta.hechos / m.ingesta.total : 0} etiqueta="Avance de la ingesta" />
                 </div>
               )}
@@ -71,7 +74,7 @@ export default function Vivo() {
         <div className="cabecera"><h2>Bitácora en vivo</h2><span className="pista">{eventos.length} eventos recibidos</span></div>
         <ComoLeer titulo="Qué es esto">Cada línea es un evento real que el servidor anotó y transmitió al momento: peticiones a ALeRCE (↗), esperas (⏸), objetos nuevos (✦), inferencias (◉) y decisiones del agente (★).</ComoLeer>
         <ol className="bitacora" aria-live="off">
-          {eventos.length === 0 && <li className="pista">Aún no llegan eventos. Pulsa «Ingerir más ahora» para ver al sistema trabajar.</li>}
+          {eventos.length === 0 && <li className="pista">Aún no llegan eventos. Pulsa «Ingerir de ZTF» o «Ingerir de Rubin» para ver al sistema trabajar.</li>}
           {eventos.slice(0, 80).map((e) => (
             <li key={e.id} className={`ev ${e.tipo}`}><span className="mono pista">{new Date(e.cuando).toLocaleTimeString("es-MX")}</span> <span aria-hidden="true">{ICONO[e.tipo] ?? "•"}</span> {e.mensaje}</li>
           ))}

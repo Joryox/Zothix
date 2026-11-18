@@ -44,14 +44,35 @@ def modelo_principal(s: Session, tarea: str) -> MLModel | None:
 
 
 def contexto_agente(s: Session) -> dict:
-    """Lo que necesita el agente para evaluar objetos: base de conocimiento, modelos y artefactos."""
+    """Lo que necesita el agente para evaluar objetos: base de conocimiento, modelos y artefactos.
+    Cada survey usa su propio modelo de visión y la prevalencia con la que se entrenó (Bayes)."""
     base = cargar_base()
     vis = modelo_principal(s, "vision")
     if vis is None:
         raise RuntimeError("Faltan los modelos: ejecuta make entrenar")
     base["bayes"]["prevalencia_entrenamiento_real"] = float(vis.params.get("prevalencia_real", 0.6))
-    return dict(base=base, vis_id=vis.id, art=joblib.load(get_settings().models_path / "curvas_rf_iso.joblib"),
-                ahora=mjd_ahora())
+    bases, vis_ids = {1: base}, {1: vis.id}
+    vr = modelo_principal(s, "vision_rubin")
+    if vr is not None:
+        br = cargar_base()
+        br["bayes"]["prevalencia_entrenamiento_real"] = float(vr.params.get("prevalencia_real", 0.6))
+        bases[2], vis_ids[2] = br, vr.id
+    return dict(base=base, vis_id=vis.id, bases=bases, vis_ids=vis_ids,
+                art=joblib.load(get_settings().models_path / "curvas_rf_iso.joblib"), ahora=mjd_ahora())
+
+
+def clase_broker_principal(s: Session, object_id: int, survey_id: int) -> str | None:
+    """Clase del broker que lee el agente. En Rubin, la del clasificador de recortes más reciente
+    (el de supernovas fuera del núcleo responde otra pregunta y no se mezcla)."""
+    q = select(ClassLabel.name).join(BrokerClassification, BrokerClassification.class_id == ClassLabel.id).where(
+        BrokerClassification.object_id == object_id, BrokerClassification.ranking == 1)
+    if survey_id == 2:
+        for clf in ("stamp_classifier_rubin_beta_20260421", "stamp_classifier_rubin_beta"):
+            c = s.scalar(q.where(BrokerClassification.classifier == clf))
+            if c is not None:
+                return c
+        return None
+    return s.scalar(q.order_by(BrokerClassification.probability.desc()).limit(1))
 
 
 def anomalia_de(dets, art) -> float | None:
@@ -68,20 +89,23 @@ def anomalia_de(dets, art) -> float | None:
 
 def evaluar_objeto(s: Session, o: AstroObject, cx: dict) -> Candidate | None:
     """El agente evalúa un objeto que ya tiene predicción de visión y crea su candidato."""
-    pv = s.scalar(select(Prediction.score).where(Prediction.object_id == o.id, Prediction.model_id == cx["vis_id"]))
+    vis_ids = cx.get("vis_ids", {1: cx["vis_id"]})
+    if o.survey_id not in vis_ids:
+        return None
+    pv = s.scalar(select(Prediction.score).where(Prediction.object_id == o.id,
+                                                 Prediction.model_id == vis_ids[o.survey_id]))
     if pv is None:
         return None
     dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
                      .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
-    anom = anomalia_de(dets, cx["art"])
-    clase = s.scalar(select(ClassLabel.name).join(
-        BrokerClassification, BrokerClassification.class_id == ClassLabel.id).where(
-        BrokerClassification.object_id == o.id, BrokerClassification.ranking == 1).order_by(
-        BrokerClassification.probability.desc()).limit(1))
+    # El detector de rarezas se entrenó con curvas de ZTF: en Rubin no se aplica hasta validarlo.
+    anom = anomalia_de(dets, cx["art"]) if o.survey_id == 1 else None
+    clase = clase_broker_principal(s, o.id, o.survey_id)
     mags = [d[1] for d in dets if d[1] is not None]
+    base = cx.get("bases", {}).get(o.survey_id, cx["base"])
     ev = evaluar(dict(object_id=o.id, oid=o.oid, p_real=float(pv), anomalia=anom, clase=clase,
                       mag=float(np.median(mags[-3:])) if mags else None,
-                      dias_desde_ultima=max(0.0, cx["ahora"] - o.last_mjd), n_det=o.n_det), cx["base"])
+                      dias_desde_ultima=max(0.0, cx["ahora"] - o.last_mjd), n_det=o.n_det), base)
     c = Candidate(object_id=o.id, priority=ev.utilidad, anomaly_score=anom if anom is not None else -1.0,
                   p_real=float(pv), status="descartado" if ev.descartado else "pendiente",
                   reasoning=dict(posterior=ev.posterior, banderas=ev.banderas, traza=ev.traza, difusa=ev.difusa,

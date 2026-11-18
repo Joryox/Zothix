@@ -68,13 +68,16 @@ def aumentar(xb: torch.Tensor) -> torch.Tensor:
     return torch.rot90(xb, int(np.random.randint(4)), [2, 3])
 
 
-def entrenar_red(Xtr, ytr, Xva, yva, epocas=40, semilla=7):
+def entrenar_red(Xtr, ytr, Xva, yva, epocas=40, semilla=7, inicial: dict | None = None, lr: float = 2e-3):
+    """Entrena la CNN; con `inicial` parte de pesos ya entrenados (aprendizaje por transferencia)."""
     torch.manual_seed(semilla)
     np.random.seed(semilla)
     red = Red()
+    if inicial is not None:
+        red.load_state_dict(inicial)
     pos = ytr.mean()
     lossf = nn.BCEWithLogitsLoss(pos_weight=torch.tensor((1 - pos) / pos))
-    opt = torch.optim.AdamW(red.parameters(), 2e-3, weight_decay=1e-3)
+    opt = torch.optim.AdamW(red.parameters(), lr, weight_decay=1e-3)
     Xt, yt = torch.tensor(Xtr), torch.tensor(ytr, dtype=torch.float32)
     Xv = torch.tensor(Xva)
     mejor, mejor_estado, hist = -1.0, None, []

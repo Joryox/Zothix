@@ -66,6 +66,7 @@ p { margin: 0 0 1em; }
 .chip.raro { color: var(--accent); border-color: var(--accent); }
 .chip.urgente { color: var(--warn); border-color: var(--warn); }
 .chip.incierto { color: var(--text-muted); }
+.chip.survey { color: var(--vcml); border-color: var(--vcml); font-weight: 600; letter-spacing: .02em; }
 .bar { height: 6px; border-radius: 999px; background: var(--surface-strong); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .stamps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }

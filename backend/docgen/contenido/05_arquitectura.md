@@ -24,7 +24,7 @@ La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI
  ['FastAPI para la API', 'Django', 'Asíncrono, valida con Pydantic, genera la documentación OpenAPI sola y es el estándar para servir modelos. El administrador y el ORM de Django no aportaban aquí.'],
  ['Oracle en contenedor Docker', 'PostgreSQL', 'Requisito del proyecto; se usa un esquema propio (SOTHIX) en el contenedor existente. El controlador oracledb no necesita cliente instalado.'],
  ['SQLAlchemy 2 y Alembic', 'SQL a mano', 'Migraciones versionadas; los modelos y la base real son la fuente del diagrama entidad-relación.'],
- ['ALeRCE y ZTF', 'Datos directos de Rubin', 'API pública sin cuenta y con clasificaciones de referencia; Rubin usa los mismos brokers.'],
+ ['ALeRCE para ZTF y Rubin', 'Plataforma de datos de Rubin', 'API pública sin cuenta y con clasificaciones de referencia; la plataforma de Rubin exige derechos de datos.'],
  ['Red neuronal pequeña de 3 canales', 'Modelo preentrenado grande', 'Sin GPU y con imágenes de 63 × 63 píxeles: entrena en menos de un minuto y se explica con Grad-CAM.'],
  ['Selección de modelos con validación', 'Elegir el mejor en prueba', 'Elegir con la prueba sesga el resultado final; la prueba solo se usa para reportar.'],
  ['Agente con reglas, Bayes y lógica difusa', 'Una sola red neuronal', 'Cada técnica cubre un tema de IA y la decisión queda explicada.'],

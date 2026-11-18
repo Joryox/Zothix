@@ -119,3 +119,15 @@
   url: https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632
   contiene: ["ALeRCE"]
   apa: "ALeRCE. (2026). ALeRCE is now live processing Rubin alerts [Mensaje en el foro de la comunidad de Rubin]. https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632"
+- id: rubin_politica_datos
+  url: https://prompt-products.lsst.io/access/index.html
+  contiene: ["Alerts are publicly accessible via the brokers"]
+  apa: "Vera C. Rubin Observatory. (2026). Data access: Prompt products. https://prompt-products.lsst.io/access/index.html"
+- id: lsstcam_filtros
+  url: https://lsstcam.lsst.io/
+  contiene: ["eff_wavelen", "372.4"]
+  apa: "Vera C. Rubin Observatory. (2026). The LSST Camera (LSSTCam). https://lsstcam.lsst.io/"
+- id: alerce_cliente_multisurvey
+  url: https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html
+  contiene: ["lsst"]
+  apa: "ALeRCE. (2026). Multi Survey Access: ALeRCE Python client documentation. https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html"

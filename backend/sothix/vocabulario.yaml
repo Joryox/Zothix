@@ -6,6 +6,7 @@ materias:
 nombre_objeto: >-
   Es el nombre que el telescopio ZTF le dio al objeto: «ZTF», los dos últimos dígitos del año en que
   se detectó por primera vez y un código de letras único. Por ejemplo, ZTF18aabiuar se detectó en 2018.
+  En Rubin el nombre es un número largo (el identificador que Rubin asigna a cada objeto).
 
 recortes:
   science: {nombre: "Foto nueva", detalle: "La imagen tomada esa noche (ciencia)."}
@@ -44,16 +45,21 @@ clases:
   YSO: {es: "Estrella joven", que_es: "Estrella todavía en formación, rodeada de gas y polvo."}
   CV/Nova: {es: "Variable cataclísmica o nova", que_es: "Estrella binaria con estallidos repentinos de brillo."}
   asteroid: {es: "Asteroide", que_es: "Roca del Sistema Solar que cambia de lugar de una noche a otra."}
+  SNoffnuclear: {es: "Supernova fuera del núcleo", que_es: "Posible supernova lejos del centro de su galaxia, según la imagen (clasificador de Rubin en prueba)."}
+  notSNoffnuclear: {es: "No es supernova fuera del núcleo", que_es: "El clasificador de Rubin no ve una supernova lejos del centro de una galaxia."}
   bogus: {es: "Falso (artefacto)", que_es: "Señal causada por la cámara, un rayo cósmico u otro defecto; no es un objeto real."}
   satellite: {es: "Satélite", que_es: "Raya o destello de un satélite artificial que cruzó la foto."}
 
 clasificadores_broker:
   base:
+    stamp_classifier_rubin_beta: "Clasificador de imágenes de ALeRCE para Rubin, en prueba"
+    stamp_sn_offnuclear_rubin_beta: "Clasificador de supernovas fuera del núcleo de ALeRCE para Rubin, en prueba"
     stamp_classifier: "Clasificador de imágenes de ALeRCE"
     lc_classifier: "Clasificador de curvas de luz de ALeRCE"
     LC_classifier_ATAT: "Clasificador ATAT de ALeRCE"
     LC_classifier_BHRF: "Clasificador de curvas de luz de ALeRCE"
   sufijos:
+    _20260421: " (versión de abril de 2026)"
     _2025_beta: " (versión 2025, en prueba)"
     _forced_phot: " con fotometría forzada"
     "(beta)": " (en prueba)"
@@ -62,6 +68,10 @@ clasificadores_broker:
     _stochastic: " · variables irregulares"
     _transient: " · transitorios"
 
+surveys:
+  ZTF: "Zwicky Transient Facility (California, EUA): recortes de 63×63 píxeles a 1″ por píxel; filtros g, r, i."
+  Rubin: "Observatorio Vera C. Rubin (Chile), alertas públicas: recortes de 31×31 píxeles a 0.2″ por píxel; filtros u, g, r, i, z, y. Sus flujos vienen en nanoJansky y aquí se convierten a magnitud AB."
+
 modelos:
   vision_regla_rb: {nombre: "Puntaje del telescopio", materia: VCML, rol: "Línea base", que_hace: "Usa el puntaje real/falso que ya trae cada alerta de ZTF."}
   vision_logistica: {nombre: "Regresión logística sobre píxeles", materia: VCML, rol: "Línea base", que_hace: "Modelo lineal simple que mira los píxeles centrales de la imagen de diferencia."}
@@ -69,6 +79,11 @@ modelos:
   curvas_mayoritaria: {nombre: "Clase más común", materia: VCML, rol: "Línea base", que_hace: "Responde siempre la clase más frecuente; sirve para saber qué es «adivinar»."}
   curvas_logistica: {nombre: "Clasificador de curvas de luz (regresión logística)", materia: VCML, rol: "Candidato", que_hace: "Modelo lineal que lee 18 números que resumen la curva de luz."}
   curvas_random_forest: {nombre: "Clasificador de curvas de luz (bosque aleatorio)", materia: VCML, rol: "Candidato", que_hace: "Cientos de árboles de decisión votan qué tipo de objeto es a partir de la curva de luz."}
+  rubin_vision_regla_rel: {nombre: "Puntaje de Rubin (reliability)", materia: VCML, rol: "Línea base", que_hace: "Usa el puntaje real/falso que calcula el propio Rubin para cada detección."}
+  rubin_vision_logistica: {nombre: "Regresión logística sobre píxeles (Rubin)", materia: VCML, rol: "Candidato", que_hace: "Modelo lineal que mira los píxeles centrales de la diferencia de Rubin."}
+  rubin_vision_cnn_ztf: {nombre: "Red neuronal de ZTF sin reentrenar", materia: VCML, rol: "Línea base", que_hace: "La red entrenada con ZTF aplicada tal cual a Rubin: mide cuánto cambia el dominio."}
+  rubin_vision_cnn: {nombre: "Red neuronal entrenada con Rubin", materia: VCML, rol: "Candidato", que_hace: "La misma arquitectura entrenada desde cero con recortes de Rubin."}
+  rubin_vision_cnn_ajustada: {nombre: "Red neuronal de ZTF ajustada a Rubin", materia: VCML, rol: "Candidato", que_hace: "Parte de lo aprendido con ZTF y se ajusta con recortes de Rubin (aprendizaje por transferencia)."}
   anomalias_isolation_forest: {nombre: "Detector de rarezas", materia: VCML, rol: "Único", que_hace: "Mide qué tan diferente es la curva de luz del resto (Isolation Forest)."}
   agente: {nombre: "Agente de prioridad", materia: IA, rol: "Único", que_hace: "Combina reglas, probabilidad (Bayes) y lógica difusa para ordenar los candidatos y explicar por qué."}
   planificador: {nombre: "Planificador de la noche", materia: IA, rol: "Único", que_hace: "Busca el mejor horario para observar cada candidato respetando altura, Luna y noche."}
@@ -106,7 +121,7 @@ metricas:
 glosario:
   - {t: Alerta, d: "Aviso automático de que algo cambió en un punto del cielo entre dos fotografías."}
   - {t: Anomalía, d: "Comportamiento poco común respecto de lo que el modelo aprendió como normal."}
-  - {t: ALeRCE, d: "Servicio chileno que recibe las alertas del telescopio ZTF, las clasifica y las publica."}
+  - {t: ALeRCE, d: "Servicio chileno que recibe las alertas de los telescopios ZTF y Rubin, las clasifica y las publica."}
   - {t: AUC, d: "Probabilidad de que el modelo ponga un caso positivo por encima de uno negativo. 0.5 es adivinar; 1, perfecto."}
   - {t: Banda (filtro), d: "Color de luz con que se toma la foto: g (verde), r (rojo) o i (infrarrojo cercano)."}
   - {t: Bayes (teorema de), d: "Regla para actualizar qué tan probable es algo cuando llega evidencia nueva."}
@@ -128,7 +143,7 @@ glosario:
   - {t: Recorte, d: "Imagen pequeña centrada en la detección: foto nueva, foto de referencia y lo que cambió."}
   - {t: Red neuronal convolucional, d: "Modelo que aprende a reconocer formas en imágenes."}
   - {t: Regla de producción, d: "Regla del tipo «si pasa esto, entonces haz aquello» que usa el agente."}
-  - {t: Rubin (Observatorio), d: "Observatorio que publica alertas desde febrero de 2026, por los mismos brokers que ZTF."}
+  - {t: Rubin (Observatorio), d: "Observatorio Vera C. Rubin (Chile): publica alertas para todo el mundo desde febrero de 2026, por los mismos brokers que ZTF. SothiX las recibe vía ALeRCE."}
   - {t: Supernova, d: "Explosión de una estrella al final de su vida; durante semanas puede brillar tanto como una galaxia entera y luego se apaga."}
   - {t: Agujero negro, d: "Región donde la gravedad es tan fuerte que ni la luz escapa. Los supermasivos están en el centro de las galaxias; cuando tragan gas, este brilla: así se ven los cuásares y los núcleos activos."}
   - {t: Transitorio, d: "Objeto que cambia mucho de brillo en poco tiempo, como una supernova."}

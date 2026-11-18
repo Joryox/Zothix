@@ -121,7 +121,10 @@ export default function Explorador() {
     for (const q of visibles) {
       const p = P(q.ra, q.dec); if (!p) continue;
       const r = 3 + q.prioridad * 5; const o = obsMap.get(q.id);
-      ctx.fillStyle = acento; ctx.globalAlpha = noche && !o?.observable ? 0.35 : 0.9; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = noche && !o?.observable ? 0.35 : 0.9; ctx.beginPath();
+      if (q.survey === "Rubin") { ctx.fillStyle = color("--vcml"); ctx.moveTo(p[0], p[1] - r * 1.25); ctx.lineTo(p[0] + r * 1.25, p[1]); ctx.lineTo(p[0], p[1] + r * 1.25); ctx.lineTo(p[0] - r * 1.25, p[1]); ctx.closePath(); }
+      else { ctx.fillStyle = acento; ctx.arc(p[0], p[1], r, 0, 7); }
+      ctx.fill(); ctx.globalAlpha = 1;
       if (q.en_plan || o?.observable) { ctx.strokeStyle = acento; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1], r + 4, 0, 7); ctx.stroke(); }
       if (sel?.id === q.id) { ctx.strokeStyle = texto; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], r + 8, 0, 7); ctx.stroke(); ctx.fillStyle = texto; ctx.font = "600 12px Inter, sans-serif"; ctx.textAlign = "left"; ctx.fillText(q.oid, p[0] + r + 10, p[1] + 4); }
     }
@@ -234,7 +237,7 @@ export default function Explorador() {
             ) : <p className="pista">Cargando…</p>}
           </div>
         )}
-        {!sel && !noche && <p className="pista">Arrastra para moverte, usa la rueda o pellizca para acercarte y toca un punto azul para ver el candidato. Estrellas y constelaciones: d3-celestial (BSD-3). Posiciones de los candidatos: ALeRCE/ZTF.</p>}
+        {!sel && !noche && <p className="pista">Arrastra para moverte, usa la rueda o pellizca para acercarte y toca un candidato para verlo: círculos azules = ZTF, rombos verdes = Rubin. Estrellas y constelaciones: d3-celestial (BSD-3). Posiciones de los candidatos: ALeRCE (ZTF y Rubin).</p>}
       </aside>
     </div>
   );

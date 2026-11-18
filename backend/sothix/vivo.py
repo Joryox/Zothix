@@ -40,14 +40,19 @@ def _json(o):
 
 
 ESTADO: dict = {"activa": False, "fase": "en espera", "total": 0, "hechos": 0, "nuevos": 0,
-                "inicio": None, "fin": None, "error": None}
+                "inicio": None, "fin": None, "error": None, "survey": None}
 ESPERA_ENTRE_INGESTAS_S = 60
 _lock = threading.Lock()
 _ultima = 0.0
 
 
-def lanzar(n: int = 6) -> tuple[bool, str]:
+SURVEYS = {"ztf": "ZTF", "rubin": "Rubin (LSST)"}
+
+
+def lanzar(n: int = 6, survey: str = "ztf") -> tuple[bool, str]:
     global _ultima
+    if survey not in SURVEYS:
+        return False, "Survey desconocido."
     with _lock:
         if ESTADO["activa"]:
             return False, "Ya hay una ingesta en curso."
@@ -56,22 +61,32 @@ def lanzar(n: int = 6) -> tuple[bool, str]:
             return False, f"Para respetar a ALeRCE, espera {int(resta)} s antes de otra ingesta."
         _ultima = time.monotonic()
         ESTADO.update(activa=True, fase="buscando objetos nuevos", total=n, hechos=0, nuevos=0, error=None,
-                      inicio=dt.datetime.now(dt.UTC).isoformat(), fin=None)
-    threading.Thread(target=_trabajo, args=(n,), daemon=True).start()
-    return True, "Ingesta iniciada."
+                      inicio=dt.datetime.now(dt.UTC).isoformat(), fin=None, survey=SURVEYS[survey])
+    threading.Thread(target=_trabajo, args=(n, survey), daemon=True).start()
+    return True, f"Ingesta de {SURVEYS[survey]} iniciada."
 
 
 def _inferir(s, o: AstroObject) -> None:
-    """Red neuronal, clasificador de curvas y detector de rarezas sobre un objeto recién llegado."""
-    vis = modelo_principal(s, "vision")
-    x = tripleta(s, o.id)
+    """Red neuronal, clasificador de curvas y detector de rarezas sobre un objeto recién llegado.
+    Cada survey con su modelo de visión; el de curvas (entrenado con ZTF) solo se aplica a ZTF."""
+    rubin = o.survey_id == 2
+    vis = modelo_principal(s, "vision_rubin" if rubin else "vision")
+    x = tripleta(s, o.id, o.survey_id)
     if x is not None and vis is not None:
         t0 = time.perf_counter()
-        with torch.no_grad():
-            p = float(torch.sigmoid(cargar_red()(torch.tensor(x[None]))).item())
+        if rubin:
+            from sothix import vision_rubin
+            p = vision_rubin.p_real(x)
+        else:
+            with torch.no_grad():
+                p = float(torch.sigmoid(cargar_red()(torch.tensor(x[None]))).item())
         ms = (time.perf_counter() - t0) * 1000
         s.add(Prediction(object_id=o.id, model_id=vis.id, label="real" if p >= 0.5 else "falso", score=p))
-        registrar("inferencia", f"Red neuronal: {o.oid} real con {p * 100:.0f} %", {"oid": o.oid, "modelo": vis.name, "ms": round(ms, 2), "p": p})
+        registrar("inferencia", f"{'Modelo de Rubin' if rubin else 'Red neuronal'}: {o.oid} real con {p * 100:.0f} %",
+                  {"oid": o.oid, "modelo": vis.name, "ms": round(ms, 2), "p": p})
+    if rubin:
+        s.flush()
+        return
     dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
                      .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
     cur = modelo_principal(s, "curvas")
@@ -89,14 +104,24 @@ def _inferir(s, o: AstroObject) -> None:
     s.flush()
 
 
-def _trabajo(n: int) -> None:
-    registrar("ingesta_inicio", f"Ingesta en vivo: hasta {n} objetos nuevos de ALeRCE", {"n": n})
+def _trabajo(n: int, survey: str = "ztf") -> None:
+    nombre = SURVEYS[survey]
+    registrar("ingesta_inicio", f"Ingesta en vivo: hasta {n} objetos nuevos de {nombre} vía ALeRCE", {"n": n, "survey": nombre})
     try:
-        api = Alerce()
         ahora = mjd_ahora()
-        d = api.get("/objects/", dict(page=1, page_size=60, order_by="lastmjd", order_mode="DESC",
-                                      firstmjd=[ahora - 7, ahora + 1]))
-        items = d.get("items", [])
+        if survey == "rubin":
+            from sothix import rubin
+            api = rubin.AlerceRubin()
+            items = api.listar(60, paginas_max=1, firstmjd=[ahora - 7, ahora + 1])
+            for o in items:
+                o["oid"] = str(o["oid"])
+            guardar = rubin.guardar
+        else:
+            api = Alerce()
+            d = api.get("/objects/", dict(page=1, page_size=60, order_by="lastmjd", order_mode="DESC",
+                                          firstmjd=[ahora - 7, ahora + 1]))
+            items = d.get("items", [])
+            guardar = _guardar
         with session() as s:
             existentes = set(s.scalars(select(AstroObject.oid).where(AstroObject.oid.in_([o["oid"] for o in items]))).all())
         nuevos = [o for o in items if o["oid"] not in existentes][:n]
@@ -112,7 +137,7 @@ def _trabajo(n: int) -> None:
                 continue
             with session() as s:
                 seed_catalogs(s)
-                if _guardar(s, p, {}):
+                if guardar(s, p, {}):
                     s.flush()
                     obj = s.scalar(select(AstroObject).where(AstroObject.oid == o["oid"]))
                     registrar("objeto_nuevo", f"Nuevo objeto {obj.oid} con {obj.n_det} detecciones",

@@ -1,5 +1,6 @@
 interface P { mjd: number; mag: number | null; err: number | null; banda: string }
-const COLORES: Record<string, string> = { g: "var(--ok)", r: "var(--bad)", i: "var(--warn)" };
+const COLORES: Record<string, string> = { u: "var(--banda-u)", g: "var(--ok)", r: "var(--bad)", i: "var(--warn)", z: "var(--banda-z)", y: "var(--banda-y)" };
+const ORDEN = ["u", "g", "r", "i", "z", "y"];
 
 /** Curva de luz en SVG: magnitud (invertida: arriba = más brillante) contra días. */
 export function CurvaLuz({ datos }: { datos: P[] }) {
@@ -31,7 +32,7 @@ export function CurvaLuz({ datos }: { datos: P[] }) {
         <text x="12" y={H / 2} fontSize="11" fill="var(--text-muted)" transform={`rotate(-90 12 ${H / 2})`} textAnchor="middle">magnitud</text>
       </svg>
       <figcaption className="muted" style={{ fontSize: ".8rem" }}>
-        {["g", "r", "i"].filter((b) => d.some((p) => p.banda === b)).map((b) => (
+        {ORDEN.filter((b) => d.some((p) => p.banda === b)).map((b) => (
           <span key={b} style={{ marginRight: 12 }}><span style={{ color: COLORES[b] }}>●</span> banda {b}</span>
         ))}
       </figcaption>

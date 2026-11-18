@@ -30,7 +30,7 @@ class Base(DeclarativeBase):
 
 
 class Survey(Base):
-    """Telescopio o proyecto de observación del que proceden los datos (ZTF)."""
+    """Telescopio o proyecto de observación del que proceden los datos (ZTF y Rubin)."""
     __tablename__ = "survey"
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     name: Mapped[str] = mapped_column(String(40), unique=True)
@@ -40,10 +40,12 @@ class Survey(Base):
 
 
 class Band(Base):
-    """Filtro fotométrico (g, r, i) identificado por el código del survey."""
+    """Filtro fotométrico de un survey: la «g» de ZTF y la «g» de Rubin son filtros físicos distintos."""
     __tablename__ = "band"
-    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)  # fid de ZTF
-    name: Mapped[str] = mapped_column(String(8), unique=True)
+    __table_args__ = (UniqueConstraint("survey_id", "name", name="uq_band_survey_name"),)
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)  # fid de ZTF (1-3); 11-16 para Rubin
+    survey_id: Mapped[int] = mapped_column(ForeignKey("survey.id"))
+    name: Mapped[str] = mapped_column(String(8))
     wavelength_nm: Mapped[int] = mapped_column(SmallInteger)
 
 
@@ -122,7 +124,7 @@ class DatasetSplit(Base):
     __tablename__ = "dataset_split"
     __table_args__ = (
         CheckConstraint("split IN ('train','val','test')", name="ck_split"),
-        CheckConstraint("task IN ('vision','curvas','anomalias')", name="ck_task"),
+        CheckConstraint("task IN ('vision','curvas','anomalias','vision_rubin')", name="ck_task"),
     )
     object_id: Mapped[int] = mapped_column(
         ForeignKey("astro_object.id", ondelete="CASCADE"), primary_key=True)

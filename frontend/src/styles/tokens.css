@@ -20,6 +20,9 @@
   --vcml: #7fd3c3;
   --calor-0: rgba(91, 180, 245, 0.08);
   --calor-1: rgba(91, 180, 245, 0.95);
+  --banda-u: #c39bff;
+  --banda-z: #e7a6d8;
+  --banda-y: #d9b38c;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -43,6 +46,9 @@
   --vcml: #0c6656;
   --calor-0: rgba(10, 92, 158, 0.06);
   --calor-1: rgba(10, 92, 158, 0.9);
+  --banda-u: #6a3fb5;
+  --banda-z: #8d2f74;
+  --banda-y: #7a5426;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {

@@ -27,5 +27,5 @@
 - La muestra es pequeña ({{ d.objetos }} objetos) y reciente; las diferencias pequeñas entre modelos no son concluyentes.
 - Los «falsos» son recientes y de una sola detección: la red puede aprender rasgos de época además de rasgos de forma.
 - El agente usa supuestos expertos no calibrados con astrónomos.
-- No se probó con alertas de Rubin ni con usuarios reales.
+- Se probó con alertas reales de Rubin, pero no con usuarios reales.
 - Las imágenes reales del cielo necesitan internet la primera vez (luego se sirven desde caché). Durante el desarrollo, los servidores de imágenes del CDS no respondían, por lo que el visor Aladin quedó como opcional.

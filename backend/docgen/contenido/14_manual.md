@@ -10,6 +10,7 @@
 6. **Consulta el plan** para saber a qué hora observar cada candidato, a qué altura y qué tan lejos de la Luna.
 7. **Juega el reto** para comparar tu ojo con el de la red.
 8. **Marca candidatos** (con sesión): en la ficha, «Marcar como revisado» o «Descartar». Queda registrado quién y cuándo.
+9. **Mira el centro «En vivo».** «Ingerir de ZTF» o «Ingerir de Rubin» pide hasta 6 objetos nuevos y muestra cada paso en la bitácora. La etiqueta ZTF o Rubin de cada candidato dice de qué telescopio viene.
 
 {% if 'panel' in compuestas %}{{ figura_ruta(compuestas['panel'], 'Panel de la noche (referencia del manual)') }}{% endif %}
 

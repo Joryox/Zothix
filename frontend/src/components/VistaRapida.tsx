@@ -14,10 +14,10 @@ export function VistaRapida({ id, cerrar }: { id: number | null; cerrar: () => v
       {!d && !error && <p className="muted">Cargando…</p>}
       {d && (
         <>
-          <p><span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}</p>
+          <p>{d.survey && <span className="chip survey">{d.survey}</span>} <span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}</p>
           <p style={{ fontSize: "1.02rem" }}>{d.resumen}</p>
           <div className="vista-imgs">
-            <figure><img src={`/api/v1/objetos/${d.oid}/recorte/difference.png`} alt="Lo que cambió (imagen de diferencia de ZTF)" /><figcaption className="pista">Lo que cambió (ZTF) <Materia m="VCML" /></figcaption></figure>
+            <figure><img src={`/api/v1/objetos/${d.oid}/recorte/difference.png`} alt={`Lo que cambió (imagen de diferencia de ${d.survey ?? "ZTF"})`} /><figcaption className="pista">Lo que cambió ({d.survey ?? "ZTF"}) <Materia m="VCML" /></figcaption></figure>
             <figure><img src={`/api/v1/objetos/${d.oid}/gradcam.png`} alt="Dónde miró la red neuronal" /><figcaption className="pista">Dónde miró la red</figcaption></figure>
             <figure><img src={`/api/v1/cielo/imagen?ra=${d.ra.toFixed(4)}&dec=${d.dec.toFixed(4)}&fov=0.1`} alt="Cielo real alrededor del objeto (DSS2)" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).alt = "Imagen del cielo no disponible ahora (la fuente no respondió)."; }} /><figcaption className="pista">Cielo alrededor (6′, DSS2 vía SkyView)</figcaption></figure>
           </div>

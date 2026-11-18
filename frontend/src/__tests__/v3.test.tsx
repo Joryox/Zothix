@@ -96,3 +96,26 @@ describe("extras", () => {
     expect(b.getAttribute("aria-pressed")).toBe("false");
   });
 });
+
+describe("rubin", () => {
+  it("la_curva_de_luz_distingue_los_seis_filtros_de_rubin", async () => {
+    const { CurvaLuz } = await import("../components/CurvaLuz");
+    const datos = ["u", "g", "r", "i", "z", "y"].flatMap((b, k) => [0, 1].map((t) => ({ mjd: 61300 + t + k, mag: 21 + k * 0.1, err: 0.05, banda: b })));
+    const { container } = render(<CurvaLuz datos={datos} />);
+    for (const b of ["u", "g", "r", "i", "z", "y"]) expect(container.textContent).toContain(`banda ${b}`);
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("el_centro_en_vivo_ofrece_ingerir_de_rubin", async () => {
+    const { default: Vivo } = await import("../pages/Vivo");
+    const M = { peticiones_minuto: 0, latencia_ms: null, limite_propio_minuto: 400, limite_explicacion: "", esperas_10min: 0, segundos_espera_10min: 0,
+      errores_10min: [], inferencias_segundo: 0, ms_por_inferencia: null, filas: {}, objetos_nuevos_10min: 0, ultima_peticion: null, modelo_vision: null,
+      ingesta: { activa: false, fase: "en espera", total: 0, hechos: 0, nuevos: 0, error: null, fin: null, survey: null } };
+    const llamadas: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => { llamadas.push(url); return { ok: true, json: async () => (url.includes("/vivo/ingerir") ? { mensaje: "Ingesta de Rubin (LSST) iniciada." } : M) }; }));
+    render(<MemoryRouter><Vivo /></MemoryRouter>);
+    fireEvent.click(await screen.findByText("Ingerir de Rubin"));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Rubin"));
+    expect(llamadas.some((u) => u.includes("survey=rubin"))).toBe(true);
+  });
+});
