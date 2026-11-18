@@ -13,13 +13,21 @@ from sothix.agente.planificador import Cand, planear
 from sothix.config import get_settings
 from sothix.curvas import caracteristicas
 from sothix.models import (
-    AstroObject, BrokerClassification, Candidate, ClassLabel, Detection, MLModel, Observatory,
-    ObservationPlan, PlanItem, Prediction,
+    AstroObject,
+    BrokerClassification,
+    Candidate,
+    ClassLabel,
+    Detection,
+    MLModel,
+    ObservationPlan,
+    Observatory,
+    PlanItem,
+    Prediction,
 )
 
 
 def mjd_ahora() -> float:
-    return dt.datetime.now(dt.timezone.utc).timestamp() / 86400 + 40587
+    return dt.datetime.now(dt.UTC).timestamp() / 86400 + 40587
 
 
 def _modelo_id(s: Session, nombre: str) -> int | None:
@@ -77,7 +85,7 @@ def generar_candidatos(s: Session, ventana_dias: float = 30.0) -> dict:
 def crear_plan(s: Session, observatory_id: int, fecha: dt.date | None = None) -> dict:
     base = cargar_base()["observacion"]
     obs = s.get(Observatory, observatory_id)
-    fecha = fecha or dt.datetime.now(dt.timezone.utc).date()
+    fecha = fecha or dt.datetime.now(dt.UTC).date()
     filas = s.execute(select(Candidate, AstroObject).join(AstroObject, AstroObject.id == Candidate.object_id)
                       .where(Candidate.status == "pendiente")).all()
     cands = [Cand(c.id, o.oid, o.ra_deg, o.dec_deg, c.priority) for c, o in filas]

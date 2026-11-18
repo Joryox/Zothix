@@ -1,0 +1,23 @@
+# Temario de Inteligencia artificial: programa nacional del TecNM (SCC-1012, plan ISIC-2010-224), abierto y comprobado.
+# NO se pudo confirmar que sea idéntico al del TESH; el alumno debe validarlo con su copia.
+ia:
+  - {u: "1.7", tema: "Modelo del agente inteligente", donde: "Agente de priorización (agente/motor.py), ciclo percibir-decidir-actuar", archivo: "backend/sothix/agente/motor.py"}
+  - {u: "1.8", tema: "El papel de la heurística; A* y búsqueda local", donde: "Cota optimista de la ramificación y acotamiento del planificador", archivo: "backend/sothix/agente/planificador.py"}
+  - {u: "2.4", tema: "Redes semánticas", donde: "Red semántica de clases «es-un» de la base de conocimiento", archivo: "backend/sothix/agente/base_conocimiento.yaml"}
+  - {u: "2.5-2.7", tema: "Razonamiento monótono y no monótono", donde: "Las reglas pueden descartar un candidato y la evidencia nueva cambia la conclusión", archivo: "backend/sothix/agente/motor.py"}
+  - {u: "2.8-2.9", tema: "Razonamiento probabilístico y teorema de Bayes", donde: "posterior_bayes combina visión y anomalía", archivo: "backend/sothix/agente/motor.py"}
+  - {u: "3.1-3.6", tema: "Reglas de producción y sistemas basados en reglas", donde: "Motor de encadenamiento hacia adelante con hechos, base de conocimientos y mecanismo de control", archivo: "backend/sothix/agente/base_conocimiento.yaml"}
+  - {u: "3.2-3.3", tema: "Espacios de estados y búsqueda sistemática", donde: "Búsqueda en profundidad con poda del plan de observación", archivo: "backend/sothix/agente/planificador.py"}
+  - {u: "4.2", tema: "Redes neuronales", donde: "CNN de tres canales para real/falso", archivo: "backend/sothix/vision.py"}
+  - {u: "4.3", tema: "Visión artificial", donde: "Clasificación de recortes y Grad-CAM", archivo: "backend/sothix/vision.py"}
+  - {u: "4.4", tema: "Lógica difusa", donde: "Funciones de pertenencia trapezoidales de brillo, recencia y evidencia", archivo: "backend/sothix/agente/motor.py"}
+  - {u: "4.6", tema: "Sistemas expertos", donde: "Base de conocimiento, motor de inferencia y explicación (traza)", archivo: "backend/sothix/agente/motor.py"}
+vcml:
+  - {tema: "Adquisición y formato de imágenes astronómicas (FITS)", donde: "Lectura y normalización de recortes", archivo: "backend/sothix/datos.py"}
+  - {tema: "Preprocesamiento y aumento de datos", donde: "Normalización robusta, volteos y rotaciones", archivo: "backend/sothix/vision.py"}
+  - {tema: "Clasificación de imágenes con redes convolucionales", donde: "CNN real/falso frente a línea base", archivo: "backend/sothix/vision.py"}
+  - {tema: "Interpretabilidad de modelos de visión", donde: "Grad-CAM", archivo: "backend/sothix/vision.py"}
+  - {tema: "Aprendizaje supervisado clásico", donde: "Regresión logística y bosque aleatorio sobre curvas de luz", archivo: "backend/sothix/curvas.py"}
+  - {tema: "Ingeniería de características y series de tiempo", donde: "18 variables, periodograma de Lomb-Scargle", archivo: "backend/sothix/curvas.py"}
+  - {tema: "Aprendizaje no supervisado y detección de anomalías", donde: "Isolation Forest con clases retenidas", archivo: "backend/sothix/curvas.py"}
+  - {tema: "Evaluación: particiones, métricas, matriz de confusión, líneas base", donde: "Particiones por objeto, F1, AUC y errores", archivo: "backend/sothix/datos.py"}

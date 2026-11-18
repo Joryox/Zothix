@@ -13,7 +13,12 @@ from sqlalchemy.orm import Session
 
 from sothix.config import get_settings
 from sothix.models import (
-    AstroObject, BrokerClassification, ClassLabel, Detection, IngestRun, Stamp,
+    AstroObject,
+    BrokerClassification,
+    ClassLabel,
+    Detection,
+    IngestRun,
+    Stamp,
 )
 from sothix.seed import seed_catalogs
 
@@ -206,6 +211,36 @@ def muestra_reales_recientes(api: Alerce, n: int, ahora_mjd: float) -> list[dict
     return out[:n]
 
 
+def muestra_curvas(api: Alerce, cuotas: dict[str, int], max_listar: int = 4200) -> list[dict]:
+    """Objetos con 20 a 400 detecciones cuya clase más probable (lc_classifier, p >= 0.5) llena las cuotas.
+    El filtro por clase del servicio no es fiable, así que se clasifica cada objeto por su cuenta."""
+    vistos: list[dict] = []
+    pagina = 1
+    while len(vistos) < max_listar:
+        d = api.get("/objects/", dict(page=pagina, page_size=100, order_by="lastmjd", order_mode="DESC", ndet=[20, 400]))
+        vistos += d.get("items", [])
+        if not d.get("items"):
+            break
+        pagina += 1
+
+    def clase(o: dict):
+        try:
+            for pr in api.get(f"/objects/{o['oid']}/probabilities"):
+                if pr["classifier_name"] == "lc_classifier" and pr["ranking"] == 1 and pr["probability"] >= 0.5:
+                    return o, pr["class_name"]
+        except RuntimeError:
+            pass
+        return o, None
+
+    cubos: dict[str, list[dict]] = {c: [] for c in cuotas}
+    with ThreadPoolExecutor(get_settings().alerce_max_concurrency) as ex:
+        for o, c in ex.map(clase, vistos):
+            if c in cubos and len(cubos[c]) < cuotas[c]:
+                cubos[c].append(o)
+    print("[ingesta] curvas por clase:", {c: len(v) for c, v in cubos.items()}, "de", len(vistos), flush=True)
+    return [o for v in cubos.values() for o in v]
+
+
 def ingest(cuotas_recortes: dict[str, int], clases_lc: dict[str, int], s: Session,
            n_falsos: int = 0, n_reales: int = 0) -> int:
     import datetime as dt
@@ -218,16 +253,16 @@ def ingest(cuotas_recortes: dict[str, int], clases_lc: dict[str, int], s: Sessio
     nuevos = 0
     lotes: list[tuple[str, list[dict]]] = []
     if cuotas_recortes:
-        ahora = dt.datetime.now(dt.timezone.utc).timestamp() / 86400 + 40587
+        ahora = dt.datetime.now(dt.UTC).timestamp() / 86400 + 40587
         lotes.append(("recortes", muestra_recortes(api, cuotas_recortes, 2600, ahora)))
     import datetime as dt2
-    a2 = dt2.datetime.now(dt2.timezone.utc).timestamp() / 86400 + 40587
+    a2 = dt2.datetime.now(dt2.UTC).timestamp() / 86400 + 40587
     if n_falsos:
         lotes.append(("falsos", muestra_falsos(api, n_falsos, a2)))
     if n_reales:
         lotes.append(("reales recientes", muestra_reales_recientes(api, n_reales, a2)))
-    for clase, n in clases_lc.items():
-        lotes.append((f"curvas/{clase}", api.listar("lc_classifier", clase, n, ndet=[20, 400])))
+    if clases_lc:
+        lotes.append(("curvas", muestra_curvas(api, clases_lc)))
     for nombre, objs in lotes:
         with ThreadPoolExecutor(get_settings().alerce_max_concurrency) as ex:
             for p in ex.map(api.paquete, objs):
@@ -236,5 +271,5 @@ def ingest(cuotas_recortes: dict[str, int], clases_lc: dict[str, int], s: Sessio
         s.commit()
         print(f"[ingesta] {nombre}: {len(objs)} objetos, acumulado nuevos {nuevos}", flush=True)
     run.n_objects = nuevos
-    run.finished_at = dt.datetime.now(dt.timezone.utc)
+    run.finished_at = dt.datetime.now(dt2.UTC)
     return nuevos

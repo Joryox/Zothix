@@ -5,6 +5,9 @@ const Ctx = createContext<{ modo: Modo; alternar: () => void }>({ modo: "dark", 
 export const useTema = () => useContext(Ctx);
 
 function inicial(): Modo {
+  const q = new URLSearchParams(window.location.search).get("tema");
+  if (q === "claro") return "light";
+  if (q === "oscuro") return "dark";
   try {
     const g = localStorage.getItem("sothix-tema");
     if (g === "dark" || g === "light") return g;

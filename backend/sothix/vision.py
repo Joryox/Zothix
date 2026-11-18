@@ -15,7 +15,11 @@ import numpy as np
 import torch
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
-    average_precision_score, confusion_matrix, f1_score, precision_score, recall_score,
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
     roc_auc_score,
 )
 from torch import nn
@@ -84,7 +88,7 @@ def entrenar_red(Xtr, ytr, Xva, yva, epocas=40, semilla=7):
             loss = lossf(red(aumentar(Xt[idx])), yt[idx])
             loss.backward()
             opt.step()
-            tot += float(loss) * len(idx)
+            tot += float(loss.detach()) * len(idx)
         red.eval()
         with torch.no_grad():
             pv = torch.sigmoid(red(Xv)).numpy()

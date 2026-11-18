@@ -10,7 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from sothix.models import (
-    AstroObject, BrokerClassification, ClassLabel, DatasetSplit, Detection, Stamp,
+    AstroObject,
+    BrokerClassification,
+    ClassLabel,
+    DatasetSplit,
+    Detection,
+    Stamp,
 )
 
 KINDS = ("science", "template", "difference")

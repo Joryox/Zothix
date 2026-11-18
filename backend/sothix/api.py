@@ -1,10 +1,8 @@
 """API REST de SothiX (FastAPI). Documentación interactiva en /api/docs."""
 from __future__ import annotations
 
-import base64
 import datetime as dt
 import io
-import json
 
 import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -19,8 +17,17 @@ from sothix.config import RAIZ
 from sothix.datos import KINDS, leer_fits, normalizar
 from sothix.db import get_session
 from sothix.models import (
-    AstroObject, BrokerClassification, Candidate, ClassLabel, Detection, MLModel,
-    ObservationPlan, Observatory, PlanItem, Prediction, Stamp,
+    AstroObject,
+    BrokerClassification,
+    Candidate,
+    ClassLabel,
+    Detection,
+    MLModel,
+    ObservationPlan,
+    Observatory,
+    PlanItem,
+    Prediction,
+    Stamp,
 )
 from sothix.pipeline import crear_plan, generar_candidatos
 
@@ -111,7 +118,7 @@ def observatorios(s: Session = Depends(get_session)):
 
 @app.get("/api/v1/plan/{observatorio_id}", tags=["plan"])
 def plan(observatorio_id: int, regenerar: bool = False, s: Session = Depends(get_session)):
-    hoy = dt.datetime.now(dt.timezone.utc).date()
+    hoy = dt.datetime.now(dt.UTC).date()
     p = s.scalar(select(ObservationPlan).where(ObservationPlan.observatory_id == observatorio_id,
                                                ObservationPlan.night == hoy))
     if p is None or regenerar:

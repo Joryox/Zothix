@@ -26,10 +26,14 @@ from sklearn.preprocessing import StandardScaler
 from sqlalchemy import select
 
 from sothix.config import RAIZ, get_settings
-from sothix.datos import guardar_particion
 from sothix.db import session
 from sothix.models import (
-    AstroObject, BrokerClassification, ClassLabel, DatasetSplit, Detection, MLModel, Prediction,
+    BrokerClassification,
+    ClassLabel,
+    DatasetSplit,
+    Detection,
+    MLModel,
+    Prediction,
 )
 
 SALIDA = RAIZ / "modelos" / "resultados"
@@ -79,7 +83,7 @@ def cargar(s):
         select(BrokerClassification.object_id, ClassLabel.name)
         .join(ClassLabel, ClassLabel.id == BrokerClassification.class_id)
         .where(BrokerClassification.classifier == "lc_classifier", BrokerClassification.ranking == 1,
-               BrokerClassification.probability >= 0.8))}
+               BrokerClassification.probability >= 0.5))}
     ids, X, y = [], [], []
     for oid, cl in clases.items():
         d = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
@@ -151,8 +155,8 @@ def correr() -> dict:
 
     # Anomalías, protocolo de clases retenidas: se entrena solo con «lo normal» y se mide si
     # detecta como raras las clases que el modelo nunca vio.
-    transit = [c for c in clases if c in ("SNIa", "SNII")]
-    if transit:
+    transit = [c for c in clases if c in ("SNIa", "SNII")] or sorted(clases, key=lambda c: cnt[c])[:2]
+    if len(clases) >= 4:
         normal = ~np.isin(y, transit)
         sc = StandardScaler().fit(Xi[normal])
         iso = IsolationForest(300, random_state=7, contamination="auto").fit(sc.transform(Xi[normal]))
@@ -167,8 +171,10 @@ def correr() -> dict:
     anom_n = (anom - anom.min()) / (anom.max() - anom.min() + 1e-9)
     p_rf = rf.predict_proba(Xi)
     tr = ["train"] * len(y)
-    for i in i_va: tr[i] = "val"
-    for i in i_te: tr[i] = "test"
+    for i in i_va:
+        tr[i] = "val"
+    for i in i_te:
+        tr[i] = "test"
     joblib.dump(dict(rf=rf, med=med, iso=iso, sc=sc, nombres=NOMBRES, clases=clases,
                      anom_min=float(anom.min()), anom_max=float(anom.max())),
                 get_settings().models_path / "curvas_rf_iso.joblib")

@@ -1,11 +1,12 @@
 """Comandos: python -m sothix.cli {ingest,seed}"""
 import argparse
+
 from sothix.db import session
 from sothix.ingest import ingest
 from sothix.seed import seed_catalogs
 
 CLASES_RECORTES = ("bogus", "asteroid", "AGN", "SN", "VS")
-CLASES_CURVAS = ("AGN", "QSO", "SNIa", "SNII", "RRL", "LPV", "E", "DSCT", "CEP")
+CLASES_CURVAS = ("AGN", "QSO", "SNIa", "SNII", "RRL", "LPV", "E", "DSCT", "CEP", "Periodic-Other")
 
 
 def main() -> None:

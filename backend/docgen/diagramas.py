@@ -33,7 +33,7 @@ def c4_contenedores():
     u = caja(ax, 3, 70, 18, 10, "Revisor", "persona")
     flecha(ax, u, nav); flecha(ax, nav, api, "JSON/HTTP"); flecha(ax, api, db, "SQL (oracledb)")
     flecha(ax, api, ml, "inferencia"); flecha(ax, ml, db, "lee y escribe"); flecha(ax, ing, db, "inserta")
-    flecha(ax, ing, al, "consulta"); 
+    flecha(ax, ing, al, "consulta") 
     guardar(fig, "c4_contenedores")
 
 
@@ -185,7 +185,7 @@ def er():
     top = max(alturas.values()) + 4
     H = W * top / 100
     fig, ax = plt_fig(W, H)
-    pos, alto = {}, {}
+    pos = {}
     ancho_col = 100 / len(cols)
     for n, ts in cols.items():
         y = top - 2
