@@ -20,9 +20,18 @@ def main() -> None:
     i.add_argument("--solo-falsos", action="store_true")
     i.add_argument("--solo-curvas", action="store_true")
     sub.add_parser("candidatos")
+    sub.add_parser("usuario-demo")
     a = ap.parse_args()
     with session() as s:
-        if a.cmd == "candidatos":
+        if a.cmd == "usuario-demo":
+            from sothix.config import get_settings
+            from sothix.seguridad import crear_o_actualizar
+            st = get_settings()
+            if not st.demo_password:
+                raise SystemExit("Define DEMO_PASSWORD en .env (make env)")
+            crear_o_actualizar(s, st.demo_user, "Cuenta de demostración", st.demo_password)
+            print(f"usuario {st.demo_user} listo (contraseña en .env)")
+        elif a.cmd == "candidatos":
             from sothix.models import Observatory
             from sothix.pipeline import crear_plan, generar_candidatos
             print(generar_candidatos(s))

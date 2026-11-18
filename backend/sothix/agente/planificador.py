@@ -124,7 +124,8 @@ def planear(lat, lon, elev, fecha: dt.date, cands: list[Cand], p: dict) -> dict:
                               altitud_deg=float(alt[i, j]), sep_luna_deg=float(sep[i, j]),
                               utilidad=float(cands[i].utilidad)))
     items.sort(key=lambda x: x["inicio_utc"])
-    return dict(items=items, ranuras=len(ranuras),
+    fin = ranuras[-1] + p["ranura_min"] * u.min
+    return dict(items=items, ranuras=len(ranuras), inicio_noche=ranuras[0].utc.isot + "Z", fin_noche=fin.utc.isot + "Z",
                 voraz=float(sum(util[i] for i, j in enumerate(av) if j >= 0)),
                 optimo=float(sum(util[i] for i, j in enumerate(ab) if j >= 0)),
                 nodos=nodos, exacto=exacto,

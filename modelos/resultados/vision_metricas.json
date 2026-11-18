@@ -266,6 +266,12 @@
       "auc_val": 0.9767164179104477
     }
   ],
+  "validacion": {
+    "vision_regla_rb": 0.9904477611940298,
+    "vision_logistica": 0.7808955223880597,
+    "vision_cnn": 0.9982089552238805
+  },
+  "principal": "vision_cnn",
   "errores_prueba": [
     {
       "object_id": 211,

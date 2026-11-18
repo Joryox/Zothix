@@ -1,7 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Bienvenida } from "../components/Bienvenida";
 import { CurvaLuz } from "../components/CurvaLuz";
+import { Materia, Tecnico } from "../components/ui";
 import Panel from "../pages/Panel";
 
 afterEach(() => vi.restoreAllMocks());
@@ -18,11 +20,31 @@ describe("interfaz", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
       ok: true,
       json: async () => url.includes("/resumen")
-        ? { objetos: 10, detecciones: 50, candidatos_pendientes: 2, descartados: 3 }
-        : [{ id: 1, oid: "ZTF26aaaaaaa", ra: 1, dec: 2, n_det: 5, prioridad: 0.8, p_real: 0.9, anomalia: 0.4, banderas: ["raro"], clase_broker: "SNIa" }],
+        ? { objetos: 10, detecciones: 50, candidatos_pendientes: 2, descartados: 3, revisados: 0 }
+        : [{ id: 1, oid: "ZTF26aaaaaaa", ra: 1, dec: 2, observaciones: 5, prioridad: 0.8, prioridad_frase: "Alta", p_real: 0.97,
+             p_real_frase: "Casi seguro que es real", anomalia: 0.9, anomalia_frase: "Muy inusual", banderas: ["raro"],
+             clase: { codigo: "SNIa", es: "Supernova tipo Ia", que_es: "Explosión de una enana blanca." }, resumen: "", estado: "pendiente" }],
     })));
     render(<MemoryRouter><Panel /></MemoryRouter>);
     await waitFor(() => expect(screen.getByText("ZTF26aaaaaaa")).toBeTruthy());
-    expect(screen.getByText("raro")).toBeTruthy();
+    expect(screen.getByText("Supernova tipo Ia")).toBeTruthy();
+    expect(screen.getByText(/Casi seguro que es real/)).toBeTruthy();
+  });
+
+  it("la_bienvenida_se_puede_saltar", () => {
+    const cerrar = vi.fn();
+    render(<Bienvenida abierta cerrar={cerrar} />);
+    expect(screen.getByText("¿Qué es una alerta?")).toBeTruthy();
+    fireEvent.click(screen.getByText("Siguiente"));
+    expect(screen.getByText("¿Qué hace SothiX?")).toBeTruthy();
+    fireEvent.click(screen.getByText("Saltar"));
+    expect(cerrar).toHaveBeenCalled();
+  });
+
+  it("marca_la_materia_y_pliega_lo_tecnico", () => {
+    render(<div><Materia m="IA" /><Materia m="VCML" /><Tecnico><p>fórmula</p></Tecnico></div>);
+    expect(screen.getByText("Inteligencia artificial")).toBeTruthy();
+    expect(screen.getByText("Visión y ML")).toBeTruthy();
+    expect(screen.getByText("Ver detalle técnico").closest("details")?.hasAttribute("open")).toBe(false);
   });
 });

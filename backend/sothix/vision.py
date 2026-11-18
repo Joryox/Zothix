@@ -168,6 +168,14 @@ def correr() -> dict:
     p_all = prob(red, X)
     res["cnn"] = metricas(y[te], p_all[te])
     res["historial"] = hist
+    # Selección con VALIDACIÓN: AUC en val de cada modelo; la prueba solo se reporta.
+    p_lr_all = lr.predict_proba(peq(X))[:, 1]
+    res["validacion"] = {"vision_regla_rb": float(roc_auc_score(y[va], rbf[va])),
+                         "vision_logistica": float(roc_auc_score(y[va], p_lr_all[va])),
+                         "vision_cnn": float(roc_auc_score(y[va], p_all[va]))}
+    elegido = max(("vision_logistica", "vision_cnn"), key=lambda k: res["validacion"][k])
+    res["principal"] = elegido
+    p_principal = p_all if elegido == "vision_cnn" else p_lr_all
     # Dónde falla (prueba)
     err = np.where(te & ((p_all >= 0.5) != (y == 1)))[0]
     res["errores_prueba"] = [dict(object_id=int(ids[i]), etiqueta="real" if y[i] else "falso",
@@ -186,15 +194,16 @@ def correr() -> dict:
             s.query(MLModel.id).filter(MLModel.name.like("vision_%")))).delete(synchronize_session=False)
         s.query(MLModel).filter(MLModel.name.like("vision_%")).delete(synchronize_session=False)
         for nombre, base, m in (("vision_regla_rb", True, res["base_rb"]),
-                                ("vision_logistica", True, res["base_logistica"]),
+                                ("vision_logistica", False, res["base_logistica"]),
                                 ("vision_cnn", False, res["cnn"])):
-            mod = MLModel(name=nombre, version="1.0", task="vision", is_baseline=base, metrics=m,
+            mod = MLModel(name=nombre, version="2.0", task="vision", is_baseline=base,
+                          metrics=dict(m, val_auc=res["validacion"][nombre]),
                           params=dict(semilla=7, particion="70/15/15 estratificada por objeto",
-                                      prevalencia_real=float(y.mean())))
+                                      prevalencia_real=float(y.mean()), principal=(nombre == elegido)))
             s.add(mod)
             s.flush()
-            if nombre == "vision_cnn":
-                for i, pp in zip(ids, p_all, strict=True):
+            if nombre == elegido:
+                for i, pp in zip(ids, p_principal, strict=True):
                     s.add(Prediction(object_id=int(i), model_id=mod.id,
                                      label="real" if pp >= 0.5 else "falso", score=float(pp)))
     (SALIDA / "vision_metricas.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
@@ -205,3 +214,4 @@ if __name__ == "__main__":
     r = correr()
     for k in ("base_rb", "base_logistica", "cnn"):
         print(k, {a: round(b, 3) for a, b in r[k].items() if isinstance(b, float)})
+    print("validación:", {k: round(x, 3) for k, x in r["validacion"].items()}, "→ principal:", r["principal"])

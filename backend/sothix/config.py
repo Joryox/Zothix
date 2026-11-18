@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     alerce_max_concurrency: int = 4
     alerce_pause_seconds: float = 0.15
     models_dir: str = "modelos/artefactos"
+    demo_user: str = "demo"
+    demo_password: str = ""
 
     @property
     def database_url(self) -> str:

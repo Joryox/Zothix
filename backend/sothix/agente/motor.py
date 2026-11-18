@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from sothix import vocabulario as V
+
 RUTA = Path(__file__).with_name("base_conocimiento.yaml")
 OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge,
        "==": operator.eq, "in": lambda a, b: a in b}
@@ -62,6 +64,9 @@ class Evaluacion:
     banderas: list[str] = field(default_factory=list)
     traza: list[str] = field(default_factory=list)
     difusa: dict = field(default_factory=dict)
+    frases: list[str] = field(default_factory=list)
+    resumen: str = ""
+    familia: str = ""
 
 
 def evaluar(hechos: dict, base: dict) -> Evaluacion:
@@ -106,4 +111,39 @@ def evaluar(hechos: dict, base: dict) -> Evaluacion:
     ev.utilidad = 0.0 if ev.descartado else max(
         0.0, post ** 0.5 * (0.5 * fam_int + 0.5) * base_util + bono)
     ev.traza.append(f"Utilidad = {ev.utilidad:.3f}")
+    ev.familia = h["familia"]
+    _explicar(ev, h, mu, base)
     return ev
+
+
+def _grado(v: float, alto: str, medio: str, bajo: str) -> str:
+    return alto if v >= 0.7 else medio if v >= 0.3 else bajo
+
+
+def _explicar(ev: Evaluacion, h: dict, mu: dict, base: dict) -> None:
+    """Traduce el razonamiento a frases simples (la traza técnica queda aparte)."""
+    p = h["p_real"]
+    fr = [f"La red neuronal opina: {V.frase_p_real(p).lower()} ({p * 100:.0f} %)."]
+    a = h.get("anomalia")
+    fr.append("No hay mediciones suficientes para saber si su curva de luz es rara." if a is None
+              else f"Comparada con las demás, su curva de luz es {V.frase_anomalia(a).lower()}.")
+    if h.get("clase"):
+        c = V.clase(h["clase"])
+        fam = base["red_semantica"].get(h["familia"], {}).get("descripcion", "")
+        fr.append(f"ALeRCE lo clasifica como «{c['es']}»" + (f": {fam[0].lower() + fam[1:]}" if fam else "."))
+    fr.append("Para observarlo: " + ", ".join([
+        _grado(mu["brillo"], "es brillante", "tiene brillo medio", "es débil"),
+        _grado(mu["reciente"], "se vio hace muy poco", "se vio hace unos días", "hace tiempo que no se ve"),
+        _grado(mu["evidencia"], "tiene muchas observaciones", "tiene algunas observaciones", "tiene pocas observaciones"),
+    ]) + ".")
+    for t in ev.traza:
+        if t.startswith("R") and ":" in t:
+            fr.append(t.split(":", 1)[1].strip())
+    if ev.descartado:
+        fr.append("Conclusión: se descarta y no entra al plan de la noche.")
+        ev.resumen = "Se descarta: " + fr[-2][0].lower() + fr[-2][1:]
+    else:
+        fr.append(f"Conclusión: prioridad {V.frase_prioridad(ev.utilidad).lower()} ({ev.utilidad:.2f} de 1).")
+        ev.resumen = (f"{V.frase_p_real(p)}; curva {V.frase_anomalia(a).lower()}"
+                      f"{' y marcado como raro' if 'raro' in ev.banderas else ''}. Prioridad {V.frase_prioridad(ev.utilidad).lower()}.")
+    ev.frases = fr

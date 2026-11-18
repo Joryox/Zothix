@@ -2,10 +2,10 @@
 export const T = {
   marca: "SothiX",
   lema: "Space Object Detection",
-  nav: { panel: "Panel de la noche", plan: "Plan de observación", modelos: "Modelos" },
+  nav: { panel: "Panel", piensa: "Cómo piensa", mapa: "Mapa", plan: "Plan", modelos: "Modelos", reto: "Reto", glosario: "Glosario" },
   panel: {
     titulo: "Lo raro del cielo, primero",
-    sub: "Nadie puede revisar millones de alertas por noche. SothiX filtra, clasifica y ordena las que merecen una mirada humana.",
+    sub: "Nadie puede revisar millones de alertas por noche. SothiX descarta los defectos, entiende cómo cambia cada objeto y te dice cuáles mirar primero y a qué hora observarlos desde México.",
     objetos: "Objetos analizados", detecciones: "Detecciones", candidatos: "Candidatos pendientes",
     descartados: "Descartados por el agente", lista: "Candidatos priorizados", vacio: "Todavía no hay candidatos.",
     prioridad: "Prioridad", preal: "Prob. real", anomalia: "Anomalía",

@@ -22,10 +22,11 @@ def correr() -> list[str]:
     SALIDA.mkdir(parents=True, exist_ok=True)
     cands = httpx.get("http://127.0.0.1:8000/api/v1/candidatos?limite=5", timeout=30).json()
     cid = cands[0]["id"] if cands else 1
-    paginas = {"panel": "/", "detalle": f"/candidato/{cid}", "plan": "/plan", "modelos": "/modelos"}
+    paginas = {"panel": "/", "detalle": f"/candidato/{cid}", "piensa": "/como-piensa", "mapa": "/mapa",
+               "plan": "/plan", "modelos": "/modelos", "reto": "/reto", "glosario": "/glosario"}
     hechas = []
     for clave, ruta in paginas.items():
-        for modo, tema, (w, h) in (("oscuro", "oscuro", (1360, 1150)), ("claro", "claro", (1360, 1150)), ("movil", "oscuro", (390, 1500))):
+        for modo, tema, (w, h) in (("oscuro", "oscuro", (1360, 1500)), ("claro", "claro", (1360, 1500)), ("movil", "oscuro", (390, 1700))):
             f = SALIDA / f"{clave}_{modo}.png"
             f.unlink(missing_ok=True)
             sep = "&" if "?" in ruta else "?"

@@ -18,6 +18,7 @@ from sothix.models import (
     Candidate,
     ClassLabel,
     Detection,
+    HumanReview,
     MLModel,
     ObservationPlan,
     Observatory,
@@ -34,17 +35,24 @@ def _modelo_id(s: Session, nombre: str) -> int | None:
     return s.scalar(select(MLModel.id).where(MLModel.name == nombre))
 
 
+def modelo_principal(s: Session, tarea: str) -> MLModel | None:
+    """El modelo que se eligió con validación para una tarea (vision, curvas, anomalias)."""
+    for m in s.scalars(select(MLModel).where(MLModel.task == tarea)):
+        if (m.params or {}).get("principal"):
+            return m
+    return None
+
+
 def generar_candidatos(s: Session, ventana_dias: float = 30.0) -> dict:
     base = cargar_base()
     ahora = mjd_ahora()
-    vis_id = _modelo_id(s, "vision_cnn")
+    vis = modelo_principal(s, "vision")
+    vis_id = vis.id if vis else None
     if vis_id is None:
         raise RuntimeError("Faltan los modelos: ejecuta make entrenar")
     art = joblib.load(get_settings().models_path / "curvas_rf_iso.joblib")
-    prev = s.scalar(select(MLModel.metrics).where(MLModel.name == "vision_cnn"))
-    if prev:
-        base["bayes"]["prevalencia_entrenamiento_real"] = float(
-            s.scalar(select(MLModel.params).where(MLModel.name == "vision_cnn")).get("prevalencia_real", 0.6))
+    if vis is not None:
+        base["bayes"]["prevalencia_entrenamiento_real"] = float(vis.params.get("prevalencia_real", 0.6))
     s.execute(delete(PlanItem))
     s.execute(delete(ObservationPlan))
     s.execute(delete(Candidate))
@@ -77,8 +85,16 @@ def generar_candidatos(s: Session, ventana_dias: float = 30.0) -> dict:
         s.add(Candidate(object_id=o.id, priority=ev.utilidad, anomaly_score=anom if anom is not None else -1.0,
                         p_real=float(pv), status="descartado" if ev.descartado else "pendiente",
                         reasoning=dict(posterior=ev.posterior, banderas=ev.banderas, traza=ev.traza,
-                                       difusa=ev.difusa, clase_broker=clase)))
+                                       difusa=ev.difusa, clase_broker=clase, frases=ev.frases,
+                                       resumen=ev.resumen, familia=ev.familia)))
         n["descartados" if ev.descartado else "candidatos"] += 1
+    s.flush()
+    # La última decisión humana sobre cada objeto manda sobre la del agente.
+    for c in s.scalars(select(Candidate)):
+        r = s.scalar(select(HumanReview).where(HumanReview.object_id == c.object_id)
+                     .order_by(HumanReview.created_at.desc(), HumanReview.id.desc()).limit(1))
+        if r is not None:
+            c.status = r.status
     return n
 
 
@@ -96,8 +112,8 @@ def crear_plan(s: Session, observatory_id: int, fecha: dt.date | None = None) ->
     s.execute(delete(ObservationPlan).where(ObservationPlan.observatory_id == obs.id,
                                             ObservationPlan.night == fecha))
     plan = ObservationPlan(observatory_id=obs.id, night=fecha,
-                           params={k: r[k] for k in ("ranuras", "voraz", "optimo", "nodos", "exacto",
-                                                     "visibles", "considerados") if k in r} | base)
+                           params={k: r[k] for k in ("ranuras", "voraz", "optimo", "nodos", "exacto", "visibles",
+                                                     "considerados", "inicio_noche", "fin_noche") if k in r} | base)
     s.add(plan)
     s.flush()
     for it in r["items"]:

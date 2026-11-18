@@ -125,20 +125,30 @@ def correr() -> dict:
     res: dict = dict(n=int(len(y)), por_clase={c: int((y == c).sum()) for c in clases},
                      por_particion=dict(train=len(i_tr), val=len(i_va), test=len(i_te)))
     base = DummyClassifier(strategy="most_frequent").fit(Xi[i_tr], y[i_tr])
-    res["base_mayoritaria"] = met(y[i_te], base.predict(Xi[i_te]), clases)
+    res["mayoritaria"] = met(y[i_te], base.predict(Xi[i_te]), clases)
     lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000, class_weight="balanced")).fit(
         Xi[i_tr], y[i_tr])
-    res["base_logistica"] = met(y[i_te], lr.predict(Xi[i_te]), clases)
-    rf = RandomForestClassifier(400, min_samples_leaf=2, class_weight="balanced", random_state=7,
+    res["logistica"] = met(y[i_te], lr.predict(Xi[i_te]), clases)
+    rf = RandomForestClassifier(n_estimators=400, min_samples_leaf=2, class_weight="balanced", random_state=7,
                                 n_jobs=4).fit(Xi[i_tr], y[i_tr])
-    res["val_rf_f1_macro"] = float(f1_score(y[i_va], rf.predict(Xi[i_va]), average="macro"))
     res["random_forest"] = met(y[i_te], rf.predict(Xi[i_te]), clases)
-    imp = permutation_importance(rf, Xi[i_te], y[i_te], n_repeats=15, random_state=7, n_jobs=4)
+    # Selección del modelo principal con VALIDACIÓN (la prueba solo se usa para reportar).
+    res["validacion"] = {
+        "curvas_mayoritaria": float(f1_score(y[i_va], base.predict(Xi[i_va]), average="macro")),
+        "curvas_logistica": float(f1_score(y[i_va], lr.predict(Xi[i_va]), average="macro")),
+        "curvas_random_forest": float(f1_score(y[i_va], rf.predict(Xi[i_va]), average="macro")),
+    }
+    elegido = max(("curvas_logistica", "curvas_random_forest"), key=lambda k: res["validacion"][k])
+    res["principal"] = elegido
+    modelo = lr if elegido == "curvas_logistica" else rf
+    res["principal_metricas"] = res["logistica"] if elegido == "curvas_logistica" else res["random_forest"]
+    imp = permutation_importance(modelo, Xi[i_te], y[i_te], n_repeats=15, random_state=7, n_jobs=4,
+                                 scoring="f1_macro")
     orden = np.argsort(imp.importances_mean)[::-1]
     res["importancia"] = [dict(variable=NOMBRES[i], media=float(imp.importances_mean[i]),
                                desv=float(imp.importances_std[i])) for i in orden]
     # Gráficas
-    cm = np.array(res["random_forest"]["matriz"])
+    cm = np.array(res["principal_metricas"]["matriz"])
     fig, ax = plt.subplots(figsize=(5.4, 4.6))
     ax.imshow(cm, cmap="Blues")
     ax.set_xticks(range(len(clases)), clases, rotation=45, ha="right", fontsize=8)
@@ -169,13 +179,13 @@ def correr() -> dict:
     iso = IsolationForest(n_estimators=300, random_state=7).fit(sc.transform(Xi))
     anom = -iso.score_samples(sc.transform(Xi))
     anom_n = (anom - anom.min()) / (anom.max() - anom.min() + 1e-9)
-    p_rf = rf.predict_proba(Xi)
+    p_rf = modelo.predict_proba(Xi)
     tr = ["train"] * len(y)
     for i in i_va:
         tr[i] = "val"
     for i in i_te:
         tr[i] = "test"
-    joblib.dump(dict(rf=rf, med=med, iso=iso, sc=sc, nombres=NOMBRES, clases=clases,
+    joblib.dump(dict(modelo=modelo, principal=elegido, rf=rf, lr=lr, med=med, iso=iso, sc=sc, nombres=NOMBRES, clases=clases,
                      anom_min=float(anom.min()), anom_max=float(anom.max())),
                 get_settings().models_path / "curvas_rf_iso.joblib")
     with session() as s:
@@ -188,17 +198,19 @@ def correr() -> dict:
             s.query(MLModel).filter(MLModel.id.in_(viejos)).delete(synchronize_session=False)
         mods = {}
         for nombre, task, base_, mt in (
-                ("curvas_mayoritaria", "curvas", True, res["base_mayoritaria"]),
-                ("curvas_logistica", "curvas", True, res["base_logistica"]),
+                ("curvas_mayoritaria", "curvas", True, res["mayoritaria"]),
+                ("curvas_logistica", "curvas", False, res["logistica"]),
                 ("curvas_random_forest", "curvas", False, res["random_forest"]),
                 ("anomalias_isolation_forest", "anomalias", False, res.get("anomalias_clases_retenidas", {}))):
-            mm = MLModel(name=nombre, version="1.0", task=task, is_baseline=base_, metrics=mt,
-                         params=dict(semilla=7, particion="70/15/15 estratificada"))
+            mt = dict(mt, val_f1_macro=res["validacion"].get(nombre))
+            mm = MLModel(name=nombre, version="2.0", task=task, is_baseline=base_, metrics=mt,
+                         params=dict(semilla=7, particion="70/15/15 estratificada",
+                                     principal=(nombre == elegido or task == "anomalias")))
             s.add(mm); s.flush(); mods[nombre] = mm.id
         for k, oid in enumerate(ids):
             j = int(np.argmax(p_rf[k]))
-            s.add(Prediction(object_id=int(oid), model_id=mods["curvas_random_forest"],
-                             label=str(rf.classes_[j]), score=float(p_rf[k][j])))
+            s.add(Prediction(object_id=int(oid), model_id=mods[elegido],
+                             label=str(modelo.classes_[j]), score=float(p_rf[k][j])))
             s.add(Prediction(object_id=int(oid), model_id=mods["anomalias_isolation_forest"],
                              label=None, score=float(anom_n[k])))
     (SALIDA / "curvas_metricas.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
@@ -207,6 +219,7 @@ def correr() -> dict:
 
 if __name__ == "__main__":
     r = correr()
-    for k in ("base_mayoritaria", "base_logistica", "random_forest"):
-        print(k, round(r[k]["exactitud"], 3), round(r[k]["f1_macro"], 3))
+    for k in ("mayoritaria", "logistica", "random_forest"):
+        print(k, "prueba", round(r[k]["exactitud"], 3), round(r[k]["f1_macro"], 3))
+    print("validación:", {k: round(v, 3) for k, v in r["validacion"].items()}, "→ principal:", r["principal"])
     print("anomalías:", r.get("anomalias_clases_retenidas"))

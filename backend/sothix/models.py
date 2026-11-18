@@ -223,4 +223,38 @@ class IngestRun(Base):
     note: Mapped[str | None] = mapped_column(Text)
 
 
+
+class AppUser(Base):
+    """Persona que puede marcar candidatos (mirar el sistema no requiere cuenta)."""
+    __tablename__ = "app_user"
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True)
+    display_name: Mapped[str] = mapped_column(String(80))
+    password_hash: Mapped[str] = mapped_column(String(200))  # scrypt con sal aleatoria
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UserSession(Base):
+    """Sesión iniciada: solo se guarda el hash SHA-256 del token, nunca el token."""
+    __tablename__ = "user_session"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class HumanReview(Base):
+    """Decisión de una persona sobre un objeto (sobrevive aunque el agente recalcule los candidatos)."""
+    __tablename__ = "human_review"
+    __table_args__ = (CheckConstraint("status IN ('pendiente','revisado','descartado')", name="ck_review_status"),
+                      Index("ix_review_object", "object_id", "created_at"))
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    object_id: Mapped[int] = mapped_column(ForeignKey("astro_object.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id"))
+    status: Mapped[str] = mapped_column(String(12))
+    comment: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 __all__ = [n for n in dir() if n[0].isupper()]

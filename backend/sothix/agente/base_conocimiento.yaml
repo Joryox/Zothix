@@ -2,11 +2,11 @@
 # Unidad 2 del temario (representación del conocimiento): red semántica de clases con relación «es-un».
 red_semantica:
   Objeto: {hijos: [Transitorio, Estocastico, Periodico, Movil, Artefacto]}
-  Transitorio: {hijos: [SNIa, SNII, SNIbc, SLSN, CV/Nova], descripcion: "Brilla y se apaga: explosiones."}
-  Estocastico: {hijos: [AGN, QSO, Blazar, YSO], descripcion: "Variabilidad irregular."}
-  Periodico: {hijos: [RRL, CEP, E, DSCT, LPV, Periodic-Other], descripcion: "Variabilidad que se repite."}
+  Transitorio: {hijos: [SNIa, SNII, SNIIb, SNIIn, SNIbc, SESN, SLSN, TDE, Microlensing, CV/Nova, SN, Transient], descripcion: "Brilla y se apaga: explosiones y eventos únicos."}
+  Estocastico: {hijos: [AGN, QSO, Blazar, YSO, Stochastic], descripcion: "Variabilidad irregular."}
+  Periodico: {hijos: [RRL, RRLab, RRLc, CEP, E, EA, EB/EW, DSCT, LPV, RSCVn, Periodic-Other, Periodic, VS], descripcion: "Variabilidad que se repite."}
   Movil: {hijos: [asteroid], descripcion: "Cambia de posición entre noches."}
-  Artefacto: {hijos: [falso], descripcion: "Defecto de cámara, rayo cósmico o similar."}
+  Artefacto: {hijos: [falso, bogus, satellite], descripcion: "Defecto de cámara, rayo cósmico o satélite."}
 # Interés científico relativo de cada familia (supuesto experto, documentado como tal).
 interes_familia: {Transitorio: 1.0, Estocastico: 0.5, Periodico: 0.4, Movil: 0.3, Artefacto: 0.0}
 # Unidad 2: razonamiento probabilístico (Bayes). Prevalencia a priori de que un candidato valga la pena.
@@ -17,14 +17,16 @@ bayes:
   umbral_anomalia: {medio: 0.5, alto: 0.8}
 # Unidad 4 (lógica difusa): trapecios [a, b, c, d]
 difusa:
-  brillo_mag: [14.0, 14.0, 19.0, 21.0]        # más brillante (menor magnitud) = más observable
+  brillo_mag: [0.0, 0.0, 19.0, 21.0]          # hombro izquierdo: más brillante (menor magnitud) = más observable
   reciente_dias: [0, 0, 3, 15]                # días desde la última detección: más reciente, mejor
-  evidencia_detecciones: [1, 3, 10, 30]       # más detecciones = más evidencia
+  evidencia_detecciones: [1, 10, 100000, 100000]   # hombro derecho: más detecciones = más evidencia
   pesos: {brillo: 0.35, reciente: 0.35, evidencia: 0.30}
 # Unidad 3 (reglas de producción): hechos -> acciones, con prioridad (mayor se evalúa primero).
 reglas:
   - {nombre: R1_descartar_artefacto, prioridad: 100, si: [{campo: p_real, op: "<", valor: 0.3}],
      entonces: {descartar: true, motivo: "El modelo de visión lo considera probablemente un falso."}}
+  - {nombre: R7_artefacto_segun_broker, prioridad: 95, si: [{campo: familia, op: "==", valor: Artefacto}],
+     entonces: {descartar: true, motivo: "El broker también lo clasifica como artefacto o satélite."}}
   - {nombre: R2_movil_no_observable, prioridad: 90, si: [{campo: familia, op: "==", valor: Movil}],
      entonces: {descartar: true, motivo: "Objeto móvil: se reporta por astrometría, no se sigue en esta noche."}}
   - {nombre: R3_raro, prioridad: 80, si: [{campo: p_real, op: ">=", valor: 0.7}, {campo: anomalia, op: ">=", valor: 0.8}],

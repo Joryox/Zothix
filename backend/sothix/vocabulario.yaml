@@ -1,0 +1,134 @@
+# Vocabulario único de SothiX: lo usan la API, la interfaz y la documentación.
+materias:
+  IA: {nombre: "Inteligencia artificial", corto: "IA"}
+  VCML: {nombre: "Visión por computadora y machine learning", corto: "Visión y ML"}
+
+nombre_objeto: >-
+  Es el nombre que el telescopio ZTF le dio al objeto: «ZTF», los dos últimos dígitos del año en que
+  se detectó por primera vez y un código de letras único. Por ejemplo, ZTF18aabiuar se detectó en 2018.
+
+recortes:
+  science: {nombre: "Foto nueva", detalle: "La imagen tomada esa noche (ciencia)."}
+  template: {nombre: "Foto de referencia", detalle: "La misma zona del cielo fotografiada antes (plantilla)."}
+  difference: {nombre: "Lo que cambió", detalle: "La resta de las dos: solo queda lo nuevo o lo que cambió de brillo (diferencia)."}
+
+clases:
+  AGN: {es: "Núcleo galáctico activo", que_es: "El centro de una galaxia donde un agujero negro supermasivo devora gas y brilla de forma irregular."}
+  QSO: {es: "Cuásar", que_es: "Un núcleo galáctico activo tan luminoso y lejano que parece una estrella."}
+  Blazar: {es: "Blazar", que_es: "Núcleo activo cuyo chorro de materia apunta hacia la Tierra; cambia de brillo muy rápido."}
+  CEP: {es: "Cefeida", que_es: "Estrella gigante que pulsa cada pocos días; sirve para medir distancias."}
+  DSCT: {es: "Delta Scuti", que_es: "Estrella que pulsa en cuestión de horas, con cambios de brillo pequeños."}
+  E: {es: "Binaria eclipsante", que_es: "Dos estrellas que giran juntas y se tapan una a la otra; el brillo baja en cada eclipse."}
+  EA: {es: "Binaria eclipsante tipo Algol", que_es: "Binaria eclipsante con eclipses cortos y bien separados."}
+  EB/EW: {es: "Binaria eclipsante de contacto", que_es: "Binaria cuyas estrellas casi se tocan; el brillo varía de forma continua."}
+  LPV: {es: "Variable de periodo largo", que_es: "Estrella gigante roja que pulsa a lo largo de cientos de días."}
+  Microlensing: {es: "Microlente gravitacional", que_es: "Una estrella lejana se ve más brillante un tiempo porque otro objeto pasa por delante y curva su luz."}
+  Periodic: {es: "Variable periódica", que_es: "Su brillo cambia siguiendo un patrón que se repite."}
+  Periodic-Other: {es: "Otra variable periódica", que_es: "Variable periódica que no encaja en las clases principales."}
+  RRL: {es: "RR Lyrae", que_es: "Estrella vieja que pulsa en menos de un día."}
+  RRLab: {es: "RR Lyrae tipo ab", que_es: "RR Lyrae con pulsaciones amplias y asimétricas."}
+  RRLc: {es: "RR Lyrae tipo c", que_es: "RR Lyrae con pulsaciones suaves y más rápidas."}
+  RSCVn: {es: "Variable RS CVn", que_es: "Binaria activa con manchas estelares que cambian su brillo."}
+  SESN: {es: "Supernova sin envoltura", que_es: "Explosión de una estrella masiva que había perdido sus capas externas."}
+  SLSN: {es: "Supernova superluminosa", que_es: "Explosión estelar decenas de veces más brillante que una supernova común."}
+  SN: {es: "Supernova", que_es: "Posible explosión de una estrella, según la imagen."}
+  SNII: {es: "Supernova tipo II", que_es: "Explosión de una estrella masiva que aún tenía hidrógeno."}
+  SNIIb: {es: "Supernova tipo IIb", que_es: "Explosión de una estrella masiva con poco hidrógeno."}
+  SNIIn: {es: "Supernova tipo IIn", que_es: "Supernova que choca con el gas que la estrella expulsó antes de morir."}
+  SNIa: {es: "Supernova tipo Ia", que_es: "Explosión de una enana blanca; sirve para medir distancias cósmicas."}
+  SNIbc: {es: "Supernova tipo Ib/c", que_es: "Explosión de una estrella masiva sin hidrógeno."}
+  Stochastic: {es: "Variable irregular", que_es: "Su brillo cambia sin un patrón fijo."}
+  TDE: {es: "Disrupción por marea", que_es: "Una estrella destrozada al acercarse demasiado a un agujero negro."}
+  Transient: {es: "Transitorio", que_es: "Objeto que aparece o cambia mucho de brillo durante poco tiempo."}
+  VS: {es: "Estrella variable", que_es: "Estrella cuyo brillo cambia con el tiempo."}
+  YSO: {es: "Estrella joven", que_es: "Estrella todavía en formación, rodeada de gas y polvo."}
+  CV/Nova: {es: "Variable cataclísmica o nova", que_es: "Estrella binaria con estallidos repentinos de brillo."}
+  asteroid: {es: "Asteroide", que_es: "Roca del Sistema Solar que cambia de lugar de una noche a otra."}
+  bogus: {es: "Falso (artefacto)", que_es: "Señal causada por la cámara, un rayo cósmico u otro defecto; no es un objeto real."}
+  satellite: {es: "Satélite", que_es: "Raya o destello de un satélite artificial que cruzó la foto."}
+
+clasificadores_broker:
+  base:
+    stamp_classifier: "Clasificador de imágenes de ALeRCE"
+    lc_classifier: "Clasificador de curvas de luz de ALeRCE"
+    LC_classifier_ATAT: "Clasificador ATAT de ALeRCE"
+    LC_classifier_BHRF: "Clasificador de curvas de luz de ALeRCE"
+  sufijos:
+    _2025_beta: " (versión 2025, en prueba)"
+    _forced_phot: " con fotometría forzada"
+    "(beta)": " (en prueba)"
+    _top: " · nivel general"
+    _periodic: " · variables periódicas"
+    _stochastic: " · variables irregulares"
+    _transient: " · transitorios"
+
+modelos:
+  vision_regla_rb: {nombre: "Puntaje del telescopio", materia: VCML, rol: "Línea base", que_hace: "Usa el puntaje real/falso que ya trae cada alerta de ZTF."}
+  vision_logistica: {nombre: "Regresión logística sobre píxeles", materia: VCML, rol: "Línea base", que_hace: "Modelo lineal simple que mira los píxeles centrales de la imagen de diferencia."}
+  vision_cnn: {nombre: "Detector de detecciones reales (red neuronal)", materia: VCML, rol: "Candidato", que_hace: "Mira las tres imágenes y estima si lo detectado es real o un defecto."}
+  curvas_mayoritaria: {nombre: "Clase más común", materia: VCML, rol: "Línea base", que_hace: "Responde siempre la clase más frecuente; sirve para saber qué es «adivinar»."}
+  curvas_logistica: {nombre: "Clasificador de curvas de luz (regresión logística)", materia: VCML, rol: "Candidato", que_hace: "Modelo lineal que lee 18 números que resumen la curva de luz."}
+  curvas_random_forest: {nombre: "Clasificador de curvas de luz (bosque aleatorio)", materia: VCML, rol: "Candidato", que_hace: "Cientos de árboles de decisión votan qué tipo de objeto es a partir de la curva de luz."}
+  anomalias_isolation_forest: {nombre: "Detector de rarezas", materia: VCML, rol: "Único", que_hace: "Mide qué tan diferente es la curva de luz del resto (Isolation Forest)."}
+  agente: {nombre: "Agente de prioridad", materia: IA, rol: "Único", que_hace: "Combina reglas, probabilidad (Bayes) y lógica difusa para ordenar los candidatos y explicar por qué."}
+  planificador: {nombre: "Planificador de la noche", materia: IA, rol: "Único", que_hace: "Busca el mejor horario para observar cada candidato respetando altura, Luna y noche."}
+
+escalas:
+  p_real:
+    - [0.95, "Casi seguro que es real"]
+    - [0.80, "Muy probablemente real"]
+    - [0.60, "Probablemente real"]
+    - [0.40, "Dudoso"]
+    - [0.20, "Probablemente falso"]
+    - [0.00, "Casi seguro que es falso"]
+  anomalia:
+    - [0.80, "Muy inusual"]
+    - [0.60, "Inusual"]
+    - [0.40, "Algo inusual"]
+    - [0.00, "Común"]
+  anomalia_sin_dato: "Sin curva suficiente para medirlo"
+  prioridad:
+    - [0.50, "Alta"]
+    - [0.30, "Media"]
+    - [0.00, "Baja"]
+
+metricas:
+  exactitud: "De cada 100 casos de prueba, cuántos acertó."
+  precision: "Cuando dice «real», qué tan seguido acierta."
+  recall: "De todos los reales, cuántos encontró."
+  f1: "Un solo número que equilibra precisión y recall (1 es perfecto)."
+  f1_macro: "El F1 promedio de todas las clases, sin que las clases grandes pesen más."
+  auc_roc: "Probabilidad de que ponga un caso real por encima de uno falso: 0.5 es adivinar, 1 es perfecto."
+  matriz: "Tabla que cruza la respuesta correcta (filas) con la del modelo (columnas): la diagonal son los aciertos."
+  validacion: "Datos apartados para elegir el mejor modelo; nunca se usan para entrenar."
+  prueba: "Datos que el modelo nunca vio: con ellos se mide el resultado final."
+
+glosario:
+  - {t: Alerta, d: "Aviso automático de que algo cambió en un punto del cielo entre dos fotografías."}
+  - {t: Anomalía, d: "Comportamiento poco común respecto de lo que el modelo aprendió como normal."}
+  - {t: ALeRCE, d: "Servicio chileno que recibe las alertas del telescopio ZTF, las clasifica y las publica."}
+  - {t: AUC, d: "Probabilidad de que el modelo ponga un caso positivo por encima de uno negativo. 0.5 es adivinar; 1, perfecto."}
+  - {t: Banda (filtro), d: "Color de luz con que se toma la foto: g (verde), r (rojo) o i (infrarrojo cercano)."}
+  - {t: Bayes (teorema de), d: "Regla para actualizar qué tan probable es algo cuando llega evidencia nueva."}
+  - {t: Broker, d: "Servicio intermediario que recibe alertas astronómicas, las enriquece y las distribuye."}
+  - {t: Candidato, d: "Objeto que SothiX recomienda revisar; no es un descubrimiento."}
+  - {t: Curva de luz, d: "Gráfica del brillo de un objeto a lo largo del tiempo."}
+  - {t: Detección, d: "Una medición de un objeto en una noche."}
+  - {t: Exactitud, d: "Porcentaje de casos de prueba en que el modelo acertó."}
+  - {t: F1, d: "Número entre 0 y 1 que equilibra no equivocarse y no dejar casos sin encontrar."}
+  - {t: Falso (artefacto), d: "Detección causada por la cámara, un rayo cósmico o un satélite, no por un objeto real."}
+  - {t: FITS, d: "Formato estándar de las imágenes astronómicas."}
+  - {t: Grad-CAM, d: "Técnica que pinta en qué zona de la imagen se fijó la red neuronal para decidir."}
+  - {t: Línea base, d: "Modelo simple contra el que se compara el modelo principal."}
+  - {t: Lógica difusa, d: "Lógica en la que algo puede ser verdad en cierto grado, como «bastante brillante»."}
+  - {t: Magnitud, d: "Escala de brillo de los astrónomos: cuanto menor el número, más brillante el objeto."}
+  - {t: Matriz de confusión, d: "Tabla que compara las respuestas correctas con las del modelo; la diagonal son los aciertos."}
+  - {t: MJD, d: "Fecha juliana modificada: cuenta continua de días usada en astronomía."}
+  - {t: Oracle, d: "Sistema de base de datos donde SothiX guarda todo; corre en un contenedor Docker."}
+  - {t: Recorte, d: "Imagen pequeña centrada en la detección: foto nueva, foto de referencia y lo que cambió."}
+  - {t: Red neuronal convolucional, d: "Modelo que aprende a reconocer formas en imágenes."}
+  - {t: Regla de producción, d: "Regla del tipo «si pasa esto, entonces haz aquello» que usa el agente."}
+  - {t: Rubin (Observatorio), d: "Observatorio que publica alertas desde febrero de 2026, por los mismos brokers que ZTF."}
+  - {t: Transitorio, d: "Objeto que cambia mucho de brillo en poco tiempo, como una supernova."}
+  - {t: Validación, d: "Datos apartados para elegir el mejor modelo sin tocar los de prueba."}
+  - {t: ZTF, d: "Zwicky Transient Facility: telescopio de California que fotografía el cielo del norte cada pocas noches."}

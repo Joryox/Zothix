@@ -288,7 +288,7 @@ def construir(salida: Path) -> dict:
         return "".join(f'<li><a href="#{idp}{n_}">{pref} {n_}. {html.escape(t)}</a></li>' for n_, t in items)
     toc = "".join(f'<li class="n{n1}"><a href="#t{k}">{html.escape(t)}</a></li>' for n1, k, t in indice if n1 <= 2)
     portada = env.get_template("portada.html").render(**ctx, logo_gob=imagen_inline(RAIZ / "docs/insumos/logos/logo_gobierno_edomex.png", "4.6cm"),
-                                                      logo_tesh=imagen_inline(RAIZ / "docs/insumos/logo_tesh.png", "5.2cm"))
+                                                      logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "5.2cm"))
     html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>Documentación de SothiX</title>
 <style>{css()}</style></head><body>{portada}
 <section class="prelim"><h1 class="sin">Control de versiones del documento</h1>{est_control(ctx)}
