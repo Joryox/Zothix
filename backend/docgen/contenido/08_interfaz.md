@@ -20,14 +20,11 @@ Los wireframes son esquemas de la disposición de cada pantalla, antes del dise�
 
 Las capturas son de la interfaz funcionando con los datos reales de la base, en modo claro, modo oscuro y pantalla de celular.
 
-{% set nombres = {'panel': 'Panel de la noche', 'detalle': 'Detalle de un candidato', 'plan': 'Plan de observación', 'modelos': 'Modelos'} %}
-{% for clave, titulo in nombres.items() %}
-{% for modo, texto in [('oscuro', 'modo oscuro'), ('claro', 'modo claro'), ('movil', 'celular, modo oscuro')] %}
-{% if (clave ~ '_' ~ modo ~ '.png') in capturas_lista %}
-{{ figura_ruta(capturas_dir ~ '/' ~ clave ~ '_' ~ modo ~ '.png', titulo ~ ' en ' ~ texto, 'Captura de pantalla del sistema SothiX.', ancho=('38%' if modo == 'movil' else '92%')) }}
+{% for clave, titulo in [('panel', 'Panel de la noche'), ('detalle', 'Detalle de un candidato'), ('plan', 'Plan de observación'), ('modelos', 'Modelos')] %}
+{% if clave in compuestas %}
+{{ figura_ruta(compuestas[clave], titulo ~ ': modo oscuro, modo claro y celular', 'Capturas de pantalla del sistema SothiX con datos reales.', 'De izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular en modo oscuro. Cada captura individual está en la carpeta 3_Wireframes_y_mockups de la entrega.') }}
 
 {% endif %}
-{% endfor %}
 {% endfor %}
 
 ## 8.4 Guía de estilo

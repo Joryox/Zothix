@@ -48,7 +48,7 @@ p { margin: 0 0 1em; }
 .kpi { padding: 20px 22px; }
 .kpi .v { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 300; letter-spacing: -0.02em; }
 .kpi .l { color: var(--text-muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
-.card { padding: 20px 22px; }
+.card { padding: 20px 22px; overflow-x: auto; }
 .list { display: grid; gap: 10px; }
 .row {
   display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 14px 18px;

@@ -15,7 +15,7 @@ SothiX integra en una sola cadena las dos materias: con datos públicos reales (
 
 ## 17.3 Glosario
 
-{{ tabla('Glosario', ['Término', 'Definición'], [[g.t, g.d] for g in glosario], 'Elaboración propia.', clase='dic') }}
+{{ tabla('Glosario', ['Término', 'Definición'], filas_glosario(), 'Elaboración propia.', clase='dic') }}
 
 ## 17.4 Referencias
 
@@ -27,7 +27,7 @@ Todas las fuentes se abrieron y comprobaron con un guion automático (docgen/ref
 
 # Anexo A. Matriz de trazabilidad
 
-{{ tabla('Matriz de trazabilidad: requisito → historia → caso de uso → componente → prueba', ['Requisito', 'Historia', 'Caso de uso', 'Componente', 'Prueba', 'Existen'], traz, 'docs/fuentes/requisitos.yaml.', 'La columna «Existen» la calcula el generador: si falta un componente o una prueba, el documento no se genera.', clase='dic') }}
+{{ tabla('Matriz de trazabilidad: requisito → historia → caso de uso → componente → prueba', ['Requisito', 'Historia', 'Caso de uso', 'Componente', 'Prueba', 'Existen'], traz, 'docs/fuentes/requisitos.yaml.', 'La columna «Existen» la calcula el generador: si falta un componente o una prueba, el documento no se genera.', clase='dic ids') }}
 
 # Anexo B. Comandos de consulta a la base
 

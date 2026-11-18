@@ -11,19 +11,10 @@ SALIDA = RAIZ / "docs" / "generado" / "capturas"
 BASE = "http://127.0.0.1:5173"
 
 
-def navegador() -> str:
-    for n in ("brave-browser", "google-chrome", "chromium"):
-        r = subprocess.run(["which", n], capture_output=True, text=True).stdout.strip()
-        if r:
-            return r
-    raise SystemExit("No hay navegador Chromium/Brave para tomar capturas")
-
-
 def tomar(url: str, archivo: Path, ancho: int, alto: int) -> bool:
-    cmd = [navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-           f"--window-size={ancho},{alto}", "--virtual-time-budget=9000", f"--screenshot={archivo}", url,
-           "--user-data-dir=/tmp/claude-1000/perfil-capturas"]
-    subprocess.run(cmd, capture_output=True, timeout=120)
+    """Firefox sin ventana. El modo ?captura=1 retiene la carga ~5 s para fotografiar ya con datos."""
+    subprocess.run(["firefox", "--headless", f"--window-size={ancho},{alto}", "--screenshot", str(archivo), url],
+                   capture_output=True, timeout=180)
     return archivo.exists() and archivo.stat().st_size > 5000
 
 
@@ -38,7 +29,7 @@ def correr() -> list[str]:
             f = SALIDA / f"{clave}_{modo}.png"
             f.unlink(missing_ok=True)
             sep = "&" if "?" in ruta else "?"
-            if tomar(f"{BASE}{ruta}{sep}tema={tema}", f, w, h):
+            if tomar(f"{BASE}{ruta}{sep}tema={tema}&captura=1", f, w, h):
                 hechas.append(f.name)
     return hechas
 

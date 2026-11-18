@@ -35,14 +35,14 @@ class Estado:
     def __init__(self):
         self.fig, self.tab = [], []
 
-    def figura(self, archivo, titulo, fuente="Elaboración propia.", nota="", ancho="100%"):
+    def figura(self, archivo, titulo, fuente="Elaboración propia.", nota="", ancho="100%", alto="12.5cm"):
         n = len(self.fig) + 1
         ruta = (DIAG / f"{archivo}.png") if (DIAG / f"{archivo}.png").exists() else Path(archivo)
         uri = "data:image/png;base64," + base64.b64encode(ruta.read_bytes()).decode()
         self.fig.append((n, titulo))
         nota_h = f'<p class="pie"><em>Nota.</em> {html.escape(nota)}</p>' if nota else ""
         return (f'<figure id="fig{n}"><p class="rotulo"><strong>Ilustración {n}.</strong> {html.escape(titulo)}</p>'
-                f'<img src="{uri}" style="width:{ancho}" alt="{html.escape(titulo)}"/>'
+                f'<img src="{uri}" style="width:{ancho};max-height:{alto}" alt="{html.escape(titulo)}"/>'
                 f'<p class="pie"><em>Fuente.</em> {html.escape(fuente)}</p>{nota_h}</figure>')
 
     def tabla(self, titulo, encabezados, filas, fuente="Elaboración propia.", nota="", clase=""):
@@ -93,6 +93,7 @@ def contexto() -> dict:
     ctx["refs_no"] = [r["id"] for r in refs if not r["verificada"]]
     ctx["pruebas"] = carga_json(GEN / "resultados_pruebas.json")
     ctx["capturas_dir"] = str(GEN / "capturas")
+    ctx["compuestas"] = compuestas()
     ctx["capturas_lista"] = [p.name for p in (GEN / "capturas").glob("*.png")] if (GEN / "capturas").exists() else []
     from sothix.api import app as _app
     api = []
@@ -111,6 +112,21 @@ def contexto() -> dict:
     if faltan:
         raise SystemExit(f"Trazabilidad rota (componente o prueba inexistente): {faltan}")
     ctx["traz"] = traz
+    import numpy as np
+    from sothix.agente.planificador import ramificar_acotar, voraz
+    rng = np.random.default_rng(11)
+    mejoras, ganancias, tot = 0, [], 300
+    for _ in range(tot):
+        util = rng.random(9)
+        ok = rng.random((9, 5)) < 0.45
+        a, _, _ = ramificar_acotar(util, ok, 200000)
+        v = voraz(util, ok)
+        sa = sum(util[i] for i, j in enumerate(a) if j >= 0)
+        sv = sum(util[i] for i, j in enumerate(v) if j >= 0)
+        if sa > sv + 1e-9:
+            mejoras += 1
+            ganancias.append((sa - sv) / sv if sv else 0.0)
+    ctx["estres"] = dict(total=tot, mejoras=mejoras, ganancia_media=float(np.mean(ganancias)) if ganancias else 0.0)
     ctx["version"] = md.version("sothix")
     ctx["hoy"] = dt.date(2026, 11, 18)
     ctx["versiones"] = {n: md.version(n) for n in ("fastapi", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn", "astropy", "numpy", "matplotlib", "weasyprint", "pydantic")}
@@ -132,7 +148,8 @@ def _cita(ctx):
         primero = autor.split(",")[0]
         if "et al" in autor or " & " in autor:
             primero += " et al."
-        anio = re.search(r"\((\d{4})", apa).group(1)
+        m_ = re.search(r"\((\d{4})", apa)
+        anio = m_.group(1) if m_ else "s. f."
         return f"({primero}, {anio})"
     return f
 
@@ -186,6 +203,33 @@ def por_clase(matriz, clases):
     return filas
 
 
+def compuestas() -> dict:
+    """Una figura por pantalla: modo oscuro, modo claro y celular lado a lado (recortadas a lo visible)."""
+    from PIL import Image
+    salida = GEN / "capturas_compuestas"
+    salida.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for clave in ("panel", "detalle", "plan", "modelos"):
+        r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
+        if not all(p.exists() for p in r):
+            continue
+        a, b, c = (Image.open(p).convert("RGB") for p in r)
+        a, b = a.crop((0, 0, 1360, 1000)), b.crop((0, 0, 1360, 1000))
+        c = c.crop((0, 0, 390, 1000))
+        h = 560
+        a2, b2 = a.resize((int(1360 * h / 1000), h)), b.resize((int(1360 * h / 1000), h))
+        c2 = c.resize((int(390 * h / 1000), h))
+        W = a2.width + b2.width + c2.width + 40
+        lienzo = Image.new("RGB", (W, h), "white")
+        x = 0
+        for im in (a2, b2, c2):
+            lienzo.paste(im, (x, 0)); x += im.width + 20
+        p = salida / f"{clave}.png"
+        lienzo.save(p)
+        out[clave] = str(p)
+    return out
+
+
 def construir(salida: Path) -> dict:
     est = Estado()
     ctx = contexto()
@@ -205,6 +249,14 @@ def construir(salida: Path) -> dict:
         capturas=lambda: sorted((GEN / "capturas").glob("*.png")) if (GEN / "capturas").exists() else [],
         figura_ruta=lambda ruta, titulo, fuente, nota="", ancho="100%": est.figura(str(ruta), titulo, fuente, nota, ancho),
         por_clase=por_clase,
+        filas_planes=lambda: [[p["obs"], p["noche"], p["params"]["considerados"], p["params"]["visibles"], f"{p['params']['voraz']:.3f}",
+                               f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
+                              for p in ctx["planes"]],
+        filas_traza=lambda: [[t] for t in ctx["ejemplo"]["razon"]["traza"]] if ctx["ejemplo"] else [],
+        filas_ia=lambda: [[x["u"], x["tema"], x["donde"], x["archivo"]] for x in ctx["temario"]["ia"]],
+        filas_vcml=lambda: [[x["tema"], x["donde"], x["archivo"]] for x in ctx["temario"]["vcml"]],
+        filas_glosario=lambda: [[g["t"], g["d"]] for g in ctx["glosario"]],
+        fila_met=lambda nombre, m: [nombre] + [f"{m[k]:.3f}" for k in ("exactitud", "precision", "recall", "f1", "auc_roc", "auc_pr")],
         raiz=str(RAIZ),
         filas_red=lambda: [[f, ", ".join(n["hijos"]), n.get("descripcion", ""), ctx["kb"]["interes_familia"].get(f, "")]
                            for f, n in ctx["kb"]["red_semantica"].items() if f != "Objeto"],
@@ -275,7 +327,10 @@ h2 { font-size: 14pt; font-weight: bold; margin: 1.1em 0 .4em; text-align: left;
 h3 { font-size: 12pt; font-weight: bold; font-style: italic; margin: .9em 0 .3em; text-align: left; break-after: avoid; }
 p { margin: 0 0 .55em; orphans: 3; widows: 3; }
 figure { margin: .8em 0; text-align: center; break-inside: avoid; }
-figure img { max-width: 100%; max-height: 17cm; }
+figure img { max-width: 100%; max-height: 12.5cm; }
+.ids td:first-child, .ids th:first-child { white-space: nowrap; }
+.ids td:nth-child(3):not(:last-child) { white-space: nowrap; }
+th { hyphens: none; }
 .rotulo { text-align: left; margin: 0 0 .3em; font-size: 11pt; line-height: 1.25; break-after: avoid; }
 .pie { text-align: left; font-size: 10pt; line-height: 1.25; margin: .25em 0 0; }
 .tabla { margin: .8em 0; }

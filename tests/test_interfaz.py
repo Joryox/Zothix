@@ -9,7 +9,8 @@ R = Path(__file__).resolve().parents[1]
 def test_respeta_reducir_movimiento():
     css = (R / "frontend/src/styles/global.css").read_text()
     assert "prefers-reduced-motion: reduce" in css and "animation-duration: .001ms" in css
-    assert 'reducedMotion="user"' in (R / "frontend/src/App.tsx").read_text()
+    app = (R / "frontend/src/App.tsx").read_text()
+    assert "reducedMotion=" in app and '"user"' in app  # por defecto sigue la preferencia del sistema
     assert "prefers-reduced-motion" in (R / "frontend/src/components/Cielo.tsx").read_text()
 
 

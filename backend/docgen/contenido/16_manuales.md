@@ -14,12 +14,10 @@
 6. **Entre a «Modelos»** para ver las métricas medidas de cada modelo frente a su línea base.
 7. **Cambie de modo** con el botón de arriba a la derecha (claro u oscuro). El sistema recuerda su elección. Si su equipo pide «reducir movimiento», las animaciones se apagan solas.
 
-{% for clave, titulo in [('panel', 'Panel de la noche'), ('detalle', 'Detalle de un candidato')] %}
-{% if (clave ~ '_oscuro.png') in capturas_lista %}
-{{ figura_ruta(capturas_dir ~ '/' ~ clave ~ '_oscuro.png', titulo ~ ' (referencia del manual)', 'Captura de pantalla del sistema SothiX.', ancho='80%') }}
+{% if 'panel' in compuestas %}
+{{ figura_ruta(compuestas['panel'], 'Panel de la noche (referencia del manual)', 'Capturas de pantalla del sistema SothiX.') }}
 
 {% endif %}
-{% endfor %}
 
 **Qué significa lo que ve.** Un candidato es una *sugerencia*. «Probabilidad de ser real» es lo que estima la red a partir de las imágenes; «anomalía» indica qué tan rara es la curva de luz frente al resto; «prioridad» mezcla ambas con el brillo, la antigüedad y el número de detecciones.
 

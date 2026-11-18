@@ -159,14 +159,14 @@ def correr() -> dict:
     if len(clases) >= 4:
         normal = ~np.isin(y, transit)
         sc = StandardScaler().fit(Xi[normal])
-        iso = IsolationForest(300, random_state=7, contamination="auto").fit(sc.transform(Xi[normal]))
+        iso = IsolationForest(n_estimators=300, random_state=7, contamination="auto").fit(sc.transform(Xi[normal]))
         puntaje = -iso.score_samples(sc.transform(Xi))
         es_raro = np.isin(y, transit).astype(int)
         res["anomalias_clases_retenidas"] = dict(
             auc=float(roc_auc_score(es_raro, puntaje)), clases_retenidas=transit,
             n_raros=int(es_raro.sum()), n_normales=int((1 - es_raro).sum()))
     sc = StandardScaler().fit(Xi)
-    iso = IsolationForest(300, random_state=7).fit(sc.transform(Xi))
+    iso = IsolationForest(n_estimators=300, random_state=7).fit(sc.transform(Xi))
     anom = -iso.score_samples(sc.transform(Xi))
     anom_n = (anom - anom.min()) / (anom.max() - anom.min() + 1e-9)
     p_rf = rf.predict_proba(Xi)

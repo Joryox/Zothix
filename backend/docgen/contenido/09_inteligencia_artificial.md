@@ -33,7 +33,7 @@ El agente es un **sistema basado en reglas** (tema 3): hechos, base de conocimie
 La utilidad de un candidato combina el posterior bayesiano, el interés de su familia, la pertenencia difusa ponderada y los bonos de las reglas. Cada paso queda registrado en una **traza** que la interfaz muestra, lo que corresponde a la explicación de un sistema experto (tema 4.6).
 {% if ejemplo %}
 
-{{ tabla('Traza de razonamiento del candidato mejor clasificado (' ~ ejemplo.oid ~ ')', ['Paso'], [[t] for t in ejemplo.razon.traza], 'Tabla candidate de Oracle, columna reasoning.', 'Prioridad ' ~ ('%.3f' % ejemplo.prioridad) ~ '; probabilidad de ser real ' ~ ('%.2f' % ejemplo.p_real) ~ '.') }}
+{{ tabla('Traza de razonamiento del candidato mejor clasificado (' ~ ejemplo.oid ~ ')', ['Paso'], filas_traza(), 'Tabla candidate de Oracle, columna reasoning.', 'Prioridad ' ~ ('%.3f' % ejemplo.prioridad) ~ '; probabilidad de ser real ' ~ ('%.2f' % ejemplo.p_real) ~ '.') }}
 {% endif %}
 
 ## 9.7 Planificación como búsqueda con restricciones
@@ -43,9 +43,9 @@ Armar el plan de observación es un **problema de satisfacción de restricciones
 - una **estrategia voraz**, que asigna a cada candidato, de mayor a menor utilidad, su primera ranura libre;
 - una **ramificación y acotamiento**, una búsqueda en profundidad con poda que usa como cota optimista la suma de las utilidades pendientes (la misma idea de un heurístico admisible en A*), y que demuestra el óptimo cuando termina sin agotar su límite de {{ kb.observacion.limite_nodos }} nodos.
 
-{{ tabla('Resultados del planificador para la noche de ejecución', ['Observatorio', 'Noche', 'Candidatos considerados', 'Visibles', 'Utilidad voraz', 'Utilidad óptima', 'Nodos', 'Óptimo comprobado', 'Elementos del plan'], [[p.obs, p.noche, p.params.considerados, p.params.visibles, '%.3f' % p.params.voraz, '%.3f' % p.params.optimo, p.params.nodos, 'Sí' if p.params.exacto else 'No', p.n] for p in planes], 'Tabla observation_plan de Oracle.', 'La noche es la del momento en que se generó el plan.') }}
+{{ tabla('Resultados del planificador para la noche de ejecución', ['Observatorio', 'Noche', 'Candidatos considerados', 'Visibles', 'Utilidad voraz', 'Utilidad óptima', 'Nodos', 'Óptimo comprobado', 'Elementos del plan'], filas_planes(), 'Tabla observation_plan de Oracle.', 'La noche es la del momento en que se generó el plan.') }}
 
-La prueba `test_voraz_nunca_supera_al_optimo` verifica con 20 casos aleatorios que el plan óptimo nunca es peor que el voraz y que dos candidatos jamás comparten ranura.
+En la noche real casi no hay competencia por el tiempo (hay más ranuras que candidatos visibles), por lo que la voraz ya alcanza el óptimo y la búsqueda lo demuestra en muy pocos nodos. Para medir cuándo importa la búsqueda se hizo un **experimento de estrés** con {{ estres.total }} problemas aleatorios de 9 candidatos y 5 ranuras con visibilidad parcial: la ramificación y acotamiento encontró un plan mejor que el voraz en {{ estres.mejoras }} de {{ estres.total }} casos ({{ pct(estres.mejoras / estres.total, 1) }}), con una mejora media de {{ pct(estres.ganancia_media, 1) }} de utilidad en esos casos. La prueba `test_voraz_nunca_supera_al_optimo` verifica con 20 casos aleatorios que el plan óptimo nunca es peor que el voraz y que dos candidatos jamás comparten ranura.
 
 ## 9.8 Uso opcional de modelos de lenguaje
 

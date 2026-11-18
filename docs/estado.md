@@ -1,24 +1,23 @@
 # Estado del proyecto SothiX (antes «Centinela»)
 
-Entrega: 18-nov-2026 por la mañana. Materias: Inteligencia artificial (IA) y Visión por computadora y machine learning (VC/ML). Git solo local; respaldo final en zip a la partición de Windows (`/media/jorge/FC729176729135FC`).
+Entrega: 18-nov-2026 por la mañana. Materias: Inteligencia artificial (IA) y Visión por computadora y machine learning (VC/ML).
+Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Windows (`/media/jorge/FC729176729135FC/Respaldo_SothiX`).
 
 ## Decisiones
-- Fuente: ALeRCE (API pública, sin cuenta) sobre ZTF; Rubin distribuye por los mismos brokers (se explica en la documentación).
-- Diseño: negro/gris frío, vidrio esmerilado, sin neón, WCAG AA en claro y oscuro, respeta «reducir movimiento»; sin marcas de SpaceX ni Apple.
-- Todo en Debian (`~/Escritorio/Proyecto/sothix`), sin intervención del usuario.
-- **Base de datos: Oracle AI Database Free (26ai) en Docker**, contenedor `oracle23c`, esquema propio `SOTHIX` en `FREEPDB1` (usuario de solo lectura `SOTHIX_LECTOR`); no se tocan los esquemas de las tareas. Cambio pedido por el usuario sobre el encargo original (PostgreSQL).
-- API: FastAPI (no Django): asíncrono, valida con Pydantic, OpenAPI automático y encaja con servir modelos de IA; el administrador y el ORM de Django no aportan aquí. Pila: Python 3.13, SQLAlchemy 2, Alembic, PyTorch, scikit-learn, astropy, React + Vite + TypeScript.
-
-## Datos de portada
-- Alumno: Ramos Alvarado Jorge Raúl · 22090591 · Grupo 3951 · Profesor: Mauricio Alcántara Acosta.
-- Materias: «Inteligencia artificial» y «Visión por computadora y machine learning».
-- **Pendiente:** grado académico del profesor (el usuario escribió «9no semestre», que es el semestre, no el grado); logo TecNM/Gobierno del Estado de México (solo llegó el del TESH, `docs/insumos/logo_tesh.png`); semestre confirmado (9.º).
-
-## Temario
-- IA: plan nacional TecNM SCC-1012 (ISIC-2010-224), 4 unidades: 1 Introducción y agentes/heurística (A*), 2 Representación del conocimiento y razonamiento (Bayes), 3 Reglas y búsqueda, 4 Aplicaciones (visión, redes neuronales, lógica difusa, sistemas expertos). Texto en `docs/insumos/`. **No confirmado que sea el del TESH.**
-- VC/ML: sin temario oficial hallado; se pide al usuario o se documenta como temario temático propio.
+- Fuente: ALeRCE (API pública) sobre ZTF; Rubin distribuye por los mismos brokers. El filtro `class_name` de la API no funciona: se clasifica cada objeto con `/probabilities`.
+- BD: **Oracle 23c/26ai en Docker** (`oracle23c`), esquema `SOTHIX` en `FREEPDB1`, usuario de lectura `SOTHIX_LECTOR`. No se tocan los esquemas VC_*/IA_*/BASE.
+- API: FastAPI. Interfaz: React + Vite + TypeScript, estilo vidrio sobrio, WCAG AA (probado), respeta «reducir movimiento».
+- Sin marcas de SpaceX/Apple. Logos de SothiX en `docs/insumos/logos/`.
 
 ## Hecho
-- Estructura creada, git local.
+- Ingesta, 15 tablas Oracle con migración, 3 modelos con líneas base y métricas medidas, agente (reglas + Bayes + difusa), planificador (voraz vs ramificación y acotamiento), API, interfaz, 27 pruebas (25 pytest + 2 Vitest), ruff y ESLint limpios.
+- Documentación PDF (`make docs`), guía personal (`make guia`), carpeta de entrega (`make entrega`).
 
-## Pendiente (orden): base de datos y ingesta (A) → visión (B) → ML (C) → agente IA (D) → interfaz (E) → documentación → guía personal.
+## Pendiente (solo el alumno puede dar)
+- Logo del Gobierno del Estado de México / TecNM: guardar como `docs/insumos/logos/logo_gobierno_edomex.png` y volver a ejecutar `make docs`.
+- Grado académico del profesor (dio «9no semestre», que es el semestre).
+- Temario oficial del TESH para IA y VC/ML (el de IA es el del programa nacional TecNM SCC-1012, sin confirmar) y aprobar los objetivos (cap. 2.5).
+- Fuente de San Pedro Mártir (astrossp.unam.mx) no respondió al verificar; no se cita en el PDF.
+
+## Cómo continuar
+`docker start oracle23c && make demo`; para regenerar todo: `make entrenar candidatos docs entrega guia`.

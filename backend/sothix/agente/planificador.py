@@ -77,8 +77,10 @@ def ramificar_acotar(util: np.ndarray, ok: np.ndarray, limite: int) -> tuple[lis
     """DFS con cota optimista (suma de utilidades pendientes). Devuelve (asignación, nodos, óptimo)."""
     n = len(util)
     orden = list(np.argsort(-util))
-    sufijo = np.concatenate([np.cumsum(util[orden][::-1])[::-1], [0.0]])
-    mejor = {"v": -1.0, "a": [-1] * n}
+    alcanzable = util * ok.any(axis=1)  # cota optimista: solo cuentan los candidatos con alguna ranura posible
+    sufijo = np.concatenate([np.cumsum(alcanzable[orden][::-1])[::-1], [0.0]])
+    inicial = voraz(util, ok)  # solución inicial: la voraz (poda desde el primer nodo)
+    mejor = {"v": float(sum(util[i] for i, j in enumerate(inicial) if j >= 0)), "a": list(inicial)}
     nodos = 0
     agotado = False
 

@@ -4,15 +4,15 @@ Los requisitos se redactaron con identificador, prioridad y criterio de verifica
 
 ## 4.1 Requisitos funcionales
 
-{{ tabla('Requisitos funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.') }}
+{{ tabla('Requisitos funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
 
 ## 4.2 Requisitos no funcionales
 
-{{ tabla('Requisitos no funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('no funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.') }}
+{{ tabla('Requisitos no funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('no funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
 
 ## 4.3 Historias de usuario
 
-{{ tabla('Historias de usuario con criterios de aceptación', ['ID', 'Historia', 'Criterios de aceptación'], filas_hu(), 'Archivo docs/fuentes/requisitos.yaml del proyecto.') }}
+{{ tabla('Historias de usuario con criterios de aceptación', ['ID', 'Historia', 'Criterios de aceptación'], filas_hu(), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
 
 ## 4.4 Casos de uso
 

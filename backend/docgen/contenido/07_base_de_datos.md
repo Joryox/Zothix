@@ -8,7 +8,7 @@ La base es **Oracle AI Database Free** (versión 23.26, familia 26ai) en el cont
 
 ## 7.2 Modelo entidad-relación
 
-{{ figura('er', 'Diagrama entidad-relación generado desde Oracle', 'Elaboración propia, generado por docgen/diagramas.py a partir del esquema real de Oracle.', 'PK: llave primaria; FK: llave foránea. Una prueba automática (test_diagrama_er_es_identico_a_la_base) falla si el diagrama guardado y la base difieren.', '95%') }}
+{{ figura('er', 'Diagrama entidad-relación generado desde Oracle', 'Elaboración propia, generado por docgen/diagramas.py a partir del esquema real de Oracle.', 'PK: llave primaria; FK: llave foránea. Una prueba automática (test_diagrama_er_es_identico_a_la_base) falla si el diagrama guardado y la base difieren.', '100%', '20cm') }}
 
 ## 7.3 Normalización
 

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-17T23:37:58.875076</dc:date>
+    <dc:date>2026-11-18T00:47:13.701157</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -35,7 +35,7 @@ L 171.252 45.276192
 L 171.252 30.950496 
 L 10.548 30.950496 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 10.548 95.416128 
@@ -43,7 +43,7 @@ L 171.252 95.416128
 L 171.252 52.43904 
 L 10.548 52.43904 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 10.548 124.06752 
@@ -51,7 +51,7 @@ L 47.376 124.06752
 L 47.376 102.578976 
 L 10.548 102.578976 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 52.398 124.06752 
@@ -59,7 +59,7 @@ L 89.226 124.06752
 L 89.226 102.578976 
 L 52.398 102.578976 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 94.248 124.06752 
@@ -67,7 +67,7 @@ L 131.076 124.06752
 L 131.076 102.578976 
 L 94.248 102.578976 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 136.098 124.06752 
@@ -75,7 +75,7 @@ L 171.252 124.06752
 L 171.252 102.578976 
 L 136.098 102.578976 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 10.548 145.556064 
@@ -83,7 +83,7 @@ L 171.252 145.556064
 L 171.252 131.230368 
 L 10.548 131.230368 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 10.548 165.253896 
@@ -91,7 +91,7 @@ L 171.252 165.253896
 L 171.252 150.9282 
 L 10.548 150.9282 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 10.548 184.951728 
@@ -99,7 +99,7 @@ L 171.252 184.951728
 L 171.252 170.626032 
 L 10.548 170.626032 
 z
-" clip-path="url(#p1fc9b0731d)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
+" clip-path="url(#pdcbb0ff39c)" style="fill: #f3f4f6; stroke: #6b7280; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Wireframe · Panel de la noche -->
@@ -1315,7 +1315,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p1fc9b0731d">
+  <clipPath id="pdcbb0ff39c">
    <rect x="7.2" y="7.2" width="167.4" height="188.496"/>
   </clipPath>
  </defs>
