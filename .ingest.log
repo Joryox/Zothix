@@ -1,0 +1,4 @@
+[ingesta] recortes por clase: {'bogus': 0, 'asteroid': 50, 'AGN': 0, 'SN': 0, 'VS': 0}
+[ingesta] recortes: 50 objetos, acumulado nuevos 48
+[ingesta] curvas/AGN: 50 objetos, acumulado nuevos 88
+[ingesta] curvas/QSO: 50 objetos, acumulado nuevos 88

@@ -6,6 +6,8 @@ Entrega: 18-nov-2026 por la mañana. Materias: Inteligencia artificial (IA) y Vi
 - Fuente: ALeRCE (API pública, sin cuenta) sobre ZTF; Rubin distribuye por los mismos brokers (se explica en la documentación).
 - Diseño: negro/gris frío, vidrio esmerilado, sin neón, WCAG AA en claro y oscuro, respeta «reducir movimiento»; sin marcas de SpaceX ni Apple.
 - Todo en Debian (`~/Escritorio/Proyecto/sothix`), sin intervención del usuario.
+- **Base de datos: Oracle AI Database Free (26ai) en Docker**, contenedor `oracle23c`, esquema propio `SOTHIX` en `FREEPDB1` (usuario de solo lectura `SOTHIX_LECTOR`); no se tocan los esquemas de las tareas. Cambio pedido por el usuario sobre el encargo original (PostgreSQL).
+- API: FastAPI (no Django): asíncrono, valida con Pydantic, OpenAPI automático y encaja con servir modelos de IA; el administrador y el ORM de Django no aportan aquí. Pila: Python 3.13, SQLAlchemy 2, Alembic, PyTorch, scikit-learn, astropy, React + Vite + TypeScript.
 
 ## Datos de portada
 - Alumno: Ramos Alvarado Jorge Raúl · 22090591 · Grupo 3951 · Profesor: Mauricio Alcántara Acosta.
