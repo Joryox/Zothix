@@ -30,6 +30,12 @@ export default function Candidato() {
       </p>
       <p className="pista">Nombre: {d.anio_deteccion ? `el telescopio ZTF lo detectó por primera vez en ${d.anio_deteccion}; ` : ""}las letras son su código único. Posición en el cielo: ascensión recta {d.ra.toFixed(3)}°, declinación {d.dec.toFixed(3)}°.</p>
 
+      {["AGN", "QSO", "Blazar"].includes(d.clase.codigo ?? "") && (
+        <Link to="/galeria" className="glass card enlace-galeria" style={{ textDecoration: "none", color: "inherit", margin: "12px 0" }}>
+          <img src="/galeria/eso1907a.jpg" alt="" />
+          <span><strong>En el centro de este objeto hay un agujero negro supermasivo tragando gas.</strong><br /><span className="pista">Ver imágenes reales de agujeros negros (Event Horizon Telescope) →</span></span>
+        </Link>
+      )}
       <section className="glass card" style={{ margin: "16px 0" }}>
         <Cabecera titulo="En pocas palabras" materia="IA" />
         <p style={{ fontSize: "1.05rem" }}>{d.resumen}</p>

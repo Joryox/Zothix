@@ -21,6 +21,7 @@ const Reto = lazy(() => import("./pages/Reto"));
 const Glosario = lazy(() => import("./pages/Glosario"));
 const Vivo = lazy(() => import("./pages/Vivo"));
 const Explorador = lazy(() => import("./pages/Explorador"));
+const Galeria = lazy(() => import("./pages/Galeria"));
 
 function Barra({ ayuda }: { ayuda: () => void }) {
   const { modo, alternar } = useTema();
@@ -37,6 +38,7 @@ function Barra({ ayuda }: { ayuda: () => void }) {
         <NavLink to="/plan">{T.nav.plan}</NavLink>
         <NavLink to="/modelos">{T.nav.modelos}</NavLink>
         <NavLink to="/reto">{T.nav.reto}</NavLink>
+        <NavLink to="/galeria">Agujeros negros</NavLink>
         <NavLink to="/glosario">{T.nav.glosario}</NavLink>
         <NavLink to="/vivo">En vivo</NavLink>
       </nav>
@@ -69,6 +71,7 @@ function Rutas() {
             <Route path="/glosario" element={<Glosario />} />
             <Route path="/vivo" element={<Vivo />} />
             <Route path="/explorador" element={<Explorador />} />
+            <Route path="/galeria" element={<Galeria />} />
           </Routes>
         </Suspense>
       </motion.main>

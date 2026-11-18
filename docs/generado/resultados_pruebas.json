@@ -2,8 +2,8 @@
  "resumen": [
   [
    "Backend (pytest)",
-   44,
-   44,
+   45,
+   45,
    0,
    0
   ],
@@ -234,6 +234,11 @@
   [
    "v3",
    "test_cielo_de_esta_noche",
+   "Pasó"
+  ],
+  [
+   "v3",
+   "test_galeria_real_con_fuente_y_licencia",
    "Pasó"
   ],
   [

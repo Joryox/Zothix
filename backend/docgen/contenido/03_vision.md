@@ -32,6 +32,7 @@
  ['Imágenes reales del cielo', 'Digitized Sky Survey 2 (STScI/AURA) vía SkyView (NASA)', 'Vista rápida de cada candidato; caché local comprimida', 'Uso educativo y sin lucro (CC BY-NC-SA 4.0)'],
  ['Visor interactivo del cielo', 'Aladin Lite, CDS (Estrasburgo)', 'Opcional, si sus servidores y WebGL 2 responden', 'LGPL-3.0'],
  ['Constelaciones y estrellas (mag ≤ 5)', 'd3-celestial (Olaf Frohn)', 'Explorador del cielo', 'BSD-3-Clause'],
+ ['Imágenes de agujeros negros', 'Event Horizon Telescope y ESO (boletines eso1907, eso2208, eso2105, eso0846)', 'Galería; enlace desde AGN y cuásares', 'CC BY 4.0, citando el crédito'],
  ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
 
 ## Supuestos y restricciones

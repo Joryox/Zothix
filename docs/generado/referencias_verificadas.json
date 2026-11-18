@@ -187,5 +187,50 @@
   "bytes": 1491,
   "apa": "Frohn, O. (2015). d3-celestial: Interactive celestial map [Software y datos de constelaciones y estrellas, licencia BSD-3-Clause]. https://github.com/ofrohn/d3-celestial",
   "fecha": "2026-11-18"
+ },
+ {
+  "id": "eso_copyright",
+  "url": "https://www.eso.org/public/outreach/copyright/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 83242,
+  "apa": "European Southern Observatory. (s. f.). Usage of ESO images, videos, web texts and music (CC BY 4.0). https://www.eso.org/public/outreach/copyright/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "eso1907",
+  "url": "https://www.eso.org/public/news/eso1907/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 112090,
+  "apa": "European Southern Observatory. (2019, 10 de abril). Astronomers capture first image of a black hole (eso1907). https://www.eso.org/public/news/eso1907/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "eso2208",
+  "url": "https://www.eso.org/public/news/eso2208-eht-mw/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 115591,
+  "apa": "European Southern Observatory. (2022, 12 de mayo). Astronomers reveal first image of the black hole at the heart of our galaxy (eso2208). https://www.eso.org/public/news/eso2208-eht-mw/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "eso2105",
+  "url": "https://www.eso.org/public/news/eso2105/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 98278,
+  "apa": "European Southern Observatory. (2021, 24 de marzo). Astronomers image magnetic fields at the edge of M87’s black hole (eso2105). https://www.eso.org/public/news/eso2105/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "eso0846",
+  "url": "https://www.eso.org/public/news/eso0846/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 88584,
+  "apa": "European Southern Observatory. (2008, 10 de diciembre). Unprecedented 16-year long study tracks stars orbiting Milky Way black hole (eso0846). https://www.eso.org/public/news/eso0846/",
+  "fecha": "2026-11-18"
  }
 ]

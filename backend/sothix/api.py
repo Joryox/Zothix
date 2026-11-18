@@ -523,6 +523,22 @@ def vivo_eventos(desde: int | None = None, max_segundos: float = Query(3600, ge=
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+@app.get("/api/v1/galeria", tags=["galería"])
+def galeria(s: Session = Depends(get_session)):
+    """Imágenes reales de agujeros negros (fuentes y licencias verificadas) y los AGN/cuásares que SothiX clasifica."""
+    import yaml
+    g = yaml.safe_load((RAIZ / "backend" / "sothix" / "galeria.yaml").read_text(encoding="utf-8"))
+    activos = ("AGN", "QSO", "Blazar")
+    filas = s.execute(select(Candidate, AstroObject).join(AstroObject, AstroObject.id == Candidate.object_id)
+                      .where(Candidate.status != "descartado").order_by(Candidate.priority.desc())).all()
+    sel = [(c, o) for c, o in filas if c.reasoning.get("clase_broker") in activos]
+    g["lo_que_sothix_ve"] = dict(
+        total=len(sel), por_clase={k: sum(1 for c, _ in sel if c.reasoning.get("clase_broker") == k) for k in activos},
+        ejemplos=[dict(id=c.id, oid=o.oid, clase=V.clase(c.reasoning.get("clase_broker"))["es"], prioridad=c.priority)
+                  for c, o in sel[:6]])
+    return g
+
+
 @app.get("/api/v1/salud", tags=["panel"])
 def salud(s: Session = Depends(get_session)):
     s.scalar(select(func.count(Observatory.id)))  # prueba la conexión a Oracle

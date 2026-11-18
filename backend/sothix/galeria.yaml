@@ -1,0 +1,47 @@
+# Galería de agujeros negros reales. Cada dato se tomó del boletín de prensa oficial indicado (verificado).
+licencia_general: "Imágenes de ESO y de la colaboración EHT publicadas por ESO bajo Creative Commons Atribución 4.0 Internacional (CC BY 4.0): se pueden usar citando el crédito."
+relacion_con_sothix: >-
+  SothiX no detecta agujeros negros. Lo que sí clasifica son núcleos galácticos activos (AGN) y cuásares: galaxias en
+  cuyo centro un agujero negro supermasivo está tragando gas. Ese gas se calienta y brilla, y su brillo cambia de forma
+  irregular; esa variabilidad es la que SothiX ve en las curvas de luz.
+imagenes:
+  - id: eso1907a
+    titulo: "M87*: la primera imagen de un agujero negro"
+    archivo: eso1907a.jpg
+    credito: "EHT Collaboration"
+    fecha: "10 de abril de 2019"
+    que_se_ve: "La sombra oscura del agujero negro supermasivo del centro de la galaxia Messier 87, rodeada por un anillo brillante de gas muy caliente cuya luz curva la gravedad."
+    datos: "Está a 55 millones de años luz y tiene 6 500 millones de veces la masa del Sol."
+    como_se_obtuvo: "El Event Horizon Telescope unió radiotelescopios de todo el planeta con interferometría de muy larga base (VLBI) para formar un telescopio virtual del tamaño de la Tierra, observando en 1.3 mm durante la campaña de 2017."
+    pagina: "https://www.eso.org/public/images/eso1907a/"
+    boletin: "https://www.eso.org/public/news/eso1907/"
+  - id: eso2208-eht-mwa
+    titulo: "Sagitario A*: el agujero negro de nuestra galaxia"
+    archivo: eso2208-eht-mwa.jpg
+    credito: "EHT Collaboration"
+    fecha: "12 de mayo de 2022"
+    que_se_ve: "La luz curvada por la gravedad del agujero negro del centro de la Vía Láctea. La imagen es el promedio de las distintas imágenes que el equipo obtuvo."
+    datos: "Está a unos 27 000 años luz y tiene unos cuatro millones de veces la masa del Sol; en el cielo se ve del tamaño de una dona sobre la Luna."
+    como_se_obtuvo: "El mismo Event Horizon Telescope: ocho radioobservatorios enlazados como un solo telescopio virtual del tamaño de la Tierra."
+    pagina: "https://www.eso.org/public/images/eso2208-eht-mwa/"
+    boletin: "https://www.eso.org/public/news/eso2208-eht-mw/"
+  - id: eso2105a
+    titulo: "M87* en luz polarizada: sus campos magnéticos"
+    archivo: eso2105a.jpg
+    credito: "EHT Collaboration"
+    fecha: "24 de marzo de 2021"
+    que_se_ve: "El mismo agujero negro de M87 con líneas que marcan la orientación de la luz polarizada, una huella de los campos magnéticos muy cerca de su borde."
+    datos: "Ayuda a explicar cómo M87, a 55 millones de años luz, lanza chorros de energía desde su núcleo."
+    como_se_obtuvo: "Midiendo la polarización de la luz con el Event Horizon Telescope; fue la primera vez que se midió tan cerca del borde de un agujero negro."
+    pagina: "https://www.eso.org/public/images/eso2105a/"
+    boletin: "https://www.eso.org/public/news/eso2105/"
+  - id: eso0846a
+    titulo: "El centro de la Vía Láctea, donde las estrellas orbitan al agujero negro"
+    archivo: eso0846a.jpg
+    credito: "ESO/S. Gillessen et al."
+    fecha: "10 de diciembre de 2008"
+    que_se_ve: "La región central de nuestra galaxia en luz infrarroja, que atraviesa el polvo. Ahí se siguieron las órbitas de casi 30 estrellas alrededor de un punto invisible."
+    datos: "Las órbitas muestran una masa de cuatro millones de soles concentrada en un punto: un agujero negro, sin duda razonable. La distancia al centro galáctico se midió en 27 000 años luz."
+    como_se_obtuvo: "Un estudio de 16 años con telescopios de ESO en infrarrojo."
+    pagina: "https://www.eso.org/public/images/eso0846a/"
+    boletin: "https://www.eso.org/public/news/eso0846/"

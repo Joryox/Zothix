@@ -77,6 +77,10 @@ Abre **«En vivo»** (o el indicador «● n/min» del menú). Verás peticiones
 {{ cap('explorador_oscuro', '92%') }}
 Abre **«Explorador»**: arrastra para moverte, usa la rueda o pellizca para acercarte, y con el teclado usa flechas y + −. «Volar hasta…» lleva a un candidato con una animación y abre su ficha lateral con una imagen real del cielo; si te acercas mucho, la imagen aparece sobre la esfera. En **«El cielo de esta noche»** elige San Pedro Mártir, Cananea o «Mi ubicación» (el navegador pedirá permiso): verás el horizonte (línea amarilla, con N, E, S y O), la Luna y qué candidatos se pueden observar en este momento.
 
+### Agujeros negros
+{{ cap('galeria_oscuro', '92%') }}
+Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar o AGN). Recorre M87*, Sagitario A*, M87* en luz polarizada y el centro de la Vía Láctea; «Acercarse» hace un zoom y «¿Cómo se obtuvo?» explica el telescopio del tamaño de la Tierra. Recuerda: SothiX no detecta agujeros negros; clasifica los objetos que se alimentan de ellos.
+
 ### Mapa, plan, modelos y reto
 6. **Mapa:** clic en un punto → vista rápida con una imagen real del cielo (DSS2 vía SkyView). El visor interactivo Aladin solo aparece si sus servidores responden (durante el desarrollo no respondían: la pantalla lo explica).
 7. **Plan:** explicación en palabras y la línea de tiempo de la noche.
@@ -112,6 +116,7 @@ Abre **«Explorador»**: arrastra para moverte, usa la rueda o pellizca para ace
 |---|---|
 | **¿Dónde está la IA?** | En el agente y el planificador: reglas de producción con encadenamiento hacia adelante, red semántica, teorema de Bayes, lógica difusa y búsqueda con restricciones (ramificación y acotamiento). La visión y el ML son la red neuronal, el clasificador de curvas y el detector de rarezas. «Cómo piensa SothiX» lo muestra paso a paso con la materia de cada uno. |
 | ¿Por qué el bosque aleatorio si la logística sacó mejor F1 en prueba? | Porque el principal se elige con validación (ahí ganó el bosque: {{ '%.3f' % m.curvas.validacion.curvas_random_forest }} contra {{ '%.3f' % m.curvas.validacion.curvas_logistica }}). Elegir con la prueba sería hacer trampa; con tan pocos casos de prueba esa diferencia es inestable. |
+| ¿SothiX encuentra agujeros negros? | No. Clasifica núcleos activos y cuásares, que brillan porque un agujero negro supermasivo traga gas. Las imágenes de la galería son del Event Horizon Telescope y de ESO, con su crédito y licencia CC BY 4.0. |
 | ¿Lo «en vivo» es real? | Sí: cada número sale de la tabla system_event (cada petición, espera, inferencia y decisión queda anotada) o de contar filas. La transmisión usa Server-Sent Events leyendo esa tabla. Si ALeRCE no responde, se ve el error. |
 | ¿Para qué el inicio de sesión? | Solo para registrar quién marcó un candidato; mirar es libre. Contraseñas con scrypt, cookie httpOnly y límite de intentos. |
 | ¿Qué corrigieron en la versión 2? | El agente contaba como «poca evidencia» a objetos con muchas observaciones (funciones difusas mal cerradas); se corrigió. |

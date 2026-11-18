@@ -26,6 +26,7 @@
  ['Plan', 'Explicación en palabras y línea de tiempo de la noche.'],
  ['Modelos', 'Métricas explicadas, comparación con líneas base, matrices de confusión y gráficas que respetan el modo.'],
  ['Reto', '«¿Humano o IA?»: clasificar recortes del conjunto de prueba y comparar con la red.'],
+ ['Agujeros negros', 'Galería de imágenes reales (M87*, Sagitario A*, M87* polarizado y el centro de la Vía Láctea) con acercamiento animado, «¿cómo se obtuvo?», crédito y licencia, y la conexión honesta con los AGN y cuásares de SothiX (no detecta agujeros negros).'],
  ['Glosario', 'Palabras y tipos de objetos, con buscador.'],
  ['En vivo (centro de control)', 'Peticiones a ALeRCE por minuto frente al límite propio, esperas aplicadas, objetos nuevos, filas en Oracle, inferencias por segundo, bitácora transmitida desde el servidor y el botón «Ingerir más ahora». Un indicador permanente en el menú muestra los eventos por minuto.'],
  ['Bienvenida y sesión', 'Guía opcional de tres pasos (se puede saltar y reabrir) e inicio de sesión para marcar candidatos.']]) }}
@@ -40,7 +41,7 @@
 
 Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular.
 
-{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo'), ('mapa', 'Mapa del cielo'), ('vivo', 'Centro de control en vivo'), ('plan', 'Plan de la noche'), ('modelos', 'Modelos'), ('reto', 'Reto «¿Humano o IA?»')] %}
+{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo'), ('mapa', 'Mapa del cielo'), ('vivo', 'Centro de control en vivo'), ('galeria', 'Galería de agujeros negros'), ('plan', 'Plan de la noche'), ('modelos', 'Modelos'), ('reto', 'Reto «¿Humano o IA?»')] %}
 {% if clave in compuestas %}
 {{ figura_ruta(compuestas[clave], titulo) }}
 

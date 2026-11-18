@@ -83,3 +83,15 @@ def test_cielo_de_esta_noche(cli):
         assert c["observable"] == (n["sol_alt"] <= -18 and c["alt"] >= 30 and c["sep_luna"] >= 30)
     assert cli.get("/api/v1/cielo/noche?lat=19.4&lon=-99.1").json()["nombre"] == "Tu ubicación"
     assert cli.get("/api/v1/cielo/noche").status_code == 422
+
+
+def test_galeria_real_con_fuente_y_licencia(cli):
+    from pathlib import Path
+    g = cli.get("/api/v1/galeria").json()
+    assert "CC BY 4.0" in g["licencia_general"] and "no detecta agujeros negros" in g["relacion_con_sothix"]
+    pub = Path(__file__).resolve().parents[1] / "frontend" / "public" / "galeria"
+    ids = {i["id"] for i in g["imagenes"]}
+    assert {"eso1907a", "eso2208-eht-mwa"} <= ids  # M87* y Sagitario A* del Event Horizon Telescope
+    for i in g["imagenes"]:
+        assert i["credito"] and i["pagina"].startswith("https://www.eso.org/") and (pub / i["archivo"]).stat().st_size < 200_000
+    assert g["lo_que_sothix_ve"]["total"] == sum(g["lo_que_sothix_ve"]["por_clase"].values())

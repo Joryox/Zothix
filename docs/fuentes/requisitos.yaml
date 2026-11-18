@@ -306,3 +306,12 @@
   caso_uso: CU-11
   componente: frontend/src/pages/Explorador.tsx
   prueba: tests/test_v3.py::test_cielo_de_esta_noche
+- id: RF-24
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe ofrecer una galería de imágenes reales de agujeros negros (M87* y Sagitario A* del Event Horizon Telescope, y otras de ESO) con fuente, licencia verificada y explicación, conectada solo con lo que es cierto: los AGN y cuásares que SothiX clasifica se alimentan de agujeros negros supermasivos."
+  verificacion: "Cada imagen tiene crédito, página de origen y licencia CC BY 4.0; la galería aclara que SothiX no detecta agujeros negros."
+  historia: {id: HU-35, texto: "Como visitante quiero ver qué hay en el centro de un cuásar.", criterios: ["Imágenes reales.", "Fuente y licencia.", "Enlace desde las fichas de AGN y cuásares."]}
+  caso_uso: CU-12
+  componente: backend/sothix/galeria.yaml
+  prueba: tests/test_v3.py::test_galeria_real_con_fuente_y_licencia
