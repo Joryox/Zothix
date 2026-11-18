@@ -6,7 +6,7 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend/src/styles/tokens.css").r
 
 
 def bloque(nombre):
-    m = re.search(rf'{nombre}[^{{]*\{{(.*?)\}}', CSS, re.S)
+    m = re.search(rf'{nombre}[^{{]*\{{(.*?)\}}', CSS, re.DOTALL)
     return dict(re.findall(r"--([\w-]+):\s*([^;]+);", m.group(1)))
 
 

@@ -1,6 +1,6 @@
 # SothiX · Space Object Detection
 
-Sistema de inteligencia artificial que recibe alertas astronómicas públicas (ZTF vía ALeRCE), separa las reales de las falsas, clasifica las curvas de luz, detecta comportamientos atípicos y propone a una persona qué objetos revisar primero y cuándo observarlos desde México. **Un candidato no es un descubrimiento**: el sistema nunca reporta a catálogos oficiales.
+**Versión 2.0.** Sistema de inteligencia artificial que recibe alertas astronómicas públicas (ZTF vía ALeRCE), separa las reales de las falsas, clasifica las curvas de luz, detecta comportamientos atípicos y propone a una persona qué objetos revisar primero y cuándo observarlos desde México. **Un candidato no es un descubrimiento**: el sistema nunca reporta a catálogos oficiales.
 
 Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para *Inteligencia artificial* y *Visión por computadora y machine learning*.
 
@@ -14,7 +14,9 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 | Machine learning | scikit-learn (bosque aleatorio, Isolation Forest) | `backend/sothix/curvas.py` |
 | Agente de IA | reglas, Bayes, lógica difusa, búsqueda | `backend/sothix/agente/` |
 | API | FastAPI | `backend/sothix/api.py` |
-| Interfaz | React, TypeScript, Vite | `frontend/` |
+| Interfaz | React, TypeScript, Vite (panel, ficha explicada, «Cómo piensa SothiX», mapa del cielo, reto, glosario) | `frontend/` |
+| Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/vocabulario.yaml` |
+| Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/seguridad.py` |
 | Documentación | Markdown + WeasyPrint | `backend/docgen/`, `docs/` |
 
 ## Estructura
@@ -43,6 +45,7 @@ make db-lector    # permisos de solo lectura
 make ingest       # descarga una muestra real (tarda; respeta los límites de ALeRCE)
 make entrenar     # entrena visión y curvas de luz
 make candidatos   # el agente prioriza y arma el plan de la noche
+make usuario-demo # cuenta para marcar candidatos (contraseña en .env)
 make demo         # API en :8000 e interfaz en :5173
 ```
 

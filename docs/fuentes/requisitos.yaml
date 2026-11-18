@@ -189,3 +189,75 @@
   caso_uso: CU-06
   componente: .env.example
   prueba: tests/test_interfaz.py::test_secretos_fuera_de_git
+- id: RF-14
+  tipo: funcional
+  prioridad: Alta
+  texto: "La interfaz debe explicar en lenguaje claro cada número, clase y modelo, y dejar lo técnico en un apartado desplegable."
+  verificacion: "Toda clase de la base tiene nombre en español y todo modelo tiene nombre claro y materia."
+  historia: {id: HU-22, texto: "Como persona sin formación en astronomía quiero entender qué veo.", criterios: ["Clases en español.", "Números traducidos a frases.", "Detalle técnico plegable."]}
+  caso_uso: CU-02
+  componente: backend/sothix/vocabulario.yaml
+  prueba: tests/test_v2.py::test_toda_clase_de_la_base_tiene_nombre_en_espanol
+- id: RF-15
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes («Cómo piensa SothiX»), indicando la materia de cada paso."
+  verificacion: "El recorrido tiene siete pasos y cubre ambas materias."
+  historia: {id: HU-23, texto: "Como profesor quiero ver dónde está la IA y dónde la visión y el ML.", criterios: ["Siete pasos.", "Cada paso con su materia."]}
+  caso_uso: CU-07
+  componente: frontend/src/pages/ComoPiensa.tsx
+  prueba: tests/test_v2.py::test_recorrido_de_siete_pasos_con_materia
+- id: RF-16
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe mostrar los candidatos sobre un mapa de todo el cielo y acercarse a imágenes reales del cielo cuando haya conexión."
+  verificacion: "Las coordenadas son válidas y el mapa propio funciona sin internet."
+  historia: {id: HU-24, texto: "Como revisor quiero ver dónde están los candidatos en el cielo.", criterios: ["Mapa sin conexión.", "Acercamiento con Aladin Lite si hay red."]}
+  caso_uso: CU-08
+  componente: frontend/src/pages/Mapa.tsx
+  prueba: tests/test_v2.py::test_mapa_y_plan_explicado
+- id: RF-17
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe ofrecer un reto en el que una persona clasifica recortes reales del conjunto de prueba y compara su resultado con la red neuronal."
+  verificacion: "El reto usa solo objetos del conjunto de prueba, mitad reales y mitad falsos."
+  historia: {id: HU-25, texto: "Como visitante quiero competir con la red neuronal.", criterios: ["Casos nunca vistos al entrenar.", "Marcador final."]}
+  caso_uso: CU-09
+  componente: frontend/src/pages/Reto.tsx
+  prueba: tests/test_v2.py::test_reto_usa_solo_datos_de_prueba
+- id: RF-18
+  tipo: funcional
+  prioridad: Media
+  texto: "La interfaz debe ofrecer una guía de bienvenida opcional y un glosario."
+  verificacion: "La guía se puede saltar y reabrir."
+  historia: {id: HU-26, texto: "Como persona nueva quiero una introducción breve.", criterios: ["Se puede saltar.", "Se puede volver a abrir."]}
+  caso_uso: CU-01
+  componente: frontend/src/components/Bienvenida.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::la_bienvenida_se_puede_saltar
+- id: RF-19
+  tipo: funcional
+  prioridad: Media
+  texto: "Una persona con sesión debe poder marcar un candidato como revisado o descartado; el sistema registra quién y cuándo, y esa decisión manda sobre la del agente."
+  verificacion: "Sin sesión se rechaza; con sesión queda registrada la revisión."
+  historia: {id: HU-27, texto: "Como astrónomo quiero dejar constancia de mi decisión.", criterios: ["Se registra quién y cuándo.", "Mirar sigue siendo libre."]}
+  caso_uso: CU-05
+  componente: backend/sothix/seguridad.py
+  prueba: tests/test_v2.py::test_entrar_marcar_y_salir
+- id: RNF-09
+  tipo: no funcional
+  prioridad: Alta
+  texto: "Las sesiones serán seguras: contraseñas con scrypt y sal, token aleatorio en cookie httpOnly y SameSite estricto, cabecera propia en escrituras y límite de intentos."
+  verificacion: "Pruebas de hash, cookie, cabecera y límite de intentos."
+  historia: {id: HU-28, texto: "Como responsable quiero que nadie más marque candidatos.", criterios: ["Cookie httpOnly.", "Bloqueo tras 5 intentos."]}
+  caso_uso: CU-05
+  componente: backend/sothix/seguridad.py
+  prueba: tests/test_v2.py::test_limite_de_intentos
+- id: RNF-10
+  tipo: no funcional
+  prioridad: Alta
+  texto: "El modelo principal de cada tarea se elegirá con el conjunto de validación, nunca con el de prueba."
+  verificacion: "El principal guardado es el de mejor métrica de validación."
+  historia: {id: HU-29, texto: "Como profesor quiero que la evaluación no esté sesgada.", criterios: ["Selección con validación.", "Prueba solo para reportar."]}
+  caso_uso: CU-04
+  componente: backend/sothix/curvas.py
+  prueba: tests/test_v2.py::test_el_principal_se_elige_con_validacion

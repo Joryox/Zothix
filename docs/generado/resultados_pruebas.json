@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   25,
-   25,
+   36,
+   36,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   2,
-   2,
+   4,
+   4,
    0,
    0
   ]
@@ -142,6 +142,61 @@
    "Pasó"
   ],
   [
+   "v2",
+   "test_contrasenas_con_scrypt_y_sal",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_mirar_es_libre_y_marcar_exige_sesion",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_entrar_marcar_y_salir",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_limite_de_intentos",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_toda_clase_de_la_base_tiene_nombre_en_espanol",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_todo_modelo_tiene_nombre_claro_y_materia",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_el_principal_se_elige_con_validacion",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_frases_de_las_escalas",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_recorrido_de_siete_pasos_con_materia",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_reto_usa_solo_datos_de_prueba",
+   "Pasó"
+  ],
+  [
+   "v2",
+   "test_mapa_y_plan_explicado",
+   "Pasó"
+  ],
+  [
    "interfaz",
    "dibuja_la_curva_de_luz",
    "Pasó"
@@ -149,6 +204,16 @@
   [
    "interfaz",
    "muestra_los_candidatos_del_panel",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "la_bienvenida_se_puede_saltar",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "marca_la_materia_y_pliega_lo_tecnico",
    "Pasó"
   ]
  ]

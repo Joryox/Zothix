@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-
 from sothix.esquema import diferencias, esquema_db
 
 ER_JSON = Path(__file__).resolve().parents[1] / "docs" / "generado" / "er.json"
@@ -52,7 +51,6 @@ def test_api_resumen_y_candidatos(cliente):
 
 def test_lector_no_puede_escribir():
     import oracledb
-
     from sothix.config import get_settings
     st = get_settings()
     if not st.oracle_readonly_password:

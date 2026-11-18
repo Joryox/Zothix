@@ -1,0 +1,53 @@
+# Interfaz y experiencia
+
+## Principios
+
+- **Lenguaje claro primero, detalle técnico después.** Cada número va acompañado de una frase («Casi seguro que es real», «Muy inusual», «300 observaciones») y las fórmulas quedan en un apartado plegable «Ver detalle técnico».
+- **Una sola fuente de palabras.** Las clases en español, los nombres de los modelos y las escalas viven en un vocabulario único que usan la API, la interfaz y este documento.
+- **Se ve dónde está cada materia.** Una etiqueta discreta marca cada sección como *Inteligencia artificial* o *Visión y ML*.
+- **Accesible.** Contraste AA en modo claro y oscuro, navegación con teclado, textos alternativos y respeto por «reducir movimiento».
+
+{{ tabla('Escalas en palabras', ['Medida', 'Rangos y frase'], [
+ ['Probabilidad de ser real (red neuronal)', '≥ 95 %: casi seguro que es real · ≥ 80 %: muy probablemente real · ≥ 60 %: probablemente real · ≥ 40 %: dudoso · ≥ 20 %: probablemente falso · menos: casi seguro que es falso'],
+ ['Rareza (detector, de 0 a 1)', '≥ 0.8: muy inusual · ≥ 0.6: inusual · ≥ 0.4: algo inusual · menos: común'],
+ ['Prioridad (agente, de 0 a 1)', '≥ 0.5: alta · ≥ 0.3: media · menos: baja']]) }}
+
+## Navegación
+
+{{ figura('mapa_navegacion', 'Mapa de navegación', ancho='88%') }}
+
+{{ tabla('Páginas del sistema', ['Página', 'Para qué sirve'], [
+ ['Panel', 'Indicadores y candidatos ordenados, con explicación de cómo leer la lista.'],
+ ['Ficha del candidato', 'Las tres fotos explicadas, dónde miró la red, la curva de luz con «cómo leer», el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
+ ['Cómo piensa SothiX', 'Recorrido animado de una alerta real en siete pasos, cada uno con su materia.'],
+ ['Mapa del cielo', 'Candidatos sobre todo el cielo; con conexión, acercamiento con imágenes reales (Aladin Lite).'],
+ ['Plan', 'Explicación en palabras y línea de tiempo de la noche.'],
+ ['Modelos', 'Métricas explicadas, comparación con líneas base, matrices de confusión y gráficas que respetan el modo.'],
+ ['Reto', '«¿Humano o IA?»: clasificar recortes del conjunto de prueba y comparar con la red.'],
+ ['Glosario', 'Palabras y tipos de objetos, con buscador.'],
+ ['Bienvenida y sesión', 'Guía opcional de tres pasos (se puede saltar y reabrir) e inicio de sesión para marcar candidatos.']]) }}
+
+## Wireframes
+
+{{ figura('wireframe_panel', 'Wireframe del panel', ancho='46%') }}
+
+{{ figura('wireframe_detalle', 'Wireframe de la ficha del candidato', ancho='46%') }}
+
+## Capturas del sistema
+
+Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular.
+
+{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('mapa', 'Mapa del cielo'), ('plan', 'Plan de la noche'), ('modelos', 'Modelos'), ('reto', 'Reto «¿Humano o IA?»')] %}
+{% if clave in compuestas %}
+{{ figura_ruta(compuestas[clave], titulo) }}
+
+{% endif %}
+{% endfor %}
+
+## Guía de estilo
+
+Fondos casi negros y grises fríos, un solo color de acento (el azul del logotipo), paneles de vidrio esmerilado y transiciones suaves con perspectiva. El menú superior es casi opaco para que se lea aunque pase una gráfica clara por detrás. La tipografía es Inter. Es un estilo propio, sin logotipos, tipografías ni marcas de terceros.
+
+{{ tabla('Tokens de color', ['Token', 'Modo oscuro', 'Modo claro'], filas_tokens()) }}
+
+{{ tabla('Contraste medido (WCAG AA exige 4.5:1)', ['Modo', 'Color', 'Sobre', 'Razón', 'Resultado'], filas_contraste(), clase='dic') }}

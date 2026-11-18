@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env install db-init migrate db-lector ingest entrenar candidatos api web demo test lint docs entrega guia
+.PHONY: help env install db-init migrate db-lector ingest entrenar candidatos usuario-demo api web demo test lint docs entrega guia
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -19,6 +19,8 @@ ingest: ## Descarga una muestra real de ALeRCE/ZTF (repetible)
 entrenar: ## Entrena visión y curvas de luz y guarda métricas
 	$(PY) python -m sothix.vision
 	$(PY) python -m sothix.curvas
+usuario-demo: ## Crea la cuenta de demostración para marcar candidatos
+	$(PY) python -m sothix.cli usuario-demo
 candidatos: ## Agente: prioriza candidatos y arma el plan de la noche
 	$(PY) python -m sothix.cli candidatos
 api: ## API en http://127.0.0.1:8000/api/docs

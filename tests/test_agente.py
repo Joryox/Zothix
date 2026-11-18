@@ -2,8 +2,13 @@
 import datetime as dt
 
 import numpy as np
-
-from sothix.agente.motor import cargar_base, evaluar, familia_de, posterior_bayes, trapecio
+from sothix.agente.motor import (
+    cargar_base,
+    evaluar,
+    familia_de,
+    posterior_bayes,
+    trapecio,
+)
 from sothix.agente.planificador import Cand, planear, ramificar_acotar, voraz
 
 BASE = cargar_base()
@@ -55,7 +60,7 @@ def test_voraz_nunca_supera_al_optimo():
         a, _, exacto = ramificar_acotar(util, ok, 100000)
         v = voraz(util, ok)
         assert exacto
-        suma = lambda x: sum(util[i] for i, j in enumerate(x) if j >= 0)  # noqa: E731
+        suma = lambda x: sum(util[i] for i, j in enumerate(x) if j >= 0)
         assert suma(a) >= suma(v) - 1e-9
         usadas = [j for j in a if j >= 0]
         assert len(usadas) == len(set(usadas)), "una ranura por candidato"

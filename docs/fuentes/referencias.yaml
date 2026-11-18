@@ -63,3 +63,11 @@
   url: https://api.alerce.online/ztf/v1/classifiers
   contiene: ["stamp_classifier"]
   apa: "ALeRCE. (s. f.). ALeRCE API for ZTF (v1). https://api.alerce.online/ztf/v1"
+- id: aladin2014
+  url: https://aladin.cds.unistra.fr/AladinLite/
+  contiene: ["Aladin Lite"]
+  apa: "Boch, T., & Fernique, P. (2014). Aladin Lite: Embed your sky in the browser. Astronomical Data Analysis Software and Systems XXIII, ASP Conference Series, 485, 277. https://aladin.cds.unistra.fr/AladinLite/"
+- id: aladin_licencia
+  url: https://raw.githubusercontent.com/cds-astro/aladin-lite/master/LICENSE
+  contiene: ["LESSER GENERAL PUBLIC LICENSE"]
+  apa: "CDS, Observatoire astronomique de Strasbourg. (s. f.). Aladin Lite [Software, licencia LGPL-3.0]. https://github.com/cds-astro/aladin-lite"

@@ -103,7 +103,7 @@ def _fila_candidato(c: Candidate, o: AstroObject) -> dict:
 
 def _iso(t: dt.datetime) -> str:
     """ISO 8601 siempre con zona (UTC), para que el navegador no la confunda con hora local."""
-    return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).isoformat()
+    return (t if t.tzinfo else t.replace(tzinfo=dt.UTC)).isoformat()
 
 
 def _hora_local(t: dt.datetime, tz: str) -> str:

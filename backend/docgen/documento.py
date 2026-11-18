@@ -17,6 +17,7 @@ from markdown_it import MarkdownIt
 from sqlalchemy import text
 from weasyprint import HTML
 
+from sothix import vocabulario as V
 from sothix.db import session
 from sothix.esquema import esquema_db
 
@@ -35,25 +36,28 @@ class Estado:
     def __init__(self):
         self.fig, self.tab = [], []
 
-    def figura(self, archivo, titulo, fuente="Elaboración propia.", nota="", ancho="100%", alto="12.5cm"):
+    def figura(self, archivo, titulo, fuente="", nota="", ancho="100%", alto="12cm"):
         n = len(self.fig) + 1
         ruta = (DIAG / f"{archivo}.png") if (DIAG / f"{archivo}.png").exists() else Path(archivo)
-        uri = "data:image/png;base64," + base64.b64encode(ruta.read_bytes()).decode()
+        mime = "image/svg+xml" if str(ruta).endswith(".svg") else "image/png"
+        uri = f"data:{mime};base64," + base64.b64encode(ruta.read_bytes()).decode()
         self.fig.append((n, titulo))
-        nota_h = f'<p class="pie"><em>Nota.</em> {html.escape(nota)}</p>' if nota else ""
-        return (f'<figure id="fig{n}"><p class="rotulo"><strong>Ilustración {n}.</strong> {html.escape(titulo)}</p>'
-                f'<img src="{uri}" style="width:{ancho};max-height:{alto}" alt="{html.escape(titulo)}"/>'
-                f'<p class="pie"><em>Fuente.</em> {html.escape(fuente)}</p>{nota_h}</figure>')
+        return (f'<figure id="fig{n}"><img src="{uri}" style="width:{ancho};max-height:{alto}" alt="{html.escape(titulo)}"/>'
+                f'<figcaption><strong>Figura {n}.</strong> {html.escape(titulo)}</figcaption></figure>')
 
-    def tabla(self, titulo, encabezados, filas, fuente="Elaboración propia.", nota="", clase=""):
+    def tabla(self, titulo, encabezados, filas, fuente="", nota="", clase=""):
         n = len(self.tab) + 1
         self.tab.append((n, titulo))
         th = "".join(f"<th>{html.escape(str(h))}</th>" for h in encabezados)
         tr = "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in f) + "</tr>" for f in filas)
-        nota_h = f'<p class="pie"><em>Nota.</em> {html.escape(nota)}</p>' if nota else ""
-        return (f'<div class="tabla {clase}" id="tab{n}"><p class="rotulo"><strong>Tabla {n}.</strong> {html.escape(titulo)}</p>'
-                f'<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
-                f'<p class="pie"><em>Fuente.</em> {html.escape(fuente)}</p>{nota_h}</div>')
+        return (f'<div class="tabla {clase}" id="tab{n}"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
+                f'<p class="pie"><strong>Tabla {n}.</strong> {html.escape(titulo)}</p></div>')
+
+
+def imagen_svg(p: Path, ancho="5cm") -> str:
+    if not p.exists():
+        return ""
+    return f'<img src="data:image/svg+xml;base64,{base64.b64encode(p.read_bytes()).decode()}" style="width:{ancho}"/>'
 
 
 def imagen_inline(p: Path, ancho="6cm") -> str:
@@ -77,6 +81,19 @@ def contexto() -> dict:
             "select o.name as obs, to_char(p.night,'YYYY-MM-DD') as noche, p.params as params, "
             "(select count(*) from plan_item i where i.plan_id=p.id) as n from observation_plan p join observatory o on o.id=p.observatory_id"))]
     ctx["esquema"] = esquema_db()
+    from sothix.api import recorrido as _recorrido
+    with session() as s3:
+        try:
+            ctx["recorrido"] = _recorrido(None, s3)
+        except Exception:  # noqa: BLE001
+            ctx["recorrido"] = None
+    ctx["modelos_bd"] = []
+    with session() as s4:
+        for nm, task, base_, met, par in s4.execute(text("select name, task, is_baseline, metrics, params from ml_model order by id")):
+            met = met if isinstance(met, dict) else json.loads(met)
+            par = par if isinstance(par, dict) else json.loads(par)
+            ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
+                                          principal=bool(par.get("principal")), m=met))
     ctx["kb"] = yaml.safe_load((RAIZ / "backend/sothix/agente/base_conocimiento.yaml").read_text())
     with session() as s2:
         r = s2.execute(text("select c.id, o.oid, c.priority, c.p_real, c.anomaly_score, c.reasoning from candidate c join astro_object o on o.id=c.object_id "
@@ -86,7 +103,7 @@ def contexto() -> dict:
     ctx["desc"] = yaml.safe_load((RAIZ / "docs/fuentes/descripciones_columnas.yaml").read_text())
     ctx["req"] = yaml.safe_load((RAIZ / "docs/fuentes/requisitos.yaml").read_text())
     ctx["cu"] = yaml.safe_load((RAIZ / "docs/fuentes/casos_uso.yaml").read_text())
-    ctx["glosario"] = yaml.safe_load((RAIZ / "docs/fuentes/glosario.yaml").read_text())
+    ctx["glosario"] = V.vocab()["glosario"]
     ctx["temario"] = yaml.safe_load((RAIZ / "docs/fuentes/temarios.yaml").read_text())
     refs = carga_json(GEN / "referencias_verificadas.json", [])
     ctx["refs"] = {r["id"]: r for r in refs if r["verificada"]}
@@ -204,13 +221,18 @@ def por_clase(matriz, clases):
     return filas
 
 
+def _f3(v):
+    from decimal import Decimal
+    return f"{float(v):.3f}" if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool) else "—"
+
+
 def compuestas() -> dict:
     """Una figura por pantalla: modo oscuro, modo claro y celular lado a lado (recortadas a lo visible)."""
     from PIL import Image
     salida = GEN / "capturas_compuestas"
     salida.mkdir(parents=True, exist_ok=True)
     out = {}
-    for clave in ("panel", "detalle", "plan", "modelos"):
+    for clave in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario"):
         r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
         if not all(p.exists() for p in r):
             continue
@@ -236,6 +258,7 @@ def construir(salida: Path) -> dict:
     ctx = contexto()
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), undefined=StrictUndefined,
                       autoescape=False, trim_blocks=True, lstrip_blocks=True)
+    env.filters["clase_es_f"] = lambda c: V.clase(c)["es"]
     env.globals.update(
         filas_req=lambda tipo: [[r["id"], r["texto"], r["prioridad"], r["verificacion"]] for r in ctx["req"] if r["tipo"] == tipo],
         filas_hu=lambda: [[r["historia"]["id"], r["historia"]["texto"], " ".join(r["historia"]["criterios"])] for r in ctx["req"]],
@@ -248,8 +271,27 @@ def construir(salida: Path) -> dict:
         filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")] for k in _tokens()["oscuro"] if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],
         filas_contraste=contraste_filas,
         capturas=lambda: sorted((GEN / "capturas").glob("*.png")) if (GEN / "capturas").exists() else [],
-        figura_ruta=lambda ruta, titulo, fuente, nota="", ancho="100%": est.figura(str(ruta), titulo, fuente, nota, ancho),
+        figura_ruta=lambda ruta, titulo, fuente="", nota="", ancho="100%", alto="12cm": est.figura(str(ruta), titulo, fuente, nota, ancho, alto),
         por_clase=por_clase,
+        filas_clases=lambda: [[k, x["es"], x["que_es"]] for k, x in V.vocab()["clases"].items()],
+        filas_frases=lambda: [[f] for f in (ctx["ejemplo"]["razon"].get("frases") or ctx["ejemplo"]["razon"]["traza"])] if ctx["ejemplo"] else [],
+        filas_planes_v2=lambda: [[p["obs"], p["params"]["considerados"], p["params"]["visibles"], f"{p['params']['voraz']:.3f}",
+                                  f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
+                                 for p in ctx["planes"]],
+        filas_modelos=lambda tarea: [[x["nombre"] + (" (elegido)" if x["principal"] else ""), "Línea base" if x["base"] else "Candidato",
+                                      _f3(x["m"].get("val_auc", x["m"].get("val_f1_macro"))), _f3(x["m"].get("exactitud")),
+                                      _f3(x["m"].get("f1", x["m"].get("f1_macro"))), _f3(x["m"].get("auc_roc"))]
+                                     for x in ctx["modelos_bd"] if x["tarea"] == tarea],
+        filas_por_clase=lambda: [[V.clase(f[0])["es"]] + f[1:] for f in por_clase(ctx["m"]["curvas"]["principal_metricas"]["matriz"],
+                                                                                    ctx["m"]["curvas"]["principal_metricas"]["clases"])],
+        filas_recorrido=lambda: [[f"{p['n']}. {p['titulo']}", "IA" if p["materia"] == "IA" else "Visión y ML", p["texto"]]
+                                 for p in ctx["recorrido"]["pasos"]] if ctx["recorrido"] else [],
+        filas_cu=lambda: [[f'{c["id"]} · {c["nombre"]}', f'{c["actor"]}. Antes: {c["pre"]}', " → ".join(c["flujo"]) + f' (Alterno: {c["alterno"]})', c["post"]] for c in ctx["cu"]],
+        nota=lambda t, titulo="Nota": f'<div class="nota"><strong>{titulo}</strong>{t}</div>',
+        advertencia=lambda t, titulo="Advertencia": f'<div class="advertencia"><strong>{titulo}</strong>{t}</div>',
+        clave=lambda t, titulo="En resumen": f'<div class="clave"><strong>{titulo}</strong>{t}</div>',
+        nombre_modelo=lambda c: V.modelo(c)["nombre"],
+        clase_es=lambda c: V.clase(c)["es"],
         filas_planes=lambda: [[p["obs"], p["noche"], p["params"]["considerados"], p["params"]["visibles"], f"{p['params']['voraz']:.3f}",
                                f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
                               for p in ctx["planes"]],
@@ -276,25 +318,39 @@ def construir(salida: Path) -> dict:
         cuerpo.append(md_it.render(txt))
     cuerpo_html = "\n".join(cuerpo)
     # ids de títulos para el índice
-    indice, n = [], 0
+    indice, n, c1, c2, anexo = [], 0, 0, 0, 0
     def pon_id(m):
-        nonlocal n
+        nonlocal n, c1, c2, anexo
         n += 1
-        nivel, contenido = m.group(1), m.group(2)
-        indice.append((int(nivel), n, re.sub("<.*?>", "", contenido)))
-        return f'<h{nivel} id="t{n}">{contenido}</h{nivel}>'
+        nivel, contenido = int(m.group(1)), m.group(2)
+        texto = re.sub("<.*?>", "", contenido)
+        if nivel == 1 and texto.startswith("Anexo"):
+            anexo += 1
+            num = f"Anexo {chr(64 + anexo)}."
+            contenido = re.sub(r"^Anexo\s*", "", contenido)
+            cls = ' class="anexo"'
+        elif nivel == 1:
+            c1, c2 = c1 + 1, 0
+            num, cls = f"{c1}.", ""
+        else:
+            c2 += 1
+            num, cls = (f"{chr(64 + anexo)}.{c2}" if anexo else f"{c1}.{c2}"), ""
+        titulo = f"{num} {re.sub('<.*?>', '', contenido)}"
+        indice.append((nivel, n, titulo))
+        return f'<h{nivel} id="t{n}"{cls}><span class="num">{num}</span> {contenido}</h{nivel}>'
     cuerpo_html = re.sub(r"<h([12])>(.*?)</h\1>", pon_id, cuerpo_html)
     def lista(items, pref, idp):
         return "".join(f'<li><a href="#{idp}{n_}">{pref} {n_}. {html.escape(t)}</a></li>' for n_, t in items)
     toc = "".join(f'<li class="n{n1}"><a href="#t{k}">{html.escape(t)}</a></li>' for n1, k, t in indice if n1 <= 2)
-    portada = env.get_template("portada.html").render(**ctx, logo_gob=imagen_inline(RAIZ / "docs/insumos/logos/logo_gobierno_edomex.png", "4.6cm"),
-                                                      logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "5.2cm"))
-    html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>Documentación de SothiX</title>
+    portada = env.get_template("portada.html").render(
+        **ctx, logo_tecnm=imagen_svg(RAIZ / "docs/insumos/logos/logo_tecnm.svg", "5.4cm"),
+        logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "4.6cm"))
+    html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>SothiX · Documentación de software</title>
 <style>{css()}</style></head><body>{portada}
-<section class="prelim"><h1 class="sin">Control de versiones del documento</h1>{est_control(ctx)}
-<h1 class="sin">Índice general</h1><ol class="toc">{toc}</ol>
-<h1 class="sin">Índice de ilustraciones</h1><ol class="toc">{lista(est.fig, "Ilustración", "fig")}</ol>
-<h1 class="sin">Índice de tablas</h1><ol class="toc">{lista(est.tab, "Tabla", "tab")}</ol></section>
+<section class="prelim"><h1 class="sin">Control del documento</h1>{est_control(ctx)}
+<h1 class="sin">Contenido</h1><ol class="toc">{toc}</ol>
+<h1 class="sin">Figuras</h1><ol class="toc">{lista(est.fig, "Figura", "fig")}</ol>
+<h1 class="sin">Tablas</h1><ol class="toc">{lista(est.tab, "Tabla", "tab")}</ol></section>
 <main>{cuerpo_html}</main></body></html>"""
     salida.parent.mkdir(parents=True, exist_ok=True)
     (GEN / "documento.html").write_text(html_final)
@@ -304,55 +360,81 @@ def construir(salida: Path) -> dict:
 
 
 def est_control(ctx) -> str:
-    filas = [("0.1", "2026-11-17", "Estructura inicial, base de datos y diseño"), ("0.5", "2026-11-17", "Modelos, agente e interfaz"),
-             ("1.0", "2026-11-18", "Documentación completa y entrega")]
-    return ("<table><thead><tr><th>Versión</th><th>Fecha</th><th>Cambio</th></tr></thead><tbody>" +
-            "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in filas) + "</tbody></table>"
-            "<p class='pie'><em>Fuente.</em> Historial de git del proyecto.</p>")
+    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "2.0"), ("Fecha", "18 de noviembre de 2026"),
+            ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
+            ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
+    hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
+            ("2.0", "2026-11-18", "Interfaz en lenguaje claro, «Cómo piensa SothiX», mapa del cielo, reto, revisión humana con "
+                                  "sesión, selección de modelos por validación y documentación con formato profesional.")]
+    t1 = "".join(f"<tr><th style='width:28%'>{a}</th><td>{b}</td></tr>" for a, b in info)
+    t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
+    return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
+            f"<table><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>{t2}</tbody></table>")
 
 
 def css() -> str:
-    f = FUENTES_TNR
+    f = RAIZ / "docs" / "fuentes" / "fonts"
     faces = "".join(
-        f'@font-face{{font-family:"Times New Roman";src:url("file://{f}/{fn}");font-weight:{w};font-style:{s};}}'
-        for fn, w, s in (("times.ttf", "normal", "normal"), ("timesbd.ttf", "bold", "normal"),
-                         ("timesi.ttf", "normal", "italic"), ("timesbi.ttf", "bold", "italic")))
+        f'@font-face{{font-family:"Inter";src:url("file://{f}/inter-latin-{w}-{st}.woff");font-weight:{w};font-style:{st};}}'
+        for w in (400, 600, 700) for st in ("normal", "italic"))
     return faces + """
-@page { size: letter; margin: 2.54cm 2.54cm 2.54cm 3.81cm; @bottom-center { content: counter(page); font: 12pt "Times New Roman"; } }
-@page :first { @bottom-center { content: none; } }
-html { font: 12pt/1.5 "Times New Roman", "Liberation Serif", serif; }
-body { text-align: justify; hyphens: auto; }
-h1 { font-size: 16pt; font-weight: bold; page-break-before: always; margin: 0 0 .6em; text-align: left; line-height: 1.25; }
-h1.sin { page-break-before: always; }
-h2 { font-size: 14pt; font-weight: bold; margin: 1.1em 0 .4em; text-align: left; break-after: avoid; }
-h3 { font-size: 12pt; font-weight: bold; font-style: italic; margin: .9em 0 .3em; text-align: left; break-after: avoid; }
-p { margin: 0 0 .55em; orphans: 3; widows: 3; }
-figure { margin: .8em 0; text-align: center; break-inside: avoid; }
-figure img { max-width: 100%; max-height: 12.5cm; }
+@page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
+  @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: "Versión 2.0"; font: 8pt "Inter"; color: #6b7280; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
+  @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
+@page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+html { font: 10pt/1.42 "Inter", "DejaVu Sans", sans-serif; color: #111827; }
+body { text-align: left; hyphens: auto; }
+h1 { font-size: 19pt; font-weight: 700; page-break-before: always; margin: 0 0 .5em; color: #0b2a4a; letter-spacing: -.01em;
+     border-bottom: 2pt solid #0a5c9e; padding-bottom: 4pt; }
+h1 .num, h2 .num { color: #0a5c9e; }
+h2 { font-size: 13pt; font-weight: 700; margin: 1.15em 0 .35em; color: #0b2a4a; break-after: avoid; }
+h2.sin { font-size: 12pt; }
+h3 { font-size: 10.5pt; font-weight: 600; margin: .9em 0 .25em; break-after: avoid; }
+p { margin: 0 0 .6em; orphans: 3; widows: 3; }
+ul, ol { margin: .2em 0 .7em; padding-left: 1.3em; } li { margin: .15em 0; }
+figure { margin: .9em 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption, .pie { font-size: 8.5pt; color: #4b5563; text-align: left; margin: .35em 0 0; line-height: 1.3; }
+.tabla { margin: .8em 0 1em; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.3; hyphens: manual; }
+th, td { border-bottom: .5pt solid #d1d5db; padding: 3.5pt 5pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+thead th { background: #0b2a4a; color: #fff; font-weight: 600; border-bottom: none; }
+tbody tr:nth-child(even) td { background: #f5f7fa; }
+th { hyphens: none; } thead { display: table-header-group; } tr { break-inside: avoid; }
 .ids td:first-child, .ids th:first-child { white-space: nowrap; }
-.ids td:nth-child(3):not(:last-child) { white-space: nowrap; }
-th { hyphens: none; }
-.rotulo { text-align: left; margin: 0 0 .3em; font-size: 11pt; line-height: 1.25; break-after: avoid; }
-.pie { text-align: left; font-size: 10pt; line-height: 1.25; margin: .25em 0 0; }
-.tabla { margin: .8em 0; }
-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.25; text-align: left; hyphens: manual; }
-th, td { border: .6pt solid #555; padding: 2.5pt 4pt; vertical-align: top; overflow-wrap: anywhere; }
-th { background: #e8edf3; }
-thead { display: table-header-group; } tr { break-inside: avoid; }
-code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; }
-pre { font: 8.5pt/1.25 "DejaVu Sans Mono", monospace; background: #f3f4f6; padding: 6pt; white-space: pre-wrap; text-align: left; break-inside: avoid; border: .5pt solid #bbb; }
-ol.toc { list-style: none; padding: 0; margin: 0; font-size: 11pt; line-height: 1.35; text-align: left; }
+.req td:nth-child(3), .req th:nth-child(3) { white-space: nowrap; }
+.traz td:nth-child(-n+3), .traz th:nth-child(-n+3) { white-space: nowrap; }
+.pie { break-before: avoid; }
+table { break-after: avoid-page; }
+code { font: 8.6pt "DejaVu Sans Mono", monospace; background: #f3f4f6; padding: 0 2pt; border-radius: 2pt; }
+pre { font: 8pt/1.35 "DejaVu Sans Mono", monospace; background: #0f172a; color: #e5e7eb; padding: 8pt 10pt; white-space: pre-wrap;
+      border-radius: 4pt; break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; }
+.nota, .advertencia, .clave { border-radius: 4pt; padding: 7pt 10pt; margin: .7em 0; font-size: 9.2pt; break-inside: avoid; }
+.nota { background: #eef5fc; border-left: 3pt solid #0a5c9e; }
+.advertencia { background: #fff7e6; border-left: 3pt solid #b45309; }
+.clave { background: #f0fdf4; border-left: 3pt solid #15803d; }
+.nota strong:first-child, .advertencia strong:first-child, .clave strong:first-child { display: block; margin-bottom: 2pt; }
+.prelim h1 { border-bottom: 2pt solid #0a5c9e; }
+ol.toc { list-style: none; padding: 0; margin: 0; font-size: 9.5pt; line-height: 1.55; }
 ol.toc li a { color: inherit; text-decoration: none; }
-ol.toc li a::after { content: leader('.') target-counter(attr(href), page); }
-ol.toc li.n2 { padding-left: 1.2em; }
-.portada { page-break-after: always; text-align: center; font-size: 12pt; line-height: 1.5; }
-.portada .logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4cm; }
-.portada .logos .hueco { width: 4.6cm; }
-.portada h2.t { font-size: 22pt; margin: 1.2cm 0 .2cm; text-align: center; }
-.portada table { border: none; font-size: 12pt; line-height: 1.5; margin: 1cm auto 0; width: 85%; }
-.portada td { border: none; padding: 1pt 4pt; } .portada td:first-child { text-align: right; font-weight: bold; width: 38%; }
-blockquote { margin: .6em 1.2cm; font-size: 11pt; border-left: 2pt solid #2b6cb0; padding-left: 8pt; }
-.aviso { border: .6pt dashed #777; padding: 5pt 8pt; font-size: 10.5pt; line-height: 1.3; }
+ol.toc li a::after { content: leader('.') target-counter(attr(href), page); color: #6b7280; }
+ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left: 1.4em; }
+.portada { page-break-after: always; height: 23cm; display: flex; flex-direction: column; }
+.portada .logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.6cm; }
+.portada .inst { font-size: 11pt; color: #374151; line-height: 1.5; }
+.portada .titulo { margin-top: 2.2cm; border-left: 5pt solid #0a5c9e; padding-left: 14pt; }
+.portada .titulo h2 { font-size: 34pt; margin: 0; color: #0b2a4a; letter-spacing: -.02em; }
+.portada .titulo p { font-size: 13pt; color: #374151; margin: .3em 0 0; }
+.portada .tipo { margin-top: .6cm; font-size: 10pt; text-transform: uppercase; letter-spacing: .12em; color: #0a5c9e; font-weight: 600; }
+.portada table { margin-top: auto; font-size: 10pt; width: 100%; }
+.portada td, .portada th { border: none; padding: 2.5pt 0; background: none !important; }
+.portada th { color: #6b7280; font-weight: 400; width: 30%; }
+.ref { padding-left: 1.2cm; text-indent: -1.2cm; font-size: 9pt; margin-bottom: .5em; }
+.dic table { font-size: 8.2pt; }
+.cols2 { columns: 2; column-gap: 1cm; }
 """
 
 

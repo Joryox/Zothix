@@ -1,24 +1,21 @@
-# 4. Especificación de requisitos
+# Requisitos, historias de usuario y casos de uso
 
-Los requisitos se redactaron con identificador, prioridad y criterio de verificación, siguiendo la estructura que recomienda la norma ISO/IEC/IEEE 29148 como guía. Cada uno se enlaza con una historia de usuario, un caso de uso, un componente del código y una prueba automática; la matriz completa está en el anexo A. Antes de generar este documento, un guion comprueba que cada componente y cada prueba citados existen.
+Cada requisito tiene identificador, prioridad y criterio de verificación, y se enlaza con una historia de usuario, un caso de uso, un componente del código y una prueba automática (anexo C). Antes de generar este documento, un guion comprueba que cada componente y cada prueba existan; si falta uno, el documento no se genera.
 
-## 4.1 Requisitos funcionales
+## Requisitos funcionales
 
-{{ tabla('Requisitos funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
+{{ tabla('Requisitos funcionales', ['ID', 'Requisito', 'Prioridad', 'Cómo se verifica'], filas_req('funcional'), clase='ids req') }}
 
-## 4.2 Requisitos no funcionales
+## Requisitos no funcionales
 
-{{ tabla('Requisitos no funcionales', ['ID', 'Requisito', 'Prioridad', 'Criterio de verificación'], filas_req('no funcional'), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
+{{ tabla('Requisitos no funcionales', ['ID', 'Requisito', 'Prioridad', 'Cómo se verifica'], filas_req('no funcional'), clase='ids req') }}
 
-## 4.3 Historias de usuario
+## Historias de usuario
 
-{{ tabla('Historias de usuario con criterios de aceptación', ['ID', 'Historia', 'Criterios de aceptación'], filas_hu(), 'Archivo docs/fuentes/requisitos.yaml del proyecto.', clase='ids') }}
+{{ tabla('Historias de usuario y criterios de aceptación', ['ID', 'Historia', 'Criterios de aceptación'], filas_hu(), clase='ids') }}
 
-## 4.4 Casos de uso
+## Casos de uso
 
-{{ figura('casos_uso', 'Diagrama de casos de uso', 'Elaboración propia con notación UML.') }}
+{{ figura('casos_uso', 'Diagrama de casos de uso', ancho='88%') }}
 
-{% for c in cu %}
-{{ tabla('Ficha del caso de uso ' ~ c.id ~ ': ' ~ c.nombre, ['Campo', 'Contenido'], [['Actor', c.actor], ['Precondición', c.pre], ['Flujo principal', c.flujo | join(' → ')], ['Flujo alterno', c.alterno], ['Postcondición', c.post]], 'Elaboración propia.') }}
-
-{% endfor %}
+{{ tabla('Fichas de los casos de uso', ['Caso', 'Actor y precondición', 'Flujo principal', 'Resultado'], filas_cu(), clase='dic') }}

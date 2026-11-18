@@ -11,7 +11,7 @@ GEN = Path(__file__).resolve().parents[2] / "docs" / "generado"
 
 
 def c4_contexto():
-    fig, ax = lienzo(6, 3.6, "Ilustración C4 nivel 1 · Contexto del sistema")
+    fig, ax = lienzo(6, 3.6, "C4 nivel 1 · Contexto del sistema")
     u = caja(ax, 4, 38, 22, 16, "Revisor humano (astrónomo o estudiante)", "persona")
     s = caja(ax, 38, 34, 26, 24, "SothiX: filtra, clasifica y prioriza alertas", "sistema")
     a = caja(ax, 74, 52, 24, 14, "ALeRCE: broker de alertas ZTF", "externo")
@@ -23,7 +23,7 @@ def c4_contexto():
 
 
 def c4_contenedores():
-    fig, ax = lienzo(6, 4.2, "Ilustración C4 nivel 2 · Contenedores")
+    fig, ax = lienzo(6, 4.2, "C4 nivel 2 · Contenedores")
     nav = caja(ax, 3, 42, 18, 14, "Interfaz web", "contenedor", sub="React + TypeScript")
     api = caja(ax, 30, 42, 20, 14, "API REST", "contenedor", sub="FastAPI, Python")
     ml = caja(ax, 30, 12, 20, 14, "Modelos y agente", "contenedor", sub="PyTorch, scikit-learn")
@@ -38,7 +38,7 @@ def c4_contenedores():
 
 
 def c4_componentes():
-    fig, ax = lienzo(6, 4.4, "Ilustración C4 nivel 3 · Componentes del backend")
+    fig, ax = lienzo(6, 4.4, "C4 nivel 3 · Componentes del backend")
     r = caja(ax, 3, 62, 22, 12, "Rutas REST (api.py)", "componente")
     p = caja(ax, 36, 62, 24, 12, "Pipeline (pipeline.py)", "componente")
     m = caja(ax, 70, 62, 26, 12, "Motor de reglas, Bayes y difusa (agente/motor.py)", "acento")
@@ -47,13 +47,15 @@ def c4_componentes():
     c = caja(ax, 36, 36, 24, 12, "Curvas y anomalías (curvas.py)", "componente")
     d = caja(ax, 36, 10, 24, 12, "Acceso a datos (datos.py, models.py, db.py)", "datos")
     i = caja(ax, 3, 10, 22, 12, "Ingesta (ingest.py)", "componente")
-    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d)):
+    voc = caja(ax, 70, 14, 26, 10, "Vocabulario claro (vocabulario.yaml)", "componente", tam=6)
+    seg = caja(ax, 3, 84, 22, 10, "Sesión y revisión (seguridad.py)", "componente", tam=6)
+    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc)):
         flecha(ax, a_, b_)
     guardar(fig, "c4_componentes")
 
 
 def despliegue():
-    fig, ax = lienzo(6, 3.8, "Ilustración UML · Diagrama de despliegue")
+    fig, ax = lienzo(6, 3.8, "Diagrama de despliegue")
     ax.add_patch(__import__("matplotlib").patches.Rectangle((2, 8), 70, 70, fc="#f9fafb", ec="#6b7280", lw=1))
     ax.text(4, 75, "«device» Computadora del alumno (Debian)", fontsize=6.4, fontweight="bold")
     n = caja(ax, 6, 52, 18, 14, "Navegador", "externo")
@@ -68,25 +70,24 @@ def despliegue():
 
 
 def casos_uso():
-    fig, ax = lienzo(6, 4.4, "Ilustración UML · Casos de uso")
-    ax.add_patch(__import__("matplotlib").patches.Rectangle((30, 4), 66, 80, fc="white", ec="#374151", lw=1))
-    ax.text(63, 81, "Sistema SothiX", ha="center", fontsize=7, fontweight="bold")
-    act = caja(ax, 3, 40, 20, 12, "Revisor humano", "persona")
-    casos = ["CU-01 Ver panel de la noche", "CU-02 Revisar candidato", "CU-03 Consultar plan de observación",
-             "CU-04 Consultar modelos y métricas", "CU-05 Descartar o marcar revisado"]
-    for k, t in enumerate(casos):
-        y = 68 - k * 13
-        c = caja(ax, 42, y, 44, 9, t, "acento", tam=6.4)
-        flecha(ax, act, c, estilo="-")
-    ext = caja(ax, 3, 8, 20, 12, "Operador (técnico)", "persona")
-    for t, y in (("CU-06 Ingerir muestra de ALeRCE", 14),):
-        c = caja(ax, 42, 3 + 0, 44, 8, t, "contenedor", tam=6.2)
-        flecha(ax, ext, c, estilo="-")
+    fig, ax = lienzo(6, 5.0, "Casos de uso")
+    ax.add_patch(__import__("matplotlib").patches.Rectangle((30, 2), 66, 93, fc="white", ec="#374151", lw=1))
+    ax.text(63, 92.5, "Sistema SothiX", ha="center", fontsize=7, fontweight="bold")
+    rev = caja(ax, 2, 58, 22, 9, "Revisor humano", "persona")
+    ses = caja(ax, 2, 34, 22, 9, "Revisor con sesión", "persona")
+    vis = caja(ax, 2, 18, 22, 8, "Visitante", "persona")
+    ope = caja(ax, 2, 4, 22, 8, "Operador (técnico)", "persona")
+    casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de observación", rev),
+             ("CU-04 Consultar modelos y métricas", rev), ("CU-07 Recorrer «Cómo piensa SothiX»", rev), ("CU-08 Explorar el mapa del cielo", rev),
+             ("CU-05 Marcar revisado o descartado", ses), ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-06 Ingerir muestra de ALeRCE", ope)]
+    for k, (t, actor) in enumerate(casos):
+        c = caja(ax, 40, 84 - k * 9.6, 48, 6.6, t, "acento" if actor is rev else "contenedor", tam=6.1)
+        flecha(ax, actor, c, estilo="-")
     guardar(fig, "casos_uso")
 
 
 def sec_flujo():
-    secuencia("secuencia_flujo", "Ilustración UML · Secuencia: de la alerta al plan de la noche",
+    secuencia("secuencia_flujo", "Secuencia: de la alerta al plan de la noche",
               ["Operador", "Ingesta", "ALeRCE", "Oracle", "Modelos", "Agente", "Planificador"],
               [(0, 1, "make ingest"), (1, 2, "objetos, curvas, recortes"), (2, 1, "datos públicos"),
                (1, 3, "guarda objetos y recortes"), (0, 4, "make entrenar"), (4, 3, "lee datos; guarda métricas"),
@@ -95,7 +96,7 @@ def sec_flujo():
 
 
 def sec_revision():
-    secuencia("secuencia_revision", "Ilustración UML · Secuencia: revisión de un candidato",
+    secuencia("secuencia_revision", "Secuencia: revisión de un candidato",
               ["Revisor", "Interfaz", "API", "Oracle"],
               [(0, 1, "abre el panel"), (1, 2, "GET /candidatos"), (2, 3, "SELECT priorizados"), (3, 2, "filas"),
                (2, 1, "JSON"), (0, 1, "elige un candidato"), (1, 2, "GET /candidatos/{id}"),
@@ -103,7 +104,7 @@ def sec_revision():
 
 
 def actividad():
-    fig, ax = lienzo(6, 3.0, "Ilustración UML · Actividad: canalización de datos")
+    fig, ax = lienzo(6, 3.0, "Actividad: canalización de datos")
     pasos = ["Ingerir alertas", "Etiquetar y partir\n(train/val/test)", "Entrenar visión\ny curvas", "Evaluar contra\nmodelo base",
              "Agente: reglas,\nBayes, difusa", "Plan con\nrestricciones", "Revisión humana"]
     xs = [2 + k * 13.6 for k in range(len(pasos))]
@@ -116,7 +117,7 @@ def actividad():
 
 
 def estados():
-    fig, ax = lienzo(6, 3.0, "Ilustración UML · Estados de un candidato")
+    fig, ax = lienzo(6, 3.0, "Estados de un candidato")
     ini = caja(ax, 2, 40, 18, 18, "evaluado por el agente", "neutro", tam=6.2)
     pen = caja(ax, 38, 40, 18, 18, "pendiente", "acento")
     rev = caja(ax, 76, 66, 20, 16, "revisado", "contenedor")
@@ -127,7 +128,7 @@ def estados():
 
 
 def clases():
-    fig, ax = lienzo(6, 4.4, "Ilustración UML · Clases principales de servicio")
+    fig, ax = lienzo(6, 4.4, "Clases principales de servicio")
     def uml(x, y, w, nombre, attrs, ops):
         h = 5 + 3.6 * (len(attrs) + len(ops))
         ax.add_patch(__import__("matplotlib").patches.Rectangle((x, y), w, h, fc="#eef4fb", ec="#2b6cb0"))
@@ -151,7 +152,7 @@ def clases():
 
 
 def dominio():
-    fig, ax = lienzo(6, 3.6, "Ilustración · Modelo conceptual (entidades y relaciones)")
+    fig, ax = lienzo(6, 3.6, "Modelo conceptual (entidades y relaciones)")
     e = {k: caja(ax, x, y, 22, 14, k, "componente", tam=6.2) for k, x, y in [
         ("Objeto astronómico", 38, 70), ("Detección", 8, 70), ("Recorte", 8, 46), ("Clase del broker", 70, 70),
         ("Modelo", 70, 20), ("Predicción", 70, 46), ("Candidato", 38, 46), ("Plan de observación", 38, 20), ("Observatorio", 8, 20)]}
@@ -225,12 +226,13 @@ def plt_fig(W, H):
 
 
 def navegacion():
-    fig, ax = lienzo(6, 3.0, "Ilustración · Mapa de navegación")
-    p = caja(ax, 3, 38, 24, 22, "Panel de la noche (/)", "acento")
-    d = caja(ax, 38, 62, 26, 22, "Detalle de candidato (/candidato/:id)", "componente", tam=6)
-    pl = caja(ax, 38, 14, 26, 22, "Plan de observación (/plan)", "componente", tam=6)
-    m = caja(ax, 74, 38, 22, 22, "Modelos (/modelos)", "componente")
-    flecha(ax, p, d, "elige candidato"); flecha(ax, p, pl); flecha(ax, pl, d, "abre candidato"); flecha(ax, p, m)
+    fig, ax = lienzo(6, 3.4, "Mapa de navegación")
+    p = caja(ax, 36, 40, 26, 18, "Panel de la noche (/)", "acento")
+    hijos = [("Detalle (/candidato/:id)", 2, 74), ("Cómo piensa (/como-piensa)", 36, 76), ("Mapa del cielo (/mapa)", 72, 74),
+             ("Plan (/plan)", 2, 8), ("Modelos (/modelos)", 26, 8), ("Reto (/reto)", 50, 8), ("Glosario (/glosario)", 74, 8)]
+    for t, x, y in hijos:
+        flecha(ax, p, caja(ax, x, y, 24, 14, t, "componente", tam=5.8))
+    caja(ax, 72, 40, 26, 14, "Bienvenida y sesión (ventanas)", "neutro", tam=5.8)
     guardar(fig, "mapa_navegacion")
 
 

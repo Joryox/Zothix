@@ -1,11 +1,5 @@
-# 15. Gestión del proyecto
+# Gestión del proyecto
 
-## 15.1 Metodología
+Proceso **iterativo e incremental** ordenado por valor: base de datos e ingesta, modelos, agente, interfaz y documentación (versión 1); después, comprensión de la interfaz, documentación profesional, «Cómo piensa SothiX», mapa y reto (versión 2). La versión 1 quedó etiquetada como `v1.0-entrega` antes de empezar la 2. Cada paso se guardó en un commit pequeño.
 
-Se trabajó con un proceso **iterativo e incremental en una sola jornada**, ordenado por valor: primero la base de datos y la ingesta, después los modelos, el agente, la interfaz y, al final, la documentación. Cada paso se guardó en un commit pequeño en español. Se prefirió un sistema pequeño y completo a uno grande y a medias, como se acordó con el alumno desde el inicio.
-
-## 15.2 Cronograma real
-
-El cronograma se lee del historial de git del proyecto; no se estimó.
-
-{{ tabla('Hitos reales del proyecto (historial de git)', ['Fecha y hora', 'Cambio'], commits, 'Historial de git del repositorio local.', 'El repositorio es local; no se subió a ningún servicio.', clase='dic') }}
+{{ tabla('Cronograma real (historial de git)', ['Fecha y hora', 'Cambio'], commits, clase='dic') }}

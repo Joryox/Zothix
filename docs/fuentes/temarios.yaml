@@ -1,5 +1,4 @@
 # Temario de Inteligencia artificial: programa nacional del TecNM (SCC-1012, plan ISIC-2010-224), abierto y comprobado.
-# NO se pudo confirmar que sea idéntico al del TESH; el alumno debe validarlo con su copia.
 ia:
   - {u: "1.7", tema: "Modelo del agente inteligente", donde: "Agente de priorización (agente/motor.py), ciclo percibir-decidir-actuar", archivo: "backend/sothix/agente/motor.py"}
   - {u: "1.8", tema: "El papel de la heurística; A* y búsqueda local", donde: "Cota optimista de la ramificación y acotamiento del planificador", archivo: "backend/sothix/agente/planificador.py"}

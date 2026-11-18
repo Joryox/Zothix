@@ -1,0 +1,40 @@
+# Visión general del producto
+
+{{ logo_sothix() }}
+
+## Qué hace, en cinco pasos
+
+{{ tabla('El flujo de SothiX', ['Paso', 'Qué ocurre', 'Materia'], [
+ ['1. Recibe', 'Descarga alertas reales de ZTF desde ALeRCE con sus imágenes y su historial de brillo.', '—'],
+ ['2. Filtra', 'Una red neuronal mira las tres imágenes de cada alerta y estima si es un objeto real o un defecto.', 'Visión y ML'],
+ ['3. Entiende', 'Un clasificador lee la curva de luz y sugiere el tipo de objeto; un detector mide qué tan rara es.', 'Visión y ML'],
+ ['4. Decide', 'Un agente combina reglas, probabilidad y lógica difusa para ordenar los candidatos y explicar por qué.', 'Inteligencia artificial'],
+ ['5. Planea', 'Un planificador busca el mejor horario para observar cada candidato desde un observatorio mexicano.', 'Inteligencia artificial']]) }}
+
+## Usuarios
+
+{{ tabla('Usuarios del sistema', ['Usuario', 'Qué necesita', 'Cómo lo atiende SothiX'], [
+ ['Revisor (astrónomo o estudiante)', 'Saber qué mirar primero y por qué', 'Panel, ficha explicada de cada candidato, mapa y plan de la noche'],
+ ['Revisor con sesión', 'Dejar constancia de su decisión', 'Marcar revisado o descartado; queda registrado quién y cuándo'],
+ ['Visitante o profesor', 'Entender cómo funciona', 'Bienvenida, «Cómo piensa SothiX», reto y glosario'],
+ ['Operador técnico', 'Cargar datos, entrenar y operar', 'Comandos make, bitácora de ingesta y documentación regenerable']]) }}
+
+## Contexto
+
+{{ figura('c4_contexto', 'Contexto del sistema (nivel 1 del modelo C4)', ancho='92%') }}
+
+## Datos, software de terceros y licencias
+
+{{ tabla('Datos y componentes de terceros', ['Elemento', 'Origen', 'Uso en SothiX', 'Licencia o condición'], [
+ ['Alertas, curvas de luz e imágenes', 'ZTF vía la API pública de ALeRCE', d.objetos ~ ' objetos, ' ~ d.detecciones ~ ' mediciones, ' ~ d.recortes ~ ' imágenes', 'Datos públicos; se cita la fuente y no se redistribuyen'],
+ ['Clasificaciones de referencia', 'Clasificadores de ALeRCE', 'Etiquetas de entrenamiento y comparación', 'Igual que lo anterior'],
+ ['Coordenadas de observatorios', 'UNAM (San Pedro Mártir) e INAOE (Cananea)', 'Cálculo de visibilidad', 'Información pública'],
+ ['Imágenes del cielo en el mapa', 'Aladin Lite, CDS (Estrasburgo)', 'Acercamiento opcional con conexión', 'LGPL-3.0'],
+ ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
+
+## Supuestos y restricciones
+
+- Las etiquetas públicas no son verdad absoluta: son reglas explícitas o clases de los clasificadores de ALeRCE. Los modelos se miden contra ellas y así se dice siempre.
+- El interés científico de cada familia de objetos es un supuesto experto, escrito en la base de conocimiento y fácil de cambiar.
+- Equipo sin GPU y con espacio limitado: se guarda una muestra, no el archivo completo.
+- ALeRCE limita las peticiones: la ingesta usa pocas conexiones, pausas y esperas crecientes.

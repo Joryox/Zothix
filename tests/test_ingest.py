@@ -1,6 +1,5 @@
 """La ingesta es idempotente y reintenta ante 429 (con servicio simulado, sin red)."""
 import httpx
-
 from sothix.db import session
 from sothix.ingest import Alerce, _guardar
 from sothix.models import AstroObject

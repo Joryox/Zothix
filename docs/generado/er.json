@@ -1,4 +1,63 @@
 {
+ "app_user": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "username",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "display_name",
+    "tipo": "VARCHAR(80)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "password_hash",
+    "tipo": "VARCHAR(200)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009530",
+    "columnas": [
+     "username"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "username"
+   ]
+  ],
+  "checks": []
+ },
  "astro_object": {
   "columnas": [
    {
@@ -520,6 +579,81 @@
    ]
   ],
   "checks": []
+ },
+ "human_review": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "user_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "app_user",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "status",
+    "tipo": "VARCHAR(12)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "note",
+    "tipo": "VARCHAR(500)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "ix_review_object",
+    "columnas": [
+     "object_id",
+     "created_at"
+    ],
+    "unico": false
+   }
+  ],
+  "unicas": [],
+  "checks": [
+   {
+    "nombre": "ck_review_status",
+    "sql": "status IN ('pendiente','revisado','descartado')"
+   }
+  ]
  },
  "ingest_run": {
   "columnas": [
@@ -1074,6 +1208,68 @@
   "unicas": [
    [
     "name"
+   ]
+  ],
+  "checks": []
+ },
+ "user_session": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "user_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "app_user",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "token_hash",
+    "tipo": "VARCHAR(64)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "expires_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009537",
+    "columnas": [
+     "token_hash"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "token_hash"
    ]
   ],
   "checks": []
