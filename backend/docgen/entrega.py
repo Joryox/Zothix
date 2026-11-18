@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import csv
 import json
-from decimal import Decimal
 import shutil
 import subprocess
 import zipfile
+from decimal import Decimal
 from pathlib import Path
 
 import yaml

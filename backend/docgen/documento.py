@@ -113,6 +113,7 @@ def contexto() -> dict:
         raise SystemExit(f"Trazabilidad rota (componente o prueba inexistente): {faltan}")
     ctx["traz"] = traz
     import numpy as np
+
     from sothix.agente.planificador import ramificar_acotar, voraz
     rng = np.random.default_rng(11)
     mejoras, ganancias, tot = 0, [], 300
