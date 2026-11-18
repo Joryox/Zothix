@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import base64
+import datetime as dt
+import re
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 from markdown_it import MarkdownIt
 from weasyprint import HTML
 
-from docgen.documento import GEN, RAIZ, contexto
+from docgen.documento import GEN, RAIZ, contexto, pct
+from sothix import vocabulario as V
 
 
 def env_vals() -> dict:
@@ -26,11 +29,75 @@ def img(p: Path, ancho: str) -> str:
     return f'<img src="data:image/png;base64,{base64.b64encode(p.read_bytes()).decode()}" style="width:{ancho};border:1px solid #ccc"/>'
 
 
+PATRON_LLM = re.compile(r"\b(openai|anthropic|ollama|langchain|transformers|llama_cpp|llama\.cpp|huggingface|gpt-?[345])\b", re.I)
+
+
+def buscar_llm() -> tuple[int, int]:
+    """Cuenta archivos de código y dependencias revisados y coincidencias con bibliotecas o servicios de LLM."""
+    rutas = [*(RAIZ / "backend" / "sothix").rglob("*.py"), *(RAIZ / "backend" / "sothix").rglob("*.yaml"),
+             *(RAIZ / "frontend" / "src").rglob("*.ts*"), RAIZ / "backend" / "pyproject.toml", RAIZ / "frontend" / "package.json"]
+    hallados = sum(len(PATRON_LLM.findall(p.read_text(encoding="utf-8", errors="ignore"))) for p in rutas)
+    return len(rutas), hallados
+
+
+def navegacion() -> dict:
+    """Valores reales para los ejercicios: se leen de Oracle al generar la guía, así las soluciones coinciden."""
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import text
+
+    from sothix.db import session
+    n: dict = {}
+    with session() as s:
+        def q(sql: str, **k):
+            return s.execute(text(sql), k).first()
+        top = q("select c.id, o.oid, o.survey_id, round(c.priority, 3), round(c.p_real, 3) from candidate c "
+                "join astro_object o on o.id = c.object_id where c.status = 'pendiente' "
+                "order by c.priority desc fetch first 1 rows only")
+        n["top"] = dict(id=top[0], oid=top[1], survey="Rubin" if top[2] == 2 else "ZTF", prioridad=top[3], p_real=top[4])
+        z = q("select c.id, o.oid, round(c.priority, 3) from candidate c join astro_object o on o.id = c.object_id "
+              "where c.status = 'pendiente' and o.survey_id = 1 order by c.priority desc fetch first 1 rows only")
+        n["ztf"] = dict(id=z[0], oid=z[1], prioridad=z[2])
+        r = q("select c.id, o.oid, o.n_det from candidate c join astro_object o on o.id = c.object_id "
+              "where c.status = 'pendiente' and o.survey_id = 2 order by o.n_det desc fetch first 1 rows only")
+        bandas = s.execute(text("select distinct b.name from detection d join band b on b.id = d.band_id "
+                                "where d.object_id = (select id from astro_object where oid = :oid)"), {"oid": r[1]}).scalars().all()
+        n["rubin_curva"] = dict(id=r[0], oid=r[1], n_det=r[2], bandas=", ".join(sorted(bandas, key="ugrizy".index)))
+        p = q("select ob.name, ob.timezone, o.oid, i.start_utc from plan_item i "
+              "join observation_plan pl on pl.id = i.plan_id join observatory ob on ob.id = pl.observatory_id "
+              "join candidate c on c.id = i.candidate_id join astro_object o on o.id = c.object_id "
+              "where ob.name like '%Cananea%' order by i.start_utc fetch first 1 rows only")
+        if p:
+            utc = p[3].replace(tzinfo=dt.UTC)
+            n["plan"] = dict(obs=p[0], oid=p[2], utc=utc.strftime("%H:%M"), local=utc.astimezone(ZoneInfo(p[1])).strftime("%H:%M"),
+                             zona=p[1])
+        else:
+            n["plan"] = None
+        g = q("select id, wavelength_nm from band where survey_id = 2 and name = 'g'")
+        n["rubin_g"] = dict(codigo=g[0], nm=g[1])
+        n["revisiones"] = s.execute(text("select count(*) from human_review")).scalar()
+        n["preguntas"] = s.execute(text("select count(*) from chat_turn")).scalar()
+        n["eventos"] = s.execute(text("select count(*) from system_event")).scalar()
+        n["tablas"] = s.execute(text("select count(*) from user_tables")).scalar()
+        n["pendientes"] = dict(s.execute(text("select o.survey_id, count(*) from candidate c join astro_object o "
+                                              "on o.id = c.object_id where c.status = 'pendiente' group by o.survey_id")).all())
+    n["llm_archivos"], n["llm_coincidencias"] = buscar_llm()
+    from sothix.agente.conversacion import interpretar
+    n["frases"] = {}
+    for clave, frase in (("plan", "¿Qué miro esta noche desde Cananea?"), ("futbol", "¿quién ganó el partido?"),
+                         ("corta", "¿Qué es una supernova?"), ("larga", "Explícame qué es una supernova")):
+        r = interpretar(frase)
+        n["frases"][clave] = dict(frase=frase, intencion=r["intencion"], conf=f"{r['confianza']:.2f}",
+                                  bayes=r["candidatas"][0][0])
+    return n
+
+
 def construir(salida: Path) -> int:
     ctx = contexto()
     e = env_vals()
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), autoescape=False, trim_blocks=True, lstrip_blocks=True)
-    txt = env.get_template("guia.md").render(**ctx, e=e, cap=lambda n, a="100%": img(GEN / "capturas" / f"{n}.png", a),
+    txt = env.get_template("guia.md").render(**ctx, e=e, nav=navegacion(), pct=pct, nombre_modelo=lambda c: V.modelo(c)["nombre"],
+                                              cap=lambda n, a="100%": img(GEN / "capturas" / f"{n}.png", a),
                                               logo=img(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "5cm"))
     cuerpo = MarkdownIt("commonmark", {"html": True}).enable("table").render(txt)
     css = """@page{size:letter;margin:2cm;@bottom-center{content:counter(page);font:10pt sans-serif}}

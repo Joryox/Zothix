@@ -1,0 +1,28 @@
+{
+  // Depurar con F5. «API con depurador» libera el puerto 8000 y arranca la API con puntos de interrupción:
+  // la interfaz (5173) sigue funcionando y sus clics llegan a esta API. Al terminar: tarea «encender solo la API».
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SothiX: API con depurador (puerto 8000)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["sothix.api:app", "--host", "127.0.0.1", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "justMyCode": true,
+      "preLaunchTask": "SothiX: liberar el puerto de la API"
+    },
+    {
+      "name": "SothiX: pytest del archivo de prueba abierto",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q", "${file}"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "justMyCode": true
+    }
+  ]
+}

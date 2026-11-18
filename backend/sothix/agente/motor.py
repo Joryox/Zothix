@@ -125,7 +125,9 @@ def _explicar(ev: Evaluacion, h: dict, mu: dict, base: dict) -> None:
     p = h["p_real"]
     fr = [f"La red neuronal opina: {V.frase_p_real(p).lower()} ({p * 100:.0f} %)."]
     a = h.get("anomalia")
-    fr.append("No hay mediciones suficientes para saber si su curva de luz es rara." if a is None
+    rubin = h.get("survey") == 2
+    fr.append(("Su rareza no se mide: el detector se entrenó con curvas de ZTF y aún no se valida con Rubin."
+               if rubin else "No hay mediciones suficientes para saber si su curva de luz es rara.") if a is None
               else f"Comparada con las demás, su curva de luz es {V.frase_anomalia(a).lower()}.")
     if h.get("clase"):
         c = V.clase(h["clase"])
@@ -144,6 +146,8 @@ def _explicar(ev: Evaluacion, h: dict, mu: dict, base: dict) -> None:
         ev.resumen = "Se descarta: " + fr[-2][0].lower() + fr[-2][1:]
     else:
         fr.append(f"Conclusión: prioridad {V.frase_prioridad(ev.utilidad).lower()} ({ev.utilidad:.2f} de 1).")
-        ev.resumen = (f"{V.frase_p_real(p)}; curva {V.frase_anomalia(a).lower()}"
+        rareza = (("rareza sin medir en Rubin" if rubin else "sin mediciones suficientes para medir su rareza")
+                  if a is None else f"curva {V.frase_anomalia(a).lower()}")
+        ev.resumen = (f"{V.frase_p_real(p)}; {rareza}"
                       f"{' y marcado como raro' if 'raro' in ev.banderas else ''}. Prioridad {V.frase_prioridad(ev.utilidad).lower()}.")
     ev.frases = fr

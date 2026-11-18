@@ -103,7 +103,7 @@ def evaluar_objeto(s: Session, o: AstroObject, cx: dict) -> Candidate | None:
     clase = clase_broker_principal(s, o.id, o.survey_id)
     mags = [d[1] for d in dets if d[1] is not None]
     base = cx.get("bases", {}).get(o.survey_id, cx["base"])
-    ev = evaluar(dict(object_id=o.id, oid=o.oid, p_real=float(pv), anomalia=anom, clase=clase,
+    ev = evaluar(dict(object_id=o.id, oid=o.oid, survey=o.survey_id, p_real=float(pv), anomalia=anom, clase=clase,
                       mag=float(np.median(mags[-3:])) if mags else None,
                       dias_desde_ultima=max(0.0, cx["ahora"] - o.last_mjd), n_det=o.n_det), base)
     c = Candidate(object_id=o.id, priority=ev.utilidad, anomaly_score=anom if anom is not None else -1.0,

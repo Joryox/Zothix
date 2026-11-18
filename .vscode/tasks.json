@@ -1,0 +1,26 @@
+{
+  // Tareas de SothiX: Ctrl+Shift+P → «Tasks: Run Task» (o Terminal → Ejecutar tarea…).
+  "version": "2.0.0",
+  "options": { "env": { "PATH": "${env:HOME}/.local/bin:${env:PATH}" } },
+  "tasks": [
+    { "label": "SothiX: encender (Oracle + API + interfaz)", "type": "shell",
+      "command": "docker start oracle23c && make demo", "problemMatcher": [] },
+    { "label": "SothiX: apagar API e interfaz", "type": "shell", "command": "scripts/apagar.sh", "problemMatcher": [] },
+    { "label": "SothiX: encender solo la API (tras depurar)", "type": "shell",
+      "command": "cd backend && uv run --no-sync uvicorn sothix.api:app --host 127.0.0.1 --port 8000",
+      "isBackground": true, "problemMatcher": [] },
+    { "label": "SothiX: liberar el puerto de la API", "type": "shell", "command": "fuser -k 8000/tcp || true",
+      "problemMatcher": [], "presentation": { "reveal": "silent" } },
+    { "label": "SothiX: consola SQL de solo lectura", "type": "shell", "command": "scripts/sql.sh",
+      "problemMatcher": [], "presentation": { "focus": true, "panel": "dedicated" } },
+    { "label": "SothiX: las 15 consultas de navegación", "type": "shell",
+      "command": "scripts/sql.sh scripts/sql/navegacion.sql", "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "SothiX: pruebas del backend (pytest)", "type": "shell", "command": "cd backend && uv run --no-sync pytest -q ../tests",
+      "group": "test", "problemMatcher": [] },
+    { "label": "SothiX: pruebas de la interfaz (Vitest)", "type": "shell", "command": "cd frontend && npx vitest run",
+      "group": "test", "problemMatcher": [] },
+    { "label": "SothiX: revisar estilo (ruff + ESLint)", "type": "shell", "command": "make lint", "problemMatcher": [] },
+    { "label": "SothiX: regenerar PDF, guía, entrega y coherencia", "type": "shell", "command": "scripts/regenerar.sh",
+      "problemMatcher": [] }
+  ]
+}

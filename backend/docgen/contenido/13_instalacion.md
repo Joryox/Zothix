@@ -15,6 +15,7 @@ make migrate        # tablas
 make db-lector      # permisos de lectura
 make ingest         # muestra real de ALeRCE (tarda)
 make entrenar       # modelos
+make rubin          # alertas públicas de Rubin y su red reentrenada (usa la red de ZTF ya entrenada)
 make candidatos     # agente y plan de la noche
 make usuario-demo   # cuenta para marcar candidatos
 make demo           # API en :8000 e interfaz en :5173
@@ -22,7 +23,7 @@ make demo           # API en :8000 e interfaz en :5173
 
 ## Operación
 
-{{ tabla('Comandos principales', ['Comando', 'Qué hace'], [['make demo / scripts/apagar.sh', 'Enciende y apaga la API y la interfaz'], ['make test / make lint', 'Pruebas y revisión de estilo'], ['make ingest', 'Descarga una muestra nueva (repetible, sin duplicados)'], ['make entrenar candidatos', 'Reentrena y vuelve a priorizar'], ['make docs / make entrega / make guia', 'Documento, carpeta de entrega y guía personal']]) }}
+{{ tabla('Comandos principales', ['Comando', 'Qué hace'], [['make demo / scripts/apagar.sh', 'Enciende y apaga la API y la interfaz'], ['make test / make lint', 'Pruebas y revisión de estilo'], ['make ingest', 'Descarga una muestra nueva (repetible, sin duplicados)'], ['make entrenar candidatos', 'Reentrena y vuelve a priorizar'], ['make docs / make entrega / make guia', 'Documento, carpeta de entrega y guía personal'], ['make sql', 'Consola SQL*Plus de solo lectura; consultas guiadas en scripts/sql/navegacion.sql']]) }}
 
 ## Estructura del repositorio
 
