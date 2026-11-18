@@ -1,0 +1,523 @@
+                                                                TECNOLÓGICO NACIONAL DE MÉXICO
+                                                          Secretaría Académica, de Investigación e Innovación
+                                                                         Dirección de Docencia e Innovación Educativa
+
+
+1. Datos Generales de la asignatura
+                      Nombre de la asignatura: Inteligencia Artificial.
+
+                             Clave de la asignatura: SCC - 1012
+
+                                            SATCA1: 2 - 2 - 4
+
+                                             Carrera: Ingeniería en Sistemas Computacionales.
+
+2. Presentación
+ Caracterización de la asignatura
+ Esta asignatura aporta al perfil del Ingeniero en Sistemas Computacionales la capacidad de aplicar
+ técnicas de Inteligencia Artificial mediante el desarrollo y programación de modelos matemáticos,
+ estadísticos y de simulación a la solución de problemas complejos de control automático, diagnóstico,
+ toma de decisiones, clasificación, minería de datos, es decir, problemas propios de la Inteligencia
+ Artificial.
+
+    Con esta asignatura se da una Introducción a la Inteligencia Artificial (IA) presentando a los
+    estudiantes, algunos de los métodos más utilizados en las diferentes áreas de la Inteligencia Artificial.
+    Para ello, se introducen las técnicas más comunes de manipulación y representación del conocimiento
+    y se analizan las características de las herramientas disponibles para la construcción de aplicaciones
+    reales, en las diferentes áreas de la IA, con el fin de conformar una actitud científica, crítica y
+    responsable del egresado.
+
+    Esta materia está situada como una de las últimas del plan de estudio, debido a que el alumno necesita
+    tener de base el aprendizaje de otras materias que permitan que posea habilidades de estructuras de
+    control, listas, arboles, recursividad, así como, conocimientos de teoría de la probabilidad, autómatas
+    1 y 2, programación lógica y funcional, programación en lenguajes de alto nivel, conocimientos de
+    estructura y bases de datos.
+
+    La aportación de la asignatura al perfil del egresado sin las siguientes:
+     Coordina y participa en equipos multidisciplinarios para la aplicación de soluciones innovadoras
+        en diferentes contextos
+     Diseña, implementa y administra bases de datos optimizando los recursos disponibles, conforme a
+        las normas vigentes de manejo y seguridad de la información
+     Desarrolla y administra software para apoyar la productividad y competitividad de las
+        organizaciones cumpliendo con estándares de calidad
+     Evalúa tecnologías de hardware para soportar aplicaciones de manera efectiva
+    Intención didáctica
+    La asignatura se dividió en cuatro unidades, de tal manera que el estudiante en las primeras tres
+    unidades obtendrá los conocimientos generales, para que en la última unidad diseñe soluciones del
+    entorno táles como robótica, redes neuronales, visión artificial, lógica difusa, procesamiento de
+    lenguaje natural, sistemas expertos, etcétera.
+
+
+1
+    Sistema de Asignación y Transferencia de Créditos Académicos
+
+©TecNM mayo 2016                                                                        Página | 1
+                                                                TECNOLÓGICO NACIONAL DE MÉXICO
+                                                          Secretaría Académica, de Investigación e Innovación
+                                                                          Dirección de Docencia e Innovación Educativa
+
+
+
+ La primera unidad aborda conocimientos esenciales que el estudiante debe poseer para comprender el
+ origen, los distintos enfoques y el estado actual de los desarrollos en el campo de la inteligencia
+ artificial, que le serán útiles para desarrollar su capacidad de análisis crítico y ubicar la materia en el
+ contexto global.
+
+ Las unidades dos y tres tratan los conceptos necesarios para que el estudiante obtenga la capacidad de
+ solucionar problemas, mediante técnicas de búsqueda y la capacidad de generar nuevas ideas para la
+ representación del conocimiento y del razonamiento, retomando los conceptos de la lógica de
+ predicados, inducción y teoría de grafos estudiados en la asignatura de matemáticas discretas.
+
+ Dentro de la unidad cuatro, se le sugiere al docente coordinar a los estudiantes para que desarrollen un
+ proyecto de aplicación en alguna de las distintas ramas de la Inteligencia Artificial, que será
+ seleccionada de acuerdo a la demanda del sector productivo de la región. Es primordial que el alumno
+ logre desarrollar una solución final o proyecto integrador, puesto que la necesidad de una solución
+ terminada es el claro escenario que se presenta en el ambiente laboral y para que el alumno sea capaz
+ de enfrentar dicha situación, debe reunir habilidades de investigación, capacidad de adaptarse a nuevas
+ situaciones y de generar nuevas ideas y al mismo tiempo, capacidad de trabajar en un equipo
+ interdisciplinario.
+
+ Por último, es importante que el profesor proporcione una visión completa de la asignatura sabiendo
+ delimitar las aplicaciones al sector productivo y las del sector de investigación.
+
+
+3. Participantes en el diseño y seguimiento curricular del programa
+
+       Lugar y fecha de
+                                             Participantes                              Evento
+    elaboración o revisión
+
+                                   Representantes de los Institutos
+                                   Tecnológicos de:
+
+                                   Alvarado, Arandas, Campeche,
+                                   Celaya, Centla, Cerro Azul,           Reunión Nacional de Diseño e
+                                   Champotón, Ciudad Acuña, Ciudad       Innovación Curricular para el
+                                   Cuauhtémoc, Ciudad Juárez, Ciudad     Desarrollo   y    Formación     de
+   Instituto Tecnológico de        Madero,       Ciudad        Valles,   Competencias Profesionales de las
+  Saltillo del 5 al 9 de octubre   Coatzacoalcos, Cocula, Colima,        Carreras de Ingeniería en Sistemas
+             de 2009.              Comitán, Durango, El Istmo,           Computacionales,         Ingeniería
+                                   Huetamo, La Laguna, La Paz, Lázaro    Informática   e    Ingeniería   en
+                                   Cárdenas, Lerdo, Libres, Linares,     Geociencias.
+                                   Macuspana, Matamoros, Mérida,
+                                   Mexicali, Morelia, Nuevo Laredo,
+                                   Nuevo León, Occidente del Estado
+                                   de Hidalgo, Ocotlán, Orizaba,
+                                   Oriente del Estado de Hidalgo,
+
+©TecNM mayo 2016                                                                         Página | 2
+                                                               TECNOLÓGICO NACIONAL DE MÉXICO
+                                                        Secretaría Académica, de Investigación e Innovación
+                                                                         Dirección de Docencia e Innovación Educativa
+
+                                Parral, Piedras Negras, Pinotepa,
+                                Saltillo, San Luis Potosí, Sur de
+                                Guanajuato, Sur del Estado de
+                                Yucatán, Tapachula, Tepexi de
+                                Rodríguez,    Teziutlán,   Tijuana,
+                                Toluca,     Tuxtepec,    Veracruz,
+                                Villahermosa, Xalapa, Zacatecas y
+                                Zacatepec.
+
+                                Representantes de los Institutos
+                                Tecnológicos de:
+
+                                Alvarado, Arandas, Campeche,
+                                Celaya, Centla, Cerro Azul,
+                                Champotón, Ciudad Acuña, Ciudad
+                                Cuauhtémoc, Ciudad Juárez, Ciudad
+                                Madero,         Ciudad        Valles,
+                                Coatzacoalcos, Cocula, Colima,
+                                Comitán, Durango, El Istmo,             Reunión Nacional de Consolidación de
+                                Huetamo, La Laguna, La Paz, Lázaro      los Programas en Competencias
+     Instituto Tecnológico      Cárdenas, Lerdo, Libres, Macuspana,     Profesionales de las Carreras de
+ Superior de Poza Rica del 22   Matamoros,      Mérida,    Mexicali,    Ingeniería        en         Sistemas
+   al 26 de febrero de 2010.    Morelia, Nuevo Laredo, Nuevo            Computacionales,            Ingeniería
+                                León, Occidente del Estado de           Informática e Ingeniería Petrolera del
+                                Hidalgo, Orizaba, Oriente del Estado    SNEST.
+                                de Hidalgo, Parral, Piedras Negras,
+                                Pinotepa, Saltillo, San Luis Potosí,
+                                Sur de Guanajuato, Sur del Estado de
+                                Yucatán, Tapachula, Tepexi de
+                                Rodríguez,     Teziutlán,   Tijuana,
+                                Toluca,     Tuxtepec,      Veracruz,
+                                Villahermosa, Xalapa, Zacatecas y
+                                Zacatepec.
+
+                                Representantes de los Institutos
+                                Tecnológicos de:                    Reunión Nacional de Seguimiento
+                                                                    Curricular de los Programas en
+                                Acayucan,     Altamira,    Cajeme, Competencias Profesionales de las
+  Instituto Tecnológico de      Campeche, Cananea, Cd. Acuña, Cd. Carreras de Ingeniería en Sistemas
+  Querétaro del 22 al 25 de     Cuauhtémoc, Cd. Juárez, Cd. Computacionales,                Ingeniería
+      octubre de 2012.          Madero, Cd. Valles, Celaya, Centla, Informática  e   Ingeniería    en
+                                Cerro Azul, Chetumal, Chihuahua II, Tecnologías de la Información y
+                                Chilpancingo,           Coalcomán, Comunicaciones.
+                                Coatzacoalcos, Cocula, Colima,
+                                Comalcalco, Delicias, Durango,
+
+
+©TecNM mayo 2016                                                                        Página | 3
+                                                            TECNOLÓGICO NACIONAL DE MÉXICO
+                                                      Secretaría Académica, de Investigación e Innovación
+                                                                     Dirección de Docencia e Innovación Educativa
+
+                               Ébano, Escárcega, Huixquilucan, La
+                               Paz, León, Lerdo, Los Ríos,
+                               Macuspana, Mante, Milpa Alta,
+                               Minatitlán, Morelia, Nuevo Laredo,
+                               Nuevo León, Oaxaca, Oriente del
+                               Estado de México, Oriente del
+                               Estado de Hidalgo, Pachuca, Piedras
+                               Negras, Progreso, Puerto Vallarta,
+                               Purhepecha, Tacámbaro, Tehuacán,
+                               Tepexi de Rodríguez, Tepic,
+                               Teposcolula,    Teziutlán,   Tierra
+                               Blanca, Tijuana, Tlaxiaco, Toluca,
+                               Tuxtepec, Uruapan, Valladolid,
+                               Veracruz, Villahermosa, Zacatecas,
+                               Zacatecas     Norte,     Zacatepec,
+                               Zapopan, Zitácuaro y Zongólica.
+
+                               Representantes de los Institutos Reunión de Seguimiento Curricular de
+   Instituto Tecnológico de    Tecnológicos de:                    los   Programas    Educativos  de
+    Toluca, del 10 al 13 de
+                               Cerro Azul, Colima, Lerdo, Toluca y Ingenierías,    Licenciaturas   y
+       febrero de 2014.
+                               Veracruz.                           Asignaturas Comunes del SNIT.
+
+
+
+
+4. Competencia(s) a desarrollar
+                             Competencia(s) específica(s) de la asignatura
+ Definir, diseñar, construir y programar las fases del analizador léxico y sintáctico de un traductor o
+ compilador.
+
+
+5. Competencias previas
+ Analiza los componentes y la funcionalidad de sistemas de comunicación para evaluar las tecnologías
+ actuales como parte de la solución de un proyecto de conectividad.
+
+
+
+
+©TecNM mayo 2016                                                                    Página | 4
+                                                          TECNOLÓGICO NACIONAL DE MÉXICO
+                                                     Secretaría Académica, de Investigación e Innovación
+                                                                    Dirección de Docencia e Innovación Educativa
+
+
+
+6. Temario
+
+ No.                      Temas                                         Subtemas
+  1    Introducción a la Inteligencia Artificial.   1.1 Introducción a la Inteligencia Artificial.
+                                                    1.2 Historia de la Inteligencia Artificial.
+                                                    1.3 Las habilidades cognoscitivas según la
+                                                            psicología. Teorías de la inteligencia
+                                                            (conductismo, Gardner, etc.).
+                                                    1.4 El proceso de razonamiento según la
+                                                            lógica (Axiomas, Teoremas,
+                                                            demostración).
+                                                    1.5 El modelo de adquisición del
+                                                            conocimiento según la filosofía.
+                                                    1.6 El modelo cognoscitivo.
+                                                    1.7 El modelo del agente inteligente,
+                                                            Sistemas Multi Agentes, Sistemas
+                                                            Ubicuos.
+                                                    1.8 El papel de la heurística.
+                                                          1.8.1 Algoritmos de exploración de
+                                                                 alternativas.
+                                                          1.8.2 Algoritmo A*.
+                                                          1.8.3 Algoritmos de búsqueda local.
+  2    Representación del conocimiento,             2.1 Principios y Metodología de la Inteligencia
+       razonamiento y los Aspectos                  Artificial.
+       Metodológicos en Inteligencia Artificial.    2.2 Paradigmas de la Inteligencia Artificial.
+                                                    2.3 Mapas conceptuales.
+                                                    2.4 Redes semánticas.
+                                                    2.5 Razonamiento monótono.
+                                                    2.7 Conocimiento no-monótono y otras
+                                                            lógicas.
+                                                    2.8 Razonamiento probabilístico.
+                                                    2.9 Teorema de Bayes.
+  3    Reglas y Búsqueda.                           3.1 Representación de conocimiento
+                                                            mediante reglas
+                                                    3.2 Métodos de Inferencia en reglas
+                                                    3.3 Reglas de producción.
+                                                    3.4 Sintaxis de las reglas de producción.
+                                                    3.5 Semántica de las reglas de producción
+                                                    3.6 Arquitectura de un sistema de Producción
+                                                    (SP) o sistemas         basados en reglas, (SBR).
+                                                            3.6.1 Hechos.
+                                                            3.6.2 Base de conocimientos.
+                                                            3.6.3 Mecanismo de control.
+
+
+©TecNM mayo 2016                                                                   Página | 5
+                                              TECNOLÓGICO NACIONAL DE MÉXICO
+                                         Secretaría Académica, de Investigación e Innovación
+                                                       Dirección de Docencia e Innovación Educativa
+
+
+                                        3.2 Espacios de estados determinísticos y
+                                                espacios no determinísticos.
+                                        3.3 Búsqueda sistemática.
+                                                3.3.1 Búsqueda de metas a profundidad.
+                                                3.3.2 Búsqueda de metas en anchura.
+ 4   Aplicaciones con técnicas de IA.   4.1. Robótica.
+                                                4.1.1. Conceptos básicos.
+                                                4.1.2. Clasificación.
+                                                4.1.3. Desarrollos actuales y
+                                                aplicaciones.
+                                        4.2. Redes Neuronales (RN).
+                                                4.2.1. Conceptos básicos.
+                                                4.2.2. Clasificación.
+                                                4.2.3. Desarrollos actuales y
+                                                aplicaciones.
+                                        4.3. Visión artificial.
+                                                4.3.1. Conceptos básicos.
+                                                4.3.2. Desarrollos actuales y
+                                                aplicaciones.
+                                        4.4. Lógica difusa (Fuzzy Logic).
+                                                4.4.1. Conceptos básicos.
+                                                4.4.2. Desarrollos actuales y
+                                                aplicaciones.
+                                        4.5. Procesamiento de Lenguaje Natural
+                                                (PLN).
+                                                4.5.1. Conceptos básicos.
+                                                4.5.2. Desarrollos actuales y
+                                                aplicaciones.
+                                        4.6. Sistemas Expertos (SE).
+                                                4.6.1. Conceptos básicos.
+                                                4.6.2. Clasificación.
+                                                4.6.3. Desarrollos actuales y
+                                                aplicaciones.
+
+
+
+
+©TecNM mayo 2016                                                      Página | 6
+                                                             TECNOLÓGICO NACIONAL DE MÉXICO
+                                                       Secretaría Académica, de Investigación e Innovación
+                                                                       Dirección de Docencia e Innovación Educativa
+
+
+7. Actividades de aprendizaje de los temas
+
+                               1. Introducción a la Inteligencia Artificial.
+
+                   Competencias                                   Actividades de aprendizaje
+
+ Específica(s):                                          Investigar sobre los diferentes enfoques de la
+                                                          Inteligencia artificial.
+   Conocer los conceptos fundamentales de la            Discutir en grupo los diferentes enfoques.
+    IA, así como el estado del arte de las áreas de      Plantear una línea de tiempo de la historia de
+    la inteligencia artificial.                           la IA.
+                                                         Investigar las técnicas actuales de la
+ Genéricas:                                               inteligencia artificial.
+                                                         Investigar y seleccionar desarrollos
+  Capacidad de análisis y síntesis.                     actuales de la inteligencia artificial.
+  Capacidad de organizar y planificar.                  Comentar en grupo los desarrollos actuales
+  Habilidad para buscar y analizar información           de la Inteligencia artificial.
+    proveniente de fuentes diversas.                     Investigar información acerca de los modelos
+     Solución de problemas.                              de agente inteligente.
+                                                         Discutir acerca de los diferentes modelos de
+     Toma de decisiones.
+                                                          agentes inteligentes.
+     Trabajo en equipo.                                 Investigar el concepto de heurística.
+     Capacidad de aplicar los conocimientos.            Elaborar el mapa conceptual de heurística.
+     Habilidades de investigación.
+     Capacidad de generar nuevas ideas.
+     Liderazgo.
+     Habilidad para trabajar en forma.
+      Autónoma.
+     Búsqueda del logro.
+
+     2. Representación del conocimiento, razonamiento y los Aspectos Metodológicos en Inteligencia
+                                               Artificial.
+
+                   Competencias                                   Actividades de aprendizaje
+
+ Específica(s):                                          Investigar información acerca de definiciones
+                                                          y elementos de los sistemas basados en
+     Representar el conocimiento por medio de un         conocimientos.
+      sistema basado en conocimiento.
+                                                         Representar el conocimiento mediante un
+ Genéricas:                                               mapa conceptual y una red semántica.
+                                                         Investigar y comentar los conceptos de
+     Capacidad de análisis y síntesis.                   sintaxis, semántica, validez e inferencia en la
+     Capacidad de organizar y planificar.                lógica de predicados.
+
+
+©TecNM mayo 2016                                                                      Página | 7
+                                                           TECNOLÓGICO NACIONAL DE MÉXICO
+                                                     Secretaría Académica, de Investigación e Innovación
+                                                                    Dirección de Docencia e Innovación Educativa
+
+
+   Habilidad para buscar y analizar información  Representar el conocimiento por medio de
+    proveniente de fuentes diversas.                   lógica de predicados.
+   Solución de problemas.                           Investigar y seleccionar información acerca
+   Toma de decisiones.                                de los conceptos de aprendizaje,
+   Trabajo en equipo.                                 razonamiento probabilístico, lógicas
+   Capacidad de aplicar los conocimientos.            multivaluadas y lógica difusa.
+   Habilidades de investigación.                    Realizar un modelo de red bayesiana a un
+   Capacidad de generar nuevas ideas.                 problema de diagnóstico.
+   Liderazgo.
+   Habilidad para trabajar en forma.
+    Autónoma.
+   Búsqueda del logro.
+                                        3. Reglas y Búsqueda.
+
+                 Competencias                                  Actividades de aprendizaje
+
+Específica(s):                                         Investigar los tipos de problemas que se
+                                                        resuelven con las técnicas de búsqueda.
+   Resolver problemas en base a técnicas de
+                                                       Describir gráficamente problemas en
+    búsqueda en espacio de estado.
+                                                        términos de espacios de estado (problema de
+Genéricas:                                              misioneros y caníbales, problemas de juego
+                                                        entre dos adversarios, etc.).
+   Capacidad de análisis y síntesis.                  Investigar información sobre los métodos de
+   Capacidad de organizar y planificar.                búsqueda (primero en anchura, primero en
+   Habilidad para buscar y analizar información        profundidad).
+    proveniente de fuentes diversas.                   Discutir en grupo los diferentes algoritmos de
+   Solución de problemas.                              búsqueda.
+   Toma de decisiones.                                Realizar un proyecto para resolver un
+   Trabajo en equipo.                                  problema de un juego clásico (gato, ajedrez,
+   Capacidad de aplicar los conocimientos.             puzzle, misioneros y caníbales, etc.),
+   Habilidades de investigación.                       empleando un método de búsqueda óptima.
+   Capacidad de generar nuevas ideas.
+   Liderazgo.
+   Habilidad para trabajar en forma.
+    Autónoma.
+   Búsqueda del logro.
+                                  4. Aplicaciones con técnicas de IA.
+
+                 Competencias                           Actividades de aprendizaje
+
+
+
+©TecNM mayo 2016                                                                   Página | 8
+                                                            TECNOLÓGICO NACIONAL DE MÉXICO
+                                                      Secretaría Académica, de Investigación e Innovación
+                                                                     Dirección de Docencia e Innovación Educativa
+
+
+ Específica(s):                                         Investigar la clasificación de las diferentes
+                                                         áreas que comprenden la IA.
+    Conocer las áreas de la IA y sus aplicaciones
+                                                        Investigar, desarrollar y exponer en grupo
+     actuales, identificando oportunidades de
+                                                         y/o en equipos, la situación actual de cada
+     desarrollo de soluciones en su entorno.
+                                                         una de las áreas que comprenden la IA.
+ Genéricas:                                             Realizar una aplicación que resuelva
+                                                         problemas del entorno aplicando una
+    Capacidad de análisis y síntesis.                   vertiente de la IA.
+    Capacidad de organizar y planificar.
+    Habilidad para buscar y analizar información
+     proveniente de fuentes diversas.
+    Solución de problemas.
+    Toma de decisiones.
+    Trabajo en equipo.
+    Capacidad de aplicar los conocimientos.
+    Habilidades de investigación.
+    Capacidad de generar nuevas ideas.
+    Liderazgo.
+    Habilidad para trabajar en forma.
+     Autónoma.
+    Búsqueda del logro.
+
+
+
+
+8. Práctica(s)
+
+    Investigar sobre los avances en materia de IA, exponiendo los criterios que le sean más importantes
+     frente a grupo.
+    Desarrollar mapas conceptuales para cada tema.
+    Desarrollar los métodos de búsqueda en profundidad y en anchura en un grafo dirigido. Por
+     ejemplo, usar un mapa de carreteras e ir de una ciudad a otra.
+    Resolver problemas de juegos clásicos de la IA, empleando un lenguaje simbólico: gato, ajedrez,
+     puzzle, el agente viajero, misioneros y caníbales, el problema de las jarras.
+    Realizar prácticas en computadora para ilustrar una red neuronal.
+    Realizar una red neuronal con mínimo 3 circuitos.
+    Controlar un robot a través de software.
+
+
+
+
+©TecNM mayo 2016                                                                    Página | 9
+                                                            TECNOLÓGICO NACIONAL DE MÉXICO
+                                                      Secretaría Académica, de Investigación e Innovación
+                                                                     Dirección de Docencia e Innovación Educativa
+
+
+
+9. Proyecto de asignatura
+ El objetivo del proyecto que planteé el docente que imparta esta asignatura, es demostrar el desarrollo
+ y alcance de la(s) competencia(s) de la asignatura, considerando las siguientes fases:
+  Fundamentación: marco referencial (teórico, conceptual, contextual, legal) en el cual se
+     fundamenta el proyecto de acuerdo con un diagnóstico realizado, mismo que permite a los
+     estudiantes lograr la comprensión de la realidad o situación objeto de estudio para definir un
+     proceso de intervención o hacer el diseño de un modelo.
+  Planeación: con base en el diagnóstico en esta fase se realiza el diseño del proyecto por parte de
+     los estudiantes con asesoría del docente; implica planificar un proceso: de intervención
+     empresarial, social o comunitario, el diseño de un modelo, entre otros, según el tipo de proyecto,
+     las actividades a realizar los recursos requeridos y el cronograma de trabajo.
+  Ejecución: consiste en el desarrollo de la planeación del proyecto realizada por parte de los
+     estudiantes con asesoría del docente, es decir en la intervención (social, empresarial), o
+     construcción del modelo propuesto según el tipo de proyecto, es la fase de mayor duración que
+     implica el desempeño de las competencias genéricas y especificas a desarrollar.
+  Evaluación: es la fase final que aplica un juicio de valor en el contexto laboral-profesión, social e
+     investigativo, ésta se debe realizar a través del reconocimiento de logros y aspectos a mejorar se
+     estará promoviendo el concepto de “evaluación para la mejora continua”, la metacognición, el
+     desarrollo del pensamiento crítico y reflexivo en los estudiantes.
+
+10. Evaluación por competencias
+
+ Para evaluar las actividades de aprendizaje se recomienda solicitar: mapas conceptuales, reportes de
+ prácticas, estudios de casos, exposiciones en clase, ensayos, problemarios, reportes de visitas,
+ portafolio de evidencias y cuestionarios, cuadro sinóptico.
+
+ Para verificar el nivel del logro de las competencias del estudiante se recomienda utilizar: listas de
+ cotejo, listas de verificación, matrices de valoración, guías de observación, coevaluación y
+ autoevaluación.
+
+
+
+
+©TecNM mayo 2016                                                                  Página | 10
+                                                         TECNOLÓGICO NACIONAL DE MÉXICO
+                                                   Secretaría Académica, de Investigación e Innovación
+                                                                 Dirección de Docencia e Innovación Educativa
+
+
+
+11. Fuentes de información
+
+ Impresas:
+ 1. Winston, patrick henry, (1992). Inteligencia artificial, ed. Addison wesley
+ 2. p.m, Gonzalo & p.m, santos. (2006). Inteligencia artificial e ingeniería del Conocimiento,
+    Alfaomega.
+ 3. Del brio b. & saenz, Martín m. (2006). Redes neuronales y sistemas borrosos. Alfaomega.
+ 4. Russell P. & Norvig P. (2006). Inteligencia artificial, un enfoque moderno. Prentice hall.
+ 5. Giarratano j. & riley g. (1996). Sistemas expertos, principios y programación (clips).
+    International Thompson.
+ 6. Mocker r, & dologite d.g. (1992). Knowledge-based systems: an introduction to Expert systems.
+    Macmillan.
+ 7. Suppes h & hill h. (1998). Introducción a la lógica matemática. Reverté.
+
+ Electrónicas:
+ 8. Fernández g. (2004). Universidad politécnica de madrid. Escuela técnica superior
+    De ingenieros de telecomunicación. Departamento de ingeniería de sistemas Telemáticos. Grupo
+    de sistemas inteligentes. Obtenido de Http://www.gsi.dit.upm.es/~gfer/ssii/rcsi/
+
+
+
+
+©TecNM mayo 2016                                                              Página | 11
+
