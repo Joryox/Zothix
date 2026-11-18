@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, useLocation, NavLink } from "react-router
 import { Bienvenida, yaVista } from "./components/Bienvenida";
 import { Splash } from "./components/Cargando";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
+import { ProveedorVocab } from "./components/Vocab";
 import { Logo, ProveedorTema, useTema } from "./components/Tema";
 import { T } from "./textos";
 
@@ -44,11 +45,11 @@ function Rutas() {
   const loc = useLocation();
   return (
     <AnimatePresence mode="wait">
-      <motion.main key={loc.pathname} className="shell" style={{ transformPerspective: 1200 }}
-        initial={CAPTURA ? false : { opacity: 0, rotateX: 4, y: 24, filter: "blur(8px)" }}
-        animate={{ opacity: 1, rotateX: 0, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, rotateX: -3, y: -12, filter: "blur(6px)" }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.main key={loc.pathname} className="shell" 
+        initial={CAPTURA ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
         <Suspense fallback={<p className="muted">{T.cargando}</p>}>
           <Routes location={loc}>
             <Route path="/" element={<Panel />} />
@@ -75,10 +76,10 @@ export default function App() {
     <MotionConfig reducedMotion={CAPTURA ? "always" : "user"}>
       <ProveedorTema>
         <AnimatePresence>{!listo && <motion.div key="s" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}><Splash /></motion.div>}</AnimatePresence>
-        <ProveedorSesion>
+        <ProveedorVocab><ProveedorSesion>
           <BrowserRouter><Barra ayuda={() => setGuia(true)} /><Rutas /></BrowserRouter>
           <Bienvenida abierta={guia} cerrar={() => setGuia(false)} />
-        </ProveedorSesion>
+        </ProveedorSesion></ProveedorVocab>
       </ProveedorTema>
     </MotionConfig>
   );

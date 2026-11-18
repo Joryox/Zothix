@@ -30,7 +30,9 @@ def main() -> None:
     if not a.solo_pdf:
         diagramas.todos()
         referencias.verificar()
-    print(documento.construir(RAIZ / "entregables" / "Documentacion_SothiX.pdf"))
+    r = documento.construir(RAIZ / "entregables" / "Documentacion_SothiX.pdf")
+    (RAIZ / "docs" / "generado" / "ultimo_pdf.txt").write_text(str(r))
+    print(r)
 
 
 if __name__ == "__main__":

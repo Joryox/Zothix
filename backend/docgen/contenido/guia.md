@@ -67,10 +67,10 @@ Con **SQLcl** (si lo instala) es igual: `sql {{ e.ORACLE_READONLY_USER }}/<contr
 
 ### Cómo piensa SothiX
 {{ cap('piensa_oscuro', '92%') }}
-5. **Abre «Cómo piensa».** Son siete pasos de una alerta real: la foto, la red neuronal con su mapa de calor, el clasificador de curvas, el detector de rarezas, el agente, la prioridad y el horario. «Reproducir recorrido» los avanza solo.
+5. **Abre «Cómo piensa».** Son siete pasos de una alerta real. Avanza con «Siguiente», con las flechas ← → o deslizando en el celular; «Saltar al resultado» va directo al final y «Ver todos los pasos» los muestra en lista.
 
 ### Mapa, plan, modelos y reto
-6. **Mapa:** clic en un punto → ficha y, con internet, el cielo real alrededor (Aladin Lite).
+6. **Mapa:** clic en un punto → vista rápida con una imagen real del cielo (DSS2 vía SkyView). El visor interactivo Aladin solo aparece si sus servidores responden (durante el desarrollo no respondían: la pantalla lo explica).
 7. **Plan:** explicación en palabras y la línea de tiempo de la noche.
 8. **Modelos:** métricas explicadas; el modelo principal se eligió con validación.
 9. **Reto:** diez casos de prueba; al final, tu marcador contra el de la red.

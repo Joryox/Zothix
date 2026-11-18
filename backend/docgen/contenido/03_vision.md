@@ -29,7 +29,8 @@
  ['Alertas, curvas de luz e imágenes', 'ZTF vía la API pública de ALeRCE', d.objetos ~ ' objetos, ' ~ d.detecciones ~ ' mediciones, ' ~ d.recortes ~ ' imágenes', 'Datos públicos; se cita la fuente y no se redistribuyen'],
  ['Clasificaciones de referencia', 'Clasificadores de ALeRCE', 'Etiquetas de entrenamiento y comparación', 'Igual que lo anterior'],
  ['Coordenadas de observatorios', 'UNAM (San Pedro Mártir) e INAOE (Cananea)', 'Cálculo de visibilidad', 'Información pública'],
- ['Imágenes del cielo en el mapa', 'Aladin Lite, CDS (Estrasburgo)', 'Acercamiento opcional con conexión', 'LGPL-3.0'],
+ ['Imágenes reales del cielo', 'Digitized Sky Survey 2 (STScI/AURA) vía SkyView (NASA)', 'Vista rápida de cada candidato; caché local comprimida', 'Uso educativo y sin lucro (CC BY-NC-SA 4.0)'],
+ ['Visor interactivo del cielo', 'Aladin Lite, CDS (Estrasburgo)', 'Opcional, si sus servidores y WebGL 2 responden', 'LGPL-3.0'],
  ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
 
 ## Supuestos y restricciones

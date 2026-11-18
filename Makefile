@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env install db-init migrate db-lector ingest entrenar candidatos usuario-demo api web demo test lint docs entrega guia
+.PHONY: help env install db-init migrate db-lector ingest entrenar candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -37,5 +37,9 @@ docs: ## Regenera diagramas, diccionario y el PDF de la documentación
 	$(PY) python -m docgen
 entrega: ## Arma Entrega_SothiX/ (PDF, diagramas, base, modelos, código)
 	$(PY) python -m docgen --entrega
+coherencia: ## Comprueba que base, código, diagramas y documentación coinciden
+	cd backend && PYTHONPATH=. .venv/bin/python -m docgen.coherencia
+regenerar: ## Pruebas + diagramas + PDF + guía + entrega + coherencia
+	scripts/regenerar.sh
 guia: ## Guía personal en PDF (fuera de la entrega)
 	$(PY) python -m docgen --guia

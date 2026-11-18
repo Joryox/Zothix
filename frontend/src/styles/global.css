@@ -57,7 +57,7 @@ p { margin: 0 0 1em; }
   text-decoration: none; color: inherit; transform-style: preserve-3d;
   transition: transform .35s var(--ease), background .25s;
 }
-.row:hover { background: var(--surface-strong); transform: perspective(900px) rotateX(1.5deg) translateY(-2px); }
+.row:hover { background: var(--surface-strong); }
 .row .rank { font-family: var(--mono); color: var(--text-muted); }
 .chip {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; border: 1px solid var(--border);
@@ -68,9 +68,8 @@ p { margin: 0 0 1em; }
 .chip.incierto { color: var(--text-muted); }
 .bar { height: 6px; border-radius: 999px; background: var(--surface-strong); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-.stamps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; perspective: 1000px; }
-.stamp { padding: 10px; text-align: center; transition: transform .6s var(--ease); transform-style: preserve-3d; }
-.stamp:hover { transform: rotateY(-8deg) rotateX(4deg) scale(1.02); }
+.stamps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.stamp { padding: 10px; text-align: center; }
 .stamp img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; display: block; background: #000; }
 .trace { font-family: var(--mono); font-size: .82rem; display: grid; gap: 6px; padding-left: 0; list-style: none; }
 .trace li { padding: 8px 12px; border-left: 2px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; }
@@ -96,7 +95,6 @@ select { font: inherit; color: var(--text); background: var(--surface-strong); b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
     transition-duration: .001ms !important; scroll-behavior: auto !important; }
-  .row:hover, .stamp:hover { transform: none; }
 }
 
 /* ---- v2: explicación y materias ---- */
@@ -144,3 +142,23 @@ label.campo { display: grid; gap: 6px; margin-bottom: 12px; font-size: .9rem; co
 .tabla-calor td { text-align: center; font-variant-numeric: tabular-nums; }
 .etiqueta-eje { fill: var(--text-muted); font-size: 11px; }
 .grafica text { fill: var(--text-muted); font-family: var(--font); }
+
+/* ---- v3 ---- */
+@media (max-width: 760px) { :root { --blur: 8px; } .hero canvas { display: none; } }
+.modal { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.modal-cabeza { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.modal-cabeza h2 { margin: 0 0 8px; }
+.btn.cerrar { padding: 4px 10px; flex: none; }
+.btn.ayuda { padding: 0 8px; font-size: .78rem; line-height: 1.6; margin-left: 6px; vertical-align: middle; }
+@media (max-width: 560px) { .modal-fondo { padding: 0; align-items: end; } .modal { max-width: none !important; border-radius: 20px 20px 0 0; max-height: 92dvh; } }
+.termino { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: help; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.vista-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.vista-imgs figure { margin: 0; } .vista-imgs img { width: 100%; image-rendering: pixelated; border-radius: 10px; background: #000; display: block; }
+.barra-herr { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 18px; }
+.indicador { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.punto-paso { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-strong); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.punto-paso.hecho { border-color: var(--accent); }
+.punto-paso.activo { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.lista-pasos { list-style: none; padding: 0; display: grid; gap: 16px; }
+.fila-boton { font: inherit; color: inherit; background: none; border: none; text-align: left; padding: 0; cursor: pointer; width: 100%; }
+.fila-boton:hover strong { text-decoration: underline; text-underline-offset: 3px; }

@@ -16,9 +16,11 @@ def c4_contexto():
     s = caja(ax, 38, 34, 26, 24, "SothiX: filtra, clasifica y prioriza alertas", "sistema")
     a = caja(ax, 74, 52, 24, 14, "ALeRCE: broker de alertas ZTF", "externo")
     z = caja(ax, 74, 24, 24, 14, "Observatorios de México (coordenadas públicas)", "externo")
+    sv = caja(ax, 40, 6, 22, 12, "SkyView (NASA): imágenes del cielo", "externo", tam=6)
     flecha(ax, u, s, "revisa candidatos y plan"); flecha(ax, a, s, "alertas, curvas y recortes (HTTPS)")
     flecha(ax, s, z, "calcula visibilidad")
-    ax.text(50, 6, "Los candidatos no se envían a catálogos oficiales (TNS, MPC).", ha="center", fontsize=6, style="italic")
+    flecha(ax, sv, s, "recortes DSS2")
+    ax.text(50, 96, "Los candidatos no se envían a catálogos oficiales (TNS, MPC).", ha="center", fontsize=6, style="italic")
     guardar(fig, "c4_contexto")
 
 

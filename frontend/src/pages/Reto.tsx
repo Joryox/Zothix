@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { RetoItem } from "../api";
+import { Modal } from "../components/Modal";
 import { ComoLeer, Materia } from "../components/ui";
 import { useApi } from "../hooks";
 import { T } from "../textos";
@@ -9,6 +10,7 @@ export default function Reto() {
   const { datos, error } = useApi<RetoItem[]>(`/reto?n=10&semilla=${ronda}`);
   const [i, setI] = useState(0);
   const [resp, setResp] = useState<("real" | "falso")[]>([]);
+  const [ayuda, setAyuda] = useState(() => !new URLSearchParams(window.location.search).has("captura"));
   if (error) return <p className="aviso" role="alert">{T.error}</p>;
   if (!datos) return <p className="muted">{T.cargando}</p>;
   const actual = datos[i];
@@ -21,7 +23,16 @@ export default function Reto() {
     <>
       <div className="cabecera"><h1 style={{ margin: 0 }}>Reto: ¿humano o IA?</h1><Materia m="VCML" /></div>
       <p className="muted" style={{ maxWidth: 720 }}>Mira las tres fotos y decide si la detección es real o un defecto. Son casos que la red neuronal nunca vio al entrenar (conjunto de prueba). Al final se compara tu resultado con el suyo.</p>
-      <ComoLeer titulo="Pista">Un objeto real suele dejar un punto redondo y nítido en el centro de «Lo que cambió». Los falsos suelen ser rayas, píxeles sueltos o manchas sin forma.</ComoLeer>
+      <button className="btn" onClick={() => setAyuda(true)} aria-haspopup="dialog">¿Cómo se juega?</button>
+      <Modal abierto={ayuda} cerrar={() => setAyuda(false)} titulo="¿Cómo se juega?" pie={<button className="btn primary" onClick={() => setAyuda(false)}>Empezar</button>}>
+        <ol>
+          <li>Verás tres fotos de una detección real del telescopio ZTF: la foto nueva, la de referencia y «lo que cambió» (la resta).</li>
+          <li>Decide si es <strong>real</strong> (un objeto astronómico) o <strong>falso</strong> (un defecto de la cámara, un rayo cósmico o similar).</li>
+          <li>Después de cada respuesta verás la correcta y lo que dijo la red neuronal. Son diez casos.</li>
+        </ol>
+        <ComoLeer titulo="Pista">Un objeto real suele dejar un punto redondo y nítido en el centro de «Lo que cambió». Los falsos suelen ser rayas, píxeles sueltos o manchas sin forma.</ComoLeer>
+        <p className="pista">Los casos salen del conjunto de prueba: la red nunca los vio al entrenar. La «respuesta correcta» es la etiqueta construida con reglas (ver documentación).</p>
+      </Modal>
       {!fin ? (
         <section className="glass card">
           <p className="pista">Caso {i + 1} de {datos.length} · tú {tus} · red {red}</p>

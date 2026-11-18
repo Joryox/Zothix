@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { enviar, obtener } from "../api";
+import { Modal } from "./Modal";
 
 interface Usuario { usuario: string; nombre: string }
 interface Ctx { usuario: Usuario | null; abrir: () => void; salir: () => Promise<void> }
@@ -21,18 +22,15 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   return (
     <SesionCtx.Provider value={{ usuario, abrir: () => setAbierto(true), salir }}>
       {children}
-      {abierto && (
-        <div className="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="t-sesion" onClick={() => setAbierto(false)}>
-          <form className="glass modal" onClick={(e) => e.stopPropagation()} onSubmit={entrar}>
-            <h2 id="t-sesion">Iniciar sesión</h2>
-            <p className="muted">Solo hace falta para marcar candidatos como revisados o descartados. Para mirar, no.</p>
-            <label className="campo">Usuario<input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} required /></label>
-            <label className="campo">Contraseña<input type="password" autoComplete="current-password" value={c} onChange={(e) => setC(e.target.value)} required /></label>
-            {error && <p className="mal" role="alert">{error}</p>}
-            <div className="fila-botones"><button type="button" className="btn" onClick={() => setAbierto(false)}>Cancelar</button><button className="btn primary">Entrar</button></div>
-          </form>
-        </div>
-      )}
+      <Modal abierto={abierto} cerrar={() => setAbierto(false)} titulo="Iniciar sesión">
+        <form onSubmit={entrar}>
+          <p className="muted">Solo hace falta para marcar candidatos como revisados o descartados. Para mirar, no.</p>
+          <label className="campo">Usuario<input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} required /></label>
+          <label className="campo">Contraseña<input type="password" autoComplete="current-password" value={c} onChange={(e) => setC(e.target.value)} required /></label>
+          {error && <p className="mal" role="alert">{error}</p>}
+          <div className="fila-botones"><button type="button" className="btn" onClick={() => setAbierto(false)}>Cancelar</button><button className="btn primary">Entrar</button></div>
+        </form>
+      </Modal>
     </SesionCtx.Provider>
   );
 }

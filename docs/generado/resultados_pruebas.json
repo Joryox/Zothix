@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   36,
-   36,
+   40,
+   40,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   4,
-   4,
+   6,
+   6,
    0,
    0
   ]
@@ -197,6 +197,26 @@
    "Pasó"
   ],
   [
+   "v3",
+   "test_estado_de_las_fuentes_de_imagen",
+   "Pasó"
+  ],
+  [
+   "v3",
+   "test_imagen_del_cielo_comprimida_y_en_cache",
+   "Pasó"
+  ],
+  [
+   "v3",
+   "test_imagen_sin_fuente_dice_por_que",
+   "Pasó"
+  ],
+  [
+   "v3",
+   "test_coordenadas_invalidas",
+   "Pasó"
+  ],
+  [
    "interfaz",
    "dibuja_la_curva_de_luz",
    "Pasó"
@@ -214,6 +234,16 @@
   [
    "interfaz",
    "marca_la_materia_y_pliega_lo_tecnico",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "la_ventana_se_cierra_con_esc_y_atrapa_el_foco",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_recorrido_se_navega_con_teclado_y_salta_al_resultado",
    "Pasó"
   ]
  ]

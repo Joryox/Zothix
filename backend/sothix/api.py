@@ -418,6 +418,27 @@ def recorrido(cid: int | None = None, s: Session = Depends(get_session)):
     return dict(candidato_id=c.id, oid=o.oid, clase=V.clase(rz.get("clase_broker")), pasos=pasos)
 
 
+@app.get("/api/v1/cielo/imagen", tags=["mapa"])
+def cielo_imagen(ra: float = Query(ge=0, lt=360), dec: float = Query(ge=-90, le=90), fov: float = Query(0.1, ge=0.02, le=2)):
+    """Imagen real del cielo (DSS2 vía SkyView) alrededor de una posición; se guarda en caché local."""
+    from sothix.cielo import CREDITO, SinImagen, imagen
+    try:
+        datos, cache = imagen(round(ra, 4), round(dec, 4), round(fov, 3))
+    except SinImagen as e:
+        raise HTTPException(503, f"No hay imagen real disponible: {e}") from e
+    return Response(datos, media_type="image/jpeg", headers={"Cache-Control": "max-age=86400", "X-Credito": CREDITO.encode("ascii", "ignore").decode(), "X-Desde-Cache": str(cache)})
+
+
+@app.get("/api/v1/cielo/estado", tags=["mapa"])
+def cielo_estado():
+    """Disponibilidad de las fuentes de imágenes del cielo (para no mostrar una esfera vacía)."""
+    from sothix.cielo import CREDITO, estado
+    e = estado()
+    return dict(e, credito=CREDITO,
+                explicacion=None if e["aladin_teselas"] else
+                "Los servidores de imágenes del CDS (Estrasburgo) no responden ahora; por eso el visor Aladin no puede dibujar el cielo. Se usan recortes de SkyView (NASA).")
+
+
 @app.get("/api/v1/cielo", tags=["mapa"])
 def cielo(limite: int = Query(300, ge=1, le=1000), s: Session = Depends(get_session)):
     en_plan = set(s.scalars(select(PlanItem.candidate_id)).all())

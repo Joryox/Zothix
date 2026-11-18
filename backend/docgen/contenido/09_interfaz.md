@@ -5,7 +5,8 @@
 - **Lenguaje claro primero, detalle técnico después.** Cada número va acompañado de una frase («Casi seguro que es real», «Muy inusual», «300 observaciones») y las fórmulas quedan en un apartado plegable «Ver detalle técnico».
 - **Una sola fuente de palabras.** Las clases en español, los nombres de los modelos y las escalas viven en un vocabulario único que usan la API, la interfaz y este documento.
 - **Se ve dónde está cada materia.** Una etiqueta discreta marca cada sección como *Inteligencia artificial* o *Visión y ML*.
-- **Accesible.** Contraste AA en modo claro y oscuro, navegación con teclado, textos alternativos y respeto por «reducir movimiento».
+- **Accesible.** Contraste AA en modo claro y oscuro, navegación con teclado, textos alternativos, ventanas emergentes que se cierran con Esc y atrapan el foco, y respeto por «reducir movimiento». Una prueba automática con axe revisa las ventanas y el recorrido.
+- **Nada toma el control del scroll.** El recorrido «Cómo piensa SothiX» se navega con botones, flechas o deslizando, tiene indicador de pasos y «Saltar al resultado», y una vista con todos los pasos que se recorre con la rueda. Las animaciones son desvanecidos cortos; se quitaron las inclinaciones 3D y el desenfoque, y en celular el vidrio es más ligero.
 
 {{ tabla('Escalas en palabras', ['Medida', 'Rangos y frase'], [
  ['Probabilidad de ser real (red neuronal)', '≥ 95 %: casi seguro que es real · ≥ 80 %: muy probablemente real · ≥ 60 %: probablemente real · ≥ 40 %: dudoso · ≥ 20 %: probablemente falso · menos: casi seguro que es falso'],
@@ -20,7 +21,7 @@
  ['Panel', 'Indicadores y candidatos ordenados, con explicación de cómo leer la lista.'],
  ['Ficha del candidato', 'Las tres fotos explicadas, dónde miró la red, la curva de luz con «cómo leer», el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
  ['Cómo piensa SothiX', 'Recorrido animado de una alerta real en siete pasos, cada uno con su materia.'],
- ['Mapa del cielo', 'Candidatos sobre todo el cielo; con conexión, acercamiento con imágenes reales (Aladin Lite).'],
+ ['Mapa del cielo', 'Candidatos sobre todo el cielo; al elegir uno, vista rápida con una imagen real del cielo (DSS2 vía SkyView). El visor interactivo Aladin solo se ofrece si sus servidores y WebGL 2 están disponibles; si no, se explica por qué.'],
  ['Plan', 'Explicación en palabras y línea de tiempo de la noche.'],
  ['Modelos', 'Métricas explicadas, comparación con líneas base, matrices de confusión y gráficas que respetan el modo.'],
  ['Reto', '«¿Humano o IA?»: clasificar recortes del conjunto de prueba y comparar con la red.'],

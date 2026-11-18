@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Modelo, Vocab } from "../api";
 import { Barras, Linea, MatrizCalor } from "../components/Graficas";
+import { Explica } from "../components/Termino";
 import { Cabecera, ComoLeer, Materia, Tecnico } from "../components/ui";
 import { useApi } from "../hooks";
 import { T } from "../textos";
@@ -18,7 +19,7 @@ export default function Modelos() {
   const nombre = (c: string) => m.datos!.find((x) => x.codigo === c)?.nombre ?? c;
   const nombresClase = Object.fromEntries(Object.entries(v.datos.clases).map(([k, x]) => [k, x.es]));
   const fila = (x: Modelo) => (
-    <tr key={x.codigo}><td>{x.nombre}{x.principal && <span className="chip raro" style={{ marginLeft: 6 }}>elegido</span>}</td><td>{x.linea_base ? "Línea base" : "Candidato"}</td>
+    <tr key={x.codigo}><td>{x.nombre}<Explica titulo={x.nombre}><p>{x.que_hace}</p><p className="pista">Materia: {x.materia === "IA" ? "Inteligencia artificial" : "Visión por computadora y machine learning"} · {x.linea_base ? "línea base (sirve de comparación)" : x.principal ? "modelo elegido con validación" : "candidato que no fue elegido"}</p></Explica>{x.principal && <span className="chip raro" style={{ marginLeft: 6 }}>elegido</span>}</td><td>{x.linea_base ? "Línea base" : "Candidato"}</td>
       <td>{f3(x.metricas.val_auc ?? x.metricas.val_f1_macro)}</td><td>{f3(x.metricas.exactitud)}</td><td>{f3(x.metricas.f1 ?? x.metricas.f1_macro)}</td><td>{f3(x.metricas.auc_roc ?? x.metricas.auc)}</td></tr>
   );
   return (
@@ -35,13 +36,13 @@ export default function Modelos() {
 
       <section className="glass card" style={{ marginTop: 18 }}>
         <Cabecera titulo="¿Es real o es un defecto? (visión)" materia="VCML" />
-        <table><thead><tr><th>Modelo</th><th>Papel</th><th>AUC en validación</th><th>Exactitud (prueba)</th><th>F1 (prueba)</th><th>AUC (prueba)</th></tr></thead>
+        <table><thead><tr><th>Modelo</th><th>Papel</th><th>AUC en validación <Explica titulo="AUC"><p>{met.auc_roc}</p><p>{met.validacion}</p></Explica></th><th>Exactitud (prueba) <Explica titulo="Exactitud"><p>{met.exactitud}</p><p>{met.prueba}</p></Explica></th><th>F1 (prueba) <Explica titulo="F1"><p>{met.f1}</p><p>Precisión: {met.precision} Recall: {met.recall}</p></Explica></th><th>AUC (prueba)</th></tr></thead>
           <tbody>{m.datos.filter((x) => x.tarea === "vision").map(fila)}</tbody></table>
         <p className="pista">Se eligió <strong>{nombre(vis.principal)}</strong> porque tuvo el mejor AUC en validación ({f3(vis.validacion?.[vis.principal])}). El puntaje del telescopio no compite: es la referencia, y además se usó para definir qué es «falso».</p>
         <h3>Comparación en prueba (AUC)</h3>
         <Barras resaltar={nombre(vis.principal)} datos={[["vision_regla_rb", vis.base_rb], ["vision_logistica", vis.base_logistica], ["vision_cnn", vis.cnn]].map(([c, x]) => ({ etiqueta: nombre(c as string), valor: (x as Res).auc_roc }))} />
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,380px),1fr))", marginTop: 12 }}>
-          <div><h3>Aciertos y errores de la red (prueba)</h3>
+          <div><h3>Aciertos y errores de la red (prueba) <Explica titulo="Matriz de confusión"><p>{met.matriz}</p></Explica></h3>
             <MatrizCalor matriz={vis.cnn.matriz} clases={["falso", "real"]} nombres={{ falso: "Falso", real: "Real" }} />
             <ComoLeer>La diagonal (en negritas) son los aciertos. Fuera de la diagonal están los errores: arriba a la derecha, falsos que la red creyó reales; abajo a la izquierda, reales que creyó falsos.</ComoLeer></div>
           <div><h3>Cómo aprendió</h3>
@@ -55,7 +56,7 @@ export default function Modelos() {
 
       <section className="glass card" style={{ marginTop: 18 }}>
         <Cabecera titulo="¿Qué tipo de objeto es? (curvas de luz)" materia="VCML" />
-        <table><thead><tr><th>Modelo</th><th>Papel</th><th>F1 en validación</th><th>Exactitud (prueba)</th><th>F1 (prueba)</th><th>AUC</th></tr></thead>
+        <table><thead><tr><th>Modelo</th><th>Papel</th><th>F1 en validación <Explica titulo="F1 macro"><p>{met.f1_macro}</p><p>{met.validacion}</p></Explica></th><th>Exactitud (prueba)</th><th>F1 (prueba)</th><th>AUC</th></tr></thead>
           <tbody>{m.datos.filter((x) => x.tarea === "curvas").map(fila)}</tbody></table>
         <ComoLeer titulo="¿Por qué se eligió este modelo?">
           El principal se elige con los datos de <strong>validación</strong>, nunca con los de prueba (si se eligiera con la prueba, el resultado final estaría «arreglado»). En validación ganó <strong>{nombre(cur.principal)}</strong> (F1 {f3(cur.validacion?.[cur.principal])} contra {f3(cur.validacion?.curvas_logistica)} y {f3(cur.validacion?.curvas_random_forest)}).

@@ -1,14 +1,18 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Candidato, Resumen } from "../api";
 import { Cielo } from "../components/Cielo";
 import { Contador } from "../components/Contador";
+import { Termino } from "../components/Termino";
 import { ComoLeer, Materia, Tecnico } from "../components/ui";
+import { VistaRapida } from "../components/VistaRapida";
 import { useApi } from "../hooks";
 import { T } from "../textos";
 
 export default function Panel() {
   const r = useApi<Resumen>("/resumen");
   const c = useApi<Candidato[]>("/candidatos?limite=40");
+  const [vista, setVista] = useState<number | null>(null);
   if (r.error || c.error) return <p className="aviso" role="alert">{T.error}</p>;
   const kpis: [string, number | undefined, string][] = [
     ["Objetos analizados", r.datos?.objetos, "Puntos del cielo con alertas reales de ZTF guardados en la base."],
@@ -36,30 +40,32 @@ export default function Panel() {
       <div className="cabecera" style={{ margin: "32px 4px 6px" }}><h2>{T.panel.lista}</h2><span style={{ display: "flex", gap: 6 }}><Materia m="VCML" /><Materia m="IA" /></span></div>
       <ComoLeer titulo="Cómo leer esta lista">
         <ul>
-          <li>El <strong>nombre</strong> (como ZTF18aabiuar) lo pone el telescopio: «ZTF», el año en que se vio por primera vez (18 = 2018) y un código de letras.</li>
-          <li><strong>¿Es real?</strong> lo responde la red neuronal mirando las fotos <Materia m="VCML" />. <strong>Rareza</strong> mide qué tan diferente es su curva de luz <Materia m="VCML" />. La <strong>prioridad</strong> la decide el agente de IA combinando todo <Materia m="IA" />.</li>
+          <li>El <strong>nombre</strong> (como ZTF18aabiuar) lo pone el telescopio <Termino t="ZTF" />: «ZTF», el año en que se vio por primera vez (18 = 2018) y un código de letras.</li>
+          <li><strong>¿Es real?</strong> lo responde la red neuronal mirando las fotos <Materia m="VCML" />. <strong>Rareza</strong> mide qué tan diferente es su <Termino t="Curva de luz">curva de luz</Termino> <Materia m="VCML" />. La <strong>prioridad</strong> la decide el agente de IA combinando todo <Materia m="IA" />.</li>
         </ul>
       </ComoLeer>
       <div className="list">
         {c.datos?.length === 0 && <p className="muted">{T.panel.vacio}</p>}
         {c.datos?.map((x, i) => (
-          <Link key={x.id} to={`/candidato/${x.id}`} className="glass row" aria-label={`Candidato ${x.oid}, ${x.clase.es}, prioridad ${x.prioridad_frase}`}>
+          <div key={x.id} className="glass row">
             <span className="rank">{String(i + 1).padStart(2, "0")}</span>
-            <span>
+            <button className="fila-boton" onClick={() => setVista(x.id)} aria-haspopup="dialog" aria-label={`Vista rápida de ${x.oid}, ${x.clase.es}`}>
               <strong className="mono">{x.oid}</strong>{" "}
               <span className="chip" title={x.clase.que_es}>{x.clase.es}</span>
               {x.banderas.map((b) => <span key={b} className={`chip ${b}`}>{b}</span>)}
-              <div className="muted" style={{ fontSize: ".86rem", marginTop: 2 }}>
+              <span className="muted" style={{ display: "block", fontSize: ".86rem", marginTop: 2 }}>
                 {x.p_real_frase} · Curva {x.anomalia_frase.toLowerCase()} · {x.observaciones.toLocaleString("es-MX")} observaciones
-              </div>
-            </span>
+              </span>
+            </button>
             <span style={{ minWidth: 130 }}>
               <div style={{ fontSize: ".8rem" }}>Prioridad <strong>{x.prioridad_frase.toLowerCase()}</strong></div>
               <div className="bar" role="presentation"><i style={{ width: `${Math.min(100, x.prioridad * 100)}%` }} /></div>
+              <Link to={`/candidato/${x.id}`} className="pista">Ficha completa →</Link>
             </span>
-          </Link>
+          </div>
         ))}
       </div>
+      <VistaRapida id={vista} cerrar={() => setVista(null)} />
       <Tecnico titulo="Ver cómo se calculan estas escalas">
         <p className="pista">Probabilidad de ser real (red neuronal): ≥ 95 % «casi seguro que es real», ≥ 80 % «muy probablemente real», ≥ 60 % «probablemente real», ≥ 40 % «dudoso», ≥ 20 % «probablemente falso». Rareza (detector de anomalías, de 0 a 1): ≥ 0.8 «muy inusual», ≥ 0.6 «inusual», ≥ 0.4 «algo inusual». Prioridad (utilidad del agente, de 0 a 1): ≥ 0.5 alta, ≥ 0.3 media. Los umbrales están en el vocabulario del sistema.</p>
       </Tecnico>

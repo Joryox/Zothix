@@ -25,4 +25,4 @@
 - Los «falsos» son recientes y de una sola detección: la red puede aprender rasgos de época además de rasgos de forma.
 - El agente usa supuestos expertos no calibrados con astrónomos.
 - No se probó con alertas de Rubin ni con usuarios reales.
-- El mapa necesita internet para las imágenes del cielo (el mapa propio funciona sin conexión).
+- Las imágenes reales del cielo necesitan internet la primera vez (luego se sirven desde caché). Durante el desarrollo, los servidores de imágenes del CDS no respondían, por lo que el visor Aladin quedó como opcional.

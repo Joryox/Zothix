@@ -1,0 +1,43 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axe from "axe-core";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Modal } from "../components/Modal";
+import ComoPiensa from "../pages/ComoPiensa";
+
+afterEach(() => vi.restoreAllMocks());
+
+async function sinViolaciones(el: Element) {
+  const r = await axe.run(el, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+  return r.violations.map((v) => `${v.id}: ${v.help}`);
+}
+
+const RECORRIDO = {
+  candidato_id: 7, oid: "ZTF26aaaaaaa", clase: { codigo: "SNIa", es: "Supernova tipo Ia", que_es: "" },
+  pasos: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ n, materia: n <= 4 ? "VCML" : "IA", titulo: `Paso ${n}`, texto: `Texto ${n}`,
+    datos: n === 1 ? { recortes: [] } : n === 2 ? { p_real: 0.9, gradcam: "/x.png" } : n === 3 ? { descripcion: [], curva: [] }
+      : n === 4 ? { anomalia: 0.5 } : n === 5 ? { frases: [], reglas: [], difusa: {}, posterior: 0.2 } : n === 6 ? { prioridad: 0.5, posicion: 1, total: 3 } : {} })),
+};
+
+describe("versión 3", () => {
+  it("la_ventana_se_cierra_con_esc_y_atrapa_el_foco", async () => {
+    const cerrar = vi.fn();
+    render(<Modal abierto cerrar={cerrar} titulo="Prueba"><button>uno</button><button>dos</button></Modal>);
+    const dialogo = screen.getByRole("dialog");
+    expect(dialogo.getAttribute("aria-modal")).toBe("true");
+    expect(await sinViolaciones(dialogo)).toEqual([]);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(cerrar).toHaveBeenCalled();
+  });
+
+  it("el_recorrido_se_navega_con_teclado_y_salta_al_resultado", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: async () => (url.includes("/recorrido") ? RECORRIDO : []) })));
+    const { container } = render(<MemoryRouter><ComoPiensa /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText("Texto 1")).toBeTruthy());
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(screen.getByText("Texto 2")).toBeTruthy());
+    fireEvent.click(screen.getByText("Saltar al resultado"));
+    await waitFor(() => expect(screen.getByText("Resultado", { selector: "h2" })).toBeTruthy());
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+});

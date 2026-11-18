@@ -1,0 +1,63 @@
+"""Comprobación automática de coherencia entre la base real, el código, los diagramas y la documentación."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+from sothix import vocabulario as V
+from sothix.api import app
+from sothix.db import session
+from sothix.esquema import diferencias, esquema_db
+
+RAIZ = Path(__file__).resolve().parents[2]
+GEN = RAIZ / "docs" / "generado"
+
+
+def revisar() -> list[str]:
+    fallas: list[str] = []
+    esq = esquema_db()
+    fallas += [f"Modelos y base difieren: {d}" for d in diferencias()]
+    er = json.loads((GEN / "er.json").read_text()) if (GEN / "er.json").exists() else {}
+    if {t: [c["nombre"] for c in v["columnas"]] for t, v in er.items()} != {t: [c["nombre"] for c in v["columnas"]] for t, v in esq.items()}:
+        fallas.append("El diagrama entidad-relación no coincide con la base: ejecuta make docs")
+    desc = yaml.safe_load((RAIZ / "docs/fuentes/descripciones_columnas.yaml").read_text())
+    for t, v in esq.items():
+        for c in v["columnas"]:
+            if c["nombre"] not in desc.get(t, {}):
+                fallas.append(f"Diccionario sin descripción: {t}.{c['nombre']}")
+    for r in yaml.safe_load((RAIZ / "docs/fuentes/requisitos.yaml").read_text()):
+        arch, _, nombre = r["prueba"].partition("::")
+        if not (RAIZ / r["componente"]).exists():
+            fallas.append(f"{r['id']}: componente inexistente {r['componente']}")
+        if not (RAIZ / arch).exists() or nombre not in (RAIZ / arch).read_text():
+            fallas.append(f"{r['id']}: prueba inexistente {r['prueba']}")
+    with session() as s:
+        from sqlalchemy import text
+        for (n,) in s.execute(text("select distinct name from class_label")):
+            if n not in V.vocab()["clases"]:
+                fallas.append(f"Clase sin traducir: {n}")
+    html = (GEN / "documento.html").read_text() if (GEN / "documento.html").exists() else ""
+    for ruta in app.openapi()["paths"]:
+        if ruta not in html:
+            fallas.append(f"Ruta de la API ausente en el documento: {ruta}")
+    for t in esq:
+        if f"Tabla {t}:" not in html:
+            fallas.append(f"Tabla de la base ausente en el diccionario del documento: {t}")
+    for p in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario"):
+        for m in ("oscuro", "claro", "movil"):
+            if not (GEN / "capturas" / f"{p}_{m}.png").exists():
+                fallas.append(f"Falta la captura {p}_{m}")
+    paginas = re.findall(r"'paginas': (\d+)", (GEN / "ultimo_pdf.txt").read_text()) if (GEN / "ultimo_pdf.txt").exists() else []
+    if paginas and not 50 <= int(paginas[-1]) <= 80:
+        fallas.append(f"El PDF tiene {paginas[-1]} páginas (debe tener entre 50 y 80)")
+    return fallas
+
+
+if __name__ == "__main__":
+    f = revisar()
+    print("Coherencia: OK" if not f else "Coherencia: FALLAS\n- " + "\n- ".join(f))
+    sys.exit(1 if f else 0)

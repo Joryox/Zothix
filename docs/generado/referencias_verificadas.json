@@ -160,5 +160,23 @@
   "bytes": 7651,
   "apa": "CDS, Observatoire astronomique de Strasbourg. (s. f.). Aladin Lite [Software, licencia LGPL-3.0]. https://github.com/cds-astro/aladin-lite",
   "fecha": "2026-11-18"
+ },
+ {
+  "id": "skyview",
+  "url": "https://skyview.gsfc.nasa.gov/current/docs/overview.html",
+  "verificada": false,
+  "nota": "HTTP 404",
+  "bytes": 6856,
+  "apa": "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "dss",
+  "url": "https://archive.stsci.edu/dss/copyright.html",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 81533,
+  "apa": "Space Telescope Science Institute. (s. f.). Digitized Sky Survey: copyright and acknowledgement (uso educativo y sin lucro, CC BY-NC-SA 4.0). https://archive.stsci.edu/dss/copyright.html",
+  "fecha": "2026-11-18"
  }
 ]

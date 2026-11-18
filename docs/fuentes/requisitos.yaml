@@ -201,21 +201,21 @@
 - id: RF-15
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes («Cómo piensa SothiX»), indicando la materia de cada paso."
-  verificacion: "El recorrido tiene siete pasos y cubre ambas materias."
+  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes («Cómo piensa SothiX»), indicando la materia de cada paso, sin tomar el control del scroll y con navegación por botones, teclado y deslizamiento."
+  verificacion: "El recorrido tiene siete pasos, cubre ambas materias y se navega con flechas y «Saltar al resultado»."
   historia: {id: HU-23, texto: "Como profesor quiero ver dónde está la IA y dónde la visión y el ML.", criterios: ["Siete pasos.", "Cada paso con su materia."]}
   caso_uso: CU-07
   componente: frontend/src/pages/ComoPiensa.tsx
-  prueba: tests/test_v2.py::test_recorrido_de_siete_pasos_con_materia
+  prueba: frontend/src/__tests__/v3.test.tsx::el_recorrido_se_navega_con_teclado_y_salta_al_resultado
 - id: RF-16
   tipo: funcional
   prioridad: Media
-  texto: "El sistema debe mostrar los candidatos sobre un mapa de todo el cielo y acercarse a imágenes reales del cielo cuando haya conexión."
-  verificacion: "Las coordenadas son válidas y el mapa propio funciona sin internet."
+  texto: "El sistema debe mostrar los candidatos sobre un mapa de todo el cielo y, al elegir uno, una imagen real del cielo a su alrededor que no dependa de WebGL; si el visor interactivo no puede funcionar, debe decir por qué."
+  verificacion: "Las coordenadas son válidas, la imagen se sirve desde caché o la fuente, y el estado de las fuentes explica la causa."
   historia: {id: HU-24, texto: "Como revisor quiero ver dónde están los candidatos en el cielo.", criterios: ["Mapa sin conexión.", "Acercamiento con Aladin Lite si hay red."]}
   caso_uso: CU-08
-  componente: frontend/src/pages/Mapa.tsx
-  prueba: tests/test_v2.py::test_mapa_y_plan_explicado
+  componente: backend/sothix/cielo.py
+  prueba: tests/test_v3.py::test_estado_de_las_fuentes_de_imagen
 - id: RF-17
   tipo: funcional
   prioridad: Media
@@ -261,3 +261,12 @@
   caso_uso: CU-04
   componente: backend/sothix/curvas.py
   prueba: tests/test_v2.py::test_el_principal_se_elige_con_validacion
+- id: RF-20
+  tipo: funcional
+  prioridad: Alta
+  texto: "La interfaz debe ofrecer ventanas emergentes accesibles para el glosario, la vista rápida de candidatos, la explicación de métricas y modelos y las instrucciones del reto."
+  verificacion: "La ventana se cierra con Esc, atrapa el foco y no tiene violaciones de accesibilidad (axe)."
+  historia: {id: HU-30, texto: "Como usuario de teclado o celular quiero ver explicaciones sin perder mi lugar.", criterios: ["Se cierra con Esc.", "El foco no se escapa.", "Funciona en celular."]}
+  caso_uso: CU-02
+  componente: frontend/src/components/Modal.tsx
+  prueba: frontend/src/__tests__/v3.test.tsx::la_ventana_se_cierra_con_esc_y_atrapa_el_foco

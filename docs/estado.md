@@ -9,6 +9,10 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - API: FastAPI. Interfaz: React + Vite + TypeScript, estilo vidrio sobrio, WCAG AA (probado), respeta «reducir movimiento».
 - Sin marcas de SpaceX/Apple. Logos de SothiX en `docs/insumos/logos/`.
 
+## Versión 3 (rama `v3`; respaldo previo: etiqueta `v2.0-entrega`)
+- **Bloque 1 · errores — TERMINADO.** «Cómo piensa» sin control del scroll (paso a paso con indicador, teclado, deslizar, «Saltar al resultado», vista de todos los pasos); sin inclinaciones 3D ni desenfoque; ventanas modales accesibles (Esc, foco atrapado, celular) para glosario, vista rápida, métricas, modelos y reto; mapa arreglado: la «bola rota» era que los servidores de teselas del CDS (alasky) no responden; ahora cada candidato muestra una imagen real de SkyView/DSS2 (sin WebGL, caché comprimida) y Aladin queda opcional con la causa explicada. Pruebas axe. `make regenerar` y `make coherencia`.
+- Bloques 2–8: ver «Pendiente».
+
 ## Versión 2 (18-nov-2026, madrugada)
 - Etiqueta `v1.0-entrega` y copia en `~/Escritorio/Proyecto/SothiX_v1_entrega/` (respaldo por si se entrega la 1).
 - Interfaz en lenguaje claro (vocabulario único `backend/sothix/vocabulario.yaml`), etiquetas por materia, bienvenida, glosario, «Cómo piensa SothiX», mapa del cielo (Aladin Lite LGPL-3.0, opcional), reto «¿Humano o IA?», sesión y revisión humana (tablas app_user, user_session, human_review; migraciones 0002 y 0003).
@@ -19,8 +23,10 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - Ingesta, 15 tablas Oracle con migración, 3 modelos con líneas base y métricas medidas, agente (reglas + Bayes + difusa), planificador (voraz vs ramificación y acotamiento), API, interfaz, 27 pruebas (25 pytest + 2 Vitest), ruff y ESLint limpios.
 - Documentación PDF (`make docs`), guía personal (`make guia`), carpeta de entrega (`make entrega`).
 
+## Pendiente v3 (en orden)
+- Bloque 2 centro de control en vivo · Bloque 3 explorador del cielo · Bloque 4 galería de agujeros negros · Bloque 5 «Pregúntale a SothiX» · Bloque 6 fuentes del mundo · Bloque 7 extras · Bloque 8 documentación final.
+
 ## Pendiente (solo el alumno puede dar)
-- Grado académico del profesor (se dejó solo el nombre, como pidió el alumno).
 - Sonificación de curvas de luz (no se hizo).
 - Fuente de San Pedro Mártir (astrossp.unam.mx) no respondió al verificar; no se cita en el PDF.
 
