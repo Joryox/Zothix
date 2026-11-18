@@ -154,10 +154,11 @@ def guardar(s: Session, p: dict, cache: dict) -> bool:
 
 
 # ---------- muestras para entrenar ----------
-# Hallazgo (18-nov-2026): Rubin ya no emite alertas con reliability < 0.5 (en 1100 objetos de una sola
-# detección no hubo ninguna < 0.25; el mínimo fue 0.525). La etiqueta «falso» de ZTF (rb < 0.25) no existe
-# en Rubin, así que aquí «falso» = una sola detección que el clasificador de recortes de ALeRCE para Rubin
-# llama «bogus» con p >= 0.9. El modelo es entonces un segundo filtro, después del de Rubin.
+# Hallazgo (18-nov-2026): en los datos publicados, ninguna alerta de Rubin se dispara con reliability < 0.5
+# (objetos de una sola detección: mínimo 0.502; en 1100 revisados ninguno < 0.25). Las detecciones anteriores
+# del historial sí pueden ser más bajas; los datos no dicen si el filtro es de Rubin o del broker. La etiqueta
+# «falso» de ZTF (una detección con rb < 0.25) no existe en Rubin, así que aquí «falso» = una sola detección
+# que el clasificador de recortes de ALeRCE para Rubin llama «bogus» con p >= 0.9: un segundo filtro.
 def muestra_falsos(api: AlerceRubin, n: int, ahora_mjd: float) -> list[dict]:
     """Etiqueta débil de «falso»: objeto reciente con UNA detección que ALeRCE ve como artefacto (p >= 0.9)."""
     out = api.listar(n, classifier=CLASIFICADOR, class_name="bogus", ranking=1, probability=0.9,

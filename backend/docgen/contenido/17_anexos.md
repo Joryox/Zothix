@@ -1,8 +1,8 @@
 # Anexo Glosario
 
-{{ tabla('Glosario', ['Término', 'Definición'], filas_glosario(), clase='dic') }}
+{{ tabla('Glosario', ['Término', 'Definición'], filas_glosario(), clase='dic compacta') }}
 
-{{ tabla('Tipos de objetos', ['Código', 'Nombre', 'Qué es'], filas_clases(), clase='dic') }}
+{{ tabla('Tipos de objetos', ['Código', 'Nombre', 'Qué es'], filas_clases(), clase='dic compacta') }}
 
 # Anexo Referencias
 
@@ -20,9 +20,9 @@
 
 # Anexo Temarios
 
-{{ tabla('Inteligencia artificial: temas del programa SCC-1012 del TecNM y dónde se aplican', ['Tema', 'Contenido', 'Dónde se aplica', 'Archivo'], filas_ia(), clase='dic ids') }}
+{{ tabla('Inteligencia artificial: temas del programa SCC-1012 del TecNM y dónde se aplican', ['Tema', 'Contenido', 'Dónde se aplica', 'Archivo'], filas_ia(), clase='dic ids compacta') }}
 
-{{ tabla('Temas de visión por computadora y machine learning aplicados en el sistema', ['Tema', 'Dónde se aplica', 'Archivo'], filas_vcml(), clase='dic') }}
+{{ tabla('Temas de visión por computadora y machine learning aplicados en el sistema', ['Tema', 'Dónde se aplica', 'Archivo'], filas_vcml(), clase='dic compacta') }}
 
 # Anexo Comandos de la base de datos
 

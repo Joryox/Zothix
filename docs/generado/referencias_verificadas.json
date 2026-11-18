@@ -148,7 +148,7 @@
   "url": "https://aladin.cds.unistra.fr/AladinLite/",
   "verificada": true,
   "nota": "HTTP 200",
-  "bytes": 88535,
+  "bytes": 89041,
   "apa": "Boch, T., & Fernique, P. (2014). Aladin Lite: Embed your sky in the browser. Astronomical Data Analysis Software and Systems XXIII, ASP Conference Series, 485, 277. https://aladin.cds.unistra.fr/AladinLite/",
   "fecha": "2026-11-18"
  },
@@ -163,11 +163,11 @@
  },
  {
   "id": "skyview",
-  "url": "https://skyview.gsfc.nasa.gov/current/docs/overview.html",
-  "verificada": false,
-  "nota": "HTTP 404",
-  "bytes": 6856,
-  "apa": "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov",
+  "url": "https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 17620,
+  "apa": "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl",
   "fecha": "2026-11-18"
  },
  {
@@ -175,7 +175,7 @@
   "url": "https://archive.stsci.edu/dss/copyright.html",
   "verificada": true,
   "nota": "HTTP 200",
-  "bytes": 81533,
+  "bytes": 81964,
   "apa": "Space Telescope Science Institute. (s. f.). Digitized Sky Survey: copyright and acknowledgement (uso educativo y sin lucro, CC BY-NC-SA 4.0). https://archive.stsci.edu/dss/copyright.html",
   "fecha": "2026-11-18"
  },
@@ -256,7 +256,7 @@
   "url": "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
   "verificada": true,
   "nota": "HTTP 200",
-  "bytes": 275026,
+  "bytes": 275861,
   "apa": "Vera C. Rubin Observatory. (2026). Alerts and brokers. https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
   "fecha": "2026-11-18"
  },
@@ -267,6 +267,33 @@
   "nota": "HTTP 200",
   "bytes": 34835,
   "apa": "ALeRCE. (2026). ALeRCE is now live processing Rubin alerts [Mensaje en el foro de la comunidad de Rubin]. https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "rubin_politica_datos",
+  "url": "https://prompt-products.lsst.io/access/index.html",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 27577,
+  "apa": "Vera C. Rubin Observatory. (2026). Data access: Prompt products. https://prompt-products.lsst.io/access/index.html",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "lsstcam_filtros",
+  "url": "https://lsstcam.lsst.io/",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 30745,
+  "apa": "Vera C. Rubin Observatory. (2026). The LSST Camera (LSSTCam). https://lsstcam.lsst.io/",
+  "fecha": "2026-11-18"
+ },
+ {
+  "id": "alerce_cliente_multisurvey",
+  "url": "https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 39735,
+  "apa": "ALeRCE. (2026). Multi Survey Access: ALeRCE Python client documentation. https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html",
   "fecha": "2026-11-18"
  }
 ]

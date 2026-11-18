@@ -85,7 +85,7 @@ CLASIFICADOR_RUBIN = "stamp_classifier_rubin_beta_20260421"
 
 
 def etiqueta_vision_rubin(n_det: int, clase: str | None, p: float | None) -> str | None:
-    """Etiqueta real/falso en Rubin (débil, ver rubin.py): Rubin ya no emite detecciones con reliability < 0.5,
+    """Etiqueta real/falso en Rubin (débil, ver rubin.py): ninguna alerta publicada se dispara con reliability < 0.5,
     así que «falso» = UNA detección que el clasificador de ALeRCE para Rubin llama «bogus» con p >= 0.9;
     «real» = asteroide (p >= 0.9) o persiste (>= 3 detecciones) sin que ALeRCE lo llame «bogus»."""
     if clase == "asteroid" and (p or 0) >= 0.9:

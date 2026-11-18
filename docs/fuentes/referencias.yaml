@@ -72,9 +72,9 @@
   contiene: ["LESSER GENERAL PUBLIC LICENSE"]
   apa: "CDS, Observatoire astronomique de Strasbourg. (s. f.). Aladin Lite [Software, licencia LGPL-3.0]. https://github.com/cds-astro/aladin-lite"
 - id: skyview
-  url: https://skyview.gsfc.nasa.gov/current/docs/overview.html
+  url: https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl
   contiene: ["SkyView"]
-  apa: "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov"
+  apa: "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl"
 - id: dss
   url: https://archive.stsci.edu/dss/copyright.html
   contiene: ["CC BY-NC-SA"]

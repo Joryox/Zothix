@@ -63,7 +63,7 @@ export default function Modelos() {
           <p className="pista">Elegido: <strong>{nombre(rub.principal)}</strong> (AUC en validación {f3(rub.validacion?.[rub.principal])}). La red de ZTF sin reentrenar logra AUC {f3(rub.cambio_de_dominio?.auc_red_ztf_en_rubin)} en Rubin, contra {f3(rub.cambio_de_dominio?.auc_red_ztf_en_ztf)} en ZTF: eso mide el cambio de dominio. Muestra: {rub.n} objetos ({rub.reales} reales y {rub.falsos} falsos).</p>
           <h3>Comparación en prueba (AUC)</h3>
           <Barras resaltar={nombre(rub.principal)} datos={Object.entries(rub.prueba as Record<string, Res>).map(([c, x]) => ({ etiqueta: nombre(c), valor: x.auc_roc }))} />
-          <ComoLeer titulo="Qué es «falso» en Rubin">Rubin ya filtra con su propio modelo: no emite alertas con confiabilidad menor a 0.5. Por eso aquí «falso» es una detección única que el clasificador de ALeRCE para Rubin llama artefacto (p ≥ 0.9), y el puntaje de Rubin sí compite como referencia justa porque no interviene en la etiqueta.</ComoLeer>
+          <ComoLeer titulo="Qué es «falso» en Rubin">En los datos publicados, ninguna alerta de Rubin se dispara con una detección de confiabilidad menor a 0.5 (no se sabe si el filtro es de Rubin o del broker). Por eso aquí «falso» es una detección única que el clasificador de ALeRCE para Rubin llama artefacto (p ≥ 0.9), y el puntaje de Rubin sí compite como referencia justa porque no interviene en la etiqueta.</ComoLeer>
         </section>
       )}
 

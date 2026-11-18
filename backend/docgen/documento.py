@@ -81,9 +81,19 @@ def contexto() -> dict:
             minutos_ingesta=q("select round(sum((cast(finished_at as date) - cast(started_at as date)) * 1440)) "
                               "from ingest_run where note like 'Rubin%' and finished_at is not null"),
             dec_max=q("select round(max(dec_deg), 1) from astro_object where survey_id=2"),
-            rel_min=q("select round(min(d.broker_rb), 3) from detection d join astro_object o on o.id=d.object_id "
-                      "where o.survey_id=2"),
-            rel_n=q("select count(d.broker_rb) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
+            # La detección que dispara la alerta (la única de un objeto nuevo, o la última) frente al historial
+            unica_n=q("select count(*) from astro_object where survey_id=2 and n_det=1"),
+            unica_min=q("select round(min(d.broker_rb), 3) from detection d join astro_object o on o.id=d.object_id "
+                        "where o.survey_id=2 and o.n_det=1"),
+            ultima_n=q("select count(*) from (select d.broker_rb rb, row_number() over (partition by d.object_id "
+                       "order by d.mjd desc) k from detection d join astro_object o on o.id=d.object_id "
+                       "where o.survey_id=2) where k=1"),
+            ultima_bajo=q("select count(*) from (select d.broker_rb rb, row_number() over (partition by d.object_id "
+                          "order by d.mjd desc) k from detection d join astro_object o on o.id=d.object_id "
+                          "where o.survey_id=2) where k=1 and rb < 0.5"),
+            todas_n=q("select count(*) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
+            todas_bajo=q("select count(*) from detection d join astro_object o on o.id=d.object_id "
+                         "where o.survey_id=2 and d.broker_rb < 0.5"),
             al_norte_de_menos30=q("select count(*) from astro_object where survey_id=2 and dec_deg > -30"))
         ctx["d"] = dict(objetos=q("select count(*) from astro_object"), detecciones=q("select count(*) from detection"),
                         objetos_ztf=q("select count(*) from astro_object where survey_id=1"),
@@ -456,6 +466,8 @@ ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left:
 .portada th { color: #6b7280; font-weight: 400; width: 30%; }
 .ref { padding-left: 1.2cm; text-indent: -1.2cm; font-size: 9pt; margin-bottom: .5em; }
 .dic table { font-size: 8.2pt; }
+.compacta table { font-size: 7.6pt; line-height: 1.22; }
+.compacta th, .compacta td { padding: 2.2pt 4pt; }
 .cols2 { columns: 2; column-gap: 1cm; }
 """
 

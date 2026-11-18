@@ -1,6 +1,6 @@
 """Visión en Rubin: ¿sirve tal cual la red entrenada con ZTF? (cambio de dominio) y reentrenamiento.
 
-Etiquetas débiles (ver datos.etiqueta_vision_rubin): Rubin ya no emite detecciones con reliability < 0.5,
+Etiquetas débiles (ver datos.etiqueta_vision_rubin): ninguna alerta publicada de Rubin se dispara con reliability < 0.5,
 así que «falso» = una sola detección que el clasificador de ALeRCE para Rubin llama «bogus» (p ≥ 0.9) y
 «real» = asteroide (p ≥ 0.9) o persiste (≥ 3 detecciones) sin que ALeRCE lo llame «bogus».
 Candidatos (el principal se elige con VALIDACIÓN; la prueba solo se reporta):

@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   49,
-   49,
+   62,
+   62,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   11,
-   11,
+   13,
+   13,
    0,
    0
   ]
@@ -159,6 +159,71 @@
   [
    "interfaz",
    "test_secretos_fuera_de_git",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_flujo_a_magnitud_ab",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_recorte_conserva_solo_la_imagen[True]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_recorte_conserva_solo_la_imagen[False]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_recortes_de_rubin_se_centran_en_31",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[1-asteroid-0.95-real]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[5-AGN-0.8-real]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[5-bogus-0.99-None]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[1-bogus-0.95-falso]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[1-bogus-0.6-None]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_etiqueta_debil_de_rubin[2-SN-0.99-None]",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_guardar_objeto_de_rubin_con_bandas_y_magnitudes",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_api_distingue_surveys",
+   "Pasó"
+  ],
+  [
+   "rubin",
+   "test_ingesta_en_vivo_solo_acepta_surveys_conocidos",
    "Pasó"
   ],
   [
@@ -314,6 +379,16 @@
   [
    "interfaz",
    "el_sonido_esta_apagado_por_defecto",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "la_curva_de_luz_distingue_los_seis_filtros_de_rubin",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_centro_en_vivo_ofrece_ingerir_de_rubin",
    "Pasó"
   ]
  ]

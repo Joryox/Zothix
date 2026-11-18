@@ -9,6 +9,17 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - API: FastAPI. Interfaz: React + Vite + TypeScript, estilo vidrio sobrio, WCAG AA (probado), respeta «reducir movimiento».
 - Sin marcas de SpaceX/Apple. Logos de SothiX en `docs/insumos/logos/`.
 
+## Versión 3.1 · Rubin (rama `rubin`; respaldo previo: etiqueta `v3.0-entrega`, que sigue siendo entregable)
+Autorizada por el alumno («dale») después de conocer el costo estimado (≈1 día de ingesta + 1–2 de reentrenamiento).
+- **Datos — TERMINADO.** API pública de ALeRCE para Rubin (`api-lsst.alerce.online`, sin cuenta ni llave): objetos, curvas, probabilidades y recortes. Licencia: las alertas de Rubin son públicas para todo el mundo y sin embargo (prompt-products.lsst.io/access). 596 objetos de Rubin en Oracle (220 que persisten, 77 asteroides, AGN/SN/VS con curva, 220 detecciones únicas que ALeRCE llama artefacto y 3 de una ingesta en vivo de prueba). Costo real: ~20 min de ingesta, no un día.
+- **Esquema — TERMINADO.** Migración 0006: `band.survey_id` (la g de ZTF y la de Rubin son filtros distintos; códigos 11–16 para Rubin con longitudes de onda de LSSTCam). Migración 0007: tarea `vision_rubin` en `dataset_split`. Flujos nJy → magnitud AB (31.4 − 2.5·log10|f|); `reliability` de Rubin va donde ZTF guarda rb.
+- **Hallazgo:** ninguna alerta publicada de Rubin se dispara con reliability < 0.5 (objetos de una sola detección: mínimo 0.502; última detección de los 602 objetos: ninguna < 0.5). Las detecciones anteriores del historial sí pueden ser más bajas (1638 de 12 599); no se sabe si el filtro es de Rubin o de ALeRCE. La etiqueta «falso» de ZTF no existe en Rubin: aquí «falso» = detección única que el clasificador de ALeRCE para Rubin llama bogus (p ≥ 0.9). Por eso el modelo reproduce a ALeRCE en ese lado (AUC muy alto) y la reliability de Rubin es una línea base justa.
+- **Visión — TERMINADO.** `sothix/vision_rubin.py` (558 objetos etiquetados: 341 reales, 217 falsos; 389/84/85). Prueba (AUC): red de ZTF sin reentrenar 0.793 (en ZTF: 0.985) → cambio de dominio; reliability de Rubin 0.800; logística 0.677; red desde cero 0.997 (elegida por validación, 0.989); red de ZTF ajustada 0.991. Entrenar los cinco: 40 s en CPU.
+- **Agente, en vivo, API e interfaz — TERMINADO.** Cada survey con su modelo de visión y su prevalencia en Bayes; el clasificador de curvas y el detector de rarezas (entrenados con ZTF) NO se aplican a Rubin hasta validarlos. «Ingerir de Rubin» en el centro en vivo (probado con datos reales), etiqueta ZTF/Rubin en panel, ficha y vista rápida, rombos verdes para Rubin en el explorador, curva con los 6 filtros, sección de Rubin en «Modelos». Candidatos regenerados: Rubin 246 pendientes / 338 descartados; el plan de esta noche incluye 8 de Rubin.
+- **Pruebas:** 62 backend + 13 interfaz en verde (nuevas: `tests/test_rubin.py` y 2 en `v3.test.tsx`). Arreglo de paso: `scripts/demo.sh` escribía el pid de la API en una ruta equivocada y `scripts/apagar.sh` no la detenía.
+- **Objetivos ajustados (avisar al alumno):** objetivo general y específicos 1 y 2 ahora mencionan Rubin (el 2: «medir y corregir su desempeño en otro telescopio»).
+- **Documentación:** versión 3.1 (portada, encabezado, historial), sección «Rubin: ¿sirve la red de ZTF en otro telescopio?», RF-28 y RF-29, referencias verificadas nuevas (política de datos de Rubin, LSSTCam, cliente multisurvey de ALeRCE).
+
 ## Versión 3 (rama `v3`; respaldo previo: etiqueta `v2.0-entrega`)
 - **Bloque 1 · errores — TERMINADO.** «Cómo piensa» sin control del scroll (paso a paso con indicador, teclado, deslizar, «Saltar al resultado», vista de todos los pasos); sin inclinaciones 3D ni desenfoque; ventanas modales accesibles (Esc, foco atrapado, celular) para glosario, vista rápida, métricas, modelos y reto; mapa arreglado: la «bola rota» era que los servidores de teselas del CDS (alasky) no responden; ahora cada candidato muestra una imagen real de SkyView/DSS2 (sin WebGL, caché comprimida) y Aladin queda opcional con la causa explicada. Pruebas axe. `make regenerar` y `make coherencia`.
 - **Bloque 2 · centro de control en vivo — TERMINADO.** Tabla `system_event` (migración 0004) con cada petición, espera, objeto nuevo, inferencia y decisión; `/vivo` (métricas reales), `/vivo/eventos` (SSE desde Oracle), `/vivo/recientes`, `/vivo/ingerir` (máx. 10 objetos, 1 por minuto); página «En vivo», indicador permanente y panel/mapa que se actualizan solos.
@@ -29,17 +40,14 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - Ingesta, 15 tablas Oracle con migración, 3 modelos con líneas base y métricas medidas, agente (reglas + Bayes + difusa), planificador (voraz vs ramificación y acotamiento), API, interfaz, 27 pruebas (25 pytest + 2 Vitest), ruff y ESLint limpios.
 - Documentación PDF (`make docs`), guía personal (`make guia`), carpeta de entrega (`make entrega`).
 
-## Pendiente v3 (en orden)
-- Bloque 8 documentación final.
-
 ## Pendiente (decisiones del alumno)
-- Autorizar un dato de contacto para el User-Agent si se quiere integrar la API de aproximaciones cercanas de JPL.
-- Decidir si se conecta Rubin vía el TAP de ALeRCE (≈1 día de ingesta + 1–2 de reentrenamiento).
+- JPL (aproximaciones cercanas): su política exige un contacto en el User-Agent. El «dale» no dijo cuál; no se usó el correo del alumno. Falta que diga qué contacto poner.
 - El visor Aladin solo funciona cuando los servidores de teselas del CDS respondan (hoy no responden).
 
-## Pendiente (solo el alumno puede dar)
-- Sonificación de curvas de luz (no se hizo).
+## Pendiente (fuera de nuestro alcance)
+- Clasificar curvas de luz de Rubin: ALeRCE aún no publica etiquetas de curvas para Rubin.
 - Fuente de San Pedro Mártir (astrossp.unam.mx) no respondió al verificar; no se cita en el PDF.
 
 ## Cómo continuar
 `docker start oracle23c && make demo`; para regenerar todo: `make entrenar candidatos docs entrega guia`.
+Rubin: `cd backend && uv run --no-sync python -m sothix.cli rubin` (ingesta) y `uv run --no-sync python -m sothix.vision_rubin` (entrenar).
