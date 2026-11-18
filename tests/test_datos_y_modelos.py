@@ -1,4 +1,5 @@
 import numpy as np
+
 from sothix.curvas import caracteristicas
 from sothix.datos import etiqueta_vision, normalizar, particion
 

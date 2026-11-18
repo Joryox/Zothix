@@ -2,6 +2,7 @@
 import datetime as dt
 
 import numpy as np
+
 from sothix.agente.motor import (
     cargar_base,
     evaluar,

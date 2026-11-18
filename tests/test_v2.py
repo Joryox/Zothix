@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+
 from sothix import vocabulario as V
 from sothix.config import get_settings
 from sothix.db import session
 from sothix.seguridad import hash_contrasena, verificar
-from sqlalchemy import text
 
 RES = Path(__file__).resolve().parents[1] / "modelos" / "resultados"
 H = {"X-SothiX": "1"}
