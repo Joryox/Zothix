@@ -253,7 +253,7 @@ class HumanReview(Base):
     object_id: Mapped[int] = mapped_column(ForeignKey("astro_object.id", ondelete="CASCADE"))
     user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id"))
     status: Mapped[str] = mapped_column(String(12))
-    comment: Mapped[str | None] = mapped_column(String(500))
+    note: Mapped[str | None] = mapped_column(String(500))  # «comment» es palabra reservada en Oracle
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

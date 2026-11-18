@@ -167,7 +167,7 @@ def revisar(cid: int, r: Revision, u: AppUser = Depends(usuario_actual), s: Sess
     c = s.get(Candidate, cid)
     if c is None:
         raise HTTPException(404, "Candidato no encontrado")
-    s.add(HumanReview(object_id=c.object_id, user_id=u.id, status=r.estado, comment=r.comentario))
+    s.add(HumanReview(object_id=c.object_id, user_id=u.id, status=r.estado, note=r.comentario))
     c.status = r.estado
     return {"id": cid, "estado": r.estado, "por": u.display_name}
 
@@ -223,7 +223,7 @@ def detalle(cid: int, s: Session = Depends(get_session)):
                                  .order_by(BrokerClassification.classifier)).all()]
     principal = next((b for b in broker if b["codigo"] == "lc_classifier"), None) or \
         next((b for b in broker if b["codigo"] == "stamp_classifier"), None)
-    revs = [dict(estado=r.status, comentario=r.comment, por=u.display_name, cuando=r.created_at.isoformat())
+    revs = [dict(estado=r.status, comentario=r.note, por=u.display_name, cuando=r.created_at.isoformat())
             for r, u in s.execute(select(HumanReview, AppUser).join(AppUser, AppUser.id == HumanReview.user_id)
                                   .where(HumanReview.object_id == o.id).order_by(HumanReview.created_at.desc())).all()]
     return dict(_fila_candidato(c, o), nombre_explicado=V.vocab()["nombre_objeto"],
