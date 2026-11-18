@@ -129,6 +129,8 @@ glosario:
   - {t: Red neuronal convolucional, d: "Modelo que aprende a reconocer formas en imágenes."}
   - {t: Regla de producción, d: "Regla del tipo «si pasa esto, entonces haz aquello» que usa el agente."}
   - {t: Rubin (Observatorio), d: "Observatorio que publica alertas desde febrero de 2026, por los mismos brokers que ZTF."}
+  - {t: Supernova, d: "Explosión de una estrella al final de su vida; durante semanas puede brillar tanto como una galaxia entera y luego se apaga."}
+  - {t: Agujero negro, d: "Región donde la gravedad es tan fuerte que ni la luz escapa. Los supermasivos están en el centro de las galaxias; cuando tragan gas, este brilla: así se ven los cuásares y los núcleos activos."}
   - {t: Transitorio, d: "Objeto que cambia mucho de brillo en poco tiempo, como una supernova."}
   - {t: Validación, d: "Datos apartados para elegir el mejor modelo sin tocar los de prueba."}
   - {t: ZTF, d: "Zwicky Transient Facility: telescopio de California que fotografía el cielo del norte cada pocas noches."}

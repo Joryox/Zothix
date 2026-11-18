@@ -539,6 +539,36 @@ def galeria(s: Session = Depends(get_session)):
     return g
 
 
+class Pregunta(BaseModel):
+    pregunta: str = Field(min_length=1, max_length=500)
+    conversacion: str | None = Field(default=None, max_length=36, pattern="^[0-9a-f-]{8,36}$")
+
+
+@app.post("/api/v1/preguntar", tags=["pregúntale"], dependencies=[Depends(exige_cabecera)])
+def preguntar(p: Pregunta, s: Session = Depends(get_session)):
+    """Agente conversacional: responde solo con la base y los modelos, cita fuentes y guarda la traza."""
+    from sothix.agente.respuestas import responder
+    return responder(s, p.pregunta, p.conversacion)
+
+
+@app.get("/api/v1/preguntar/evaluacion", tags=["pregúntale"])
+def preguntar_evaluacion():
+    """Exactitud del clasificador de intenciones (Bayes ingenuo) frente a la línea base, en frases de prueba."""
+    from sothix.agente.respuestas import metricas
+    return metricas()
+
+
+@app.get("/api/v1/conversaciones/{cid}", tags=["pregúntale"])
+def conversacion(cid: str, s: Session = Depends(get_session)):
+    from sothix.models import ChatTurn
+    filas = s.scalars(select(ChatTurn).where(ChatTurn.conversation_id == cid).order_by(ChatTurn.id)).all()
+    if not filas:
+        raise HTTPException(404, "Conversación no encontrada")
+    return [dict(pregunta=t.question, respuesta=t.answer, intencion=t.intent, confianza=t.confidence,
+                 fuentes=(t.sources or {}).get("fuentes", []), traza=(t.trace or {}).get("pasos", []), cuando=_iso(t.created_at))
+            for t in filas]
+
+
 @app.get("/api/v1/salud", tags=["panel"])
 def salud(s: Session = Depends(get_session)):
     s.scalar(select(func.count(Observatory.id)))  # prueba la conexión a Oracle

@@ -198,3 +198,15 @@ label.campo { display: grid; gap: 6px; margin-bottom: 12px; font-size: .9rem; co
 @media (prefers-reduced-motion: reduce) { .marco img { transition: none; } }
 .enlace-galeria { display: flex; gap: 12px; align-items: center; }
 .enlace-galeria img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.chat { display: grid; gap: 14px; max-height: 60vh; overflow-y: auto; }
+.burbuja { padding: 10px 14px; border-radius: 14px; max-width: 85%; margin: 0; }
+.burbuja.yo { background: var(--accent); color: var(--accent-ink); margin-left: auto; width: fit-content; }
+.burbuja.sothix { background: var(--surface-strong); border: 1px solid var(--border); margin-top: 8px; }
+.burbuja ul { margin: 6px 0; padding-left: 18px; }
+.turno { display: grid; }
+.sugerencias { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.boton-chip { cursor: pointer; background: var(--surface); font: inherit; font-size: .82rem; color: var(--text); padding: 6px 12px; }
+.caja-pregunta { display: flex; gap: 10px; position: sticky; bottom: 12px; }
+.mas { position: relative; }
+.mas-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; padding: 8px; display: grid; gap: 2px; background: var(--bar); z-index: 60; }
+.mas-menu a { display: block; }

@@ -315,3 +315,12 @@
   caso_uso: CU-12
   componente: backend/sothix/galeria.yaml
   prueba: tests/test_v3.py::test_galeria_real_con_fuente_y_licencia
+- id: RF-25
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe responder preguntas en lenguaje natural («Pregúntale a SothiX») solo con lo que hay en la base y en los modelos, citar la fuente de cada dato, decir «no lo sé» cuando no sepa y guardar la traza de cada respuesta; sin modelo de lenguaje ni servicios externos."
+  verificacion: "Entiende las preguntas de ejemplo, responde «no lo sé» fuera de su dominio, cita fuentes, guarda la traza y su clasificador supera a la línea base en frases de prueba."
+  historia: {id: HU-36, texto: "Como visitante quiero preguntarle al sistema con mis palabras.", criterios: ["Respuestas con fuentes.", "«No lo sé» cuando no sabe.", "Traza visible."]}
+  caso_uso: CU-13
+  componente: backend/sothix/agente/conversacion.py
+  prueba: tests/test_conversacion.py::test_responde_citando_fuentes_y_guarda_la_traza

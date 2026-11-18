@@ -379,6 +379,102 @@
    }
   ]
  },
+ "chat_turn": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "conversation_id",
+    "tipo": "VARCHAR(36)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "question",
+    "tipo": "VARCHAR(1000)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "intent",
+    "tipo": "VARCHAR(30)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "confidence",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "answer",
+    "tipo": "CLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "sources",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "trace",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "mentioned_oid",
+    "tipo": "VARCHAR(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "ix_chat_conversation",
+    "columnas": [
+     "conversation_id",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "unicas": [],
+  "checks": []
+ },
  "class_label": {
   "columnas": [
    {

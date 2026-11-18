@@ -53,7 +53,8 @@ def c4_componentes():
     seg = caja(ax, 3, 84, 22, 10, "Sesión y revisión (seguridad.py)", "componente", tam=6)
     viv = caja(ax, 36, 84, 26, 10, "En vivo: bitácora y SSE (vivo.py, eventos.py)", "acento", tam=5.6)
     cie = caja(ax, 70, 84, 26, 10, "Imágenes del cielo (cielo.py)", "componente", tam=6)
-    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc), (r, viv), (viv, d), (viv, i), (r, cie)):
+    con = caja(ax, 70, 1, 26, 10, "Agente conversacional (agente/conversacion.py)", "acento", tam=5.6)
+    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc), (r, viv), (viv, d), (viv, i), (r, cie), (r, con), (con, m), (con, d)):
         flecha(ax, a_, b_)
     guardar(fig, "c4_componentes")
 
@@ -74,7 +75,7 @@ def despliegue():
 
 
 def casos_uso():
-    fig, ax = lienzo(6, 5.0, "Casos de uso")
+    fig, ax = lienzo(6, 6.2, "Casos de uso")
     ax.add_patch(__import__("matplotlib").patches.Rectangle((30, 2), 66, 93, fc="white", ec="#374151", lw=1))
     ax.text(63, 92.5, "Sistema SothiX", ha="center", fontsize=7, fontweight="bold")
     rev = caja(ax, 2, 58, 22, 9, "Revisor humano", "persona")
@@ -83,9 +84,10 @@ def casos_uso():
     ope = caja(ax, 2, 4, 22, 8, "Operador (técnico)", "persona")
     casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de observación", rev),
              ("CU-04 Consultar modelos y métricas", rev), ("CU-07 Recorrer «Cómo piensa SothiX»", rev), ("CU-08 Explorar el mapa del cielo", rev),
-             ("CU-10 Centro de control en vivo", rev), ("CU-05 Marcar revisado o descartado", ses), ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-06 Ingerir muestra de ALeRCE", ope)]
+             ("CU-10 Centro de control en vivo", rev), ("CU-11 Explorador y cielo de esta noche", rev), ("CU-05 Marcar revisado o descartado", ses),
+             ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-12 Galería de agujeros negros", vis), ("CU-13 Pregúntale a SothiX", vis), ("CU-06 Ingerir muestra de ALeRCE", ope)]
     for k, (t, actor) in enumerate(casos):
-        c = caja(ax, 40, 86 - k * 8.7, 48, 6.0, t, "acento" if actor is rev else "contenedor", tam=6.1)
+        c = caja(ax, 40, 88 - k * 6.75, 48, 4.9, t, "acento" if actor is rev else "contenedor", tam=6.1)
         flecha(ax, actor, c, estilo="-")
     guardar(fig, "casos_uso")
 
@@ -114,6 +116,14 @@ def sec_vivo():
                (2, 3, "objetos recientes (con pausa)"), (3, 2, "detecciones, recortes, clases"), (2, 5, "guarda + evento"),
                (2, 4, "red neuronal, curvas, agente"), (4, 5, "predicción y candidato + evento"),
                (1, 2, "GET /vivo/eventos (SSE)"), (2, 5, "lee bitácora cada 1 s"), (2, 1, "eventos en vivo"), (1, 0, "contador y punto nuevo")])
+
+
+def sec_pregunta():
+    secuencia("secuencia_pregunta", "Secuencia: «Pregúntale a SothiX»",
+              ["Persona", "Interfaz", "API", "Agente conversacional", "Oracle"],
+              [(0, 1, "escribe la pregunta"), (1, 2, "POST /preguntar"), (2, 3, "interpretar"), (3, 3, "normaliza + Bayes ingenuo"),
+               (3, 3, "reglas: objeto, contexto, observatorio"), (3, 4, "consulta candidatos, plan o modelos"), (4, 3, "datos"),
+               (3, 4, "guarda pregunta, respuesta, fuentes y traza"), (2, 1, "respuesta + fuentes + traza"), (1, 0, "«De dónde sale» y «por qué»")])
 
 
 def actividad():
@@ -271,7 +281,7 @@ def wireframes():
 
 
 def todos():
-    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, sec_flujo, sec_revision, sec_vivo, actividad,
+    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, sec_flujo, sec_revision, sec_vivo, sec_pregunta, actividad,
               estados, clases, dominio, er, navegacion, wireframes):
         f()
     return sorted(p.stem for p in (GEN / "diagramas").glob("*.png"))

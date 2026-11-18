@@ -77,6 +77,10 @@ Abre **«En vivo»** (o el indicador «● n/min» del menú). Verás peticiones
 {{ cap('explorador_oscuro', '92%') }}
 Abre **«Explorador»**: arrastra para moverte, usa la rueda o pellizca para acercarte, y con el teclado usa flechas y + −. «Volar hasta…» lleva a un candidato con una animación y abre su ficha lateral con una imagen real del cielo; si te acercas mucho, la imagen aparece sobre la esfera. En **«El cielo de esta noche»** elige San Pedro Mártir, Cananea o «Mi ubicación» (el navegador pedirá permiso): verás el horizonte (línea amarilla, con N, E, S y O), la Luna y qué candidatos se pueden observar en este momento.
 
+### Pregúntale a SothiX
+{{ cap('preguntale_oscuro', '92%') }}
+Abre **«Pregúntale»** y escribe, por ejemplo, «¿Qué miro esta noche desde Cananea?», «Enséñame los más urgentes», «¿Por qué es raro el primero?» y luego «¿y por qué este objeto es raro?» (entiende el contexto), o «Explícame qué es una supernova». Cada respuesta dice de dónde salen los datos y «Ver por qué respondió así» muestra la traza. Fuera de su dominio responde «no lo sé».
+
 ### Agujeros negros
 {{ cap('galeria_oscuro', '92%') }}
 Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar o AGN). Recorre M87*, Sagitario A*, M87* en luz polarizada y el centro de la Vía Láctea; «Acercarse» hace un zoom y «¿Cómo se obtuvo?» explica el telescopio del tamaño de la Tierra. Recuerda: SothiX no detecta agujeros negros; clasifica los objetos que se alimentan de ellos.
@@ -95,6 +99,7 @@ Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar 
 | 0–1 | Panel: «SothiX revisa alertas reales del cielo y te dice qué mirar primero.» Los números son reales. |
 | 1–3 | **Cómo piensa SothiX** (reproducir): «Aquí se ve dónde está cada materia». Pasos 1–4 Visión y ML; 5–7 Inteligencia artificial. |
 | 3–4 | Ficha del candidato: fotos explicadas, Grad-CAM, «cómo leer la curva», razonamiento en frases y el detalle técnico. |
+| 3–4 | **Pregúntale a SothiX**: «¿Qué miro esta noche desde Cananea?» y «¿dónde está la IA?»; abre «Ver por qué respondió así». |
 | 4–5 | **En vivo**: pulsa «Ingerir más ahora» y muestra la bitácora, el contador y el punto nuevo en el mapa (datos reales). |
 | 5–6 | **Reto «¿Humano o IA?»**: invita al profesor a jugar tres casos. |
 | 6–7 | **Explorador**: «Volar hasta» el primer candidato y «El cielo de esta noche» desde Cananea. |
@@ -116,6 +121,7 @@ Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar 
 |---|---|
 | **¿Dónde está la IA?** | En el agente y el planificador: reglas de producción con encadenamiento hacia adelante, red semántica, teorema de Bayes, lógica difusa y búsqueda con restricciones (ramificación y acotamiento). La visión y el ML son la red neuronal, el clasificador de curvas y el detector de rarezas. «Cómo piensa SothiX» lo muestra paso a paso con la materia de cada uno. |
 | ¿Por qué el bosque aleatorio si la logística sacó mejor F1 en prueba? | Porque el principal se elige con validación (ahí ganó el bosque: {{ '%.3f' % m.curvas.validacion.curvas_random_forest }} contra {{ '%.3f' % m.curvas.validacion.curvas_logistica }}). Elegir con la prueba sería hacer trampa; con tan pocos casos de prueba esa diferencia es inestable. |
+| ¿El chat usa ChatGPT u otro modelo de lenguaje? | No. Clasifica la intención con Bayes ingenuo (85 % de exactitud en frases de prueba contra 63 % de la línea base de palabras clave), aplica reglas y consulta la base; cada respuesta cita su fuente y guarda su traza. |
 | ¿SothiX encuentra agujeros negros? | No. Clasifica núcleos activos y cuásares, que brillan porque un agujero negro supermasivo traga gas. Las imágenes de la galería son del Event Horizon Telescope y de ESO, con su crédito y licencia CC BY 4.0. |
 | ¿Lo «en vivo» es real? | Sí: cada número sale de la tabla system_event (cada petición, espera, inferencia y decisión queda anotada) o de contar filas. La transmisión usa Server-Sent Events leyendo esa tabla. Si ALeRCE no responde, se ve el error. |
 | ¿Para qué el inicio de sesión? | Solo para registrar quién marcó un candidato; mirar es libre. Contraseñas con scrypt, cookie httpOnly y límite de intentos. |

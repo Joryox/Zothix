@@ -8,7 +8,8 @@
  ['Clasificador de curvas de luz', 'Visión y ML', 'Bosque aleatorio y regresión logística sobre 18 variables', 'backend/sothix/curvas.py'],
  ['Detector de rarezas', 'Visión y ML', 'Isolation Forest', 'backend/sothix/curvas.py'],
  ['Agente de prioridad', 'Inteligencia artificial', 'Reglas de producción, red semántica, Bayes, lógica difusa', 'backend/sothix/agente/motor.py'],
- ['Planificador de la noche', 'Inteligencia artificial', 'Satisfacción de restricciones con ramificación y acotamiento', 'backend/sothix/agente/planificador.py']]) }}
+ ['Planificador de la noche', 'Inteligencia artificial', 'Satisfacción de restricciones con ramificación y acotamiento', 'backend/sothix/agente/planificador.py'],
+ ['Agente conversacional «Pregúntale a SothiX»', 'Inteligencia artificial', 'Bayes ingenuo para la intención, reglas de producción y base de conocimiento', 'backend/sothix/agente/conversacion.py']]) }}
 
 ## Materia 1 · Inteligencia artificial
 
@@ -64,6 +65,20 @@ Esta noche sobra tiempo para todos los candidatos visibles, así que ambas estra
  ['Salida', 'Utilidad de 0 a 1, banderas, frases y traza', 'Lista de horarios con altura y separación lunar'],
  ['Técnica', 'Reglas, red semántica, Bayes y lógica difusa', 'Satisfacción de restricciones; voraz y ramificación y acotamiento'],
  ['Limitaciones', 'Usa supuestos expertos no calibrados con astrónomos', 'No considera clima ni tiempo de apuntado variable']]) }}
+
+### Agente conversacional «Pregúntale a SothiX»
+
+Responde preguntas en lenguaje natural **sin modelo de lenguaje**: nada sale de internet y nada se inventa. Funciona en cinco pasos, y cada uno queda en una traza que se guarda con la respuesta (tabla `chat_turn`):
+
+1. **Normaliza** la pregunta (minúsculas, sin acentos ni palabras vacías).
+2. **Clasifica la intención** con un clasificador **Bayes ingenuo multinomial** con suavizado de Laplace, entrenado con frases de ejemplo de nueve intenciones (plan de la noche, por qué es raro, explicar un concepto, urgentes, prioritarios, cuántos, métricas, dónde está la IA y saludo).
+3. **Reglas de producción** ajustan la decisión y extraen entidades: si se menciona un objeto (ZTF…), se explica ese objeto; «este objeto» se resuelve con el contexto de la conversación; un observatorio junto con «esta noche» lleva al plan.
+4. **Consulta** la base y los modelos (candidatos, razonamiento del agente, plan, métricas, vocabulario) y **cita la fuente** de cada dato.
+5. Si la probabilidad de la intención es menor que {{ conv.umbral }}, responde **«no lo sé»**.
+
+{{ tabla('Evaluación del clasificador de intenciones (frases de prueba nunca usadas para entrenar)', ['Método', 'Exactitud', 'Casos'], [['Línea base: palabras clave', pct(conv.exactitud_palabras_clave, 1), conv.casos], ['Bayes ingenuo (elegido)', pct(conv.exactitud_bayes, 1), conv.casos]]) }}
+
+{% if conv.errores %}{{ nota('Errores en la prueba: ' ~ (conv.errores | map(attribute='frase') | join('; ')) ~ '. Se dejan a la vista para mostrar dónde falla.', 'Dónde falla') }}{% endif %}
 
 ## Materia 2 · Visión por computadora y machine learning
 

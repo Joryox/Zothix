@@ -62,3 +62,15 @@ describe("explorador del cielo", () => {
     expect(Math.abs(dec - 59)).toBeLessThan(1e-6);
   });
 });
+
+describe("pregúntale", () => {
+  it("muestra_la_respuesta_con_sus_fuentes", async () => {
+    const { default: Preguntale } = await import("../pages/Preguntale");
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ conversacion: "c1", respuesta: "No lo sé.", intencion: "no_lo_se", confianza: 0.2, fuentes: [{ tipo: "Glosario de SothiX", detalle: "x" }], elementos: [], traza: ["Normalización"], sugerencias: [] }) })));
+    render(<MemoryRouter><Preguntale /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText("Tu pregunta"), { target: { value: "¿capital de Francia?" } });
+    fireEvent.click(screen.getByText("Preguntar"));
+    await waitFor(() => expect(screen.getByText("No lo sé.")).toBeTruthy());
+    expect(screen.getByText(/De dónde sale/)).toBeTruthy();
+  });
+});

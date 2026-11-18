@@ -1,0 +1,48 @@
+# Intenciones del agente conversacional. «entrenamiento» entrena el clasificador bayesiano;
+# «prueba» solo se usa para medir su exactitud (nunca para entrenar). Sin acentos: se normaliza al leer.
+intenciones:
+  plan_noche:
+    descripcion: "Qué observar esta noche desde un observatorio"
+    palabras_clave: [noche, observar, miro, ver, plan, horario, cananea, pedro]
+    entrenamiento: ["que miro esta noche desde cananea", "que puedo observar hoy", "que observo esta noche en san pedro martir", "plan de observacion de esta noche", "a que hora observo los candidatos", "que se puede ver hoy desde el observatorio", "dame el plan de la noche", "que veo esta noche desde baja california", "horario de observacion para hoy", "que objetos observar hoy en la noche"]
+    prueba: ["que miro hoy desde san pedro", "que se observa esta noche en cananea", "plan para observar hoy"]
+  por_que_raro:
+    descripcion: "Por qué un objeto es raro o tiene esa prioridad"
+    palabras_clave: [raro, por, que, prioridad, objeto, explica, este, ztf]
+    entrenamiento: ["por que este objeto es raro", "por que es raro ztf18aabiuar", "por que tiene esa prioridad", "explicame por que este candidato esta primero", "que tiene de especial este objeto", "por que lo marcaste como raro", "por que es importante este objeto", "por que el agente lo eligio", "razones de la prioridad de este candidato", "que lo hace inusual"]
+    prueba: ["por que ese objeto es tan raro", "por que esta tan arriba en la lista", "que tiene de raro"]
+  explicar:
+    descripcion: "Explicar un concepto o tipo de objeto"
+    palabras_clave: [que, es, explica, significa, supernova, cuasar, define, concepto]
+    entrenamiento: ["explicame que es una supernova", "que es un cuasar", "que significa agn", "que es una curva de luz", "define nucleo galactico activo", "que es una estrella variable", "que quiere decir magnitud", "que es el teorema de bayes", "explicame la logica difusa", "que es un asteroide"]
+    prueba: ["que es una rr lyrae", "explicame que es un blazar", "que significa falso positivo"]
+  urgentes:
+    descripcion: "Los candidatos más urgentes"
+    palabras_clave: [urgentes, urgente, pronto, ya, rapido, enseñame, recientes]
+    entrenamiento: ["ensename los mas urgentes", "cuales son urgentes", "que candidatos son urgentes", "que debo mirar ya", "muestrame los urgentes", "hay algo urgente", "que es lo mas urgente hoy", "candidatos que no pueden esperar", "los transitorios recientes", "que hay que ver pronto"]
+    prueba: ["dime los urgentes", "que es urgente", "lo que no puede esperar"]
+  prioritarios:
+    descripcion: "Los candidatos más prioritarios"
+    palabras_clave: [mejores, prioritarios, primeros, top, lista, importantes, prioridad]
+    entrenamiento: ["cuales son los mejores candidatos", "dame los mas prioritarios", "los primeros de la lista", "que candidatos van primero", "muestrame el top cinco", "cuales son los mas importantes", "que reviso primero", "los de mayor prioridad", "lista de candidatos", "ordena los candidatos"]
+    prueba: ["los mas importantes de hoy", "que va primero en la lista", "mejores candidatos"]
+  cuantos:
+    descripcion: "Cuántos objetos y datos hay"
+    palabras_clave: [cuantos, cuantas, total, numero, datos, objetos, hay]
+    entrenamiento: ["cuantos objetos hay", "cuantas detecciones tienes", "cuantos candidatos hay", "cuantos datos tiene la base", "numero de objetos analizados", "cuantos descartados hay", "total de mediciones", "cuantas imagenes guardas", "que tantos objetos revisaste", "cuantos objetos nuevos llegaron"]
+    prueba: ["cuantos candidatos tienes", "numero total de detecciones", "cuantos objetos revisaste"]
+  metricas:
+    descripcion: "Qué tan buenos son los modelos"
+    palabras_clave: [modelo, modelos, metricas, exactitud, auc, f1, bueno, precision]
+    entrenamiento: ["que tan bueno es el modelo", "cual es la exactitud de la red neuronal", "que metricas tiene el clasificador", "que auc tiene la red", "que tan preciso es sothix", "como se evaluaron los modelos", "que modelo elegiste y por que", "resultados de los modelos", "f1 del clasificador de curvas", "que tan confiable es la red neuronal"]
+    prueba: ["que tan buena es la red", "metricas de los modelos", "exactitud del clasificador"]
+  donde_ia:
+    descripcion: "Dónde está la inteligencia artificial"
+    palabras_clave: [inteligencia, artificial, ia, donde, materia, vision, machine, learning]
+    entrenamiento: ["donde esta la inteligencia artificial", "donde esta la ia", "que parte es de inteligencia artificial", "que parte es de vision por computadora", "donde usas machine learning", "que hace el agente", "como piensa sothix", "que tecnicas de ia usas", "que materia es cada parte", "como decide sothix"]
+    prueba: ["donde usas ia", "que es de machine learning", "como decides"]
+  saludo:
+    descripcion: "Saludo o ayuda"
+    palabras_clave: [hola, ayuda, puedes, sabes, quien, eres, buenas]
+    entrenamiento: ["hola", "buenas noches", "que puedes hacer", "ayuda", "quien eres", "que sabes hacer", "como te uso", "hola sothix", "que te puedo preguntar", "buenos dias"]
+    prueba: ["hola que tal", "que me puedes decir", "en que me ayudas"]

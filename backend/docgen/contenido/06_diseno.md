@@ -12,6 +12,8 @@
 
 {{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='96%') }}
 
+{{ figura('secuencia_pregunta', 'Secuencia: «Pregúntale a SothiX»', ancho='90%') }}
+
 ## Actividad y estados
 
 {{ figura('actividad', 'Actividad: canalización de datos', ancho='96%') }}

@@ -1,5 +1,5 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation, NavLink } from "react-router-dom";
 import { Bienvenida, yaVista } from "./components/Bienvenida";
 import { Splash } from "./components/Cargando";
@@ -22,6 +22,35 @@ const Glosario = lazy(() => import("./pages/Glosario"));
 const Vivo = lazy(() => import("./pages/Vivo"));
 const Explorador = lazy(() => import("./pages/Explorador"));
 const Galeria = lazy(() => import("./pages/Galeria"));
+const Preguntale = lazy(() => import("./pages/Preguntale"));
+
+function MenuMas() {
+  const [abierto, setAbierto] = useState(false);
+  const loc = useLocation();
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => { setAbierto(false); }, [loc.pathname]);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    document.addEventListener("mousedown", fuera); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
+  }, [abierto]);
+  return (
+    <div className="mas" ref={caja}>
+      <button className="btn" aria-expanded={abierto} aria-controls="menu-mas" onClick={() => setAbierto(!abierto)}>Más ▾</button>
+      {abierto && (
+        <nav id="menu-mas" className="glass mas-menu nav" aria-label="Más páginas">
+          <NavLink to="/mapa">{T.nav.mapa}</NavLink>
+          <NavLink to="/plan">{T.nav.plan}</NavLink>
+          <NavLink to="/modelos">{T.nav.modelos}</NavLink>
+          <NavLink to="/galeria">Agujeros negros</NavLink>
+          <NavLink to="/glosario">{T.nav.glosario}</NavLink>
+        </nav>
+      )}
+    </div>
+  );
+}
 
 function Barra({ ayuda }: { ayuda: () => void }) {
   const { modo, alternar } = useTema();
@@ -34,18 +63,15 @@ function Barra({ ayuda }: { ayuda: () => void }) {
         <NavLink to="/" end>{T.nav.panel}</NavLink>
         <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
         <NavLink to="/explorador">Explorador</NavLink>
-        <NavLink to="/mapa">{T.nav.mapa}</NavLink>
-        <NavLink to="/plan">{T.nav.plan}</NavLink>
-        <NavLink to="/modelos">{T.nav.modelos}</NavLink>
-        <NavLink to="/reto">{T.nav.reto}</NavLink>
-        <NavLink to="/galeria">Agujeros negros</NavLink>
-        <NavLink to="/glosario">{T.nav.glosario}</NavLink>
+        <NavLink to="/preguntale">Pregúntale</NavLink>
         <NavLink to="/vivo">En vivo</NavLink>
+        <NavLink to="/reto">{T.nav.reto}</NavLink>
       </nav>
+      <MenuMas />
       <NavLink to="/vivo" className={`indicador-vivo ${vivo.conectado ? "on" : ""}`} title="Centro de control en vivo" aria-label={vivo.conectado ? `En vivo: ${vivo.porMinuto} eventos en el último minuto` : "Sin conexión en vivo"}>{vivo.conectado ? `● ${vivo.porMinuto}/min` : "○ en vivo"}</NavLink>
       <button className="btn" onClick={ayuda} aria-label="Abrir la guía de bienvenida" title="Guía de bienvenida">?</button>
       {usuario ? <button className="btn" onClick={salir} title={`Sesión de ${usuario.nombre}`}>Salir</button> : <button className="btn" onClick={abrir}>Entrar</button>}
-      <button className="btn" onClick={alternar} aria-pressed={modo === "light"}>{modo === "dark" ? T.tema.claro : T.tema.oscuro}</button>
+      <button className="btn" onClick={alternar} aria-pressed={modo === "light"} aria-label={modo === "dark" ? T.tema.claro : T.tema.oscuro} title={modo === "dark" ? T.tema.claro : T.tema.oscuro}>{modo === "dark" ? "☀" : "☾"}</button>
     </header>
   );
 }
@@ -72,6 +98,7 @@ function Rutas() {
             <Route path="/vivo" element={<Vivo />} />
             <Route path="/explorador" element={<Explorador />} />
             <Route path="/galeria" element={<Galeria />} />
+            <Route path="/preguntale" element={<Preguntale />} />
           </Routes>
         </Suspense>
       </motion.main>

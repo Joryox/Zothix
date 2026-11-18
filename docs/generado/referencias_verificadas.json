@@ -200,9 +200,9 @@
  {
   "id": "eso1907",
   "url": "https://www.eso.org/public/news/eso1907/",
-  "verificada": true,
-  "nota": "HTTP 200",
-  "bytes": 112090,
+  "verificada": false,
+  "nota": "HTTP 502",
+  "bytes": 213,
   "apa": "European Southern Observatory. (2019, 10 de abril). Astronomers capture first image of a black hole (eso1907). https://www.eso.org/public/news/eso1907/",
   "fecha": "2026-11-18"
  },
@@ -227,9 +227,9 @@
  {
   "id": "eso0846",
   "url": "https://www.eso.org/public/news/eso0846/",
-  "verificada": true,
-  "nota": "HTTP 200",
-  "bytes": 88584,
+  "verificada": false,
+  "nota": "HTTP 502",
+  "bytes": 213,
   "apa": "European Southern Observatory. (2008, 10 de diciembre). Unprecedented 16-year long study tracks stars orbiting Milky Way black hole (eso0846). https://www.eso.org/public/news/eso0846/",
   "fecha": "2026-11-18"
  }

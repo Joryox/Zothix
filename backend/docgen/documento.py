@@ -94,6 +94,8 @@ def contexto() -> dict:
             par = par if isinstance(par, dict) else json.loads(par)
             ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
                                           principal=bool(par.get("principal")), m=met))
+    from sothix.agente.conversacion import UMBRAL, evaluar as _ev_conv
+    ctx["conv"] = dict(_ev_conv(), umbral=UMBRAL)
     ctx["kb"] = yaml.safe_load((RAIZ / "backend/sothix/agente/base_conocimiento.yaml").read_text())
     with session() as s2:
         r = s2.execute(text("select c.id, o.oid, c.priority, c.p_real, c.anomaly_score, c.reasoning from candidate c join astro_object o on o.id=c.object_id "
@@ -232,7 +234,7 @@ def compuestas() -> dict:
     salida = GEN / "capturas_compuestas"
     salida.mkdir(parents=True, exist_ok=True)
     out = {}
-    for clave in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria"):
+    for clave in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria", "preguntale"):
         r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
         if not all(p.exists() for p in r):
             continue

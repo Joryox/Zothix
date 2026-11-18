@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   45,
-   45,
+   49,
+   49,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   8,
-   8,
+   9,
+   9,
    0,
    0
   ]
@@ -59,6 +59,26 @@
   [
    "contraste",
    "test_contraste_claro",
+   "Pasó"
+  ],
+  [
+   "conversacion",
+   "test_entiende_las_preguntas_de_ejemplo",
+   "Pasó"
+  ],
+  [
+   "conversacion",
+   "test_dice_no_lo_se_cuando_no_sabe",
+   "Pasó"
+  ],
+  [
+   "conversacion",
+   "test_bayes_ingenuo_suma_uno_y_supera_a_la_linea_base",
+   "Pasó"
+  ],
+  [
+   "conversacion",
+   "test_responde_citando_fuentes_y_guarda_la_traza",
    "Pasó"
   ],
   [
@@ -279,6 +299,11 @@
   [
    "interfaz",
    "proyecta_la_esfera_y_el_horizonte_correctamente",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "muestra_la_respuesta_con_sus_fuentes",
    "Pasó"
   ]
  ]
