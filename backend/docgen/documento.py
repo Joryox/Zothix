@@ -94,7 +94,8 @@ def contexto() -> dict:
             par = par if isinstance(par, dict) else json.loads(par)
             ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
                                           principal=bool(par.get("principal")), m=met))
-    from sothix.agente.conversacion import UMBRAL, evaluar as _ev_conv
+    from sothix.agente.conversacion import UMBRAL
+    from sothix.agente.conversacion import evaluar as _ev_conv
     ctx["conv"] = dict(_ev_conv(), umbral=UMBRAL)
     ctx["kb"] = yaml.safe_load((RAIZ / "backend/sothix/agente/base_conocimiento.yaml").read_text())
     with session() as s2:
