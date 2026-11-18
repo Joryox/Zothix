@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+from decimal import Decimal
 import shutil
 import subprocess
 import zipfile
@@ -58,10 +59,12 @@ def respaldo_sql(salida: Path) -> int:
                         vals.append("NULL")
                     elif isinstance(v, bool):
                         vals.append("TRUE" if v else "FALSE")
+                    elif isinstance(v, Decimal):
+                        vals.append(str(v))
                     elif isinstance(v, (int, float)):
                         vals.append(repr(v))
                     elif isinstance(v, (dict, list)):
-                        vals.append("'" + json.dumps(v, ensure_ascii=False).replace("'", "''") + "'")
+                        vals.append("'" + json.dumps(v, ensure_ascii=False, default=str).replace("'", "''") + "'")
                     elif hasattr(v, "isoformat"):
                         vals.append(f"TIMESTAMP '{v.isoformat(sep=' ')[:26]}'" if not hasattr(v, "hour") or True else "")
                     else:
