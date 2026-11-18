@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from sothix.config import get_settings
+from sothix.eventos import registrar
 from sothix.models import (
     AstroObject,
     BrokerClassification,
@@ -26,7 +27,8 @@ KINDS = ("science", "template", "difference")
 
 
 class Alerce:
-    def __init__(self) -> None:
+    def __init__(self, eventos: bool = True) -> None:
+        self.eventos = eventos
         st = get_settings()
         self.st = st
         self.http = httpx.Client(
@@ -35,14 +37,23 @@ class Alerce:
     def get(self, path: str, params=None):
         for intento in range(7):
             time.sleep(self.st.alerce_pause_seconds)
+            t0 = time.monotonic()
             try:
                 r = self.http.get(f"{self.st.alerce_base_url}{path}", params=params)
+                ms = round((time.monotonic() - t0) * 1000)
+                if self.eventos:
+                    registrar("peticion", f"ALeRCE {path} → {r.status_code}", {"ruta": path, "estado": r.status_code, "ms": ms})
                 if r.status_code == 429 or r.status_code >= 500:
-                    time.sleep(min(90, 3 * 2 ** intento))  # espera creciente si el servicio pide calma
+                    espera = min(90, 3 * 2 ** intento)  # espera creciente si el servicio pide calma
+                    if self.eventos:
+                        registrar("espera", f"ALeRCE pidió calma ({r.status_code}): espero {espera} s", {"segundos": espera, "estado": r.status_code})
+                    time.sleep(espera)
                     continue
                 r.raise_for_status()
                 return r.json()
-            except httpx.TransportError:
+            except httpx.TransportError as e:
+                if self.eventos:
+                    registrar("error", f"ALeRCE no responde: {type(e).__name__}", {"ruta": path})
                 time.sleep(2 ** intento)
         raise RuntimeError(f"ALeRCE no respondió: {path}")
 
@@ -50,8 +61,12 @@ class Alerce:
         for intento in range(3):
             time.sleep(self.st.alerce_pause_seconds)
             try:
+                t0 = time.monotonic()
                 r = self.http.get(self.st.alerce_stamp_url,
                                   params=dict(oid=oid, candid=candid, type=kind, format="fits"))
+                if self.eventos:
+                    registrar("peticion", f"ALeRCE recorte {kind} → {r.status_code}",
+                              {"ruta": "get_stamp", "estado": r.status_code, "ms": round((time.monotonic() - t0) * 1000)})
                 if r.status_code == 200:
                     return r.content
                 if r.status_code == 404:
@@ -83,6 +98,8 @@ class Alerce:
         dets = self.get(f"/objects/{oid}/detections")
         probs = self.get(f"/objects/{oid}/probabilities")
         dets = sorted(dets, key=lambda d: d["mjd"])
+        if not dets:
+            raise IndexError(f"{oid} sin detecciones publicadas")
         con_stamp = [d for d in dets if d.get("has_stamp")] or dets[:1]
         ref = con_stamp[0]
         stamps = {k: self.stamp(oid, ref["candid"], k) for k in KINDS}

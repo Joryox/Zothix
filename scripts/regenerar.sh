@@ -5,8 +5,10 @@ cd "$(dirname "$0")/../backend"
 export PYTHONPATH=.
 PY=.venv/bin/python
 [ "${1:-}" = "--capturas" ] && $PY -m docgen --capturas
+$PY -W ignore -m docgen.diagramas > /dev/null   # primero: el ER se lee de la base real
+$PY -W ignore -m docgen.referencias > /dev/null
 $PY -W ignore -m docgen --pruebas
-$PY -W ignore -m docgen            # diagramas + referencias + PDF
+$PY -W ignore -m docgen --solo-pdf
 $PY -W ignore -m docgen --guia
 $PY -W ignore -m docgen --entrega
 $PY -m docgen.coherencia

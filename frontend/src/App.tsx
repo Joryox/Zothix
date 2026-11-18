@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, useLocation, NavLink } from "react-router
 import { Bienvenida, yaVista } from "./components/Bienvenida";
 import { Splash } from "./components/Cargando";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
+import { ProveedorVivo, useVivo } from "./components/Vivo";
 import { ProveedorVocab } from "./components/Vocab";
 import { Logo, ProveedorTema, useTema } from "./components/Tema";
 import { T } from "./textos";
@@ -18,10 +19,12 @@ const ComoPiensa = lazy(() => import("./pages/ComoPiensa"));
 const Mapa = lazy(() => import("./pages/Mapa"));
 const Reto = lazy(() => import("./pages/Reto"));
 const Glosario = lazy(() => import("./pages/Glosario"));
+const Vivo = lazy(() => import("./pages/Vivo"));
 
 function Barra({ ayuda }: { ayuda: () => void }) {
   const { modo, alternar } = useTema();
   const { usuario, abrir, salir } = useSesion();
+  const vivo = useVivo();
   return (
     <header className="glass topbar">
       <NavLink to="/" aria-label="SothiX, inicio"><Logo /></NavLink>
@@ -33,7 +36,9 @@ function Barra({ ayuda }: { ayuda: () => void }) {
         <NavLink to="/modelos">{T.nav.modelos}</NavLink>
         <NavLink to="/reto">{T.nav.reto}</NavLink>
         <NavLink to="/glosario">{T.nav.glosario}</NavLink>
+        <NavLink to="/vivo">En vivo</NavLink>
       </nav>
+      <NavLink to="/vivo" className={`indicador-vivo ${vivo.conectado ? "on" : ""}`} title="Centro de control en vivo" aria-label={vivo.conectado ? `En vivo: ${vivo.porMinuto} eventos en el último minuto` : "Sin conexión en vivo"}>{vivo.conectado ? `● ${vivo.porMinuto}/min` : "○ en vivo"}</NavLink>
       <button className="btn" onClick={ayuda} aria-label="Abrir la guía de bienvenida" title="Guía de bienvenida">?</button>
       {usuario ? <button className="btn" onClick={salir} title={`Sesión de ${usuario.nombre}`}>Salir</button> : <button className="btn" onClick={abrir}>Entrar</button>}
       <button className="btn" onClick={alternar} aria-pressed={modo === "light"}>{modo === "dark" ? T.tema.claro : T.tema.oscuro}</button>
@@ -60,6 +65,7 @@ function Rutas() {
             <Route path="/mapa" element={<Mapa />} />
             <Route path="/reto" element={<Reto />} />
             <Route path="/glosario" element={<Glosario />} />
+            <Route path="/vivo" element={<Vivo />} />
           </Routes>
         </Suspense>
       </motion.main>
@@ -76,10 +82,10 @@ export default function App() {
     <MotionConfig reducedMotion={CAPTURA ? "always" : "user"}>
       <ProveedorTema>
         <AnimatePresence>{!listo && <motion.div key="s" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}><Splash /></motion.div>}</AnimatePresence>
-        <ProveedorVocab><ProveedorSesion>
+        <ProveedorVocab><ProveedorVivo><ProveedorSesion>
           <BrowserRouter><Barra ayuda={() => setGuia(true)} /><Rutas /></BrowserRouter>
           <Bienvenida abierta={guia} cerrar={() => setGuia(false)} />
-        </ProveedorSesion></ProveedorVocab>
+        </ProveedorSesion></ProveedorVivo></ProveedorVocab>
       </ProveedorTema>
     </MotionConfig>
   );

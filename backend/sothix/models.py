@@ -257,4 +257,16 @@ class HumanReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+
+class SystemEvent(Base):
+    """Bitácora real de lo que hace el sistema (peticiones, esperas, objetos nuevos, inferencias, candidatos)."""
+    __tablename__ = "system_event"
+    __table_args__ = (Index("ix_event_kind_time", "kind", "created_at"),)
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    kind: Mapped[str] = mapped_column(String(30))
+    message: Mapped[str] = mapped_column(String(500))
+    data: Mapped[dict | None] = mapped_column(JSON)
+
+
 __all__ = [n for n in dir() if n[0].isupper()]

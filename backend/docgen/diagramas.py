@@ -51,7 +51,9 @@ def c4_componentes():
     i = caja(ax, 3, 10, 22, 12, "Ingesta (ingest.py)", "componente")
     voc = caja(ax, 70, 14, 26, 10, "Vocabulario claro (vocabulario.yaml)", "componente", tam=6)
     seg = caja(ax, 3, 84, 22, 10, "Sesión y revisión (seguridad.py)", "componente", tam=6)
-    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc)):
+    viv = caja(ax, 36, 84, 26, 10, "En vivo: bitácora y SSE (vivo.py, eventos.py)", "acento", tam=5.6)
+    cie = caja(ax, 70, 84, 26, 10, "Imágenes del cielo (cielo.py)", "componente", tam=6)
+    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc), (r, viv), (viv, d), (viv, i), (r, cie)):
         flecha(ax, a_, b_)
     guardar(fig, "c4_componentes")
 
@@ -81,9 +83,9 @@ def casos_uso():
     ope = caja(ax, 2, 4, 22, 8, "Operador (técnico)", "persona")
     casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de observación", rev),
              ("CU-04 Consultar modelos y métricas", rev), ("CU-07 Recorrer «Cómo piensa SothiX»", rev), ("CU-08 Explorar el mapa del cielo", rev),
-             ("CU-05 Marcar revisado o descartado", ses), ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-06 Ingerir muestra de ALeRCE", ope)]
+             ("CU-10 Centro de control en vivo", rev), ("CU-05 Marcar revisado o descartado", ses), ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-06 Ingerir muestra de ALeRCE", ope)]
     for k, (t, actor) in enumerate(casos):
-        c = caja(ax, 40, 84 - k * 9.6, 48, 6.6, t, "acento" if actor is rev else "contenedor", tam=6.1)
+        c = caja(ax, 40, 86 - k * 8.7, 48, 6.0, t, "acento" if actor is rev else "contenedor", tam=6.1)
         flecha(ax, actor, c, estilo="-")
     guardar(fig, "casos_uso")
 
@@ -103,6 +105,15 @@ def sec_revision():
               [(0, 1, "abre el panel"), (1, 2, "GET /candidatos"), (2, 3, "SELECT priorizados"), (3, 2, "filas"),
                (2, 1, "JSON"), (0, 1, "elige un candidato"), (1, 2, "GET /candidatos/{id}"),
                (2, 3, "curva, modelos, razonamiento"), (1, 2, "GET recorte .png"), (1, 0, "imágenes, curva y traza")])
+
+
+def sec_vivo():
+    secuencia("secuencia_vivo", "Secuencia: ingesta en vivo y actualización de la interfaz",
+              ["Persona", "Interfaz", "API", "ALeRCE", "Modelos y agente", "Oracle"],
+              [(0, 1, "«Ingerir más ahora»"), (1, 2, "POST /vivo/ingerir"), (2, 2, "candado + 1 por minuto"),
+               (2, 3, "objetos recientes (con pausa)"), (3, 2, "detecciones, recortes, clases"), (2, 5, "guarda + evento"),
+               (2, 4, "red neuronal, curvas, agente"), (4, 5, "predicción y candidato + evento"),
+               (1, 2, "GET /vivo/eventos (SSE)"), (2, 5, "lee bitácora cada 1 s"), (2, 1, "eventos en vivo"), (1, 0, "contador y punto nuevo")])
 
 
 def actividad():
@@ -260,7 +271,7 @@ def wireframes():
 
 
 def todos():
-    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, sec_flujo, sec_revision, actividad,
+    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, sec_flujo, sec_revision, sec_vivo, actividad,
               estados, clases, dominio, er, navegacion, wireframes):
         f()
     return sorted(p.stem for p in (GEN / "diagramas").glob("*.png"))

@@ -69,6 +69,10 @@ Con **SQLcl** (si lo instala) es igual: `sql {{ e.ORACLE_READONLY_USER }}/<contr
 {{ cap('piensa_oscuro', '92%') }}
 5. **Abre «Cómo piensa».** Son siete pasos de una alerta real. Avanza con «Siguiente», con las flechas ← → o deslizando en el celular; «Saltar al resultado» va directo al final y «Ver todos los pasos» los muestra en lista.
 
+### Centro de control en vivo
+{{ cap('vivo_oscuro', '92%') }}
+Abre **«En vivo»** (o el indicador «● n/min» del menú). Verás peticiones a ALeRCE por minuto frente al límite que el sistema se impone, esperas aplicadas (cuando ALeRCE responde 429), objetos nuevos, filas en Oracle, milisegundos por inferencia y la bitácora transmitida desde el servidor. **«Ingerir más ahora»** trae hasta 6 objetos recientes de verdad (una vez por minuto) y los analiza; el panel y el mapa se actualizan solos. Si ALeRCE no responde, la pantalla lo dice.
+
 ### Mapa, plan, modelos y reto
 6. **Mapa:** clic en un punto → vista rápida con una imagen real del cielo (DSS2 vía SkyView). El visor interactivo Aladin solo aparece si sus servidores responden (durante el desarrollo no respondían: la pantalla lo explica).
 7. **Plan:** explicación en palabras y la línea de tiempo de la noche.
@@ -83,10 +87,10 @@ Con **SQLcl** (si lo instala) es igual: `sql {{ e.ORACLE_READONLY_USER }}/<contr
 | 0–1 | Panel: «SothiX revisa alertas reales del cielo y te dice qué mirar primero.» Los números son reales. |
 | 1–3 | **Cómo piensa SothiX** (reproducir): «Aquí se ve dónde está cada materia». Pasos 1–4 Visión y ML; 5–7 Inteligencia artificial. |
 | 3–4 | Ficha del candidato: fotos explicadas, Grad-CAM, «cómo leer la curva», razonamiento en frases y el detalle técnico. |
-| 4–5 | **Reto «¿Humano o IA?»**: invita al profesor a jugar tres casos. |
-| 5–6 | Plan de la noche y mapa del cielo. |
-| 6–7 | Modelos: comparación con líneas base y selección por validación (por qué el bosque aleatorio y no la logística). |
-| 7–8 | Iniciar sesión y marcar un candidato como revisado; mostrar en DBeaver la tabla human_review. |
+| 4–5 | **En vivo**: pulsa «Ingerir más ahora» y muestra la bitácora, el contador y el punto nuevo en el mapa (datos reales). |
+| 5–6 | **Reto «¿Humano o IA?»**: invita al profesor a jugar tres casos. |
+| 6–7 | Plan de la noche y mapa del cielo. |
+| 7–8 | Modelos (selección por validación) e iniciar sesión para marcar un candidato; mostrar human_review y system_event en DBeaver. |
 | 8–9 | Cierre: un candidato no es un descubrimiento; limitaciones; trabajo futuro. |
 
 ## 5. Cada modelo, explicado simple
@@ -104,6 +108,7 @@ Con **SQLcl** (si lo instala) es igual: `sql {{ e.ORACLE_READONLY_USER }}/<contr
 |---|---|
 | **¿Dónde está la IA?** | En el agente y el planificador: reglas de producción con encadenamiento hacia adelante, red semántica, teorema de Bayes, lógica difusa y búsqueda con restricciones (ramificación y acotamiento). La visión y el ML son la red neuronal, el clasificador de curvas y el detector de rarezas. «Cómo piensa SothiX» lo muestra paso a paso con la materia de cada uno. |
 | ¿Por qué el bosque aleatorio si la logística sacó mejor F1 en prueba? | Porque el principal se elige con validación (ahí ganó el bosque: {{ '%.3f' % m.curvas.validacion.curvas_random_forest }} contra {{ '%.3f' % m.curvas.validacion.curvas_logistica }}). Elegir con la prueba sería hacer trampa; con tan pocos casos de prueba esa diferencia es inestable. |
+| ¿Lo «en vivo» es real? | Sí: cada número sale de la tabla system_event (cada petición, espera, inferencia y decisión queda anotada) o de contar filas. La transmisión usa Server-Sent Events leyendo esa tabla. Si ALeRCE no responde, se ve el error. |
 | ¿Para qué el inicio de sesión? | Solo para registrar quién marcó un candidato; mirar es libre. Contraseñas con scrypt, cookie httpOnly y límite de intentos. |
 | ¿Qué corrigieron en la versión 2? | El agente contaba como «poca evidencia» a objetos con muchas observaciones (funciones difusas mal cerradas); se corrigió. |
 | ¿Por qué FastAPI y no Django? | Es asíncrono, valida con Pydantic, genera la documentación OpenAPI sola y es el estándar para servir modelos; el admin y el ORM de Django no hacían falta. |

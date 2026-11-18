@@ -6,12 +6,16 @@ import { Contador } from "../components/Contador";
 import { Termino } from "../components/Termino";
 import { ComoLeer, Materia, Tecnico } from "../components/ui";
 import { VistaRapida } from "../components/VistaRapida";
+import { useVivo } from "../components/Vivo";
 import { useApi } from "../hooks";
 import { T } from "../textos";
 
 export default function Panel() {
-  const r = useApi<Resumen>("/resumen");
-  const c = useApi<Candidato[]>("/candidatos?limite=40");
+  const { ultimoCandidato } = useVivo();
+  const v = ultimoCandidato?.id ?? 0;
+  const r = useApi<Resumen>(`/resumen?v=${v}`);
+  const c = useApi<Candidato[]>(`/candidatos?limite=40&v=${v}`);
+  const nuevoId = Number(ultimoCandidato?.datos?.id ?? -1);
   const [vista, setVista] = useState<number | null>(null);
   if (r.error || c.error) return <p className="aviso" role="alert">{T.error}</p>;
   const kpis: [string, number | undefined, string][] = [
@@ -47,7 +51,7 @@ export default function Panel() {
       <div className="list">
         {c.datos?.length === 0 && <p className="muted">{T.panel.vacio}</p>}
         {c.datos?.map((x, i) => (
-          <div key={x.id} className="glass row">
+          <div key={x.id} className={`glass row ${x.id === nuevoId ? "nuevo-aparece" : ""}`}>
             <span className="rank">{String(i + 1).padStart(2, "0")}</span>
             <button className="fila-boton" onClick={() => setVista(x.id)} aria-haspopup="dialog" aria-label={`Vista rápida de ${x.oid}, ${x.clase.es}`}>
               <strong className="mono">{x.oid}</strong>{" "}

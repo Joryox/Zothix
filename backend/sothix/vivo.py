@@ -1,0 +1,191 @@
+"""Centro de control en vivo: ingesta pequeña bajo demanda, métricas medidas y transmisión de eventos.
+
+Todo número sale de la bitácora real (system_event) o de contar filas en Oracle; nada se simula.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import threading
+import time
+from decimal import Decimal
+
+import joblib
+import numpy as np
+import torch
+from sqlalchemy import func, select, text
+
+from sothix.config import get_settings
+from sothix.curvas import NOMBRES, caracteristicas
+from sothix.datos import tripleta
+from sothix.db import session
+from sothix.eventos import registrar
+from sothix.ingest import Alerce, _guardar
+from sothix.models import AstroObject, Detection, Prediction, SystemEvent
+from sothix.pipeline import contexto_agente, evaluar_objeto, mjd_ahora, modelo_principal
+from sothix.seed import seed_catalogs
+from sothix.vision import cargar_red
+
+
+def _num(v, defecto=0.0) -> float:
+    """Oracle devuelve los números del JSON como Decimal."""
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def _json(o):
+    return float(o) if isinstance(o, Decimal) else str(o)
+
+
+ESTADO: dict = {"activa": False, "fase": "en espera", "total": 0, "hechos": 0, "nuevos": 0,
+                "inicio": None, "fin": None, "error": None}
+ESPERA_ENTRE_INGESTAS_S = 60
+_lock = threading.Lock()
+_ultima = 0.0
+
+
+def lanzar(n: int = 6) -> tuple[bool, str]:
+    global _ultima
+    with _lock:
+        if ESTADO["activa"]:
+            return False, "Ya hay una ingesta en curso."
+        resta = ESPERA_ENTRE_INGESTAS_S - (time.monotonic() - _ultima)
+        if _ultima and resta > 0:
+            return False, f"Para respetar a ALeRCE, espera {int(resta)} s antes de otra ingesta."
+        _ultima = time.monotonic()
+        ESTADO.update(activa=True, fase="buscando objetos nuevos", total=n, hechos=0, nuevos=0, error=None,
+                      inicio=dt.datetime.now(dt.UTC).isoformat(), fin=None)
+    threading.Thread(target=_trabajo, args=(n,), daemon=True).start()
+    return True, "Ingesta iniciada."
+
+
+def _inferir(s, o: AstroObject) -> None:
+    """Red neuronal, clasificador de curvas y detector de rarezas sobre un objeto recién llegado."""
+    vis = modelo_principal(s, "vision")
+    x = tripleta(s, o.id)
+    if x is not None and vis is not None:
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            p = float(torch.sigmoid(cargar_red()(torch.tensor(x[None]))).item())
+        ms = (time.perf_counter() - t0) * 1000
+        s.add(Prediction(object_id=o.id, model_id=vis.id, label="real" if p >= 0.5 else "falso", score=p))
+        registrar("inferencia", f"Red neuronal: {o.oid} real con {p * 100:.0f} %", {"oid": o.oid, "modelo": vis.name, "ms": round(ms, 2), "p": p})
+    dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
+                     .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
+    cur = modelo_principal(s, "curvas")
+    if cur is not None and len(dets) >= 20:
+        art = joblib.load(get_settings().models_path / "curvas_rf_iso.joblib")
+        a = np.array([[float(v) if v is not None else np.nan for v in f] for f in dets])
+        f = caracteristicas(a[:, 0], a[:, 1], a[:, 2], a[:, 3])
+        if f is not None:
+            t0 = time.perf_counter()
+            pr = art["modelo"].predict_proba(np.where(np.isfinite(f), f, art["med"])[None])[0]
+            j = int(np.argmax(pr))
+            s.add(Prediction(object_id=o.id, model_id=cur.id, label=str(art["modelo"].classes_[j]), score=float(pr[j])))
+            registrar("inferencia", f"Clasificador de curvas: {o.oid} → {art['modelo'].classes_[j]}",
+                      {"oid": o.oid, "modelo": cur.name, "ms": round((time.perf_counter() - t0) * 1000, 2), "variables": len(NOMBRES)})
+    s.flush()
+
+
+def _trabajo(n: int) -> None:
+    registrar("ingesta_inicio", f"Ingesta en vivo: hasta {n} objetos nuevos de ALeRCE", {"n": n})
+    try:
+        api = Alerce()
+        ahora = mjd_ahora()
+        d = api.get("/objects/", dict(page=1, page_size=60, order_by="lastmjd", order_mode="DESC",
+                                      firstmjd=[ahora - 7, ahora + 1]))
+        items = d.get("items", [])
+        with session() as s:
+            existentes = set(s.scalars(select(AstroObject.oid).where(AstroObject.oid.in_([o["oid"] for o in items]))).all())
+        nuevos = [o for o in items if o["oid"] not in existentes][:n]
+        ESTADO.update(total=len(nuevos), fase="descargando y analizando")
+        if not nuevos:
+            registrar("ingesta_fin", "No había objetos nuevos en este momento (todos ya estaban en la base)", {"nuevos": 0})
+        for o in nuevos:
+            try:
+                p = api.paquete(o)
+            except IndexError:  # ALeRCE aún no publica sus detecciones: se omite sin inventar nada
+                registrar("aviso", f"{o['oid']} todavía no tiene detecciones publicadas; se omite", {"oid": o["oid"]})
+                ESTADO["hechos"] += 1
+                continue
+            with session() as s:
+                seed_catalogs(s)
+                if _guardar(s, p, {}):
+                    s.flush()
+                    obj = s.scalar(select(AstroObject).where(AstroObject.oid == o["oid"]))
+                    registrar("objeto_nuevo", f"Nuevo objeto {obj.oid} con {obj.n_det} detecciones",
+                              {"oid": obj.oid, "n_det": obj.n_det, "ra": obj.ra_deg, "dec": obj.dec_deg})
+                    _inferir(s, obj)
+                    t0 = time.perf_counter()
+                    c = evaluar_objeto(s, obj, contexto_agente(s))
+                    s.flush()
+                    if c is not None:
+                        registrar("candidato_nuevo", f"El agente evaluó {obj.oid}: {'descartado' if c.status == 'descartado' else f'prioridad {c.priority:.2f}'}",
+                                  {"id": c.id, "oid": obj.oid, "prioridad": c.priority, "estado": c.status, "ra": obj.ra_deg,
+                                   "dec": obj.dec_deg, "ms_agente": round((time.perf_counter() - t0) * 1000, 1)})
+                    ESTADO["nuevos"] += 1
+            ESTADO["hechos"] += 1
+        if nuevos:
+            registrar("ingesta_fin", f"Ingesta en vivo terminada: {ESTADO['nuevos']} objetos nuevos", {"nuevos": ESTADO["nuevos"]})
+    except Exception as e:  # noqa: BLE001  — se reporta tal cual, sin inventar
+        ESTADO["error"] = f"{type(e).__name__}: {e}"
+        registrar("error", f"La ingesta en vivo falló: {ESTADO['error']}", {})
+    finally:
+        ESTADO.update(activa=False, fase="en espera", fin=dt.datetime.now(dt.UTC).isoformat())
+
+
+def metricas() -> dict:
+    st = get_settings()
+    with session() as s:
+        hace = lambda seg: dt.datetime.now(dt.UTC) - dt.timedelta(seconds=seg)  # noqa: E731
+        def eventos(tipo, seg):
+            return s.scalars(select(SystemEvent).where(SystemEvent.kind == tipo, SystemEvent.created_at >= hace(seg))).all()
+        pet = eventos("peticion", 60)
+        lat = [_num(e.data.get("ms")) for e in pet if e.data]
+        esperas = eventos("espera", 600)
+        inf = eventos("inferencia", 60)
+        errores = eventos("error", 600)
+        filas = {t: s.execute(text(f"select count(*) from {t}")).scalar() for t in  # noqa: S608 (lista fija)
+                 ("astro_object", "detection", "stamp", "prediction", "candidate", "human_review", "system_event")}
+        nuevos10 = s.execute(text("select count(*) from astro_object where ingested_at >= systimestamp - interval '10' minute")).scalar() or 0
+        ultimo = s.scalar(select(SystemEvent).where(SystemEvent.kind == "peticion").order_by(SystemEvent.id.desc()).limit(1))
+        vis = modelo_principal(s, "vision")
+    lat_media = float(np.mean(lat)) if lat else None
+    ciclo = st.alerce_pause_seconds + (lat_media or 400) / 1000
+    return dict(
+        peticiones_minuto=len(pet), latencia_ms=lat_media,
+        limite_propio_minuto=round(st.alerce_max_concurrency * 60 / ciclo),
+        limite_explicacion=(f"ALeRCE no publica un límite exacto. SothiX se limita a {st.alerce_max_concurrency} conexiones "
+                            f"con {st.alerce_pause_seconds} s de pausa, y si recibe un error 429 espera cada vez más."),
+        esperas_10min=len(esperas), segundos_espera_10min=sum(_num((e.data or {}).get("segundos")) for e in esperas),
+        errores_10min=[e.message for e in errores][-3:],
+        inferencias_segundo=round(len(inf) / 60, 3),
+        ms_por_inferencia=round(float(np.mean([_num(e.data.get("ms")) for e in inf])), 2) if inf else None,
+        filas=filas, objetos_nuevos_10min=nuevos10,
+        ultima_peticion=None if ultimo is None else dict(cuando=ultimo.created_at.isoformat(), estado=int(_num((ultimo.data or {}).get("estado")))),
+        ingesta=dict(ESTADO), modelo_vision=vis.name if vis else None,
+        medido_en=dt.datetime.now(dt.UTC).isoformat())
+
+
+def flujo(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
+    """Generador de eventos SSE: lee la bitácora de Oracle (sirve aunque la ingesta corra en otro proceso)."""
+    with session() as s:
+        ultimo = desde if desde is not None else (s.scalar(select(func.max(SystemEvent.id))) or 0) - 15
+    t0 = time.monotonic()
+    yield "retry: 3000\n\n"
+    latido = time.monotonic()
+    while time.monotonic() - t0 < max_segundos:
+        with session() as s:
+            nuevos = s.scalars(select(SystemEvent).where(SystemEvent.id > ultimo).order_by(SystemEvent.id).limit(200)).all()
+            for e in nuevos:
+                ultimo = e.id
+                datos = json.dumps(dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {},
+                                        cuando=(e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=dt.UTC)).isoformat()),
+                                   ensure_ascii=False, default=_json)
+                yield f"id: {e.id}\nevent: evento\ndata: {datos}\n\n"
+        if time.monotonic() - latido > 15:
+            latido = time.monotonic()
+            yield ": latido\n\n"
+        time.sleep(intervalo)

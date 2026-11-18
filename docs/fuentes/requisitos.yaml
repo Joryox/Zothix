@@ -270,3 +270,30 @@
   caso_uso: CU-02
   componente: frontend/src/components/Modal.tsx
   prueba: frontend/src/__tests__/v3.test.tsx::la_ventana_se_cierra_con_esc_y_atrapa_el_foco
+- id: RF-21
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe mostrar en vivo lo que consume y hace: peticiones a ALeRCE por minuto frente a su límite propio, esperas aplicadas, objetos y filas nuevas, inferencias por segundo y una bitácora transmitida desde el servidor."
+  verificacion: "Las métricas salen de la bitácora real y de contar filas; la transmisión entrega los eventos registrados."
+  historia: {id: HU-31, texto: "Como profesor quiero ver al sistema trabajar de verdad.", criterios: ["Datos reales.", "Bitácora en vivo.", "Si la fuente falla, se dice."]}
+  caso_uso: CU-10
+  componente: backend/sothix/vivo.py
+  prueba: tests/test_v3.py::test_metricas_en_vivo_salen_de_la_bitacora
+- id: RF-22
+  tipo: funcional
+  prioridad: Alta
+  texto: "Un botón debe disparar una ingesta real y pequeña (máximo 10 objetos, una por minuto) que analiza cada objeto nuevo con los modelos y el agente, y el panel y el mapa deben actualizarse solos."
+  verificacion: "La ingesta respeta el candado y la espera; los eventos llegan por la transmisión."
+  historia: {id: HU-32, texto: "Como presentador quiero traer datos nuevos durante la demostración.", criterios: ["Respeta los límites de ALeRCE.", "Se ve el avance.", "Los objetos nuevos aparecen solos."]}
+  caso_uso: CU-10
+  componente: backend/sothix/vivo.py
+  prueba: tests/test_v3.py::test_ingesta_en_vivo_respeta_candado_y_espera
+- id: RNF-11
+  tipo: no funcional
+  prioridad: Alta
+  texto: "Nada se simula sin decirlo: lo que se muestra «en vivo» existe en ese momento en la bitácora o en la base."
+  verificacion: "La transmisión lee la tabla system_event; sin conexión, la interfaz lo indica."
+  historia: {id: HU-33, texto: "Como evaluador quiero confiar en lo que veo.", criterios: ["Sin movimiento inventado."]}
+  caso_uso: CU-10
+  componente: backend/sothix/eventos.py
+  prueba: tests/test_v3.py::test_transmision_de_eventos

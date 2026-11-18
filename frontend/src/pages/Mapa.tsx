@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { PuntoCielo } from "../api";
 import { ComoLeer } from "../components/ui";
 import { VistaRapida } from "../components/VistaRapida";
+import { useVivo } from "../components/Vivo";
 import { useApi } from "../hooks";
 import { T } from "../textos";
 
@@ -22,7 +23,9 @@ function webgl2(): boolean {
 }
 
 export default function Mapa() {
-  const { datos, error } = useApi<PuntoCielo[]>("/cielo?limite=300");
+  const { ultimoCandidato } = useVivo();
+  const { datos, error } = useApi<PuntoCielo[]>(`/cielo?limite=300&v=${ultimoCandidato?.id ?? 0}`);
+  const nuevoId = Number(ultimoCandidato?.datos?.id ?? -1);
   const estado = useApi<{ aladin_teselas: boolean; skyview: boolean; explicacion: string | null; credito: string }>("/cielo/estado");
   const [sel, setSel] = useState<PuntoCielo | null>(null);
   const [vista, setVista] = useState<number | null>(null);
@@ -69,7 +72,7 @@ export default function Mapa() {
             <g key={p.id} onClick={() => elegir(p)} className="punto" role="button" aria-label={`${p.oid}, ${p.clase}, prioridad ${p.prioridad_frase}`} tabIndex={0} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && elegir(p)}>
               <circle cx={q.x} cy={-q.y} r={r + 0.035} fill="transparent" />
               {p.en_plan && <circle cx={q.x} cy={-q.y} r={r + 0.025} fill="none" stroke="var(--accent)" strokeWidth="0.008" />}
-              <circle cx={q.x} cy={-q.y} r={r} fill="var(--accent)" opacity={0.35 + p.prioridad * 0.65} stroke={sel?.id === p.id ? "var(--text)" : "none"} strokeWidth="0.01" />
+              <circle className={p.id === nuevoId ? "punto-nuevo" : undefined} cx={q.x} cy={-q.y} r={r} fill="var(--accent)" opacity={0.35 + p.prioridad * 0.65} stroke={sel?.id === p.id ? "var(--text)" : "none"} strokeWidth="0.01" />
             </g>); })}
         </svg>
         <ComoLeer titulo="Cómo leer este mapa">

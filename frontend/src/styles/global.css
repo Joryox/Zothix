@@ -162,3 +162,16 @@ label.campo { display: grid; gap: 6px; margin-bottom: 12px; font-size: .9rem; co
 .lista-pasos { list-style: none; padding: 0; display: grid; gap: 16px; }
 .fila-boton { font: inherit; color: inherit; background: none; border: none; text-align: left; padding: 0; cursor: pointer; width: 100%; }
 .fila-boton:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.estado-vivo { font-size: .82rem; color: var(--text-muted); } .estado-vivo.on { color: var(--ok); }
+.indicador-vivo { font-size: .78rem; text-decoration: none; color: var(--text-muted); white-space: nowrap; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); }
+.indicador-vivo.on { color: var(--ok); }
+.indicador-vivo.on::first-letter { animation: pulso 1.6s infinite; }
+.bitacora { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-height: 420px; overflow-y: auto; font-size: .86rem; }
+.bitacora li { padding: 6px 10px; border-radius: 8px; background: var(--surface); animation: entra .35s var(--ease); }
+.bitacora li.candidato_nuevo { border-left: 3px solid var(--accent); } .bitacora li.error { border-left: 3px solid var(--bad); } .bitacora li.espera { border-left: 3px solid var(--warn); }
+@keyframes entra { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.nuevo-aparece { animation: aparece 1.4s var(--ease); }
+@keyframes aparece { 0% { box-shadow: 0 0 0 0 var(--accent); transform: scale(.98); } 40% { box-shadow: 0 0 0 6px transparent; transform: scale(1.01); } 100% { box-shadow: none; transform: none; } }
+.punto-nuevo { animation: puntonuevo 1.6s var(--ease); transform-box: fill-box; transform-origin: center; }
+@keyframes puntonuevo { 0% { transform: scale(3); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bitacora li, .nuevo-aparece, .punto-nuevo, .indicador-vivo.on::first-letter { animation: none !important; } }

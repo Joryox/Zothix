@@ -8,7 +8,6 @@ import datetime as dt
 import io
 import json
 import random
-from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -20,7 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from sothix import vocabulario as V
-from sothix.config import RAIZ, get_settings
+from sothix.config import RAIZ
 from sothix.curvas import NOMBRES, caracteristicas
 from sothix.datos import KINDS, leer_fits, normalizar, tripleta
 from sothix.db import get_session
@@ -259,14 +258,9 @@ def _png(arr: np.ndarray, lado: int = 252) -> Response:
     return Response(buf.getvalue(), media_type="image/png", headers={"Cache-Control": "max-age=3600"})
 
 
-@lru_cache
 def _red():
-    import torch
-
-    from sothix.vision import Red
-    red = Red()
-    red.load_state_dict(torch.load(get_settings().models_path / "vision_cnn.pt", map_location="cpu"))
-    return red.eval()
+    from sothix.vision import cargar_red
+    return cargar_red()
 
 
 @app.get("/api/v1/objetos/{oid}/gradcam.png", tags=["imágenes"])
@@ -468,6 +462,43 @@ def reto(n: int = Query(10, ge=4, le=20), semilla: int | None = None, s: Session
 @app.post("/api/v1/candidatos/regenerar", tags=["candidatos"], dependencies=[Depends(exige_cabecera)])
 def regenerar(u: AppUser = Depends(usuario_actual), s: Session = Depends(get_session)):
     return generar_candidatos(s)
+
+
+@app.get("/api/v1/vivo", tags=["en vivo"])
+def vivo():
+    """Métricas reales del momento: peticiones a ALeRCE, esperas, filas, inferencias y estado de la ingesta."""
+    from sothix.vivo import metricas
+    return metricas()
+
+
+@app.post("/api/v1/vivo/ingerir", tags=["en vivo"], dependencies=[Depends(exige_cabecera)])
+def vivo_ingerir(n: int = Query(6, ge=1, le=10)):
+    """Dispara una ingesta real y pequeña (máximo 10 objetos, una cada minuto como mínimo)."""
+    from sothix.vivo import lanzar
+    ok, msg = lanzar(n)
+    if not ok:
+        raise HTTPException(429, msg)
+    return {"ok": True, "mensaje": msg}
+
+
+@app.get("/api/v1/vivo/recientes", tags=["en vivo"])
+def vivo_recientes(n: int = Query(40, ge=1, le=200), s: Session = Depends(get_session)):
+    """Los últimos eventos de la bitácora (para no abrir la página con la lista vacía)."""
+    from sothix.models import SystemEvent
+    from sothix.vivo import _json
+    filas = s.scalars(select(SystemEvent).order_by(SystemEvent.id.desc()).limit(n)).all()
+    return json.loads(json.dumps([dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {}, cuando=_iso(e.created_at))
+                                  for e in filas], default=_json))
+
+
+@app.get("/api/v1/vivo/eventos", tags=["en vivo"])
+def vivo_eventos(desde: int | None = None, max_segundos: float = Query(3600, ge=1, le=3600)):
+    """Transmisión de eventos del servidor (SSE) leída de la bitácora real."""
+    from fastapi.responses import StreamingResponse
+
+    from sothix.vivo import flujo
+    return StreamingResponse(flujo(desde, max_segundos), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/v1/salud", tags=["panel"])

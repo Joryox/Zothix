@@ -8,7 +8,12 @@ from sothix import cielo
 @pytest.fixture(scope="module")
 def cli():
     from sothix.api import app
-    return TestClient(app)
+    yield TestClient(app)
+    from sqlalchemy import text
+
+    from sothix.db import session
+    with session() as s:  # las pruebas no dejan rastro en la bitácora real
+        s.execute(text("delete from system_event where message in ('prueba automática', 'evento para la prueba de transmisión')"))
 
 
 def test_estado_de_las_fuentes_de_imagen(cli):
@@ -39,3 +44,32 @@ def test_imagen_sin_fuente_dice_por_que(cli, tmp_path, monkeypatch):
 
 def test_coordenadas_invalidas(cli):
     assert cli.get("/api/v1/cielo/imagen?ra=400&dec=0").status_code == 422
+
+
+def test_metricas_en_vivo_salen_de_la_bitacora(cli):
+    from sothix.eventos import registrar
+    registrar("peticion", "prueba automática", {"ruta": "/prueba", "estado": 200, "ms": 123})
+    m = cli.get("/api/v1/vivo").json()
+    assert m["peticiones_minuto"] >= 1 and m["limite_propio_minuto"] > 0
+    assert set(m["filas"]) >= {"astro_object", "detection", "system_event"} and m["filas"]["system_event"] >= 1
+    assert "no publica un límite exacto" in m["limite_explicacion"]
+
+
+def test_ingesta_en_vivo_respeta_candado_y_espera(cli, monkeypatch):
+    from sothix import vivo
+    monkeypatch.setattr(vivo, "_trabajo", lambda n: vivo.ESTADO.update(activa=False))
+    monkeypatch.setattr(vivo, "_ultima", 0.0)
+    assert cli.post("/api/v1/vivo/ingerir?n=2").status_code == 403  # sin cabecera propia
+    assert cli.post("/api/v1/vivo/ingerir?n=2", headers={"X-SothiX": "1"}).status_code == 200
+    r = cli.post("/api/v1/vivo/ingerir?n=2", headers={"X-SothiX": "1"})
+    assert r.status_code == 429 and "espera" in r.json()["detail"]  # una ingesta por minuto
+    assert cli.post("/api/v1/vivo/ingerir?n=50", headers={"X-SothiX": "1"}).status_code == 422
+
+
+def test_transmision_de_eventos(cli):
+    from sothix.eventos import registrar
+    registrar("aviso", "evento para la prueba de transmisión", {})
+    with cli.stream("GET", "/api/v1/vivo/eventos?max_segundos=1") as r:
+        assert r.headers["content-type"].startswith("text/event-stream")
+        cuerpo = "".join(r.iter_text())
+    assert "event: evento" in cuerpo and "evento para la prueba de transmisión" in cuerpo

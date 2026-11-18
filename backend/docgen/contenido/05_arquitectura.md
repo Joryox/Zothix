@@ -6,7 +6,7 @@ La arquitectura se describe con el modelo C4 {{ cita('c4model') }} (contexto en 
 
 {{ figura('c4_contenedores', 'Contenedores (nivel 2 del modelo C4)', ancho='92%') }}
 
-La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI). La API consulta Oracle, usa los modelos entrenados, ejecuta el agente y controla las sesiones. La **ingesta** se ejecuta por comando, consulta ALeRCE y guarda en Oracle.
+La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI). La API consulta Oracle, usa los modelos entrenados, ejecuta el agente y controla las sesiones. La **ingesta** se ejecuta por comando o desde el centro de control, consulta ALeRCE y guarda en Oracle. Todo lo que hace el sistema queda en una **bitácora de eventos** (tabla `system_event`), que la API transmite a la interfaz con *Server-Sent Events* (SSE): como se lee de Oracle, funciona aunque la ingesta corra en otro proceso.
 
 ## Componentes del backend
 
@@ -30,4 +30,6 @@ La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI
  ['Agente con reglas, Bayes y lógica difusa', 'Una sola red neuronal', 'Cada técnica cubre un tema de IA y la decisión queda explicada.'],
  ['Ramificación y acotamiento en el plan', 'Solo estrategia voraz', 'Permite comprobar el óptimo y medir cuándo mejora a la voraz.'],
  ['Vocabulario único en YAML', 'Textos repartidos en el código', 'La API, la interfaz y este documento usan las mismas palabras.'],
- ['Sesión solo para marcar', 'Login para todo', 'Mirar sigue siendo libre; la identidad solo hace falta para registrar quién decidió.']]) }}
+ ['Sesión solo para marcar', 'Login para todo', 'Mirar sigue siendo libre; la identidad solo hace falta para registrar quién decidió.'],
+ ['SSE desde la bitácora en Oracle', 'WebSockets o métricas en memoria', 'Unidireccional y simple; al leer de la base, los números son reales y sobreviven a reinicios.'],
+ ['Imágenes del cielo por el servidor (SkyView)', 'Visor WebGL como única vía', 'Funciona en cualquier navegador y sin WebGL; con caché comprimida y una consulta por segundo como máximo.']]) }}

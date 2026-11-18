@@ -215,3 +215,16 @@ if __name__ == "__main__":
     for k in ("base_rb", "base_logistica", "cnn"):
         print(k, {a: round(b, 3) for a, b in r[k].items() if isinstance(b, float)})
     print("validación:", {k: round(x, 3) for k, x in r["validacion"].items()}, "→ principal:", r["principal"])
+
+
+_RED = None
+
+
+def cargar_red() -> Red:
+    """Red entrenada (se carga una vez por proceso)."""
+    global _RED
+    if _RED is None:
+        r = Red()
+        r.load_state_dict(torch.load(get_settings().models_path / "vision_cnn.pt", map_location="cpu"))
+        _RED = r.eval()
+    return _RED

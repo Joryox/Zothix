@@ -1212,6 +1212,62 @@
   ],
   "checks": []
  },
+ "system_event": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "kind",
+    "tipo": "VARCHAR(30)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "message",
+    "tipo": "VARCHAR(500)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "data",
+    "tipo": "JSON",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "ix_event_kind_time",
+    "columnas": [
+     "kind",
+     "created_at"
+    ],
+    "unico": false
+   }
+  ],
+  "unicas": [],
+  "checks": []
+ },
  "user_session": {
   "columnas": [
    {

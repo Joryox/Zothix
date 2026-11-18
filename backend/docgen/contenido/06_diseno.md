@@ -10,6 +10,8 @@
 
 {{ figura('secuencia_revision', 'Secuencia: revisión de un candidato', ancho='86%') }}
 
+{{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='96%') }}
+
 ## Actividad y estados
 
 {{ figura('actividad', 'Actividad: canalización de datos', ancho='96%') }}

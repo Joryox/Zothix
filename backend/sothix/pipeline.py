@@ -43,58 +43,70 @@ def modelo_principal(s: Session, tarea: str) -> MLModel | None:
     return None
 
 
-def generar_candidatos(s: Session, ventana_dias: float = 30.0) -> dict:
+def contexto_agente(s: Session) -> dict:
+    """Lo que necesita el agente para evaluar objetos: base de conocimiento, modelos y artefactos."""
     base = cargar_base()
-    ahora = mjd_ahora()
     vis = modelo_principal(s, "vision")
-    vis_id = vis.id if vis else None
-    if vis_id is None:
+    if vis is None:
         raise RuntimeError("Faltan los modelos: ejecuta make entrenar")
-    art = joblib.load(get_settings().models_path / "curvas_rf_iso.joblib")
-    if vis is not None:
-        base["bayes"]["prevalencia_entrenamiento_real"] = float(vis.params.get("prevalencia_real", 0.6))
+    base["bayes"]["prevalencia_entrenamiento_real"] = float(vis.params.get("prevalencia_real", 0.6))
+    return dict(base=base, vis_id=vis.id, art=joblib.load(get_settings().models_path / "curvas_rf_iso.joblib"),
+                ahora=mjd_ahora())
+
+
+def anomalia_de(dets, art) -> float | None:
+    if len(dets) < 8:
+        return None
+    a = np.array([[float(x) if x is not None else np.nan for x in f] for f in dets])
+    f = caracteristicas(a[:, 0], a[:, 1], a[:, 2], a[:, 3])
+    if f is None:
+        return None
+    x = np.where(np.isfinite(f), f, art["med"])[None]
+    raw = -art["iso"].score_samples(art["sc"].transform(x))[0]
+    return float(np.clip((raw - art["anom_min"]) / (art["anom_max"] - art["anom_min"] + 1e-9), 0, 1))
+
+
+def evaluar_objeto(s: Session, o: AstroObject, cx: dict) -> Candidate | None:
+    """El agente evalúa un objeto que ya tiene predicción de visión y crea su candidato."""
+    pv = s.scalar(select(Prediction.score).where(Prediction.object_id == o.id, Prediction.model_id == cx["vis_id"]))
+    if pv is None:
+        return None
+    dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
+                     .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
+    anom = anomalia_de(dets, cx["art"])
+    clase = s.scalar(select(ClassLabel.name).join(
+        BrokerClassification, BrokerClassification.class_id == ClassLabel.id).where(
+        BrokerClassification.object_id == o.id, BrokerClassification.ranking == 1).order_by(
+        BrokerClassification.probability.desc()).limit(1))
+    mags = [d[1] for d in dets if d[1] is not None]
+    ev = evaluar(dict(object_id=o.id, oid=o.oid, p_real=float(pv), anomalia=anom, clase=clase,
+                      mag=float(np.median(mags[-3:])) if mags else None,
+                      dias_desde_ultima=max(0.0, cx["ahora"] - o.last_mjd), n_det=o.n_det), cx["base"])
+    c = Candidate(object_id=o.id, priority=ev.utilidad, anomaly_score=anom if anom is not None else -1.0,
+                  p_real=float(pv), status="descartado" if ev.descartado else "pendiente",
+                  reasoning=dict(posterior=ev.posterior, banderas=ev.banderas, traza=ev.traza, difusa=ev.difusa,
+                                 clase_broker=clase, frases=ev.frases, resumen=ev.resumen, familia=ev.familia))
+    s.add(c)
+    r = s.scalar(select(HumanReview).where(HumanReview.object_id == o.id)
+                 .order_by(HumanReview.created_at.desc(), HumanReview.id.desc()).limit(1))
+    if r is not None:  # la última decisión humana manda sobre la del agente
+        c.status = r.status
+    return c
+
+
+def generar_candidatos(s: Session, ventana_dias: float = 30.0) -> dict:
+    cx = contexto_agente(s)
     s.execute(delete(PlanItem))
     s.execute(delete(ObservationPlan))
     s.execute(delete(Candidate))
-    objs = s.scalars(select(AstroObject).where(AstroObject.last_mjd >= ahora - ventana_dias)).all()
     n = {"evaluados": 0, "descartados": 0, "candidatos": 0}
-    for o in objs:
-        pv = s.scalar(select(Prediction.score).where(Prediction.object_id == o.id,
-                                                      Prediction.model_id == vis_id))
-        if pv is None:
+    for o in s.scalars(select(AstroObject).where(AstroObject.last_mjd >= cx["ahora"] - ventana_dias)).all():
+        c = evaluar_objeto(s, o, cx)
+        if c is None:
             continue
-        dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
-                         .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
-        anom = None
-        if len(dets) >= 8:
-            a = np.array([[float(x) if x is not None else np.nan for x in f] for f in dets])
-            f = caracteristicas(a[:, 0], a[:, 1], a[:, 2], a[:, 3])
-            if f is not None:
-                x = np.where(np.isfinite(f), f, art["med"])[None]
-                raw = -art["iso"].score_samples(art["sc"].transform(x))[0]
-                anom = float(np.clip((raw - art["anom_min"]) / (art["anom_max"] - art["anom_min"] + 1e-9), 0, 1))
-        clase = s.scalar(select(ClassLabel.name).join(
-            BrokerClassification, BrokerClassification.class_id == ClassLabel.id).where(
-            BrokerClassification.object_id == o.id, BrokerClassification.ranking == 1).order_by(
-            BrokerClassification.probability.desc()).limit(1))
-        mags = [d[1] for d in dets if d[1] is not None]
-        ev = evaluar(dict(object_id=o.id, oid=o.oid, p_real=float(pv), anomalia=anom, clase=clase,
-                          mag=float(np.median(mags[-3:])) if mags else None,
-                          dias_desde_ultima=max(0.0, ahora - o.last_mjd), n_det=o.n_det), base)
         n["evaluados"] += 1
-        s.add(Candidate(object_id=o.id, priority=ev.utilidad, anomaly_score=anom if anom is not None else -1.0,
-                        p_real=float(pv), status="descartado" if ev.descartado else "pendiente",
-                        reasoning=dict(posterior=ev.posterior, banderas=ev.banderas, traza=ev.traza,
-                                       difusa=ev.difusa, clase_broker=clase, frases=ev.frases,
-                                       resumen=ev.resumen, familia=ev.familia)))
-        n["descartados" if ev.descartado else "candidatos"] += 1
+        n["descartados" if c.status == "descartado" else "candidatos"] += 1
     s.flush()
-    # La última decisión humana sobre cada objeto manda sobre la del agente.
-    for c in s.scalars(select(Candidate)):
-        r = s.scalar(select(HumanReview).where(HumanReview.object_id == c.object_id)
-                     .order_by(HumanReview.created_at.desc(), HumanReview.id.desc()).limit(1))
-        if r is not None:
-            c.status = r.status
     return n
 
 

@@ -41,3 +41,12 @@ describe("versión 3", () => {
     expect(await sinViolaciones(container)).toEqual([]);
   });
 });
+
+describe("en vivo", () => {
+  it("el_centro_de_control_muestra_datos_reales_o_dice_que_no_hay", async () => {
+    const { default: Vivo } = await import("../pages/Vivo");
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, json: async () => ({}) })));
+    render(<MemoryRouter><Vivo /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("no hay datos en vivo"));
+  });
+});
