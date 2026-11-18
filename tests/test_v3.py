@@ -73,3 +73,13 @@ def test_transmision_de_eventos(cli):
         assert r.headers["content-type"].startswith("text/event-stream")
         cuerpo = "".join(r.iter_text())
     assert "event: evento" in cuerpo and "evento para la prueba de transmisión" in cuerpo
+
+
+def test_cielo_de_esta_noche(cli):
+    n = cli.get("/api/v1/cielo/noche?observatorio_id=1").json()
+    assert n["fase"] in ("de día", "crepúsculo", "noche astronómica")
+    assert 0 <= n["luna"]["iluminacion"] <= 1 and n["cenit"]["dec"] == n["lugar"]["lat"]
+    for c in n["candidatos"][:20]:
+        assert c["observable"] == (n["sol_alt"] <= -18 and c["alt"] >= 30 and c["sep_luna"] >= 30)
+    assert cli.get("/api/v1/cielo/noche?lat=19.4&lon=-99.1").json()["nombre"] == "Tu ubicación"
+    assert cli.get("/api/v1/cielo/noche").status_code == 422

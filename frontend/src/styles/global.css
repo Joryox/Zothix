@@ -175,3 +175,15 @@ label.campo { display: grid; gap: 6px; margin-bottom: 12px; font-size: .9rem; co
 .punto-nuevo { animation: puntonuevo 1.6s var(--ease); transform-box: fill-box; transform-origin: center; }
 @keyframes puntonuevo { 0% { transform: scale(3); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bitacora li, .nuevo-aparece, .punto-nuevo, .indicador-vivo.on::first-letter { animation: none !important; } }
+.explorador { position: relative; height: calc(100dvh - 120px); min-height: 460px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.esfera { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+.esfera:active { cursor: grabbing; }
+.explorador-barra { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 12px; max-width: calc(100% - 24px); background: var(--bar); }
+.explorador-lado { position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(340px, 40%); padding: 16px; overflow-y: auto; background: var(--bar); }
+.explorador-lado h2 { font-size: 1.05rem; }
+.lista-obs { padding-left: 18px; margin: 6px 0; } .lista-obs li { margin: 4px 0; }
+@media (max-width: 760px) {
+  .explorador { height: calc(100dvh - 150px); }
+  .explorador-lado { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 42%; }
+  .explorador-barra { top: 8px; left: 8px; right: 8px; }
+}

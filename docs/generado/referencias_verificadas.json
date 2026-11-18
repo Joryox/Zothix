@@ -178,5 +178,14 @@
   "bytes": 81533,
   "apa": "Space Telescope Science Institute. (s. f.). Digitized Sky Survey: copyright and acknowledgement (uso educativo y sin lucro, CC BY-NC-SA 4.0). https://archive.stsci.edu/dss/copyright.html",
   "fecha": "2026-11-18"
+ },
+ {
+  "id": "d3celestial",
+  "url": "https://cdn.jsdelivr.net/npm/d3-celestial@0.7.35/LICENSE",
+  "verificada": true,
+  "nota": "HTTP 200",
+  "bytes": 1491,
+  "apa": "Frohn, O. (2015). d3-celestial: Interactive celestial map [Software y datos de constelaciones y estrellas, licencia BSD-3-Clause]. https://github.com/ofrohn/d3-celestial",
+  "fecha": "2026-11-18"
  }
 ]

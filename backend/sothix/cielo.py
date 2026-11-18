@@ -78,3 +78,46 @@ def estado(forzar: bool = False) -> dict:
                "skyview": any(CACHE.glob("*.jpg")) or ok("https://skyview.gsfc.nasa.gov/current/docs/overview.html"),
                "comprobado_en": time.time()}
     return _estado
+
+
+def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: float = 30, sep_min: float = 30) -> dict:
+    """El cielo en este momento para un lugar: cenit, Sol, Luna y qué candidatos se pueden observar ya."""
+    import datetime as dt
+
+    import numpy as np
+    from astropy import units as u
+    from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_body, get_sun
+    from astropy.time import Time
+    from astropy.utils import iers
+
+    iers.conf.auto_download = False
+    iers.conf.iers_degraded_accuracy = "ignore"
+    ahora = Time(dt.datetime.now(dt.UTC))
+    loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=elev * u.m)
+    marco = AltAz(obstime=ahora, location=loc)
+    lst = ahora.sidereal_time("apparent", longitude=lon * u.deg).deg
+    sol_alt = float(get_sun(ahora).transform_to(marco).alt.deg)
+    luna = get_body("moon", ahora, loc)
+    luna_icrs = luna.icrs
+    luna_hz = luna.transform_to(marco)
+    sol = get_sun(ahora)
+    elong = float(sol.separation(luna).rad)
+    ilum = float((1 - np.cos(elong)) / 2)
+    out = []
+    if puntos:
+        sc = SkyCoord([p["ra"] for p in puntos] * u.deg, [p["dec"] for p in puntos] * u.deg)
+        hz = sc.transform_to(marco)
+        sep = hz.separation(luna_hz).deg
+        for p, a, z, s in zip(puntos, hz.alt.deg, hz.az.deg, sep, strict=True):
+            out.append(dict(p, alt=round(float(a), 1), az=round(float(z), 1), sep_luna=round(float(s), 1),
+                            sobre_horizonte=bool(a > 0),
+                            observable=bool(sol_alt <= -18 and a >= alt_min and s >= sep_min)))
+    out.sort(key=lambda x: (not x["observable"], not x["sobre_horizonte"], -x.get("prioridad", 0)))
+    fase = ("de día" if sol_alt > 0 else "crepúsculo" if sol_alt > -18 else "noche astronómica")
+    return dict(momento=ahora.utc.isot + "Z", lugar=dict(lat=lat, lon=lon, elev=elev), lst_deg=round(float(lst), 3),
+                cenit=dict(ra=round(float(lst), 3), dec=lat), sol_alt=round(sol_alt, 1), fase=fase,
+                luna=dict(ra=round(float(luna_icrs.ra.deg), 3), dec=round(float(luna_icrs.dec.deg), 3),
+                          alt=round(float(luna_hz.alt.deg), 1), az=round(float(luna_hz.az.deg), 1), iluminacion=round(ilum, 2)),
+                criterio=dict(altitud_min=alt_min, separacion_luna_min=sep_min, sol_max=-18),
+                candidatos=out, sobre_horizonte=sum(c["sobre_horizonte"] for c in out),
+                observables=sum(c["observable"] for c in out))

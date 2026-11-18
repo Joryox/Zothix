@@ -433,6 +433,28 @@ def cielo_estado():
                 "Los servidores de imágenes del CDS (Estrasburgo) no responden ahora; por eso el visor Aladin no puede dibujar el cielo. Se usan recortes de SkyView (NASA).")
 
 
+@app.get("/api/v1/cielo/noche", tags=["mapa"])
+def cielo_noche(observatorio_id: int | None = None, lat: float | None = Query(None, ge=-90, le=90),
+                lon: float | None = Query(None, ge=-180, le=180), elev: float = Query(0, ge=-500, le=9000),
+                s: Session = Depends(get_session)):
+    """El cielo en este momento desde un observatorio o una ubicación: cenit, Luna y candidatos observables."""
+    from sothix.cielo import noche
+    if observatorio_id is not None:
+        o = s.get(Observatory, observatorio_id)
+        if o is None:
+            raise HTTPException(404, "Observatorio no encontrado")
+        lat, lon, elev, nombre = o.lat_deg, o.lon_deg, o.elevation_m, o.name
+    elif lat is not None and lon is not None:
+        nombre = "Tu ubicación"
+    else:
+        raise HTTPException(422, "Indica un observatorio o una latitud y longitud")
+    filas = s.execute(select(Candidate, AstroObject).join(AstroObject, AstroObject.id == Candidate.object_id)
+                      .where(Candidate.status != "descartado").order_by(Candidate.priority.desc()).limit(300)).all()
+    puntos = [dict(id=c.id, oid=o2.oid, ra=o2.ra_deg, dec=o2.dec_deg, prioridad=c.priority,
+                   clase=V.clase(c.reasoning.get("clase_broker"))["es"]) for c, o2 in filas]
+    return dict(noche(lat, lon, elev, puntos), nombre=nombre)
+
+
 @app.get("/api/v1/cielo", tags=["mapa"])
 def cielo(limite: int = Query(300, ge=1, le=1000), s: Session = Depends(get_session)):
     en_plan = set(s.scalars(select(PlanItem.candidate_id)).all())

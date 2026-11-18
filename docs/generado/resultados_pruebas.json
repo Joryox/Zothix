@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   43,
-   43,
+   44,
+   44,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   7,
-   7,
+   8,
+   8,
    0,
    0
   ]
@@ -232,6 +232,11 @@
    "Pasó"
   ],
   [
+   "v3",
+   "test_cielo_de_esta_noche",
+   "Pasó"
+  ],
+  [
    "interfaz",
    "dibuja_la_curva_de_luz",
    "Pasó"
@@ -264,6 +269,11 @@
   [
    "interfaz",
    "el_centro_de_control_muestra_datos_reales_o_dice_que_no_hay",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "proyecta_la_esfera_y_el_horizonte_correctamente",
    "Pasó"
   ]
  ]

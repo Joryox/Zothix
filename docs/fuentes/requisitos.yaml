@@ -297,3 +297,12 @@
   caso_uso: CU-10
   componente: backend/sothix/eventos.py
   prueba: tests/test_v3.py::test_transmision_de_eventos
+- id: RF-23
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe ofrecer un explorador del cielo a pantalla completa con los candidatos en su posición real, constelaciones, «volar hasta» un candidato, ficha lateral con imagen real del cielo y «el cielo de esta noche» para un observatorio o la ubicación de la persona (con su permiso), mostrando horizonte, Luna y candidatos observables."
+  verificacion: "La proyección y el horizonte se calculan correctamente y el cálculo de esta noche marca como observables solo los que cumplen altura, Luna y noche cerrada."
+  historia: {id: HU-34, texto: "Como aficionado quiero explorar el cielo y saber qué puedo ver esta noche.", criterios: ["Funciona sin WebGL.", "Táctil y con teclado.", "Pide permiso para la ubicación."]}
+  caso_uso: CU-11
+  componente: frontend/src/pages/Explorador.tsx
+  prueba: tests/test_v3.py::test_cielo_de_esta_noche

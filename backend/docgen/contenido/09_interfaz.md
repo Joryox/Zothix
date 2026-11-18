@@ -21,6 +21,7 @@
  ['Panel', 'Indicadores y candidatos ordenados, con explicación de cómo leer la lista.'],
  ['Ficha del candidato', 'Las tres fotos explicadas, dónde miró la red, la curva de luz con «cómo leer», el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
  ['Cómo piensa SothiX', 'Recorrido animado de una alerta real en siete pasos, cada uno con su materia.'],
+ ['Explorador del cielo', 'Esfera celeste a pantalla completa (canvas, sin WebGL) con constelaciones en español, estrellas, candidatos, «volar hasta», ficha lateral con imagen real del cielo y «el cielo de esta noche» (observatorio o ubicación, con permiso): horizonte, Luna y candidatos observables ahora. Táctil, con teclado y respetando «reducir movimiento».'],
  ['Mapa del cielo', 'Candidatos sobre todo el cielo; al elegir uno, vista rápida con una imagen real del cielo (DSS2 vía SkyView). El visor interactivo Aladin solo se ofrece si sus servidores y WebGL 2 están disponibles; si no, se explica por qué.'],
  ['Plan', 'Explicación en palabras y línea de tiempo de la noche.'],
  ['Modelos', 'Métricas explicadas, comparación con líneas base, matrices de confusión y gráficas que respetan el modo.'],
@@ -39,7 +40,7 @@
 
 Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular.
 
-{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('mapa', 'Mapa del cielo'), ('vivo', 'Centro de control en vivo'), ('plan', 'Plan de la noche'), ('modelos', 'Modelos'), ('reto', 'Reto «¿Humano o IA?»')] %}
+{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo'), ('mapa', 'Mapa del cielo'), ('vivo', 'Centro de control en vivo'), ('plan', 'Plan de la noche'), ('modelos', 'Modelos'), ('reto', 'Reto «¿Humano o IA?»')] %}
 {% if clave in compuestas %}
 {{ figura_ruta(compuestas[clave], titulo) }}
 

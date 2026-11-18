@@ -20,6 +20,7 @@ const Mapa = lazy(() => import("./pages/Mapa"));
 const Reto = lazy(() => import("./pages/Reto"));
 const Glosario = lazy(() => import("./pages/Glosario"));
 const Vivo = lazy(() => import("./pages/Vivo"));
+const Explorador = lazy(() => import("./pages/Explorador"));
 
 function Barra({ ayuda }: { ayuda: () => void }) {
   const { modo, alternar } = useTema();
@@ -31,6 +32,7 @@ function Barra({ ayuda }: { ayuda: () => void }) {
       <nav className="nav" aria-label="Principal">
         <NavLink to="/" end>{T.nav.panel}</NavLink>
         <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
+        <NavLink to="/explorador">Explorador</NavLink>
         <NavLink to="/mapa">{T.nav.mapa}</NavLink>
         <NavLink to="/plan">{T.nav.plan}</NavLink>
         <NavLink to="/modelos">{T.nav.modelos}</NavLink>
@@ -66,6 +68,7 @@ function Rutas() {
             <Route path="/reto" element={<Reto />} />
             <Route path="/glosario" element={<Glosario />} />
             <Route path="/vivo" element={<Vivo />} />
+            <Route path="/explorador" element={<Explorador />} />
           </Routes>
         </Suspense>
       </motion.main>

@@ -12,7 +12,8 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 ## Versión 3 (rama `v3`; respaldo previo: etiqueta `v2.0-entrega`)
 - **Bloque 1 · errores — TERMINADO.** «Cómo piensa» sin control del scroll (paso a paso con indicador, teclado, deslizar, «Saltar al resultado», vista de todos los pasos); sin inclinaciones 3D ni desenfoque; ventanas modales accesibles (Esc, foco atrapado, celular) para glosario, vista rápida, métricas, modelos y reto; mapa arreglado: la «bola rota» era que los servidores de teselas del CDS (alasky) no responden; ahora cada candidato muestra una imagen real de SkyView/DSS2 (sin WebGL, caché comprimida) y Aladin queda opcional con la causa explicada. Pruebas axe. `make regenerar` y `make coherencia`.
 - **Bloque 2 · centro de control en vivo — TERMINADO.** Tabla `system_event` (migración 0004) con cada petición, espera, objeto nuevo, inferencia y decisión; `/vivo` (métricas reales), `/vivo/eventos` (SSE desde Oracle), `/vivo/recientes`, `/vivo/ingerir` (máx. 10 objetos, 1 por minuto); página «En vivo», indicador permanente y panel/mapa que se actualizan solos.
-- Bloques 3–8: ver «Pendiente».
+- **Bloque 3 · explorador del cielo — TERMINADO.** Esfera celeste en canvas (sin WebGL) con constelaciones y estrellas de d3-celestial (BSD-3, `frontend/public/datos/`), «volar hasta», ficha lateral con imagen real (SkyView), «el cielo de esta noche» (`/cielo/noche`, astropy) para observatorio o ubicación con permiso.
+- Bloques 4–8: ver «Pendiente».
 
 ## Versión 2 (18-nov-2026, madrugada)
 - Etiqueta `v1.0-entrega` y copia en `~/Escritorio/Proyecto/SothiX_v1_entrega/` (respaldo por si se entrega la 1).
@@ -25,7 +26,7 @@ Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Wi
 - Documentación PDF (`make docs`), guía personal (`make guia`), carpeta de entrega (`make entrega`).
 
 ## Pendiente v3 (en orden)
-- Bloque 3 explorador del cielo · Bloque 4 galería de agujeros negros · Bloque 5 «Pregúntale a SothiX» · Bloque 6 fuentes del mundo · Bloque 7 extras · Bloque 8 documentación final.
+- Bloque 4 galería de agujeros negros · Bloque 5 «Pregúntale a SothiX» · Bloque 6 fuentes del mundo · Bloque 7 extras · Bloque 8 documentación final.
 
 ## Pendiente (solo el alumno puede dar)
 - Sonificación de curvas de luz (no se hizo).

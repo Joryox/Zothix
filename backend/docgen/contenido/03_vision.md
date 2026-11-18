@@ -31,6 +31,7 @@
  ['Coordenadas de observatorios', 'UNAM (San Pedro Mártir) e INAOE (Cananea)', 'Cálculo de visibilidad', 'Información pública'],
  ['Imágenes reales del cielo', 'Digitized Sky Survey 2 (STScI/AURA) vía SkyView (NASA)', 'Vista rápida de cada candidato; caché local comprimida', 'Uso educativo y sin lucro (CC BY-NC-SA 4.0)'],
  ['Visor interactivo del cielo', 'Aladin Lite, CDS (Estrasburgo)', 'Opcional, si sus servidores y WebGL 2 responden', 'LGPL-3.0'],
+ ['Constelaciones y estrellas (mag ≤ 5)', 'd3-celestial (Olaf Frohn)', 'Explorador del cielo', 'BSD-3-Clause'],
  ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
 
 ## Supuestos y restricciones

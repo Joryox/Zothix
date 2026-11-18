@@ -241,10 +241,10 @@ def plt_fig(W, H):
 def navegacion():
     fig, ax = lienzo(6, 3.4, "Mapa de navegación")
     p = caja(ax, 36, 40, 26, 18, "Panel de la noche (/)", "acento")
-    hijos = [("Detalle (/candidato/:id)", 2, 74), ("Cómo piensa (/como-piensa)", 36, 76), ("Mapa del cielo (/mapa)", 72, 74),
-             ("Plan (/plan)", 2, 8), ("Modelos (/modelos)", 26, 8), ("Reto (/reto)", 50, 8), ("Glosario (/glosario)", 74, 8)]
+    hijos = [("Detalle (/candidato/:id)", 2, 74), ("Cómo piensa (/como-piensa)", 26, 78), ("Explorador (/explorador)", 50, 78), ("Mapa (/mapa)", 74, 74),
+             ("Plan (/plan)", 2, 8), ("Modelos (/modelos)", 20, 8), ("Reto (/reto)", 38, 8), ("Glosario (/glosario)", 56, 8), ("En vivo (/vivo)", 76, 8)]
     for t, x, y in hijos:
-        flecha(ax, p, caja(ax, x, y, 24, 14, t, "componente", tam=5.8))
+        flecha(ax, p, caja(ax, x, y, 21, 14, t, "componente", tam=5.4))
     caja(ax, 72, 40, 26, 14, "Bienvenida y sesión (ventanas)", "neutro", tam=5.8)
     guardar(fig, "mapa_navegacion")
 

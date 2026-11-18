@@ -50,3 +50,15 @@ describe("en vivo", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("no hay datos en vivo"));
   });
 });
+
+describe("explorador del cielo", () => {
+  it("proyecta_la_esfera_y_el_horizonte_correctamente", async () => {
+    const { proyectar, horizonteARaDec } = await import("../pages/Explorador");
+    expect(proyectar(100, 20, 100, 20)).toEqual([-0, 0]);
+    const lado = proyectar(190, 0, 100, 0)!;
+    expect(Math.abs(Math.abs(lado[0]) - 1)).toBeLessThan(1e-9);
+    expect(proyectar(280, 0, 100, 0)).toBeNull(); // detrás de la esfera
+    const [, dec] = horizonteARaDec(0, 31, 50); // el norte del horizonte tiene declinación 90° − latitud
+    expect(Math.abs(dec - 59)).toBeLessThan(1e-6);
+  });
+});

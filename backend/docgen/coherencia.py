@@ -47,7 +47,7 @@ def revisar() -> list[str]:
     for t in esq:
         if f"Tabla {t}:" not in html:
             fallas.append(f"Tabla de la base ausente en el diccionario del documento: {t}")
-    for p in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo"):
+    for p in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador"):
         for m in ("oscuro", "claro", "movil"):
             if not (GEN / "capturas" / f"{p}_{m}.png").exists():
                 fallas.append(f"Falta la captura {p}_{m}")
