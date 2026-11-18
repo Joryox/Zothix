@@ -74,3 +74,25 @@ describe("pregúntale", () => {
     expect(screen.getByText(/De dónde sale/)).toBeTruthy();
   });
 });
+
+describe("extras", () => {
+  it("el_modo_presentacion_guia_paso_a_paso", async () => {
+    const { ProveedorPresentacion, usePresentacion } = await import("../components/Presentacion");
+    function Boton() { const { iniciar } = usePresentacion(); return <button onClick={iniciar}>empezar</button>; }
+    render(<MemoryRouter><ProveedorPresentacion><Boton /></ProveedorPresentacion></MemoryRouter>);
+    fireEvent.click(screen.getByText("empezar"));
+    expect(screen.getByText("1 · El problema")).toBeTruthy();
+    fireEvent.click(screen.getByText("Siguiente →"));
+    expect(screen.getByText("2 · Dónde está cada materia")).toBeTruthy();
+    fireEvent.click(screen.getByText("Salir"));
+    expect(screen.queryByLabelText("Modo presentación")).toBeNull();
+  });
+
+  it("el_sonido_esta_apagado_por_defecto", async () => {
+    const { SonidoCurva } = await import("../components/Sonido");
+    vi.stubGlobal("AudioContext", class { currentTime = 0; destination = {}; close() { return Promise.resolve(); } });
+    render(<SonidoCurva datos={[0, 1, 2, 3].map((i) => ({ mjd: i, mag: 18 + i / 10 }))} />);
+    const b = screen.getByText("♪ Escuchar la curva");
+    expect(b.getAttribute("aria-pressed")).toBe("false");
+  });
+});

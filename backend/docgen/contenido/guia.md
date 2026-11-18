@@ -94,6 +94,9 @@ Abre **«Agujeros negros»** (también aparece en la ficha de cualquier cuásar 
 
 ## 4. Guion de demostración (9 minutos)
 
+**Atajo:** en el menú «Más» → «Modo presentación (5 min)» aparece en pantalla un guion de siete pasos con cronómetro; avanza solo cuando pulsas «Siguiente». En la ficha de un candidato, «♪ Escuchar la curva» convierte la curva de luz en sonido (apagado por defecto).
+
+
 | Minuto | Qué hacer y decir |
 |---|---|
 | 0–1 | Panel: «SothiX revisa alertas reales del cielo y te dice qué mirar primero.» Los números son reales. |

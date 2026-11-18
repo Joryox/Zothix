@@ -362,12 +362,15 @@ def construir(salida: Path) -> dict:
 
 
 def est_control(ctx) -> str:
-    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "2.0"), ("Fecha", "18 de noviembre de 2026"),
+    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "3.0"), ("Fecha", "18 de noviembre de 2026"),
             ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
             ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
     hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
             ("2.0", "2026-11-18", "Interfaz en lenguaje claro, «Cómo piensa SothiX», mapa del cielo, reto, revisión humana con "
-                                  "sesión, selección de modelos por validación y documentación con formato profesional.")]
+                                  "sesión, selección de modelos por validación y documentación con formato profesional."),
+            ("3.0", "2026-11-18", "Correcciones (recorrido sin control del scroll, mapa con imágenes reales sin WebGL, ventanas accesibles), "
+                                  "centro de control en vivo, explorador del cielo, galería de agujeros negros, «Pregúntale a SothiX», "
+                                  "sonido de la curva, modo presentación y fuentes públicas evaluadas.")]
     t1 = "".join(f"<tr><th style='width:28%'>{a}</th><td>{b}</td></tr>" for a, b in info)
     t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
     return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
@@ -382,7 +385,7 @@ def css() -> str:
     return faces + """
 @page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
   @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
-  @top-right { content: "Versión 2.0"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: "Versión 3.0"; font: 8pt "Inter"; color: #6b7280; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
   @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
 @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }

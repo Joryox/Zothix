@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { enviar, type Detalle } from "../api";
 import { CurvaLuz } from "../components/CurvaLuz";
+import { SonidoCurva } from "../components/Sonido";
 import { useSesion } from "../components/Sesion";
 import { Cabecera, ComoLeer, Materia, Tecnico } from "../components/ui";
 import { useApi } from "../hooks";
@@ -68,6 +69,7 @@ export default function Candidato() {
         <section className="glass card">
           <Cabecera titulo="Curva de luz" materia="VCML" />
           <CurvaLuz datos={d.curva} />
+          <SonidoCurva datos={d.curva} />
           <ComoLeer titulo="Cómo leer esta gráfica">
             <ul>
               <li>Cada punto es una medición del brillo en una noche; el eje horizontal es el tiempo en días.</li>

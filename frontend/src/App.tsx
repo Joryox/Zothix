@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation, NavLink } from "react-router-dom";
 import { Bienvenida, yaVista } from "./components/Bienvenida";
 import { Splash } from "./components/Cargando";
+import { ProveedorPresentacion, usePresentacion } from "./components/Presentacion";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
 import { ProveedorVivo, useVivo } from "./components/Vivo";
 import { ProveedorVocab } from "./components/Vocab";
@@ -26,6 +27,8 @@ const Preguntale = lazy(() => import("./pages/Preguntale"));
 
 function MenuMas() {
   const [abierto, setAbierto] = useState(false);
+  const { iniciar } = usePresentacion();
+  const presentar = () => { setAbierto(false); iniciar(); };
   const loc = useLocation();
   const caja = useRef<HTMLDivElement>(null);
   useEffect(() => { setAbierto(false); }, [loc.pathname]);
@@ -46,6 +49,7 @@ function MenuMas() {
           <NavLink to="/modelos">{T.nav.modelos}</NavLink>
           <NavLink to="/galeria">Agujeros negros</NavLink>
           <NavLink to="/glosario">{T.nav.glosario}</NavLink>
+          <button className="btn" onClick={presentar} style={{ marginTop: 6 }}>▶ Modo presentación (5 min)</button>
         </nav>
       )}
     </div>
@@ -116,7 +120,7 @@ export default function App() {
       <ProveedorTema>
         <AnimatePresence>{!listo && <motion.div key="s" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}><Splash /></motion.div>}</AnimatePresence>
         <ProveedorVocab><ProveedorVivo><ProveedorSesion>
-          <BrowserRouter><Barra ayuda={() => setGuia(true)} /><Rutas /></BrowserRouter>
+          <BrowserRouter><ProveedorPresentacion><Barra ayuda={() => setGuia(true)} /><Rutas /></ProveedorPresentacion></BrowserRouter>
           <Bienvenida abierta={guia} cerrar={() => setGuia(false)} />
         </ProveedorSesion></ProveedorVivo></ProveedorVocab>
       </ProveedorTema>

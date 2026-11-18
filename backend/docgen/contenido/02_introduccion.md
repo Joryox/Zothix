@@ -25,9 +25,9 @@ Las alertas de Rubin se distribuyen por los mismos brokers que ya publican las d
 1. Obtener y almacenar, en una base de datos Oracle normalizada hasta tercera forma normal, una muestra real de alertas de ZTF a través del broker ALeRCE, con sus recortes de imagen y curvas de luz.
 2. Entrenar una red neuronal convolucional que distinga detecciones reales de falsas en los recortes de imagen, y compararla con dos modelos base mediante exactitud, F1 y AUC en un conjunto de prueba independiente.
 3. Entrenar un clasificador de curvas de luz y un detector de anomalías, y evaluarlos con métricas en datos de prueba: el clasificador frente a un modelo base y el detector frente al azar.
-4. Implementar un agente inteligente que priorice los candidatos con reglas, razonamiento bayesiano y lógica difusa, y que explique cada decisión.
+4. Implementar un agente inteligente que priorice los candidatos con reglas, razonamiento bayesiano y lógica difusa, que explique cada decisión y que responda preguntas en lenguaje natural citando sus fuentes.
 5. Generar un plan de observación nocturno mediante búsqueda con restricciones (altura, Luna y horario) para observatorios de México.
-6. Ofrecer una interfaz web responsiva que explique los resultados en lenguaje claro, y verificar el sistema con pruebas automáticas.
+6. Ofrecer una interfaz web responsiva que explique los resultados en lenguaje claro y muestre en vivo lo que el sistema hace, y verificar el sistema con pruebas automáticas.
 
 ## Convenciones y referencias
 

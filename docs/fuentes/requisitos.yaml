@@ -324,3 +324,21 @@
   caso_uso: CU-13
   componente: backend/sothix/agente/conversacion.py
   prueba: tests/test_conversacion.py::test_responde_citando_fuentes_y_guarda_la_traza
+- id: RF-26
+  tipo: funcional
+  prioridad: Baja
+  texto: "La ficha de un candidato debe permitir escuchar su curva de luz convertida en sonido, con un control claro y apagado por defecto."
+  verificacion: "El sonido solo suena al pulsar el botón y se puede detener."
+  historia: {id: HU-37, texto: "Como visitante quiero escuchar cómo cambia el brillo.", criterios: ["Apagado por defecto.", "Botón para detener."]}
+  caso_uso: CU-02
+  componente: frontend/src/components/Sonido.tsx
+  prueba: frontend/src/__tests__/v3.test.tsx::el_sonido_esta_apagado_por_defecto
+- id: RF-27
+  tipo: funcional
+  prioridad: Baja
+  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de 5 minutos por las páginas clave."
+  verificacion: "El modo guía paso a paso y se puede salir en cualquier momento."
+  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Siete pasos.", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
+  caso_uso: CU-01
+  componente: frontend/src/components/Presentacion.tsx
+  prueba: frontend/src/__tests__/v3.test.tsx::el_modo_presentacion_guia_paso_a_paso

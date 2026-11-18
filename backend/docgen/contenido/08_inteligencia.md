@@ -78,7 +78,10 @@ Responde preguntas en lenguaje natural **sin modelo de lenguaje**: nada sale de 
 
 {{ tabla('Evaluación del clasificador de intenciones (frases de prueba nunca usadas para entrenar)', ['Método', 'Exactitud', 'Casos'], [['Línea base: palabras clave', pct(conv.exactitud_palabras_clave, 1), conv.casos], ['Bayes ingenuo (elegido)', pct(conv.exactitud_bayes, 1), conv.casos]]) }}
 
-{% if conv.errores %}{{ nota('Errores en la prueba: ' ~ (conv.errores | map(attribute='frase') | join('; ')) ~ '. Se dejan a la vista para mostrar dónde falla.', 'Dónde falla') }}{% endif %}
+{% if conv.errores %}
+{{ nota('Errores en la prueba: ' ~ (conv.errores | map(attribute='frase') | join('; ')) ~ '. Se dejan a la vista para mostrar dónde falla.', 'Dónde falla') }}
+
+{% endif %}
 
 ## Materia 2 · Visión por computadora y machine learning
 

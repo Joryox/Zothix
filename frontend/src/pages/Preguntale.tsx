@@ -15,6 +15,8 @@ export default function Preguntale() {
   const [esperando, setEsperando] = useState(false);
   const fin = useRef<HTMLDivElement>(null);
   useEffect(() => { fin.current?.scrollIntoView?.({ block: "nearest" }); }, [turnos.length]);
+  // En las capturas para la documentación se muestra una pregunta real de ejemplo.
+  useEffect(() => { if (new URLSearchParams(window.location.search).has("captura")) preguntar(INICIALES[0]); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const preguntar = async (q: string) => {
     if (!q.trim() || esperando) return;
     setTexto(""); setEsperando(true);

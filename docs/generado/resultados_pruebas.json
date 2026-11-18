@@ -9,8 +9,8 @@
   ],
   [
    "Frontend (Vitest)",
-   9,
-   9,
+   11,
+   11,
    0,
    0
   ]
@@ -304,6 +304,16 @@
   [
    "interfaz",
    "muestra_la_respuesta_con_sus_fuentes",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_modo_presentacion_guia_paso_a_paso",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_sonido_esta_apagado_por_defecto",
    "Pasó"
   ]
  ]
