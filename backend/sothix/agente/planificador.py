@@ -50,13 +50,14 @@ def visibilidad(loc, ranuras, cands: list[Cand], p: dict):
         return np.zeros((len(cands), 0), bool), np.zeros((len(cands), 0)), np.zeros((len(cands), 0))
     medio = Time([r + 0.5 * p["ranura_min"] * u.min for r in ranuras])
     altaz = AltAz(obstime=medio, location=loc)
-    luna = get_body("moon", medio, loc)
+    luna = get_body("moon", medio, loc).transform_to(altaz)
     alt = np.zeros((len(cands), len(ranuras)))
     sep = np.zeros_like(alt)
     for i, c in enumerate(cands):
         s = SkyCoord(c.ra * u.deg, c.dec * u.deg)
-        alt[i] = s.transform_to(altaz).alt.deg
-        sep[i] = s.separation(luna).deg
+        sa = s.transform_to(altaz)
+        alt[i] = sa.alt.deg
+        sep[i] = sa.separation(luna).deg
     ok = (alt >= p["altitud_min_deg"]) & (sep >= p["separacion_luna_min_deg"])
     return ok, alt, sep
 

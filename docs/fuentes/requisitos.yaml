@@ -1,0 +1,191 @@
+# Requisitos, historias de usuario y casos de uso con su trazabilidad. docgen verifica que cada
+# componente y cada prueba exista antes de generar la matriz.
+- id: RF-01
+  tipo: funcional
+  prioridad: Alta
+  texto: El sistema debe descargar de ALeRCE una muestra de alertas de ZTF con sus recortes y curvas de luz, y poder repetir la descarga sin duplicar objetos.
+  verificacion: Ejecutar la ingesta dos veces y comprobar que el número de objetos no crece con los ya existentes.
+  historia: {id: HU-01, texto: "Como operador quiero ingerir alertas reales para tener datos con los que trabajar.", criterios: ["Los objetos repetidos se omiten.", "Se respeta la pausa y la concurrencia configuradas."]}
+  caso_uso: CU-06
+  componente: backend/sothix/ingest.py
+  prueba: tests/test_ingest.py::test_guardar_es_idempotente
+- id: RF-02
+  tipo: funcional
+  prioridad: Alta
+  texto: El sistema debe guardar objetos, detecciones, recortes, clases del broker, particiones, modelos, predicciones, candidatos y planes en una base Oracle normalizada hasta 3FN.
+  verificacion: El esquema real coincide con los modelos y no hay grupos repetidos.
+  historia: {id: HU-02, texto: "Como técnico quiero una base consistente para consultar con SQL.", criterios: ["Cada tabla tiene llave primaria.", "Las dependencias son por llave."]}
+  caso_uso: CU-06
+  componente: backend/sothix/models.py
+  prueba: tests/test_db_y_api.py::test_modelos_y_base_coinciden
+- id: RF-03
+  tipo: funcional
+  prioridad: Alta
+  texto: El sistema debe estimar la probabilidad de que una detección sea real a partir de sus tres recortes, y explicar en qué zona se fijó el modelo.
+  verificacion: La red supera o iguala al modelo base y genera figuras Grad-CAM.
+  historia: {id: HU-03, texto: "Como revisor quiero saber si una detección parece real o un defecto.", criterios: ["Se muestra una probabilidad.", "Existe una explicación visual."]}
+  caso_uso: CU-02
+  componente: backend/sothix/vision.py
+  prueba: tests/test_datos_y_modelos.py::test_particion_estratificada_y_reproducible
+- id: RF-04
+  tipo: funcional
+  prioridad: Alta
+  texto: El sistema debe clasificar curvas de luz en familias astronómicas y reportar la importancia de las variables.
+  verificacion: El modelo principal supera a la línea base mayoritaria y a la logística en F1 macro.
+  historia: {id: HU-04, texto: "Como revisor quiero saber qué tipo de objeto sugiere la curva de luz.", criterios: ["Se muestra clase y puntaje.", "Hay matriz de confusión."]}
+  caso_uso: CU-02
+  componente: backend/sothix/curvas.py
+  prueba: tests/test_datos_y_modelos.py::test_caracteristicas_encuentran_el_periodo
+- id: RF-05
+  tipo: funcional
+  prioridad: Media
+  texto: El sistema debe asignar una puntuación de anomalía a cada objeto con curva suficiente.
+  verificacion: El AUC con clases retenidas es mayor a 0.5.
+  historia: {id: HU-05, texto: "Como revisor quiero ver qué objetos tienen curvas atípicas.", criterios: ["Cada objeto con curva tiene puntuación entre 0 y 1."]}
+  caso_uso: CU-02
+  componente: backend/sothix/curvas.py
+  prueba: tests/test_agente.py::test_reglas_encadenadas_y_traza
+- id: RF-06
+  tipo: funcional
+  prioridad: Alta
+  texto: El agente debe priorizar candidatos con reglas de producción, razonamiento bayesiano y lógica difusa, y dejar la traza de por qué.
+  verificacion: Las reglas se encadenan, el posterior crece con la evidencia y la traza lista las reglas disparadas.
+  historia: {id: HU-06, texto: "Como revisor quiero ver primero lo más prometedor y entender por qué.", criterios: ["Los falsos y móviles se descartan con motivo.", "La traza es visible."]}
+  caso_uso: CU-01
+  componente: backend/sothix/agente/motor.py
+  prueba: tests/test_agente.py::test_bayes_crece_con_la_evidencia
+- id: RF-07
+  tipo: funcional
+  prioridad: Alta
+  texto: El sistema debe construir el plan de observación de la noche para un observatorio mexicano respetando altura, separación de la Luna y noche astronómica, y comparar contra una estrategia voraz.
+  verificacion: Ningún elemento del plan viola las restricciones y el plan óptimo nunca es peor que el voraz.
+  historia: {id: HU-07, texto: "Como astrónomo quiero saber qué observar esta noche y cuándo.", criterios: ["Cada elemento trae hora, altura y separación lunar."]}
+  caso_uso: CU-03
+  componente: backend/sothix/agente/planificador.py
+  prueba: tests/test_agente.py::test_plan_respeta_altura_y_luna
+- id: RF-08
+  tipo: funcional
+  prioridad: Alta
+  texto: La interfaz debe mostrar el panel de la noche con indicadores y candidatos priorizados.
+  verificacion: El panel lista candidatos ordenados por prioridad y muestra los indicadores del resumen.
+  historia: {id: HU-08, texto: "Como revisor quiero un panel con lo más importante de la noche.", criterios: ["Hay indicadores y lista ordenada."]}
+  caso_uso: CU-01
+  componente: frontend/src/pages/Panel.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::muestra_los_candidatos_del_panel
+- id: RF-09
+  tipo: funcional
+  prioridad: Alta
+  texto: La interfaz debe mostrar el detalle de un candidato con recortes, curva de luz, razonamiento y salidas de cada modelo.
+  verificacion: La curva de luz se dibuja con datos y el detalle muestra el aviso de revisión humana.
+  historia: {id: HU-09, texto: "Como revisor quiero ver la evidencia de un candidato.", criterios: ["Recortes, curva, traza y modelos visibles."]}
+  caso_uso: CU-02
+  componente: frontend/src/pages/Candidato.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::dibuja_la_curva_de_luz
+- id: RF-10
+  tipo: funcional
+  prioridad: Media
+  texto: La interfaz debe mostrar el plan de observación y permitir recalcularlo y cambiar de observatorio.
+  verificacion: Cambiar el observatorio recarga el plan.
+  historia: {id: HU-10, texto: "Como astrónomo quiero ver el plan en una línea de tiempo.", criterios: ["Se ven horas, altura y Luna."]}
+  caso_uso: CU-03
+  componente: frontend/src/pages/Plan.tsx
+  prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
+- id: RF-11
+  tipo: funcional
+  prioridad: Media
+  texto: La interfaz debe mostrar las métricas medidas de cada modelo y de su línea base.
+  verificacion: La tabla coincide con la tabla ml_model.
+  historia: {id: HU-11, texto: "Como profesor quiero ver cómo se compara cada modelo contra su base.", criterios: ["Métricas de prueba visibles."]}
+  caso_uso: CU-04
+  componente: frontend/src/pages/Modelos.tsx
+  prueba: tests/test_db_y_api.py::test_api_salud_y_documentacion
+- id: RF-12
+  tipo: funcional
+  prioridad: Media
+  texto: La API debe estar documentada de forma interactiva y validar sus entradas.
+  verificacion: /api/docs responde y los parámetros inválidos devuelven 422.
+  historia: {id: HU-12, texto: "Como desarrollador quiero probar la API desde el navegador.", criterios: ["OpenAPI disponible."]}
+  caso_uso: CU-04
+  componente: backend/sothix/api.py
+  prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
+- id: RF-13
+  tipo: funcional
+  prioridad: Media
+  texto: La base debe ofrecer un usuario de solo lectura para DBeaver y SQL*Plus.
+  verificacion: SOTHIX_LECTOR consulta las tablas y no puede modificarlas.
+  historia: {id: HU-13, texto: "Como alumno quiero explorar la base sin poder dañarla.", criterios: ["SELECT permitido; INSERT rechazado."]}
+  caso_uso: CU-06
+  componente: scripts/db_lector.sh
+  prueba: tests/test_db_y_api.py::test_lector_no_puede_escribir
+- id: RNF-01
+  tipo: no funcional
+  prioridad: Alta
+  texto: El contraste del texto cumplirá WCAG AA (4.5:1) en modo claro y oscuro, incluso sobre el vidrio.
+  verificacion: Cálculo de razón de contraste sobre los tokens.
+  historia: {id: HU-14, texto: "Como persona con baja visión quiero poder leer la interfaz.", criterios: ["Todas las combinaciones usadas cumplen 4.5:1."]}
+  caso_uso: CU-01
+  componente: frontend/src/styles/tokens.css
+  prueba: tests/test_contraste.py::test_contraste_claro
+- id: RNF-02
+  tipo: no funcional
+  prioridad: Alta
+  texto: La interfaz respetará la preferencia «reducir movimiento» del sistema.
+  verificacion: El CSS desactiva animaciones y el código usa reducedMotion de usuario.
+  historia: {id: HU-15, texto: "Como persona sensible al movimiento quiero una interfaz sin animaciones.", criterios: ["Con la preferencia activa no hay transiciones."]}
+  caso_uso: CU-01
+  componente: frontend/src/styles/global.css
+  prueba: tests/test_interfaz.py::test_respeta_reducir_movimiento
+- id: RNF-03
+  tipo: no funcional
+  prioridad: Alta
+  texto: La interfaz será responsiva para celular, tableta y escritorio.
+  verificacion: Existen puntos de quiebre y la ventana de visualización está declarada.
+  historia: {id: HU-16, texto: "Como revisor quiero usar el sistema desde el celular.", criterios: ["Sin desplazamiento horizontal."]}
+  caso_uso: CU-01
+  componente: frontend/index.html
+  prueba: tests/test_interfaz.py::test_es_responsiva
+- id: RNF-04
+  tipo: no funcional
+  prioridad: Alta
+  texto: Los resultados de aprendizaje serán reproducibles: semillas fijas y particiones por objeto.
+  verificacion: Dos particiones con la misma semilla son idénticas.
+  historia: {id: HU-17, texto: "Como profesor quiero poder repetir el entrenamiento.", criterios: ["Misma semilla, mismo resultado."]}
+  caso_uso: CU-04
+  componente: backend/sothix/datos.py
+  prueba: tests/test_datos_y_modelos.py::test_particion_estratificada_y_reproducible
+- id: RNF-05
+  tipo: no funcional
+  prioridad: Media
+  texto: Todo funcionará sin GPU.
+  verificacion: El entrenamiento completo termina en minutos en CPU.
+  historia: {id: HU-18, texto: "Como alumno quiero correr todo en mi computadora.", criterios: ["Sin CUDA."]}
+  caso_uso: CU-04
+  componente: backend/sothix/vision.py
+  prueba: tests/test_datos_y_modelos.py::test_normalizar_forma_y_rango
+- id: RNF-06
+  tipo: no funcional
+  prioridad: Alta
+  texto: La ingesta respetará los límites del servicio: concurrencia baja, pausa entre peticiones y espera creciente ante errores 429.
+  verificacion: Parámetros en .env y reintentos con espera.
+  historia: {id: HU-19, texto: "Como operador no quiero ser bloqueado por el servicio.", criterios: ["Concurrencia y pausa configurables."]}
+  caso_uso: CU-06
+  componente: backend/sothix/ingest.py
+  prueba: tests/test_ingest.py::test_reintenta_ante_429
+- id: RNF-07
+  tipo: no funcional
+  prioridad: Alta
+  texto: El sistema nunca reportará a catálogos oficiales; solo prepara candidatos para revisión humana.
+  verificacion: No existe código de envío a TNS ni MPC y la interfaz muestra el aviso.
+  historia: {id: HU-20, texto: "Como científico quiero que un candidato no se confunda con un descubrimiento.", criterios: ["Aviso visible en cada detalle."]}
+  caso_uso: CU-02
+  componente: backend/sothix/api.py
+  prueba: tests/test_interfaz.py::test_no_hay_codigo_de_reporte_externo
+- id: RNF-08
+  tipo: no funcional
+  prioridad: Alta
+  texto: Las credenciales vivirán en .env, fuera del repositorio.
+  verificacion: .env está en .gitignore y .env.example no trae secretos.
+  historia: {id: HU-21, texto: "Como responsable quiero que no se filtren contraseñas.", criterios: [".env ignorado."]}
+  caso_uso: CU-06
+  componente: .env.example
+  prueba: tests/test_interfaz.py::test_secretos_fuera_de_git

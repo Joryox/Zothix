@@ -1,0 +1,1081 @@
+{
+ "astro_object": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "oid",
+    "tipo": "VARCHAR(20)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "survey_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "survey",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "ra_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "dec_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "first_mjd",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "last_mjd",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "n_det",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ingested_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "ix_object_last_mjd",
+    "columnas": [
+     "last_mjd"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "sys_c009447",
+    "columnas": [
+     "oid"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "oid"
+   ]
+  ],
+  "checks": [
+   {
+    "nombre": "ck_dec",
+    "sql": "dec_deg BETWEEN -90 AND 90"
+   },
+   {
+    "nombre": "ck_ra",
+    "sql": "ra_deg >= 0 AND ra_deg < 360"
+   }
+  ]
+ },
+ "band": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "name",
+    "tipo": "VARCHAR(8)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "wavelength_nm",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009398",
+    "columnas": [
+     "name"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "name"
+   ]
+  ],
+  "checks": []
+ },
+ "broker_classification": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "classifier",
+    "tipo": "VARCHAR(60)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "class_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "class_label",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "probability",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ranking",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009464",
+    "columnas": [
+     "object_id",
+     "classifier",
+     "class_id"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "object_id",
+    "classifier",
+    "class_id"
+   ]
+  ],
+  "checks": []
+ },
+ "candidate": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "priority",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "anomaly_score",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "p_real",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "reasoning",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "status",
+    "tipo": "VARCHAR(12)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009477",
+    "columnas": [
+     "object_id"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "object_id"
+   ]
+  ],
+  "checks": [
+   {
+    "nombre": "ck_status",
+    "sql": "status IN ('pendiente','revisado','descartado')"
+   }
+  ]
+ },
+ "class_label": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "taxonomy",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "name",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009403",
+    "columnas": [
+     "taxonomy",
+     "name"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "taxonomy",
+    "name"
+   ]
+  ],
+  "checks": []
+ },
+ "dataset_split": {
+  "columnas": [
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "task",
+    "tipo": "VARCHAR(12)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "split",
+    "tipo": "VARCHAR(5)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "label",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [],
+  "unicas": [],
+  "checks": [
+   {
+    "nombre": "ck_split",
+    "sql": "split IN ('train','val','test')"
+   },
+   {
+    "nombre": "ck_task",
+    "sql": "task IN ('vision','curvas','anomalias')"
+   }
+  ]
+ },
+ "detection": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "candid",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "band_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "band",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "mjd",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "mag",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "mag_err",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "broker_rb",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "is_diff_positive",
+    "tipo": "BOOLEAN",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "ix_detection_object_mjd",
+    "columnas": [
+     "object_id",
+     "mjd"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "sys_c009494",
+    "columnas": [
+     "candid"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "candid"
+   ]
+  ],
+  "checks": []
+ },
+ "ingest_run": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "started_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "finished_at",
+    "tipo": "DATE",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "params",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "n_objects",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "note",
+    "tipo": "CLOB",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [],
+  "unicas": [],
+  "checks": []
+ },
+ "ml_model": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "name",
+    "tipo": "VARCHAR(60)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "version",
+    "tipo": "VARCHAR(20)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "task",
+    "tipo": "VARCHAR(12)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "is_baseline",
+    "tipo": "BOOLEAN",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "trained_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "metrics",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "params",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009418",
+    "columnas": [
+     "name",
+     "version"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "name",
+    "version"
+   ]
+  ],
+  "checks": []
+ },
+ "observation_plan": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "observatory_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "observatory",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "night",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "params",
+    "tipo": "JSON",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "created_at",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009455",
+    "columnas": [
+     "observatory_id",
+     "night"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "observatory_id",
+    "night"
+   ]
+  ],
+  "checks": []
+ },
+ "observatory": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "name",
+    "tipo": "VARCHAR(120)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "lat_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "lon_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "elevation_m",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "timezone",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "source_url",
+    "tipo": "CLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009427",
+    "columnas": [
+     "name"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "name"
+   ]
+  ],
+  "checks": []
+ },
+ "plan_item": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "plan_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "observation_plan",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "candidate_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "candidate",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "start_utc",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "end_utc",
+    "tipo": "DATE",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "altitude_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "moon_sep_deg",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009513",
+    "columnas": [
+     "plan_id",
+     "candidate_id"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "plan_id",
+    "candidate_id"
+   ]
+  ],
+  "checks": []
+ },
+ "prediction": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "object_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "astro_object",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "model_id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "ml_model",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "label",
+    "tipo": "VARCHAR(40)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "score",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "explanation",
+    "tipo": "JSON",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009502",
+    "columnas": [
+     "object_id",
+     "model_id"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "object_id",
+    "model_id"
+   ]
+  ],
+  "checks": []
+ },
+ "stamp": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "detection_id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "detection",
+     "id"
+    ],
+    "unico": true
+   },
+   {
+    "nombre": "kind",
+    "tipo": "VARCHAR(12)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "fits_gz",
+    "tipo": "BLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009522",
+    "columnas": [
+     "detection_id",
+     "kind"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "detection_id",
+    "kind"
+   ]
+  ],
+  "checks": [
+   {
+    "nombre": "ck_stamp_kind",
+    "sql": "kind IN ('science','template','difference')"
+   }
+  ]
+ },
+ "survey": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "INTEGER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "name",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": true
+   },
+   {
+    "nombre": "broker",
+    "tipo": "VARCHAR(40)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "license",
+    "tipo": "CLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "url",
+    "tipo": "CLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c009434",
+    "columnas": [
+     "name"
+    ],
+    "unico": true
+   }
+  ],
+  "unicas": [
+   [
+    "name"
+   ]
+  ],
+  "checks": []
+ }
+}

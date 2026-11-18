@@ -1,0 +1,65 @@
+# Cada fuente se abre y se comprueba con `make referencias` (docgen.referencias). Solo se citan las verificadas.
+- id: bellm2019
+  url: https://arxiv.org/abs/1902.01932
+  contiene: ["Zwicky Transient Facility", "Bellm"]
+  apa: "Bellm, E. C., Kulkarni, S. R., Graham, M. J., Dekany, R., Smith, R. M., Riddle, R., et al. (2019). The Zwicky Transient Facility: System overview, performance, and first results. Publications of the Astronomical Society of the Pacific, 131(995), 018002. https://doi.org/10.1088/1538-3873/aaecbe"
+- id: forster2021
+  url: https://arxiv.org/abs/2008.03303
+  contiene: ["ALeRCE", "rster"]
+  apa: "Förster, F., Cabrera-Vives, G., Castillo-Navarrete, E., Estévez, P. A., Sánchez-Sáez, P., Arredondo, J., et al. (2021). The Automatic Learning for the Rapid Classification of Events (ALeRCE) alert broker. The Astronomical Journal, 161(5), 242. https://doi.org/10.3847/1538-3881/abe9bc"
+- id: sanchez2021
+  url: https://arxiv.org/abs/2008.03311
+  contiene: ["light curve", "nchez"]
+  apa: "Sánchez-Sáez, P., Reyes, I., Valenzuela, C., Förster, F., Eyheramendy, S., Elorrieta, F., et al. (2021). Alert classification for the ALeRCE broker system: The light curve classifier. The Astronomical Journal, 161(3), 141. https://doi.org/10.3847/1538-3881/abd5c1"
+- id: carrasco2021
+  url: https://arxiv.org/abs/2008.03309
+  contiene: ["stamp", "Carrasco"]
+  apa: "Carrasco-Davis, R., Reyes, E., Valenzuela, C., Förster, F., Estévez, P. A., Pignata, G., et al. (2021). Alert classification for the ALeRCE broker system: The real-time stamp classifier. The Astronomical Journal, 162(5), 231. https://doi.org/10.3847/1538-3881/ac0ef1"
+- id: duev2019
+  url: https://arxiv.org/abs/1907.11259
+  contiene: ["real", "bogus", "Duev"]
+  apa: "Duev, D. A., Mahabal, A., Masci, F. J., Graham, M. J., Rebbapragada, U., Bellm, E. C., et al. (2019). Real-bogus classification for the Zwicky Transient Facility using deep learning. Monthly Notices of the Royal Astronomical Society, 489(3), 3582-3590. https://doi.org/10.1093/mnras/stz2357"
+- id: selvaraju2017
+  url: https://arxiv.org/abs/1610.02391
+  contiene: ["Grad-CAM", "Selvaraju"]
+  apa: "Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., & Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. Proceedings of the IEEE International Conference on Computer Vision (ICCV), 618-626. https://doi.org/10.1109/ICCV.2017.74"
+- id: ivezic2019
+  url: https://arxiv.org/abs/0805.2366
+  contiene: ["LSST", "Ivezi"]
+  apa: "Ivezić, Ž., Kahn, S. M., Tyson, J. A., Abel, B., Acosta, E., Allsman, R., et al. (2019). LSST: From science drivers to reference design and anticipated data products. The Astrophysical Journal, 873(2), 111. https://doi.org/10.3847/1538-4357/ab042c"
+- id: astropy2022
+  url: https://arxiv.org/abs/2206.14220
+  contiene: ["Astropy", "Price-Whelan"]
+  apa: "Astropy Collaboration, Price-Whelan, A. M., Lim, P. L., Earl, N., Starkman, N., Bradley, L., et al. (2022). The Astropy Project: Sustaining and growing a community-oriented open-source project and the latest major release (v5.0) of the core package. The Astrophysical Journal, 935(2), 167. https://doi.org/10.3847/1538-4357/ac7c74"
+- id: slac2026
+  url: https://www6.slac.stanford.edu/news/2026-02-25-nsf-doe-vera-c-rubin-observatory-launches-real-time-discovery-machine-monitoring
+  contiene: ["Rubin"]
+  apa: "SLAC National Accelerator Laboratory. (2026, 25 de febrero). NSF–DOE Vera C. Rubin Observatory launches real-time discovery machine monitoring the night sky. https://www6.slac.stanford.edu/news/2026-02-25-nsf-doe-vera-c-rubin-observatory-launches-real-time-discovery-machine-monitoring"
+- id: smithsonian2024
+  url: https://www.smithsonianmag.com/smart-news/scientists-discover-27500-asteroids-in-old-telescope-images-using-ai-180984277/
+  contiene: ["asteroids"]
+  apa: "Smithsonian Magazine. (2024). Scientists discover 27,500 asteroids in old telescope images using AI. https://www.smithsonianmag.com/smart-news/scientists-discover-27500-asteroids-in-old-telescope-images-using-ai-180984277/"
+- id: streakmind2026
+  url: https://arxiv.org/abs/2605.03429
+  contiene: ["StreakMind"]
+  apa: "StreakMind. (2026). arXiv:2605.03429. https://arxiv.org/abs/2605.03429"
+- id: tecnm2016
+  url: https://itjiquilpan.edu.mx/documentos/Carreras/Ing_SistemasComputacionales/Asignaturas/Inteligencia_Artificial.pdf
+  contiene: ["Inteligencia Artificial", "SCC"]
+  apa: "Tecnológico Nacional de México. (2016). Inteligencia artificial: Programa de estudio de la asignatura SCC-1012 (plan ISIC-2010-224). https://itjiquilpan.edu.mx/documentos/Carreras/Ing_SistemasComputacionales/Asignaturas/Inteligencia_Artificial.pdf"
+- id: c4model
+  url: https://c4model.com
+  contiene: ["C4"]
+  apa: "Brown, S. (s. f.). The C4 model for visualising software architecture. https://c4model.com"
+- id: spm_tapia
+  url: https://www.astrossp.unam.mx/misc/obstools/sitio/spm_site_tapiaetal07.pdf
+  contiene: []
+  apa: "Tapia, M., Cruz-González, I., Richer, M. G., et al. (2007). Sitio del Observatorio Astronómico Nacional en San Pedro Mártir. Instituto de Astronomía, UNAM. https://www.astrossp.unam.mx/misc/obstools/sitio/spm_site_tapiaetal07.pdf"
+- id: inaoe_oagh
+  url: https://astro.inaoep.mx/en/observatories/oagh
+  contiene: ["Guillermo Haro"]
+  apa: "Instituto Nacional de Astrofísica, Óptica y Electrónica. (s. f.). The Guillermo Haro Astrophysics Observatory in Cananea, Sonora. https://astro.inaoep.mx/en/observatories/oagh"
+- id: alerce_api
+  url: https://api.alerce.online/ztf/v1/classifiers
+  contiene: ["stamp_classifier"]
+  apa: "ALeRCE. (s. f.). ALeRCE API for ZTF (v1). https://api.alerce.online/ztf/v1"
