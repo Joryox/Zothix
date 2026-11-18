@@ -1,0 +1,39 @@
+# SothiX · comandos principales
+PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
+.PHONY: help env install db-init migrate db-lector ingest entrenar candidatos api web demo test lint docs entrega guia
+help: ## Lista de comandos
+	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
+env: ## Crea .env con contraseñas aleatorias
+	scripts/gen_env.sh
+install: ## Instala dependencias (Python y Node)
+	cd backend && PATH=$$HOME/.local/bin:$$PATH uv sync --python 3.13 && cd ../frontend && npm ci
+db-init: ## Crea los usuarios SOTHIX y SOTHIX_LECTOR en Oracle
+	scripts/db_init.sh
+migrate: ## Aplica las migraciones de Alembic
+	$(PY) alembic upgrade head
+db-lector: ## Da lectura al usuario SOTHIX_LECTOR
+	scripts/db_lector.sh
+ingest: ## Descarga una muestra real de ALeRCE/ZTF (repetible)
+	$(PY) python -m sothix.cli ingest --falsos 200 --solo-falsos
+	$(PY) python -m sothix.cli ingest --solo-curvas --por-clase-lc 45
+entrenar: ## Entrena visión y curvas de luz y guarda métricas
+	$(PY) python -m sothix.vision
+	$(PY) python -m sothix.curvas
+candidatos: ## Agente: prioriza candidatos y arma el plan de la noche
+	$(PY) python -m sothix.cli candidatos
+api: ## API en http://127.0.0.1:8000/api/docs
+	$(PY) uvicorn sothix.api:app --host 127.0.0.1 --port 8000
+web: ## Interfaz en http://127.0.0.1:5173
+	cd frontend && npm run dev
+demo: ## Todo listo para presentar (API en segundo plano + interfaz)
+	scripts/demo.sh
+test: ## Pruebas de backend y frontend
+	$(PY) pytest -q && cd frontend && npm test
+lint: ## ruff, mypy y ESLint
+	$(PY) ruff check sothix ../tests && cd frontend && npm run lint
+docs: ## Regenera diagramas, diccionario y el PDF de la documentación
+	$(PY) python -m docgen
+entrega: ## Arma Entrega_SothiX/ (PDF, diagramas, base, modelos, código)
+	$(PY) python -m docgen --entrega
+guia: ## Guía personal en PDF (fuera de la entrega)
+	$(PY) python -m docgen --guia

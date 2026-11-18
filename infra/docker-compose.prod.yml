@@ -1,0 +1,24 @@
+# Producción (NO desplegada): Oracle + API + sitio estático detrás de un proxy con HTTPS.
+# Falta decidir: dominio, servidor y certificado (ver docs/despliegue.md).
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    restart: unless-stopped
+    environment:
+      ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?}
+    volumes: [oracle_data:/opt/oracle/oradata]
+    expose: ["1521"]
+  api:
+    build: {context: .., dockerfile: infra/Dockerfile.api}
+    restart: unless-stopped
+    env_file: ../.env
+    environment: {ORACLE_HOST: oracle}
+    depends_on: [oracle]
+    expose: ["8000"]
+  web:
+    build: {context: .., dockerfile: infra/Dockerfile.web}
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["80:80"]
+volumes:
+  oracle_data:

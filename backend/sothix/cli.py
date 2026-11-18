@@ -18,9 +18,16 @@ def main() -> None:
     i.add_argument("--falsos", type=int, default=0)
     i.add_argument("--solo-falsos", action="store_true")
     i.add_argument("--solo-curvas", action="store_true")
+    sub.add_parser("candidatos")
     a = ap.parse_args()
     with session() as s:
-        if a.cmd == "seed":
+        if a.cmd == "candidatos":
+            from sothix.models import Observatory
+            from sothix.pipeline import crear_plan, generar_candidatos
+            print(generar_candidatos(s))
+            for o in s.query(Observatory).all():
+                print(o.name, crear_plan(s, o.id))
+        elif a.cmd == "seed":
             seed_catalogs(s)
             print("catálogos listos")
         else:

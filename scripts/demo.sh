@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .run
+export PATH="$HOME/.local/bin:$PATH"
+docker start oracle23c >/dev/null 2>&1 || true
+(cd backend && nohup uv run --no-sync uvicorn sothix.api:app --host 127.0.0.1 --port 8000 > ../.run/api.log 2>&1 & echo $! > ../.run/api.pid)
+(cd frontend && nohup npm run dev > ../.run/web.log 2>&1 & echo $! > ../.run/web.pid)
+sleep 4
+echo "Interfaz:  http://127.0.0.1:5173"
+echo "API (doc): http://127.0.0.1:8000/api/docs"
+echo "Apagar:    scripts/apagar.sh"

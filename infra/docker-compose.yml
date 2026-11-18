@@ -1,24 +1,20 @@
-# Desarrollo y demostración: solo PostgreSQL (el resto corre en el equipo).
+# Desarrollo: Oracle AI Database Free (la misma imagen del contenedor `oracle23c` del equipo).
+# Si ya tienes el contenedor oracle23c corriendo, no hace falta levantar este servicio:
+#   make db-init  crea el esquema SOTHIX dentro de él.
 services:
-  db:
-    image: postgres:17-alpine
-    container_name: sothix-db
-    restart: unless-stopped
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    container_name: oracle23c
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      READONLY_USER: ${POSTGRES_READONLY_USER}
-      READONLY_PASSWORD: ${POSTGRES_READONLY_PASSWORD}
+      ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?define ORACLE_SYS_PASSWORD}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:1521:1521"
     volumes:
-      - sothix_pgdata:/var/lib/postgresql/data
-      - ../db/init:/docker-entrypoint-initdb.d:ro
+      - oracle23c_data:/opt/oracle/oradata
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 30s
+      timeout: 10s
       retries: 20
 volumes:
-  sothix_pgdata:
+  oracle23c_data:

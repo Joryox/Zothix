@@ -185,7 +185,8 @@ def correr() -> dict:
                                 ("vision_logistica", True, res["base_logistica"]),
                                 ("vision_cnn", False, res["cnn"])):
             mod = MLModel(name=nombre, version="1.0", task="vision", is_baseline=base, metrics=m,
-                          params=dict(semilla=7, particion="70/15/15 estratificada por objeto"))
+                          params=dict(semilla=7, particion="70/15/15 estratificada por objeto",
+                                      prevalencia_real=float(y.mean())))
             s.add(mod)
             s.flush()
             if nombre == "vision_cnn":
