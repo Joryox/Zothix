@@ -8,7 +8,11 @@ Se prueba en tres niveles: **unitarias** (normalización, reglas, Bayes, planifi
 
 ## Casos
 
-{{ tabla('Casos de prueba ejecutados', ['Grupo', 'Caso', 'Resultado'], pruebas.casos, clase='dic') }}
+Las pruebas automáticas cubren, entre otras cosas:
+
+{{ resumen_pruebas() }}
+
+La lista completa de casos está en el código, en las carpetas de pruebas del backend y del frontend, y se ejecuta con `make test`.
 
 ## Verificación de la documentación
 

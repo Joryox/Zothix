@@ -40,6 +40,17 @@ def buscar_llm() -> tuple[int, int]:
     return len(rutas), hallados
 
 
+def donde(archivo: str, patron: str) -> str:
+    """«archivo:línea» de la primera coincidencia: así la guía siempre apunta a la línea real del código."""
+    ruta = RAIZ / archivo
+    if not ruta.exists():
+        return archivo
+    for n, ln in enumerate(ruta.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+        if re.search(patron, ln):
+            return f"{archivo}:{n}"
+    return archivo
+
+
 def navegacion() -> dict:
     """Valores reales para los ejercicios: se leen de Oracle al generar la guía, así las soluciones coinciden."""
     from zoneinfo import ZoneInfo
@@ -96,7 +107,7 @@ def construir(salida: Path) -> int:
     ctx = contexto()
     e = env_vals()
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), autoescape=False, trim_blocks=True, lstrip_blocks=True)
-    txt = env.get_template("guia.md").render(**ctx, e=e, nav=navegacion(), pct=pct, nombre_modelo=lambda c: V.modelo(c)["nombre"],
+    txt = env.get_template("guia.md").render(**ctx, e=e, nav=navegacion(), pct=pct, nombre_modelo=lambda c: V.modelo(c)["nombre"], donde=donde,
                                               cap=lambda n, a="100%": img(GEN / "capturas" / f"{n}.png", a),
                                               logo=img(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "5cm"))
     cuerpo = MarkdownIt("commonmark", {"html": True}).enable("table").render(txt)

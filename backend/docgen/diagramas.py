@@ -11,16 +11,16 @@ GEN = Path(__file__).resolve().parents[2] / "docs" / "generado"
 
 
 def c4_contexto():
-    fig, ax = lienzo(6, 3.6, "C4 nivel 1 · Contexto del sistema")
-    u = caja(ax, 4, 38, 22, 16, "Revisor humano (astrónomo o estudiante)", "persona")
-    s = caja(ax, 38, 34, 26, 24, "SothiX: filtra, clasifica y prioriza alertas", "sistema")
-    a = caja(ax, 74, 52, 24, 14, "ALeRCE: broker de alertas ZTF", "externo")
-    z = caja(ax, 74, 24, 24, 14, "Observatorios de México (coordenadas públicas)", "externo")
-    sv = caja(ax, 40, 6, 22, 12, "SkyView (NASA): imágenes del cielo", "externo", tam=6)
-    flecha(ax, u, s, "revisa candidatos y plan"); flecha(ax, a, s, "alertas, curvas y recortes (HTTPS)")
-    flecha(ax, s, z, "calcula visibilidad")
-    flecha(ax, sv, s, "recortes DSS2")
-    ax.text(50, 96, "Los candidatos no se envían a catálogos oficiales (TNS, MPC).", ha="center", fontsize=6, style="italic")
+    fig, ax = lienzo(6, 3.8, "C4 nivel 1 · Contexto del sistema")
+    u = caja(ax, 1, 40, 20, 18, "Revisor humano (astrónomo o estudiante)", "persona")
+    s = caja(ax, 40, 36, 24, 26, "SothiX: filtra, clasifica y prioriza alertas", "sistema")
+    a = caja(ax, 79, 62, 20, 16, "ALeRCE: broker de alertas ZTF", "externo")
+    z = caja(ax, 79, 24, 20, 16, "Observatorios de México (coordenadas públicas)", "externo")
+    sv = caja(ax, 40, 6, 24, 14, "SkyView (NASA): imágenes del cielo", "externo", tam=6)
+    flecha(ax, u, s, "revisa candidatos y plan", ancho=14); flecha(ax, a, s, "alertas, curvas y recortes (HTTPS)", ancho=14)
+    flecha(ax, s, z, "calcula visibilidad", ancho=14)
+    flecha(ax, sv, s, "recortes DSS2", ancho=14)
+    ax.text(50, 92, "Los candidatos no se envían a catálogos oficiales (TNS, MPC).", ha="center", fontsize=6, style="italic")
     guardar(fig, "c4_contexto")
 
 
@@ -54,8 +54,8 @@ def c4_componentes():
     viv = caja(ax, 36, 84, 26, 10, "En vivo: bitácora y SSE (vivo.py, eventos.py)", "acento", tam=5.6)
     cie = caja(ax, 70, 84, 26, 10, "Imágenes del cielo (cielo.py)", "componente", tam=6)
     con = caja(ax, 70, 1, 26, 10, "Agente conversacional (agente/conversacion.py)", "acento", tam=5.6)
-    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (p, d), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc), (r, viv), (viv, d), (viv, i), (r, cie), (r, con), (con, m), (con, d)):
-        flecha(ax, a_, b_)
+    for a_, b_ in ((r, p), (p, m), (p, pl), (p, v), (p, c), (v, d), (c, d), (i, d), (r, d), (r, voc), (r, seg), (m, voc), (r, viv), (viv, i), (r, cie), (r, con), (con, m), (con, d)):
+        flecha(ax, a_, b_, curva={(id(r), id(d)): -0.25, (id(viv), id(i)): 0.2}.get((id(a_), id(b_)), 0.0))
     guardar(fig, "c4_componentes")
 
 
@@ -252,9 +252,9 @@ def navegacion():
     fig, ax = lienzo(6, 3.4, "Mapa de navegación")
     p = caja(ax, 36, 40, 26, 18, "Panel de la noche (/)", "acento")
     hijos = [("Detalle (/candidato/:id)", 2, 74), ("Cómo piensa (/como-piensa)", 26, 78), ("Explorador (/explorador)", 50, 78), ("Mapa (/mapa)", 74, 74),
-             ("Plan (/plan)", 2, 8), ("Modelos (/modelos)", 20, 8), ("Reto (/reto)", 38, 8), ("Glosario (/glosario)", 56, 8), ("En vivo (/vivo)", 76, 8)]
+             ("Plan (/plan)", 1, 8), ("Modelos (/modelos)", 21, 8), ("Reto (/reto)", 41, 8), ("Glosario (/glosario)", 61, 8), ("En vivo (/vivo)", 81, 8)]
     for t, x, y in hijos:
-        flecha(ax, p, caja(ax, x, y, 21, 14, t, "componente", tam=5.4))
+        flecha(ax, p, caja(ax, x, y, 21 if y > 50 else 18, 14, t, "componente", tam=5.4))
     caja(ax, 72, 40, 26, 14, "Bienvenida y sesión (ventanas)", "neutro", tam=5.8)
     guardar(fig, "mapa_navegacion")
 

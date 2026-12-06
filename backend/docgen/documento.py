@@ -180,6 +180,54 @@ def contexto() -> dict:
     return ctx
 
 
+def _lista_def(pares, clase="glos") -> str:
+    """Lista de definiciones (término en negritas y su explicación) en lugar de una tabla de dos columnas."""
+    items = "".join(f"<dt>{html.escape(str(t))}</dt><dd>{html.escape(str(d))}</dd>" for t, d in pares)
+    return f'<dl class="{clase}">{items}</dl>'
+
+
+def _lista_html(items, clase="") -> str:
+    return f'<ul class="{clase}">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def _dic_lista(tb, ctx) -> str:
+    """Diccionario de una tabla de la base como ficha con lista de columnas (no como tabla)."""
+    e = html.escape
+    cols = []
+    for c in ctx["esquema"][tb]["columnas"]:
+        llave = ("llave primaria" if c["pk"] else "") + (f"llave foránea a {c['fk'][0]}" if c["fk"] else "") + \
+                (", única" if c["unico"] and not c["pk"] else "")
+        meta = ", ".join(x for x in (c["tipo"].lower(), llave.strip(", "), "opcional" if c["nulo"] else "") if x)
+        cols.append(f'<code>{e(c["nombre"])}</code> <span class="meta">({e(meta)})</span>. {e(ctx["desc"].get(tb, {}).get(c["nombre"], ""))}')
+    return (f'<h3 class="ficha">Tabla {e(tb)}: {e(ctx["desc"][tb]["_"])}</h3>' + _lista_html(cols, "dd"))
+
+
+def _api_grupos(api) -> str:
+    """Rutas agrupadas por área, en listas cortas, en lugar de una tabla de más de cuarenta filas."""
+    grupos = {}
+    for met, ruta, resumen, _par, grupo in api:
+        grupos.setdefault(grupo or "otros", []).append((met, ruta, resumen))
+    out = []
+    for g, rs in grupos.items():
+        rutas = ", ".join(f"<code>{m} {html.escape(r)}</code>" for m, r, _ in rs)
+        out.append(f"<li><strong>{html.escape(g.capitalize())}.</strong> {rutas}.</li>")
+    return '<ul class="api">' + "".join(out) + "</ul>"
+
+
+def _resumen_pruebas(casos) -> str:
+    grupos = {}
+    for g, _c, r in casos:
+        grupos.setdefault(g, [0, 0])
+        grupos[g][0] += 1
+        grupos[g][1] += 1 if str(r).lower().startswith("pas") else 0
+    nombres = {"agente": "el agente", "contraste": "el contraste de colores", "conversacion": "la conversación",
+               "datos_y_modelos": "los datos y los modelos", "db_y_api": "la base y la API", "ingest": "la ingesta",
+               "interfaz": "la interfaz", "rubin": "la integración con Rubin", "v2": "las mejoras de la versión 2",
+               "v3": "las funciones de la versión 3"}
+    return "".join(f"<li>{n} pruebas sobre <strong>{nombres.get(g, g.replace('_', ' '))}</strong>.</li>"
+                   for g, (n, _ok) in sorted(grupos.items(), key=lambda kv: -kv[1][0])).join(['<ul>', '</ul>'])
+
+
 def pct(v, d=1):
     return f"{100 * v:.{d}f} %"
 
@@ -335,6 +383,9 @@ def construir(salida: Path) -> dict:
                                 ", ".join(x for x in (f"bandera {r['entonces'].get('bandera')}" if "bandera" in r["entonces"] else "",
                                                       f"bono {r['entonces'].get('bono')}" if "bono" in r["entonces"] else "") if x)) + f". {r['entonces']['motivo']}"]
                               for r in ctx["kb"]["reglas"]],
+        pares_clases=lambda: [[f"{c[1]} ({c[0]})", c[2]] for c in [[k, x["es"], x["que_es"]] for k, x in V.vocab()["clases"].items()]],
+        lista_def=_lista_def, lista_html=_lista_html, api_grupos=lambda: _api_grupos(ctx["api"]),
+        dic_lista=lambda tb: _dic_lista(tb, ctx), resumen_pruebas=lambda: _resumen_pruebas(ctx["pruebas"]["casos"]),
         figura=est.figura, tabla=est.tabla, pct=pct, e=html.escape,
                        cita=_cita(ctx), logo_sothix=lambda: imagen_inline(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "6cm"))
     capitulos = sorted((Path(__file__).parent / "contenido").glob("[0-9][0-9]_*.md"))
@@ -398,10 +449,10 @@ def est_control(ctx) -> str:
                                   "sonido de la curva, modo presentación y fuentes públicas evaluadas."),
             ("3.1", "2026-11-18", "Conexión con las alertas públicas de Rubin vía ALeRCE (seis filtros, flujos en nJy, recortes "
                                   "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin.")]
-    t1 = "".join(f"<tr><th style='width:28%'>{a}</th><td>{b}</td></tr>" for a, b in info)
+    t1 = "".join(f"<tr><th style='width:22%'>{a}</th><td>{b}</td></tr>" for a, b in info)
     t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
     return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
-            f"<table><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>{t2}</tbody></table>")
+            f"<table class='hist'><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>{t2}</tbody></table>")
 
 
 def css() -> str:
@@ -469,6 +520,20 @@ ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left:
 .compacta table { font-size: 7.6pt; line-height: 1.22; }
 .compacta th, .compacta td { padding: 2.2pt 4pt; }
 .cols2 { columns: 2; column-gap: 1cm; }
+.hist td:nth-child(-n+2), .hist th:nth-child(-n+2) { white-space: nowrap; width: 1%; }
+dl.glos { margin: .3em 0 1em; columns: 2; column-gap: 1cm; font-size: 9pt; line-height: 1.35; }
+dl.glos dt { font-weight: 700; color: #0b2a4a; margin-top: .55em; break-after: avoid; break-inside: avoid; }
+dl.glos dd { margin: .05em 0 0; break-inside: avoid; }
+dl.paginas { margin: .3em 0 1em; font-size: 9.4pt; line-height: 1.4; }
+dl.paginas dt { font-weight: 700; color: #0b2a4a; margin-top: .6em; break-after: avoid; }
+dl.paginas dd { margin: .05em 0 0; }
+h3.ficha { font-size: 10pt; margin: 1em 0 .2em; color: #0a5c9e; border-bottom: .5pt solid #d1d5db; padding-bottom: 2pt; }
+ul.dd, ul.api, ul.cols { font-size: 8.8pt; line-height: 1.35; list-style: none; padding-left: 0; margin: .2em 0 .6em; }
+ul.dd li { padding-left: .9em; text-indent: -.9em; margin: .12em 0; }
+ul.dd .meta { color: #6b7280; }
+ul.api li { margin: .3em 0 .5em; line-height: 1.55; }
+ul.cols { columns: 2; column-gap: 1cm; }
+ul.cols li { break-inside: avoid; margin: .15em 0; }
 """
 
 

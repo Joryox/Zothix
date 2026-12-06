@@ -1,8 +1,10 @@
 # Anexo Glosario
 
-{{ tabla('Glosario', ['Término', 'Definición'], filas_glosario(), clase='dic compacta') }}
+{{ lista_def(filas_glosario()) }}
 
-{{ tabla('Tipos de objetos', ['Código', 'Nombre', 'Qué es'], filas_clases(), clase='dic compacta') }}
+## Tipos de objetos
+
+{{ lista_def(pares_clases()) }}
 
 # Anexo Referencias
 

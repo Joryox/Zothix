@@ -23,14 +23,31 @@ make demo           # API en :8000 e interfaz en :5173
 
 ## Operación
 
-{{ tabla('Comandos principales', ['Comando', 'Qué hace'], [['make demo / scripts/apagar.sh', 'Enciende y apaga la API y la interfaz'], ['make test / make lint', 'Pruebas y revisión de estilo'], ['make ingest', 'Descarga una muestra nueva (repetible, sin duplicados)'], ['make entrenar candidatos', 'Reentrena y vuelve a priorizar'], ['make docs / make entrega / make guia', 'Documento, carpeta de entrega y guía personal'], ['make sql', 'Consola SQL*Plus de solo lectura; consultas guiadas en scripts/sql/navegacion.sql']]) }}
+Los comandos del día a día son:
+
+- `make demo` enciende la API y la interfaz; `scripts/apagar.sh` las apaga.
+- `make test` y `make lint` ejecutan las pruebas y revisan el estilo.
+- `make ingest` descarga una muestra nueva; se puede repetir sin duplicar datos.
+- `make entrenar candidatos` reentrena los modelos y vuelve a priorizar.
+- `make docs`, `make entrega` y `make guia` regeneran el documento, la carpeta de entrega y la guía personal.
+- `make sql` abre una consola SQL de solo lectura.
 
 ## Estructura del repositorio
 
-{{ tabla('Carpetas', ['Carpeta', 'Contenido'], [['backend/sothix', 'Ingesta, datos, visión, curvas, agente, sesión, vocabulario y API'], ['backend/alembic', 'Migraciones de Oracle'], ['backend/docgen', 'Generador de diagramas, documento, guía y entrega'], ['frontend/src', 'Interfaz React'], ['modelos', 'Métricas y figuras de entrenamiento'], ['tests', 'Pruebas del backend'], ['docs', 'Fuentes de la documentación'], ['infra', 'Docker Compose de desarrollo y producción'], ['scripts', 'Operación de Oracle, demostración y apagado']]) }}
+El repositorio se organiza así:
+
+- `backend/sothix`: ingesta, datos, visión, curvas de luz, agente, sesión, vocabulario y API.
+- `backend/alembic`: migraciones de la base de datos.
+- `backend/docgen`: generador de diagramas, de este documento, de la guía y de la entrega.
+- `frontend/src`: interfaz en React.
+- `modelos`: métricas y figuras del entrenamiento.
+- `tests`: pruebas del backend.
+- `docs`: fuentes de la documentación.
+- `infra`: configuración de Docker para desarrollo y producción.
+- `scripts`: operación de Oracle, demostración y apagado.
 
 ## Despliegue
 
 `infra/docker-compose.prod.yml` define Oracle, la API y el sitio estático. Para publicarlo faltaría: dominio, servidor con Docker, certificado HTTPS con un proxy inverso, `.env` de producción con contraseñas nuevas, cookie con la marca Secure, Oracle sin puerto expuesto y tareas programadas de ingesta y reentrenamiento.
 
-{{ tabla('Versiones de las herramientas', ['Herramienta', 'Versión'], versiones.items() | list) }}
+Las versiones principales de las herramientas son: {% for k, v in versiones.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last else '.' }}{% endfor %}

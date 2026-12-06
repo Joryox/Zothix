@@ -45,10 +45,10 @@ El agente es un **sistema basado en reglas**: hechos, base de conocimientos y me
 
 ### Explicación
 
-Cada decisión se traduce a frases simples y conserva su traza técnica. Ejemplo real del candidato mejor clasificado al generar este documento:
+Cada decisión se traduce a frases simples y conserva su traza técnica. Ejemplo real, tomado del candidato mejor clasificado al generar este documento:
 
 {% if ejemplo %}
-{{ tabla('Explicación del candidato ' ~ ejemplo.oid, ['Lo que dice el agente'], filas_frases()) }}
+{{ lista_html(filas_frases() | map('first') | map('e') | list) }}
 {% endif %}
 
 ### Planificador de la noche
@@ -155,7 +155,7 @@ Un **Isolation Forest** aísla con pocos cortes los puntos poco comunes. Como no
 
 ## Cómo piensa SothiX: una alerta real, paso a paso
 
-La página «Cómo piensa SothiX» muestra el recorrido de una alerta real por todo el sistema. Este es el recorrido del candidato mejor clasificado al generar el documento{% if recorrido %} ({{ recorrido.oid }}, {{ recorrido.clase.es }}){% endif %}:
+La página «Cómo piensa SothiX» muestra el recorrido de una alerta real por todo el sistema. Este es el recorrido del candidato mejor clasificado al generar el documento{% if recorrido %} (clasificado como {{ recorrido.clase.es | lower }}){% endif %}:
 
 {% if recorrido %}
 {{ tabla('Recorrido de una alerta real', ['Paso', 'Materia', 'Qué pasa'], filas_recorrido(), clase='ids') }}

@@ -18,24 +18,25 @@ La base es **Oracle AI Database Free** (versión 23.26, familia 26ai) en el cont
 - **Segunda forma normal (todo depende de la llave completa).** `dataset_split` tiene llave compuesta (`object_id`, `task`) y su columna `split` depende de ambas: un objeto puede estar en entrenamiento para una tarea y en prueba para otra. Las demás tablas usan llave simple.
 - **Tercera forma normal (nada depende de algo que no sea la llave).** El nombre del filtro vive en `band`, el de la clase en `class_label` y las coordenadas del observatorio en `observatory`; las demás tablas solo guardan su identificador.
 
-{{ tabla('Desnormalizaciones deliberadas', ['Dato', 'Dónde', 'Motivo'], [
- ['n_det, first_mjd, last_mjd', 'astro_object', 'Derivables de detection, pero el panel los consulta siempre.'],
- ['p_real y anomaly_score', 'candidate', 'Fotografía de lo que sabía el agente al decidir; sirve de auditoría.'],
- ['metrics, params, reasoning', 'ml_model, observation_plan, candidate', 'Documentos JSON de estructura variable que no se filtran por columna.'],
- ['fits_gz', 'stamp', 'La imagen es un objeto opaco (BLOB).']]) }}
+Se desnormalizó a propósito en cuatro casos, siempre con una razón:
+
+- **Totales y fechas del objeto** (número de detecciones y primera y última fecha). Se pueden derivar de las mediciones, pero el panel los consulta siempre.
+- **Probabilidad de ser real y puntaje de rareza del candidato.** Son una fotografía de lo que sabía el agente al decidir y sirven de auditoría.
+- **Documentos JSON** (métricas, parámetros y razonamiento). Su estructura varía y no se filtran por columna.
+- **Imagen comprimida** de cada recorte, guardada como objeto opaco (BLOB).
 
 ## Diccionario de datos
 
+Cada tabla se describe con su propósito y sus columnas (tipo, llaves y si admite valores vacíos). El detalle se lee de la base real al generar este documento.
+
 {% for tb, v in esquema.items() %}
-{{ tabla('Tabla ' ~ tb ~ ': ' ~ desc[tb]['_'], ['Columna', 'Tipo', 'Nulo', 'Llave', 'Descripción'], filas_dic(tb), clase='dic') }}
+{{ dic_lista(tb) }}
 
 {% endfor %}
 
 ## Índices y restricciones
 
-{{ tabla('Índices', ['Tabla', 'Índice', 'Columnas', 'Tipo'], filas_ind(), clase='dic') }}
-
-{{ tabla('Restricciones de verificación (CHECK)', ['Tabla', 'Nombre', 'Condición'], filas_chk(), clase='dic') }}
+Las llaves foráneas y las columnas que más se consultan tienen índice ({{ esquema.values() | map(attribute='indices') | map('length') | sum }} en total), y los identificadores externos, como el del objeto en el telescopio, son únicos para que repetir una ingesta no duplique datos. Además, {{ esquema.values() | map(attribute='checks') | map('length') | sum }} restricciones de verificación (CHECK) protegen los valores permitidos: las coordenadas en sus rangos, el estado de un candidato (pendiente, revisado o descartado) y la partición de un objeto (entrenamiento, validación o prueba).
 
 ## Acceso
 

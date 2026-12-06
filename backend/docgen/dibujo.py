@@ -23,17 +23,17 @@ def lienzo(w=6.0, h=4.2, titulo=None):
     fig, ax = plt.subplots(figsize=(w, h))
     ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     if titulo:
-        ax.text(50, 99, titulo, ha="center", va="top", fontsize=8.5, fontweight="bold", color="#111827")
+        ax.set_title(titulo, fontsize=8.5, fontweight="bold", color="#111827", pad=8)  # fuera del dibujo: nunca se encima
     return fig, ax
 
 
 def caja(ax, x, y, w, h, texto, estilo="componente", tam=6.6, sub=None):
     f, b, t = ESTILOS[estilo]
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.2", fc=f, ec=b, lw=1.0))
-    ancho = max(7, int(w * 1.05 * 6.6 / tam))
-    cuerpo = "\n".join(textwrap.wrap(texto, ancho))
+    ancho = max(7, int(w * 0.9 * 6.6 / tam))  # caracteres por línea que caben dentro de la caja
+    cuerpo = "\n".join(textwrap.wrap(texto, ancho, break_long_words=False))
     if sub:
-        cuerpo += "\n" + "\n".join(textwrap.wrap(f"[{sub}]", ancho))
+        cuerpo += "\n" + "\n".join(textwrap.wrap(f"[{sub}]", ancho, break_long_words=False))
     ax.text(x + w / 2, y + h / 2, cuerpo, ha="center", va="center", fontsize=tam, color=t, linespacing=1.15)
     return (x, y, w, h)
 
@@ -50,14 +50,14 @@ def _borde(c, hacia):
     return cx + dx * s, cy + dy * s
 
 
-def flecha(ax, a, b, texto="", estilo="-|>", curva=0.0, tam=5.6, color="#374151", ls="-"):
+def flecha(ax, a, b, texto="", estilo="-|>", curva=0.0, tam=5.6, color="#374151", ls="-", ancho=22):
     ca = (a[0] + a[2] / 2, a[1] + a[3] / 2); cb = (b[0] + b[2] / 2, b[1] + b[3] / 2)
     p, q = _borde(a, cb), _borde(b, ca)
     ax.add_patch(FancyArrowPatch(p, q, arrowstyle=estilo, mutation_scale=8, lw=0.9, color=color, ls=ls,
                                  connectionstyle=f"arc3,rad={curva}"))
     if texto:
         mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-        ax.text(mx, my + 1.2, "\n".join(textwrap.wrap(texto, 22)), ha="center", va="bottom", fontsize=tam,
+        ax.text(mx, my + 1.2, "\n".join(textwrap.wrap(texto, ancho)), ha="center", va="bottom", fontsize=tam,
                 color="#1f2937", bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
 
 
