@@ -92,6 +92,8 @@ def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: floa
 
     iers.conf.auto_download = False
     iers.conf.iers_degraded_accuracy = "ignore"
+    # Sin descarga, los datos IERS del paquete envejecen; sin este límite astropy falla pasados 30 días.
+    iers.conf.auto_max_age = None
     ahora = Time(dt.datetime.now(dt.UTC))
     loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=elev * u.m)
     marco = AltAz(obstime=ahora, location=loc)

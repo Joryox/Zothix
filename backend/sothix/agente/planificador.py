@@ -17,6 +17,8 @@ from astropy.utils import iers
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
+# Sin descarga, los datos IERS del paquete envejecen; sin este límite astropy falla pasados 30 días.
+iers.conf.auto_max_age = None
 
 
 @dataclass
