@@ -9,7 +9,7 @@ Linux, Docker, Python 3.13 con uv, Node 20 o superior y el contenedor Oracle `or
 ```
 make env            # crea .env con contraseñas aleatorias
 make install        # dependencias de Python y Node
-docker start oracle23c
+make oracle-up
 make db-init        # usuarios SOTHIX y SOTHIX_LECTOR
 make migrate        # tablas
 make db-lector      # permisos de lectura

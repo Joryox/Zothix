@@ -33,12 +33,14 @@ scripts/        operación: usuarios Oracle, demostración, apagado
 
 ## Puesta en marcha
 
+> **¿Eres del equipo y es tu primera vez?** Sigue la guía paso a paso: [INSTALACION.md](INSTALACION.md) (Linux, Windows con WSL, Mac y trabajo en equipo con git).
+
 Requisitos: Linux, Docker, [uv](https://docs.astral.sh/uv/) con Python 3.13, Node 20+ y el contenedor Oracle `oracle23c` (imagen `container-registry.oracle.com/database/free`).
 
 ```
 make env          # crea .env con contraseñas aleatorias (nunca se sube a git)
 make install      # dependencias de Python y Node
-docker start oracle23c
+make oracle-up    # crea/enciende Oracle en Docker y espera a que esté listo
 make db-init      # crea los usuarios SOTHIX y SOTHIX_LECTOR en Oracle
 make migrate      # crea las tablas
 make db-lector    # permisos de solo lectura

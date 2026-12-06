@@ -1,10 +1,12 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env install db-init migrate db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar
+.PHONY: help env oracle-up install db-init migrate db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
 	scripts/gen_env.sh
+oracle-up: ## Crea/enciende Oracle en Docker y espera a que esté listo (la primera vez baja varios GB)
+	scripts/oracle_up.sh
 install: ## Instala dependencias (Python y Node)
 	cd backend && PATH=$$HOME/.local/bin:$$PATH uv sync --python 3.13 && cd ../frontend && npm ci
 db-init: ## Crea los usuarios SOTHIX y SOTHIX_LECTOR en Oracle
