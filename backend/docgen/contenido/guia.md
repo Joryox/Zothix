@@ -2,9 +2,9 @@
 
 # Guía personal de SothiX
 
-*Documento solo para usted. **Contiene contraseñas: no lo entregue.*** Versión 3.1 (con Rubin). Generada el {{ hoy.strftime('%d/%m/%Y') }} con los datos reales de la base.
+*Documento solo para usted. **Contiene contraseñas: no lo entregue.*** Versión 4.0 (Django, «Mira tu cielo» y autosuficiencia). Generada el {{ hoy.strftime('%d/%m/%Y') }} con los datos reales de la base.
 
-**Cómo usar esta guía.** Está en dos partes. **Parte A (secciones 1 a 12):** operar el sistema: encenderlo, mover el código, la base, la app, ejercicios y el guion de la demostración. **Parte B (secciones 13 a 20): defender el código.** Es lo que más te va a servir con el profesor: dónde está cada cosa, cómo se alimenta y consume datos, dónde está la red neuronal, qué pasa si quitas algo y las preguntas que seguro hará, con respuesta y con el lugar exacto del código para señalar.
+**Cómo usar esta guía.** Está en dos partes. **Parte A (secciones 1 a 12):** operar el sistema: encenderlo, mover el código, la base, la app, ejercicios y el guion de la demostración. **Parte B (secciones 13 a 20): defender el código.** **Parte C (secciones 21 a 24): lo nuevo de la versión 4.** Es lo que más te va a servir con el profesor: dónde está cada cosa, cómo se alimenta y consume datos, dónde está la red neuronal, qué pasa si quitas algo y las preguntas que seguro hará, con respuesta y con el lugar exacto del código para señalar.
 
 | Si quieres… | Ve a la sección |
 |---|---|
@@ -16,12 +16,16 @@
 | Prepararte para «a ver, muéstrame dónde…» | **18** |
 | Entender las palabras técnicas sin apuros | **19** |
 | Practicar y llevar frases de rescate | **20** |
+| Explicar Django (dónde está, por qué dos ORM, el admin) | **21** |
+| Explicar «Mira tu cielo» y el objetivo social | **22** |
+| Contestar «¿y si se cae ALeRCE o el servidor?» | **23** |
+| Preguntas nuevas y guion de la versión 4 | **24** |
 
 ## 0. Empieza aquí
 
 **La historia en 60 segundos (apréndela casi de memoria):**
 
-> «SothiX recibe **alertas astronómicas reales** por internet desde la **API pública de ALeRCE** (telescopios ZTF y Rubin) y las guarda en una **base de datos Oracle**. Una **red neuronal convolucional** mira tres imágenes de cada alerta y dice si es un objeto real o un defecto de cámara; un **bosque aleatorio** lee la curva de brillo y la clasifica; un **detector de rarezas** mide qué tan atípica es. Luego un **agente de inteligencia artificial**, con reglas, probabilidad de Bayes y lógica difusa, calcula una prioridad y **explica por qué**, y un **planificador** acomoda los mejores candidatos en la noche de un observatorio de México. Todo se sirve con una **API** hecha en FastAPI y se ve en una **interfaz web** hecha en React. Un candidato no es un descubrimiento: la decisión final es de una persona.»
+> «SothiX recibe **alertas astronómicas reales** por internet desde la **API pública de ALeRCE** (telescopios ZTF y Rubin) y las guarda en una **base de datos Oracle**. Una **red neuronal convolucional** mira tres imágenes de cada alerta y dice si es un objeto real o un defecto de cámara; un **bosque aleatorio** lee la curva de brillo y la clasifica; un **detector de rarezas** mide qué tan atípica es. Luego un **agente de inteligencia artificial**, con reglas, probabilidad de Bayes y lógica difusa, calcula una prioridad y **explica por qué**, y un **planificador** acomoda los mejores candidatos en la noche de un observatorio de México. Todo se sirve con una **API** hecha en **Django** y se ve en una **interfaz web** hecha en React. Además, cualquier persona puede subir una **foto de su cielo**: SothiX calcula qué hay arriba y mide qué tan oscuro está, para un mapa ciudadano de contaminación lumínica en México. Y si se cae internet, **sigue funcionando** con lo guardado. Un candidato no es un descubrimiento: la decisión final es de una persona.»
 
 **La fórmula para contestar cualquier pregunta de «¿dónde está…?»:** (1) di **qué** es en una frase, (2) di **en qué archivo** vive, (3) **ábrelo** (Ctrl+P) y señala la función, (4) si puedes, **muéstralo en vivo** (la app, `/api/docs` o una consulta SQL). Esta guía te da esos cuatro pasos para casi todo.
 
@@ -41,7 +45,7 @@ make demo                     # enciende la API (:8000) y la interfaz (:5173)
 
 **Comandos útiles:** `make sql` (consola de la base, solo lectura), `make test` (todas las pruebas), `make rubin` (más alertas de Rubin y reentrenar su red), `make candidatos` (que el agente vuelva a priorizar), `make guia` (regenerar esta guía), `scripts/regenerar.sh` (PDF, guía, entrega y comprobación de coherencia).
 
-**Instalar desde cero en otra computadora:** `make env`, `make install`, `docker start oracle23c`, `make db-init`, `make migrate`, `make db-lector`, `make ingest`, `make entrenar`, `make rubin` (necesita la red de ZTF ya entrenada), `make candidatos`, `make usuario-demo`, `make demo`. (`make ingest` tarda unos 40 minutos porque respeta los límites de ALeRCE; `make rubin`, unos 20.)
+**Instalar desde cero en otra computadora:** `make env`, `make install`, `docker start oracle23c`, `make db-init`, `make migrate` (Alembic y Django), `make admin` (tu usuario del admin), `make db-lector`, `make ingest`, `make entrenar`, `make rubin` (necesita la red de ZTF ya entrenada), `make candidatos`, `make usuario-demo`, `make demo`. (`make ingest` tarda unos 40 minutos porque respeta los límites de ALeRCE; `make rubin`, unos 20.)
 
 ## 2. Direcciones y credenciales
 
@@ -51,6 +55,7 @@ make demo                     # enciende la API (:8000) y la interfaz (:5173)
 |---|---|---|---|
 | Interfaz (el sistema) | http://127.0.0.1:5173 | no pide | — |
 | API, documentación interactiva | http://127.0.0.1:8000/api/docs | no pide | — |
+| Admin de Django (ver la base en el navegador) | http://127.0.0.1:8000/api/admin/ | el que creaste con `make admin` | la que elegiste |
 | Cuenta para marcar candidatos (botón «Entrar») | http://127.0.0.1:5173 | {{ e.DEMO_USER }} | {{ e.DEMO_PASSWORD }} |
 | Oracle, solo lectura (DBeaver y consola) | 127.0.0.1:1521, servicio FREEPDB1 | {{ e.ORACLE_READONLY_USER }} | {{ e.ORACLE_READONLY_PASSWORD }} |
 | Oracle, dueño del esquema (lo usa la API) | 127.0.0.1:1521, servicio FREEPDB1 | {{ e.ORACLE_USER }} | {{ e.ORACLE_PASSWORD }} |
@@ -102,7 +107,10 @@ Abre la carpeta del proyecto, no la de arriba: **Archivo → Abrir carpeta… �
 | IA | `backend/sothix/agente/respuestas.py` | `responder`: consulta la base, cita fuentes y guarda la traza | IA |
 | Unión | `backend/sothix/pipeline.py` | `evaluar_objeto` (modelos + agente), `generar_candidatos`, `crear_plan` | IA |
 | En vivo | `backend/sothix/vivo.py` | `lanzar`, `_trabajo`, `_inferir`, `metricas` y `flujo` (eventos SSE) | — |
-| API | `backend/sothix/api.py` | Todos los puntos `/api/v1/…` (cada `@app.get` o `@app.post` es una ruta) | — |
+| API | `backend/sothix/api.py` | Todos los puntos `/api/v1/…` con Django Ninja (cada `@app.get` o `@app.post` es una ruta) | — |
+| Django | `backend/sothix_web/` | Configuración, middleware, admin y la tabla de observaciones (sección 21) | — |
+| Ciudadanos | `backend/sothix/tu_cielo.py` | «Mira tu cielo»: EXIF, astropy sin red, visión propia y lógica difusa (sección 22) | VCML + IA |
+| Autosuficiencia | `backend/sothix/fuentes.py`, `salud.py` | ¿Responde la fuente? y estado del sistema (sección 23) | — |
 | Textos | `backend/sothix/vocabulario.yaml` | Todo lo que la interfaz dice en español (clases, modelos, glosario) | — |
 | Interfaz | `frontend/src/App.tsx` | Rutas, menú, tema y proveedores | — |
 | Interfaz | `frontend/src/api.ts` | `obtener` y `enviar`: las únicas funciones que hablan con la API | — |
@@ -117,7 +125,7 @@ Cuando das clic en un candidato del Panel pasa esto, y puedes recorrerlo con F12
 
 1. `frontend/src/pages/Panel.tsx` pinta la lista; el clic abre `components/VistaRapida.tsx`.
 2. `VistaRapida` pide `/api/v1/candidatos/<id>` con `obtener` (`frontend/src/api.ts`). Vite reenvía `/api` al puerto 8000 (`frontend/vite.config.ts`).
-3. En `backend/sothix/api.py`, la función `detalle(cid)` lee el candidato, su objeto, la curva, lo que dijo cada modelo y la clase de ALeRCE.
+3. Django (uvicorn → `sothix_web/asgi.py` → middleware → `urls.py`) entrega la petición a la API; en `backend/sothix/api.py`, la función `detalle(request, cid)` lee el candidato, su objeto, la curva, lo que dijo cada modelo y la clase de ALeRCE.
 4. Las imágenes llegan de `recorte(oid, tipo)` (lee el BLOB `stamp.fits_gz` y lo convierte en PNG) y `gradcam_objeto(oid)` (usa la red de ZTF o la de Rubin según el survey).
 5. El razonamiento ya estaba guardado en `candidate.reasoning` (JSON): lo escribió `pipeline.evaluar_objeto` llamando a `agente/motor.evaluar`.
 
@@ -399,7 +407,7 @@ Si vuelves a priorizar (`make candidatos`) o ingieres más objetos, los números
 | ¿Por qué el bosque aleatorio si la logística sacó mejor F1 en prueba? | Porque el principal se elige con validación (ahí ganó el bosque: {{ '%.3f' % c.validacion.curvas_random_forest }} contra {{ '%.3f' % c.validacion.curvas_logistica }}). Elegir con la prueba sería hacer trampa. |
 | ¿Lo «en vivo» es real? | Sí: cada número sale de la tabla `system_event` o de contar filas, y la transmisión lee esa tabla. Si ALeRCE no responde, se ve el error. |
 | ¿Para qué el inicio de sesión? | Solo para registrar quién marcó un candidato; mirar es libre. Contraseñas con scrypt, cookie httpOnly y límite de intentos. |
-| ¿Por qué FastAPI y no Django? | Valida con Pydantic, genera la documentación OpenAPI sola y es el estándar para servir modelos; el admin y el ORM de Django no hacían falta. |
+| ¿Por qué Django? | Fue requisito del curso y aporta el admin, sesiones y migraciones. Las rutas usan Django Ninja, que valida y genera `/api/docs`. Hasta la versión 3 era FastAPI; el JSON quedó idéntico (sección 24). |
 | ¿Por qué Oracle? | Fue un requisito suyo y la imagen ya estaba en Docker. Esquema aparte y un usuario de solo lectura. |
 | ¿De dónde salen los datos? | De las APIs públicas de ALeRCE para ZTF y para Rubin. Las alertas de Rubin son públicas para todo el mundo y sin embargo. |
 | ¿Las etiquetas son la verdad? | No: son reglas explícitas o clases de los clasificadores del broker. Los modelos son «estudiantes»; se mide cuánto las reproducen. |
@@ -513,7 +521,7 @@ Esta es **la pregunta que más te van a hacer**. Aprende el recorrido completo; 
               pipeline.py + agente/motor.py  --> tabla candidate
               agente/planificador.py         --> tablas del plan
                                                   |
-                 api.py (FastAPI, :8000) --JSON--> React (:5173)
+                 api.py (Django, :8000) --JSON--> React (:5173)
                                                   |
  SkyView (NASA) --foto--> cielo.py (caché)        v
                                               TU NAVEGADOR
@@ -862,7 +870,7 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | Pregunta | Respuesta | Dónde mostrarlo |
 |---|---|---|
 | **¿De dónde saca los datos? ¿Cómo trae la información de allá a aquí?** | De la **API pública de ALeRCE** (ZTF y Rubin). `ingest.py` hace peticiones HTTP `GET` con `httpx`, recibe **JSON** y recortes **FITS**, y los guarda en Oracle con SQLAlchemy | `ingest.py` → clase `Alerce`, función `get`; luego `_guardar`. En DBeaver, consulta 1 |
-| **¿Dónde están las APIs?** | Hay **dos tipos**: las que **consume** (ALeRCE ZTF, ALeRCE Rubin, SkyView) y la que **ofrece** (la tuya, en FastAPI) | Las de afuera: `config.py` (direcciones) y `ingest.py`, `rubin.py`, `cielo.py`. La tuya: `api.py` y `http://127.0.0.1:8000/api/docs` |
+| **¿Dónde están las APIs?** | Hay **dos tipos**: las que **consume** (ALeRCE ZTF, ALeRCE Rubin, SkyView) y la que **ofrece** (la tuya, en Django con Django Ninja) | Las de afuera: `config.py` (direcciones) y `ingest.py`, `rubin.py`, `cielo.py`. La tuya: `api.py` y `http://127.0.0.1:8000/api/docs` |
 | **¿Qué es una API REST?** | Una forma de comunicar programas por HTTP: cada recurso tiene una dirección (`/candidatos/5`) y los verbos `GET` (leer) y `POST` (escribir) dicen qué hacer; responde **JSON** | `/api/docs`, ruta `/api/v1/candidatos` |
 | **¿Cómo se alimenta el sistema?** | Con `make ingest` y `make rubin` (carga inicial) y con el botón «Ingerir» (en vivo). Después se reentrena (`make entrenar`) y se priorizan candidatos (`make candidatos`) | `Makefile`; sección 14.1 de esta guía |
 | **¿Qué pasa si ALeRCE se cae o te limita?** | El código espera cada vez más y reintenta (429 y 5xx), anota el aviso y, si no se recupera, muestra el error: **no inventa datos** | `Alerce.get` (ingest.py); pantalla «En vivo» |
@@ -872,8 +880,8 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | **¿Qué es un recorte y qué es FITS?** | Una imagen pequeña centrada en el objeto (ciencia, plantilla y diferencia) en **FITS**, el formato estándar de la astronomía | `datos.py` → `leer_fits`, `tripleta` |
 | **¿Cómo se conecta Python con Oracle?** | Con **SQLAlchemy** (ORM) y el controlador **oracledb**; la dirección se arma con `.env` | `config.py` → `database_url`; `db.py` |
 | **¿Qué es un ORM y qué es una migración?** | El **ORM** convierte tablas en clases (`AstroObject`) para no escribir SQL a mano; una **migración (Alembic)** es un guion versionado que crea o cambia tablas | `models.py`; carpeta `backend/alembic/versions/` |
-| **¿Cómo habla la interfaz con el backend?** | React usa `fetch` a `/api/v1/...`; Vite reenvía `/api` al puerto 8000; FastAPI contesta JSON | `frontend/src/api.ts`, `frontend/vite.config.ts`, `api.py` |
-| **¿Qué es CORS, el proxy y la cookie httpOnly?** | **CORS**: reglas del navegador para peticiones entre sitios (aquí limitado a la interfaz local). **Proxy**: Vite reenvía `/api`. **httpOnly**: la cookie de sesión no se puede leer desde JavaScript | `api.py` (`CORSMiddleware`), `vite.config.ts`, `seguridad.py` |
+| **¿Cómo habla la interfaz con el backend?** | React usa `fetch` a `/api/v1/...`; Vite reenvía `/api` al puerto 8000; Django contesta JSON | `frontend/src/api.ts`, `frontend/vite.config.ts`, `api.py` |
+| **¿Qué es CORS, el proxy y la cookie httpOnly?** | **CORS**: reglas del navegador para peticiones entre sitios; aquí no hace falta abrirlo porque Vite (y nginx en producción) sirven la interfaz y la API desde el mismo origen. **Proxy**: Vite reenvía `/api`. **httpOnly**: la cookie de sesión no se puede leer desde JavaScript | `vite.config.ts`, `infra/nginx.conf`, `seguridad.py` |
 
 ### 18.2 Modelos
 
@@ -905,7 +913,7 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | **¿Cómo aseguraste el sistema?** | Contraseñas con scrypt y sal, cookie httpOnly, caducidad de 8 h, límite de 5 intentos, cabecera propia en escrituras, validación con Pydantic y usuario de solo lectura | `seguridad.py`; documento 12.1 |
 | **¿Cómo lo probaste?** | {{ pruebas.resumen[0][2] }} pruebas de Python (pytest) y {{ pruebas.resumen[1][2] }} de la interfaz (Vitest, con axe para accesibilidad), más una matriz de trazabilidad | `tests/`; `make test` |
 | **¿Por qué Docker?** | Para tener Oracle sin instalarlo en el sistema, con un contenedor reproducible | `infra/docker-compose.yml` |
-| **¿Qué lenguajes y librerías usa?** | Python (FastAPI, SQLAlchemy, oracledb, Alembic, httpx, PyTorch, scikit-learn, astropy, numpy, Pydantic, Jinja2, WeasyPrint) y TypeScript (React, Vite, React Router, Framer Motion, Vitest) | `backend/pyproject.toml`, `frontend/package.json` |
+| **¿Qué lenguajes y librerías usa?** | Python (Django, Django Ninja, SQLAlchemy, oracledb, Alembic, httpx, PyTorch, scikit-learn, astropy, numpy, Pydantic, Jinja2, WeasyPrint) y TypeScript (React, Vite, React Router, Framer Motion, Vitest) | `backend/pyproject.toml`, `frontend/package.json` |
 | **¿Qué limitaciones tiene?** | Etiquetas débiles, muestra pequeña y reciente, supuestos expertos sin calibrar, curvas de Rubin sin etiquetas, sin pruebas con usuarios reales | Documento, 12.3 |
 | **¿Qué mejorarías?** | Etiquetas confirmadas, curvas de Rubin cuando existan, calibrar con astrónomos, despliegue con HTTPS | Documento, sección 16 |
 | **¿Reporta descubrimientos?** | Nunca; un candidato es una sugerencia para revisión humana | Aviso en cada ficha |
@@ -975,7 +983,7 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 14. Sigue un clic del Panel hasta Oracle (sección 3.4).
 15. Muestra en DBeaver las tablas y el diagrama.
 16. Muestra la **bitácora** («En vivo» y consulta 12).
-17. Señala dónde se **protege** la escritura (`exige_cabecera`) y dónde se piden sesiones (`usuario_actual`). → `api.py`
+17. Señala dónde se **protege** la escritura (`Cabecera`, en `sothix_web/ninja_base.py`) y dónde se piden sesiones (`class Sesion`). → `api.py`
 18. Muestra las **pruebas**: abre `tests/` y corre `make test` (o una sola prueba con el matraz de VS Code).
 19. Explica qué haría `make docs`, `make entrega` y `make guia`.
 20. Quita (muévelo) un modelo, reinicia y muestra qué falla; devuélvelo (sección 17).
@@ -999,4 +1007,147 @@ Si te preguntan **cómo se desarrolló**, responde con la verdad y sin nervios. 
 - [ ] DBeaver conectado con el usuario de solo lectura y `navegacion.sql` abierto.
 - [ ] Navegador con la interfaz y con `/api/docs` en pestañas.
 - [ ] Esta guía (sin imprimir la sección 2 si la vas a enseñar) y el documento a la mano.
-- [ ] Repasa las secciones 14 y 15; son las que más preguntan.
+- [ ] Repasa las secciones 14 y 15; son las que más preguntan. Y la 21 a la 23: son lo nuevo.
+- [ ] `make precargar-cielo` hecho, una foto de ejemplo a la mano (`frontend/public/ejemplos/`) y probado el modo sin wifi.
+
+# PARTE C · LO NUEVO DE LA VERSIÓN 4 (DJANGO, «MIRA TU CIELO» Y AUTOSUFICIENCIA)
+
+Esta parte responde a las tres cosas que pidió el profesor: **Django**, que el sistema **se valga por sí mismo** y un **objetivo social** con algo que **la persona ingresa** a la IA y a la visión.
+
+## 21. Django: dónde está y qué hace
+
+### 21.1 La idea en una frase
+
+> «La capa web es **Django**: recibe las peticiones, maneja la sesión con la base, sirve la documentación y el **admin**. Las rutas se escriben con **Django Ninja**, una extensión de Django que valida los datos y genera `/api/docs`. **El motor de IA no cambió**: Django solo lo llama.»
+
+### 21.2 Mapa de `backend/sothix_web/` (el proyecto Django)
+
+| Archivo | Qué hace | Señala |
+|---|---|---|
+| `backend/manage.py` | La puerta de Django: `migrate`, `createsuperuser`, `shell` | — |
+| `sothix_web/settings.py` | Configuración: Oracle (`DATABASES`), apps instaladas, idioma es-mx, zona horaria de México, límite de 6 MB por subida | `{{ donde('backend/sothix_web/settings.py', 'DATABASES') }}` |
+| `sothix_web/urls.py` | Las tres puertas: `/api/admin/`, `/api/static/` y `/api/` (la API) | `{{ donde('backend/sothix_web/urls.py', 'urlpatterns') }}` |
+| `sothix_web/asgi.py` | Lo que arranca uvicorn: `sothix_web.asgi:application` | — |
+| `sothix_web/middleware.py` | `SesionBaseDatos`: abre una sesión con Oracle por petición, hace *commit* si todo salió bien y *rollback* si falló | `{{ donde('backend/sothix_web/middleware.py', 'class SesionBaseDatos') }}` |
+| `sothix_web/ninja_base.py` | `RouterEnHilos`: cada ruta corre en su propio hilo, así una petición lenta (SkyView) no congela a las demás | `{{ donde('backend/sothix_web/ninja_base.py', 'class RouterEnHilos') }}` |
+| `sothix_web/models.py` | `ObservacionCielo` (tabla nueva `lab_observacion`, la crea Django) y modelos de **solo lectura** de las tablas del motor, para el admin | `{{ donde('backend/sothix_web/models.py', 'class ObservacionCielo') }}` |
+| `sothix_web/admin.py` | El admin: 11 tablas, todas de solo lectura (`SoloLectura`) | `{{ donde('backend/sothix_web/admin.py', 'class SoloLectura') }}` |
+| `sothix_web/migrations/` | Migraciones de Django (solo para sus tablas: `auth_*`, `django_*`, `lab_observacion`) | — |
+| `sothix/api.py` | Todas las rutas `/api/v1/…` (cada `@app.get` o `@app.post` es una ruta) | `{{ donde('backend/sothix/api.py', '^app = SothixAPI') }}` |
+| `sothix/api_tu_cielo.py` | Las 3 rutas de «Mira tu cielo» | `{{ donde('backend/sothix/api_tu_cielo.py', 'def analizar_foto') }}` |
+
+### 21.3 Un clic, ahora con Django
+
+1. React pide `/api/v1/candidatos/5` (`frontend/src/api.ts`). Vite lo reenvía al puerto 8000.
+2. **uvicorn** entrega la petición a Django (`asgi.py`). Django recorre su *middleware*; el último, `SesionBaseDatos`, prepara la sesión con Oracle.
+3. `urls.py` ve que empieza con `/api/` y se la pasa a la API de Ninja.
+4. Ninja valida los parámetros (si mandas `n=-1`, responde 422 sin tocar tu código) y llama a `detalle(request, cid)` en `api.py`.
+5. La función usa `bd(request)` para leer Oracle con SQLAlchemy y devuelve un diccionario; Ninja lo convierte en JSON.
+
+### 21.4 ¿Por qué hay dos ORM (Django y SQLAlchemy)? (te lo van a preguntar)
+
+**Respuesta corta:** «Las 20 tablas del motor ya existían con SQLAlchemy y Alembic, con pruebas y diagramas que dependen de ellas. Reescribirlas era riesgo sin ganancia. Así que **cada quien es dueño de lo suyo**: Alembic, de las tablas del motor; Django, de sus tablas (usuarios del admin, sesiones y la tabla nueva de observaciones). Para que el admin pueda *ver* las tablas del motor, Django tiene modelos con `managed = False`: los lee, pero nunca los crea ni los cambia.»
+
+- Por eso `make migrate` corre **dos** pasos: `alembic upgrade head` y `python manage.py migrate`.
+- Alembic ignora las tablas de Django (`backend/alembic/env.py`, `include_object`) y la comprobación de esquema también (`backend/sothix/esquema.py`).
+
+### 21.5 El admin de Django (para «¿dónde está tu base?»)
+
+- Dirección: **http://127.0.0.1:8000/api/admin/**. Primero crea tu usuario: `make admin` (te pide nombre y contraseña; queda solo en tu Oracle).
+- Ahí se ven candidatos, objetos, predicciones, modelos, bitácora, chat y las **observaciones ciudadanas**. Todo es de solo lectura: el admin sirve para *mirar*, no para alterar datos científicos.
+
+## 22. «Mira tu cielo»: lo que la persona ingresa
+
+### 22.1 La idea en una frase
+
+> «Subes una foto del cielo tomada con tu celular. SothiX lee **cuándo y dónde** la tomaste, calcula **qué hay arriba** en ese momento y **mira la foto** para medir qué tan oscuro es tu cielo. Con tu permiso, guarda la observación —**nunca la foto**— y así se arma un mapa de contaminación lumínica de México hecho por ciudadanos.»
+
+### 22.2 Los tres pasos (cada uno es una función de `backend/sothix/tu_cielo.py`)
+
+| Paso | Pregunta | Función | Técnica | Materia |
+|---|---|---|---|---|
+| 1 | ¿Dónde y cuándo? | `leer_metadatos` (`{{ donde('backend/sothix/tu_cielo.py', 'def leer_metadatos') }}`) | Lee el **EXIF** de la foto con Pillow: fecha, hora, GPS y, si hay, brújula. Si faltan (WhatsApp los borra), la interfaz los pide con una lista de lugares (`lugares.yaml`) | — |
+| 2 | ¿Qué hay arriba? | `calcular_cielo` (`{{ donde('backend/sothix/tu_cielo.py', 'def calcular_cielo') }}`) | **astropy sin internet**: altura del Sol → día, crepúsculo o noche; Luna y su fase; constelaciones sobre el horizonte (`cielo_base.json`); objetos de SothiX visibles | IA (conocimiento) |
+| 3 | ¿Qué tan oscuro está? | `mirar_foto` (`{{ donde('backend/sothix/tu_cielo.py', 'def mirar_foto') }}`) e `indice_oscuridad` (`{{ donde('backend/sothix/tu_cielo.py', 'def indice_oscuridad') }}`) | **Visión por computadora propia**: escala de grises, se resta el fondo por bloques, se buscan máximos locales (estrellas) y se mide el brillo del fondo. Luego **lógica difusa** (conjuntos `CONJ_ESTRELLAS`, `CONJ_BRILLO` y `REGLAS`) da el índice de 0 a 1 | VCML + IA |
+
+`analizar` (`{{ donde('backend/sothix/tu_cielo.py', 'def analizar') }}`) junta los tres pasos y contrasta: «es de noche, pero la foto es muy clara: hay contaminación lumínica».
+
+### 22.3 Privacidad y seguridad (dilo antes de que te lo pregunten)
+
+- La foto se analiza **en memoria** y se descarta; **nunca** se guarda. Una prueba lo comprueba (`tests/test_tu_cielo.py`).
+- Solo se guarda si la persona marca la casilla de consentimiento, y el lugar se **redondea a ~1 km** (2 decimales).
+- Límite de 5 MB, solo JPEG, PNG o WEBP (415 si no), y exige la cabecera `X-SothiX` como las demás escrituras.
+- La tabla es `lab_observacion`; se ve en el admin y en `GET /api/v1/tu-cielo/observaciones`.
+
+### 22.4 Límites honestos (están escritos en la pantalla)
+
+No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**. Los cuásares y agujeros negros «están ahí aunque tu cámara no los vea». Un celular de noche con poca luz puede subestimar las estrellas.
+
+### 22.5 Objetivo social: ciencia ciudadana en México
+
+- **El problema:** la contaminación lumínica crece y casi nadie la mide fuera de los observatorios.
+- **Lo que aporta SothiX:** cualquier persona —una escuela, un grupo de astronomía, alguien con su celular— mide su cielo y suma un dato. Funciona **sin internet**, así que sirve en escuelas rurales.
+- **Si te preguntan por los ODS:** se relaciona con el 4 (educación de calidad) y el 11 (ciudades y comunidades sostenibles). El documento trae el objetivo social en la introducción, con fuentes (Falchi 2016, Globe at Night).
+
+## 23. ¿Y si se cae ALeRCE, los observatorios o el servidor?
+
+### 23.1 La tabla que debes saber explicar
+
+| Área | ¿Depende de fuera? | Qué pasa si se cae | Dónde está |
+|---|---|---|---|
+| **Inteligencia** (red, bosque, agente, chat) | **No.** Modelos propios entrenados aquí, en CPU. No hay ChatGPT ni APIs de IA | Nada: sigue igual | `modelos/artefactos/`, `agente/` |
+| **Datos guardados** | **No.** Todo está en Oracle, dentro de Docker, en tu laptop | Nada | Oracle (`make sql`) |
+| **Infraestructura** | **No.** No hay servidor en la nube | Si se apaga la laptop, se vuelve a encender: `make oracle-up && make demo` | `Makefile`, `scripts/respaldo.sh` |
+| **Observatorios** (San Pedro Mártir, Guillermo Haro) | **No.** Son **solo coordenadas** para planear la noche; nunca se conecta a ellos | Nada | `backend/sothix/seed.py` |
+| **Imágenes del cielo** (SkyView) | Solo para fotos nuevas | Usa la caché local y, si no hay, el recorte de ciencia guardado en Oracle (`X-Fuente: recorte`) | `{{ donde('backend/sothix/cielo.py', 'def imagen_o_recorte') }}` |
+| **Datos nuevos** (ALeRCE) | **Sí**, es la única fuente de alertas nuevas | El sistema **sigue** con lo guardado, **lo avisa** con un aviso arriba de la página y «En vivo» **reproduce** alertas guardadas con la inferencia real, marcadas «sin conexión» | `{{ donde('backend/sothix/vivo.py', 'def _repeticion') }}` |
+| **Segunda fuente: la gente** | **No.** Foto + cálculo local + Oracle | Nada | `tu_cielo.py` |
+
+**La frase:** «Lo externo solo sirve para **actualizar**. Si se cae, SothiX sigue funcionando, lo dice con honestidad, y además tiene una fuente que no depende de nadie: **la gente**.»
+
+### 23.2 Las piezas
+
+- `backend/sothix/fuentes.py`: `disponible` pregunta si una fuente responde (3 s como máximo) y **recuerda** la respuesta: 5 minutos si falló y 1 minuto si respondió, para no preguntar en cada clic.
+- `SOTHIX_SIN_RED=1` en `.env` (o `config.sin_red`): no se consulta nada de afuera. Sirve para ensayar.
+- `GET /api/v1/salud/detalle` (`backend/sothix/salud.py`, `detalle`): Oracle, modelos, caché, fuentes y última ingesta. Si ALeRCE no responde, `modo` = «datos locales».
+- La interfaz (`frontend/src/components/EstadoLocal.tsx`) muestra «Funcionando con datos locales · última ingesta …» cuando ese es el modo.
+- `make precargar-cielo` llena la caché de imágenes (con internet, una vez). `make respaldo` saca una copia de Oracle.
+
+### 23.3 La demostración: apagar el wifi frente al profesor
+
+1. Antes: `make precargar-cielo` (una vez, con internet) y la demo encendida.
+2. Apaga el wifi (`nmcli networking off` o desde el ícono).
+3. Recorre el Panel, una ficha y el Explorador: todo responde. Aparece el aviso «Funcionando con datos locales».
+4. En «En vivo», pulsa «Ingerir»: se reproducen alertas guardadas marcadas «sin conexión».
+5. En «Mira tu cielo», sube una foto de ejemplo: el análisis sale completo sin internet.
+6. Vuelve a encender el wifi (`nmcli networking on`).
+
+## 24. Preguntas nuevas del profesor (versión 4)
+
+| Pregunta | Respuesta | Dónde mostrarlo |
+|---|---|---|
+| **¿Dónde está Django?** | En `backend/sothix_web/` (configuración, middleware, modelos, admin) y en `api.py`, cuyas rutas se escriben con Django Ninja | Sección 21.2; `/api/admin/` y `/api/docs` |
+| ¿Qué es Django Ninja? | Una extensión de Django para hacer APIs: valida los datos con tipos de Python y genera la documentación OpenAPI. Las vistas siguen siendo vistas de Django | `api.py`, `app = SothixAPI(...)` |
+| ¿Por qué cambiaste de FastAPI a Django? | Fue un requisito del curso. Aporta el admin para revisar la base, sesiones y migraciones propias. El motor de IA no cambió y las rutas responden el mismo JSON, así que la interfaz no se tocó | `05_arquitectura` (decisiones) |
+| ¿Por qué no usas el ORM de Django para todo? | Sección 21.4: cada ORM es dueño de sus tablas; reescribir 20 tablas probadas era riesgo sin ganancia | `alembic/env.py`, `sothix_web/models.py` (`managed = False`) |
+| **¿Dónde está la base de datos?** | En Oracle 23ai, dentro del contenedor Docker `oracle23c`, esquema `SOTHIX` | `docker ps`; admin; DBeaver |
+| ¿Qué es lo que ingresa el usuario a la IA? | Una foto del cielo. La visión cuenta estrellas y mide el fondo; la lógica difusa da el índice de oscuridad; astropy calcula qué hay arriba | Sección 22; página «Mira tu cielo» |
+| ¿Dónde está la visión por computadora de «Mira tu cielo»? | `mirar_foto` en `tu_cielo.py`: fondo por bloques, umbral y máximos locales. Es propia, no una librería de detección | `{{ donde('backend/sothix/tu_cielo.py', 'def mirar_foto') }}` |
+| ¿Y la lógica difusa? | `indice_oscuridad`: conjuntos trapezoidales para «pocas/algunas/muchas estrellas» y «fondo oscuro/medio/claro», reglas y desdifusión por promedio ponderado. Es la misma idea que en el agente (`motor.py`, `trapecio`) | `{{ donde('backend/sothix/tu_cielo.py', 'CONJ_ESTRELLAS') }}` |
+| ¿Guardas la foto o la ubicación exacta de la gente? | No. La foto nunca se guarda y el lugar se redondea a ~1 km, solo con consentimiento | `api_tu_cielo.py`, `_guardar` |
+| **¿Y si se cae ALeRCE?** | Sección 23: sigue funcionando con lo guardado, lo avisa y reproduce alertas guardadas | Apaga el wifi |
+| ¿Y si se cae el servidor? | No hay servidor externo: corre en la laptop con Docker. Si se apaga, se enciende de nuevo; hay respaldo con `make respaldo` | `Makefile` |
+| ¿Cuál es el objetivo social? | Ciencia ciudadana: medir la contaminación lumínica de México con fotos de celular, sin internet, para escuelas y comunidades | Sección 22.5; el texto de arriba de «Mira tu cielo»; introducción del documento |
+| ¿Cómo trabajaste? | Con especificaciones por frente (`specs/`): cada una dice qué pregunta responde, sus requisitos (RF-30 a RF-35), cómo se prueba y cómo se demuestra | `specs/README.md` |
+
+### 24.1 Guion de demostración v4 (9 minutos)
+
+| Minuto | Qué hacer y decir |
+|---|---|
+| 0–1 | **Objetivo social** y Panel: «SothiX revisa alertas reales y, además, cualquier persona puede medir su cielo». |
+| 1–2 | **Cómo piensa SothiX**: dónde está cada materia. |
+| 2–3 | Ficha de un candidato: fotos, Grad-CAM, curva y razonamiento. |
+| 3–5 | **Mira tu cielo**: sube la foto de ejemplo de noche; muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
+| 5–6 | **Admin de Django** (`/api/admin/`): la observación recién guardada y las tablas de Oracle. `/api/docs`: la API. |
+| 6–8 | **Apaga el wifi**: el aviso de datos locales, el Explorador y «En vivo» reproduciendo alertas guardadas. Enciende el wifi. |
+| 8–9 | Cierre: un candidato no es un descubrimiento; lo externo solo actualiza; limitaciones y trabajo futuro. |

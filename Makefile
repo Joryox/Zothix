@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env oracle-up install db-init migrate db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo
+.PHONY: help env oracle-up install db-init migrate admin db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -14,6 +14,8 @@ db-init: ## Crea los usuarios SOTHIX y SOTHIX_LECTOR en Oracle
 migrate: ## Migraciones: Alembic (tablas del motor de IA) y Django (tablas de la web y del admin)
 	$(PY) alembic upgrade head
 	$(PY) python manage.py migrate
+admin: ## Crea tu usuario del admin de Django (http://127.0.0.1:8000/api/admin/)
+	$(PY) python manage.py createsuperuser
 db-lector: ## Da lectura al usuario SOTHIX_LECTOR
 	scripts/db_lector.sh
 ingest: ## Descarga una muestra real de ALeRCE/ZTF (repetible)

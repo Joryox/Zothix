@@ -1,13 +1,23 @@
 # Estado del proyecto SothiX (antes «Centinela»)
 
 Entrega: 18-nov-2026 por la mañana. Materias: Inteligencia artificial (IA) y Visión por computadora y machine learning (VC/ML).
-Git solo local (sin push, sin tokens). Respaldo final: zip a la partición de Windows (`/media/jorge/FC729176729135FC/Respaldo_SothiX`).
+Versión 4: entrega **jueves 10-dic-2026 15:00**. Repositorio en GitHub (público) compartido con el compañero de equipo; `.env` y la guía personal nunca se suben.
 
 ## Decisiones
 - Fuente: ALeRCE (API pública) sobre ZTF; Rubin distribuye por los mismos brokers. El filtro `class_name` de la API no funciona: se clasifica cada objeto con `/probabilities`.
 - BD: **Oracle 23c/26ai en Docker** (`oracle23c`), esquema `SOTHIX` en `FREEPDB1`, usuario de lectura `SOTHIX_LECTOR`. No se tocan los esquemas VC_*/IA_*/BASE.
-- API: FastAPI. Interfaz: React + Vite + TypeScript, estilo vidrio sobrio, WCAG AA (probado), respeta «reducir movimiento».
+- API: Django 5.2 + Django Ninja sobre ASGI (hasta la v3 fue FastAPI). Interfaz: React + Vite + TypeScript, estilo vidrio sobrio, WCAG AA (probado), respeta «reducir movimiento».
 - Sin marcas de SpaceX/Apple. Logos de SothiX en `docs/insumos/logos/`.
+
+## Versión 4.0 · Django, «Mira tu cielo» y autosuficiencia (rama `v4`; respaldo previo: etiqueta `v3.1-entrega`)
+Pedido del profesor: Django + Oracle + Docker + Python + JS + CSS, que el sistema se valga por sí mismo, objetivo social y que el usuario ingrese algo a la IA y a la visión. Metodología: una especificación por frente en `specs/` y agentes en paralelo en ramas separadas.
+- **Frente 1 · Django — TERMINADO.** `backend/sothix_web/` (settings, urls, asgi, middleware `SesionBaseDatos`, `ninja_base.RouterEnHilos`, admin de solo lectura con 11 tablas). `api.py` reescrito con Django Ninja: mismas rutas y mismo JSON (comparado byte a byte en 16 rutas), SSE con generador asíncrono, `Decimal` de Oracle a número, auth 403 → 401 → 422. Alembic sigue dueño de las 20 tablas del motor; Django, de `auth_*`, `django_*` y `lab_observacion`. Sin WhiteNoise (no es asíncrono).
+- **Frente 2 · «Mira tu cielo» — TERMINADO.** `tu_cielo.py` en 3 pasos (EXIF → astropy sin red → visión propia + índice difuso), `POST /api/v1/tu-cielo` (5 MB, 413/415/422), lugares y observaciones; página `TuCielo.tsx` con 2 fotos de ejemplo. Nunca guarda la foto; el lugar se redondea a ~1 km y solo con consentimiento.
+- **Frente 3 · Autosuficiencia — TERMINADO.** `fuentes.py` (¿responde?, con memoria), `SOTHIX_SIN_RED`, imagen del cielo con respaldo al recorte local (`X-Fuente`), réplica de alertas guardadas en «En vivo» sin tocar métricas, `/api/v1/salud/detalle` y aviso «Funcionando con datos locales», `make precargar-cielo` y `make respaldo`.
+- **Frente 4 · Documentación — TERMINADO en fuentes.** RF-30 a RF-35, casos de uso 14 y 15, diccionario de `lab_observacion`, C4 con Django, PDF 4.0, guía personal con la Parte C (secciones 21 a 24).
+- **Arreglos de paso:** la Luna salía ~180° corrida (se usaba ICRS baricéntrico; ahora GCRS). astropy sin descargar IERS (`auto_max_age=None`).
+- **Pruebas:** 74 backend + 17 interfaz en verde.
+- **Pendiente:** precargar la caché del cielo con internet, regenerar PDF y capturas, `make coherencia`, prueba sin wifi completa, instalación en la Ubuntu del compañero, etiquetas `v4.0-rc1` y `v4.0-entrega`.
 
 ## Versión 3.1 · Rubin (rama `rubin`; respaldo previo: etiqueta `v3.0-entrega`, que sigue siendo entregable)
 Autorizada por el alumno («dale») después de conocer el costo estimado (≈1 día de ingesta + 1–2 de reentrenamiento).
@@ -53,5 +63,5 @@ Autorizada por el alumno («dale») después de conocer el costo estimado (≈1 
 - Fuente de San Pedro Mártir (astrossp.unam.mx) no respondió al verificar; no se cita en el PDF.
 
 ## Cómo continuar
-`docker start oracle23c && make demo`; para regenerar todo: `make entrenar candidatos docs entrega guia`.
+`make oracle-up && make demo`; para regenerar todo: `make entrenar candidatos docs entrega guia`.
 Rubin: `cd backend && uv run --no-sync python -m sothix.cli rubin` (ingesta) y `uv run --no-sync python -m sothix.vision_rubin` (entrenar).

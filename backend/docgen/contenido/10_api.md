@@ -6,8 +6,6 @@ Los servicios se agrupan por área. Cada ruta lleva el prefijo del servidor (`ht
 
 {{ api_grupos() }}
 
-**Nuevas en la versión 4.** `POST /api/v1/tu-cielo` recibe la foto como formulario *multipart* (campo `foto` y, si faltan en la foto, `fecha`, `lat`, `lon` o `lugar`, más `guardar` para el consentimiento) y devuelve las tres partes del análisis; si faltan la fecha o el lugar responde 422 con la lista `faltan`. `GET /api/v1/tu-cielo/lugares` da la lista local de lugares y `GET /api/v1/tu-cielo/observaciones`, el resumen de las observaciones ciudadanas guardadas. `GET /api/v1/salud/detalle` informa el estado de Oracle, los modelos, la caché de imágenes, las fuentes externas y la última ingesta, y si el sistema trabaja «en línea» o con «datos locales» (`/api/v1/salud` no cambió).
+**Nuevas en la versión 4.** `POST /api/v1/tu-cielo` recibe la foto (*multipart*: `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `guardar` es el consentimiento); si faltan la fecha o el lugar responde 422 con la lista `faltan`. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El admin de Django, de solo lectura, está en `/api/admin/`.
 
-**Administrador.** `http://127.0.0.1:8000/api/admin/` es el admin de Django: pide usuario y contraseña de una cuenta de administrador y muestra las tablas de SothiX en modo de solo lectura. Vive bajo `/api` para pasar por el mismo proxy que la interfaz.
-
-Mirar es libre. Las escrituras (`POST`) exigen la cabecera `X-SothiX: 1` y, para marcar candidatos, una sesión iniciada. Los errores de validación devuelven 422; los recursos inexistentes, 404; sin sesión, 401; demasiados intentos, 429. Ninguna operación reporta a servicios externos.
+Mirar es libre. Las escrituras (`POST`) exigen la cabecera `X-SothiX: 1` y, para marcar candidatos, una sesión. Errores: 422 validación, 404 inexistente, 401 sin sesión, 429 demasiados intentos. Nada se reporta a servicios externos.

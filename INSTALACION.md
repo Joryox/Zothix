@@ -49,7 +49,8 @@ make env          # crea tu .env con contraseñas aleatorias (solo tuyas, nunca 
 make oracle-up    # baja y enciende Oracle en Docker (la 1ª vez: varios GB y 3–10 min)
 make install      # dependencias de Python y de Node
 make db-init      # crea los usuarios de la base
-make migrate      # crea las tablas
+make migrate      # crea las tablas (motor de IA con Alembic y web con Django)
+make admin        # crea TU usuario del admin de Django (te pide nombre y contraseña)
 make db-lector    # permisos de solo lectura
 make ingest       # descarga una muestra REAL de datos de ALeRCE (tarda; es normal)
 make entrenar     # entrena los modelos (unos minutos en CPU)
@@ -58,7 +59,7 @@ make usuario-demo # cuenta de demostración
 make demo         # arranca API e interfaz
 ```
 
-Abre: **http://127.0.0.1:5173** (interfaz) y http://127.0.0.1:8000/api/docs (API).
+Abre: **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API) y http://127.0.0.1:8000/api/admin/ (admin de Django, con el usuario de `make admin`).
 Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracle-up && make demo`.
 
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).
@@ -95,4 +96,6 @@ Si git avisa de un **conflicto**, es que los dos editaron lo mismo: abran el arc
 | Puerto 1521, 8000 o 5173 ocupado | Cierra lo que lo use (`scripts/apagar.sh`) o `fuser -k 8000/tcp`. |
 | Scripts con `\r: command not found` (Windows) | Clonaste fuera de WSL. Vuelve a clonar dentro de Ubuntu (`cd ~`). |
 | `make ingest` falla o va lento | ALeRCE limita las peticiones; vuelve a correrlo, es repetible. |
+| `ORA-00942` o «no such table» en el admin | Faltó la parte de Django: corre `make migrate` otra vez (es repetible). |
+| Aviso «Funcionando con datos locales» | ALeRCE no responde o no tienes internet. Todo sigue funcionando con lo guardado; revisa también que `.env` no tenga `SOTHIX_SIN_RED=1`. |
 | Mac con chip Apple: Oracle no arranca | La imagen de Oracle es para Intel/AMD. Usa Linux/WSL o conéctate a la base de otra persona. |

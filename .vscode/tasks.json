@@ -7,7 +7,7 @@
       "command": "docker start oracle23c && make demo", "problemMatcher": [] },
     { "label": "SothiX: apagar API e interfaz", "type": "shell", "command": "scripts/apagar.sh", "problemMatcher": [] },
     { "label": "SothiX: encender solo la API (tras depurar)", "type": "shell",
-      "command": "cd backend && uv run --no-sync uvicorn sothix.api:app --host 127.0.0.1 --port 8000",
+      "command": "cd backend && uv run --no-sync uvicorn sothix_web.asgi:application --lifespan off --host 127.0.0.1 --port 8000",
       "isBackground": true, "problemMatcher": [] },
     { "label": "SothiX: liberar el puerto de la API", "type": "shell", "command": "fuser -k 8000/tcp || true",
       "problemMatcher": [], "presentation": { "reveal": "silent" } },
