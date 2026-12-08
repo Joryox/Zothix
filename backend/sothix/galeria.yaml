@@ -8,6 +8,10 @@ imagenes:
   - id: eso1907a
     titulo: "M87*: la primera imagen de un agujero negro"
     archivo: eso1907a.jpg
+    # Posición en el cielo (ICRS, grados) del núcleo de M87 según SIMBAD; la usa «Mira tu cielo».
+    objeto: "M87*"
+    ra: 187.7059
+    dec: 12.3911
     credito: "EHT Collaboration"
     fecha: "10 de abril de 2019"
     que_se_ve: "La sombra oscura del agujero negro supermasivo del centro de la galaxia Messier 87, rodeada por un anillo brillante de gas muy caliente cuya luz curva la gravedad."
@@ -18,6 +22,10 @@ imagenes:
   - id: eso2208-eht-mwa
     titulo: "Sagitario A*: el agujero negro de nuestra galaxia"
     archivo: eso2208-eht-mwa.jpg
+    # Posición en el cielo (ICRS, grados) de Sagitario A* según SIMBAD; la usa «Mira tu cielo».
+    objeto: "Sagitario A*"
+    ra: 266.4168
+    dec: -29.0078
     credito: "EHT Collaboration"
     fecha: "12 de mayo de 2022"
     que_se_ve: "La luz curvada por la gravedad del agujero negro del centro de la Vía Láctea. La imagen es el promedio de las distintas imágenes que el equipo obtuvo."

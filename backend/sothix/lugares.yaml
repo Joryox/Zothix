@@ -1,0 +1,97 @@
+# Lugares de México para «Mira tu cielo» cuando la foto no trae GPS (por ejemplo, si pasó por WhatsApp).
+# Coordenadas aproximadas del centro de cada ciudad (grados decimales, oeste negativo) y altura sobre el mar.
+# Para el cálculo astronómico basta esa precisión: 10 km de diferencia mueven las estrellas menos de 0.1°.
+# Los dos observatorios usan las mismas coordenadas que backend/sothix/seed.py (con su fuente ahí).
+# zona: zona horaria IANA, para interpretar la hora local que escribe la persona.
+lugares:
+  - id: cdmx
+    nombre: Ciudad de México
+    estado: Ciudad de México
+    lat: 19.4326
+    lon: -99.1332
+    elev: 2240
+    zona: America/Mexico_City
+  - id: tesh
+    nombre: TESH (Huixquilucan)
+    estado: Estado de México
+    lat: 19.3600
+    lon: -99.3500
+    elev: 2700
+    zona: America/Mexico_City
+  - id: toluca
+    nombre: Toluca
+    estado: Estado de México
+    lat: 19.2826
+    lon: -99.6557
+    elev: 2660
+    zona: America/Mexico_City
+  - id: guadalajara
+    nombre: Guadalajara
+    estado: Jalisco
+    lat: 20.6767
+    lon: -103.3475
+    elev: 1566
+    zona: America/Mexico_City
+  - id: monterrey
+    nombre: Monterrey
+    estado: Nuevo León
+    lat: 25.6866
+    lon: -100.3161
+    elev: 540
+    zona: America/Monterrey
+  - id: puebla
+    nombre: Puebla
+    estado: Puebla
+    lat: 19.0414
+    lon: -98.2063
+    elev: 2135
+    zona: America/Mexico_City
+  - id: queretaro
+    nombre: Querétaro
+    estado: Querétaro
+    lat: 20.5888
+    lon: -100.3899
+    elev: 1820
+    zona: America/Mexico_City
+  - id: oaxaca
+    nombre: Oaxaca
+    estado: Oaxaca
+    lat: 17.0732
+    lon: -96.7266
+    elev: 1555
+    zona: America/Mexico_City
+  - id: merida
+    nombre: Mérida
+    estado: Yucatán
+    lat: 20.9674
+    lon: -89.5926
+    elev: 10
+    zona: America/Merida
+  - id: tijuana
+    nombre: Tijuana
+    estado: Baja California
+    lat: 32.5149
+    lon: -117.0382
+    elev: 20
+    zona: America/Tijuana
+  - id: ensenada
+    nombre: Ensenada
+    estado: Baja California
+    lat: 31.8667
+    lon: -116.5964
+    elev: 10
+    zona: America/Tijuana
+  - id: san-pedro-martir
+    nombre: Observatorio San Pedro Mártir (UNAM)
+    estado: Baja California
+    lat: 31.0444
+    lon: -115.4667
+    elev: 2800
+    zona: America/Tijuana
+  - id: guillermo-haro
+    nombre: Observatorio Guillermo Haro (INAOE, Cananea)
+    estado: Sonora
+    lat: 31.0528
+    lon: -110.3847
+    elev: 2480
+    zona: America/Hermosillo
