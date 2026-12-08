@@ -13,10 +13,10 @@ interface M {
   ingesta: { activa: boolean; fase: string; total: number; hechos: number; nuevos: number; error: string | null; fin: string | null; survey?: string | null };
 }
 const NOMBRE_TABLA: Record<string, string> = { astro_object: "Objetos", detection: "Detecciones", stamp: "Imágenes", prediction: "Predicciones", candidate: "Candidatos", human_review: "Revisiones humanas", system_event: "Eventos en la bitácora" };
-const ICONO: Record<string, string> = { peticion: "↗", espera: "⏸", objeto_nuevo: "✦", inferencia: "◉", candidato_nuevo: "★", ingesta_inicio: "▶", ingesta_fin: "■", error: "⚠", aviso: "ℹ" };
+const ICONO: Record<string, string> = { peticion: "↗", espera: "⏸", objeto_nuevo: "✦", inferencia: "◉", candidato_nuevo: "★", ingesta_inicio: "▶", ingesta_fin: "■", error: "⚠", aviso: "ℹ", repeticion: "⟲" };
 
 export default function Vivo() {
-  const { conectado, eventos } = useVivo();
+  const { conectado, eventos, sinAlerce } = useVivo();
   const [m, setM] = useState<M | null>(null);
   const [msg, setMsg] = useState("");
   const [fallo, setFallo] = useState(false);
@@ -36,6 +36,7 @@ export default function Vivo() {
       <div className="cabecera"><h1 style={{ margin: 0 }}>Centro de control en vivo</h1><span className={`estado-vivo ${conectado ? "on" : ""}`}>{conectado ? "● Conectado a la bitácora" : new URLSearchParams(window.location.search).has("captura") ? "Captura de pantalla: transmisión pausada" : "○ Sin conexión en vivo"}</span></div>
       <p className="muted" style={{ maxWidth: 760 }}>Lo que SothiX consume y hace en este momento. Cada número sale de la bitácora real de eventos en Oracle o de contar filas; si ALeRCE no responde, aquí se ve el error en lugar de movimiento inventado.</p>
       {fallo && <p className="aviso" role="alert">La API no responde: no hay datos en vivo.</p>}
+      {sinAlerce && <p className="aviso" role="status"><span aria-hidden="true">⟲ </span>Sin conexión con ALeRCE: se están reproduciendo alertas guardadas en Oracle (no son alertas nuevas). Los modelos sí corren de verdad sobre ellas, pero no se guardan predicciones nuevas.</p>}
       {m && (
         <>
           <section className="grid kpis" aria-label="Métricas en vivo">
@@ -48,7 +49,7 @@ export default function Vivo() {
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", marginTop: 18 }}>
             <section className="glass card">
               <h2>Ingerir más ahora</h2>
-              <p className="pista">Pide a ALeRCE hasta 6 objetos recientes que aún no estén en la base, los analiza con la red neuronal (y, en ZTF, con el clasificador de curvas y el detector de rarezas) y el agente decide su prioridad. Máximo una ingesta por minuto.</p>
+              <p className="pista">Pide a ALeRCE hasta 6 objetos recientes que aún no estén en la base, los analiza con la red neuronal (y, en ZTF, con el clasificador de curvas y el detector de rarezas) y el agente decide su prioridad. Máximo una ingesta por minuto. Si ALeRCE no responde, en vez de esperar reproduce alertas ya guardadas (⟲).</p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <button className="btn primary" onClick={() => ingerir("ztf")} disabled={m.ingesta.activa}>{m.ingesta.activa ? "Ingiriendo…" : "Ingerir de ZTF"}</button>
                 <button className="btn" onClick={() => ingerir("rubin")} disabled={m.ingesta.activa}>{m.ingesta.activa ? "Ingiriendo…" : "Ingerir de Rubin"}</button>
@@ -72,7 +73,7 @@ export default function Vivo() {
       )}
       <section className="glass card" style={{ marginTop: 18 }}>
         <div className="cabecera"><h2>Bitácora en vivo</h2><span className="pista">{eventos.length} eventos recibidos</span></div>
-        <ComoLeer titulo="Qué es esto">Cada línea es un evento real que el servidor anotó y transmitió al momento: peticiones a ALeRCE (↗), esperas (⏸), objetos nuevos (✦), inferencias (◉) y decisiones del agente (★).</ComoLeer>
+        <ComoLeer titulo="Qué es esto">Cada línea es un evento real que el servidor anotó y transmitió al momento: peticiones a ALeRCE (↗), esperas (⏸), objetos nuevos (✦), inferencias (◉), decisiones del agente (★) y, sin conexión con ALeRCE, alertas guardadas reproducidas (⟲).</ComoLeer>
         <ol className="bitacora" aria-live="off">
           {eventos.length === 0 && <li className="pista">Aún no llegan eventos. Pulsa «Ingerir de ZTF» o «Ingerir de Rubin» para ver al sistema trabajar.</li>}
           {eventos.slice(0, 80).map((e) => (
