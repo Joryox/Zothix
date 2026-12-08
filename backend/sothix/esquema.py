@@ -7,7 +7,6 @@ from sqlalchemy import inspect
 from sothix.db import engine
 from sothix.models import Base
 
-
 # Tablas internas de Django (sesiones, usuarios del admin, migraciones): no son del modelo de datos de SothiX.
 INTERNAS_DJANGO = ("auth_", "django_")
 # Tablas de la capa web que crea y versiona Django (no SQLAlchemy): salen en el diagrama, no en la comparación.

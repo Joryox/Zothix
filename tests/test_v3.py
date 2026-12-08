@@ -1,13 +1,13 @@
 """Versión 3: imágenes reales del cielo sin WebGL y diagnóstico del visor."""
 import pytest
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from sothix import cielo
 
 
 @pytest.fixture(scope="module")
 def cli():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     yield TestClient(app)
     from sqlalchemy import text
 

@@ -194,23 +194,54 @@ def metricas() -> dict:
         medido_en=dt.datetime.now(dt.UTC).isoformat())
 
 
-def flujo(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
-    """Generador de eventos SSE: lee la bitácora de Oracle (sirve aunque la ingesta corra en otro proceso)."""
+def _evento_sse(e: SystemEvent) -> str:
+    cuando = (e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=dt.UTC)).isoformat()
+    datos = json.dumps(dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {}, cuando=cuando),
+                       ensure_ascii=False, default=_json)
+    return f"id: {e.id}\nevent: evento\ndata: {datos}\n\n"
+
+
+def _punto_de_partida(desde: int | None) -> int:
     with session() as s:
-        ultimo = desde if desde is not None else (s.scalar(select(func.max(SystemEvent.id))) or 0) - 15
-    t0 = time.monotonic()
+        return desde if desde is not None else (s.scalar(select(func.max(SystemEvent.id))) or 0) - 15
+
+
+def _eventos_despues(ultimo: int) -> list[tuple[int, str]]:
+    """Los eventos nuevos de la bitácora (id, texto SSE). Cada lectura abre y cierra su sesión."""
+    with session() as s:
+        nuevos = s.scalars(select(SystemEvent).where(SystemEvent.id > ultimo).order_by(SystemEvent.id).limit(200)).all()
+        return [(e.id, _evento_sse(e)) for e in nuevos]
+
+
+def flujo(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
+    """Generador de eventos SSE (versión síncrona): lee la bitácora de Oracle."""
+    ultimo = _punto_de_partida(desde)
+    t0 = latido = time.monotonic()
     yield "retry: 3000\n\n"
-    latido = time.monotonic()
     while time.monotonic() - t0 < max_segundos:
-        with session() as s:
-            nuevos = s.scalars(select(SystemEvent).where(SystemEvent.id > ultimo).order_by(SystemEvent.id).limit(200)).all()
-            for e in nuevos:
-                ultimo = e.id
-                datos = json.dumps(dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {},
-                                        cuando=(e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=dt.UTC)).isoformat()),
-                                   ensure_ascii=False, default=_json)
-                yield f"id: {e.id}\nevent: evento\ndata: {datos}\n\n"
+        for id_evento, texto in _eventos_despues(ultimo):
+            ultimo = id_evento
+            yield texto
         if time.monotonic() - latido > 15:
             latido = time.monotonic()
             yield ": latido\n\n"
         time.sleep(intervalo)
+
+
+async def flujo_async(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
+    """La misma transmisión para el servidor ASGI de Django. La lectura de Oracle corre en un hilo y la espera
+    es asíncrona: así una transmisión abierta durante una hora no ocupa al servidor ni frena otras peticiones.
+    (Un generador síncrono, bajo ASGI, Django lo leería completo antes de enviar nada.)"""
+    import asyncio
+
+    ultimo = await asyncio.to_thread(_punto_de_partida, desde)
+    t0 = latido = time.monotonic()
+    yield "retry: 3000\n\n"
+    while time.monotonic() - t0 < max_segundos:
+        for id_evento, texto in await asyncio.to_thread(_eventos_despues, ultimo):
+            ultimo = id_evento
+            yield texto
+        if time.monotonic() - latido > 15:
+            latido = time.monotonic()
+            yield ": latido\n\n"
+        await asyncio.sleep(intervalo)

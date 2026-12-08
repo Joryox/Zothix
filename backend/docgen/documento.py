@@ -174,7 +174,7 @@ def contexto() -> dict:
     ctx["estres"] = dict(total=tot, mejoras=mejoras, ganancia_media=float(np.mean(ganancias)) if ganancias else 0.0)
     ctx["version"] = md.version("sothix")
     ctx["hoy"] = dt.date(2026, 11, 18)
-    ctx["versiones"] = {n: md.version(n) for n in ("fastapi", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn", "astropy", "numpy", "matplotlib", "weasyprint", "pydantic")}
+    ctx["versiones"] = {n: md.version(n) for n in ("django", "django-ninja", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn", "astropy", "numpy", "matplotlib", "weasyprint", "pydantic")}
     log = subprocess.run(["git", "-C", str(RAIZ), "log", "--reverse", "--format=%ad|%s", "--date=format:%Y-%m-%d %H:%M"], capture_output=True, text=True).stdout
     ctx["commits"] = [ln.split("|", 1) for ln in log.splitlines()]
     return ctx

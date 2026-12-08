@@ -1,7 +1,7 @@
 """«Pregúntale a SothiX»: agente conversacional explicable (Bayes ingenuo + reglas, sin modelo de lenguaje)."""
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import text
+from starlette.testclient import TestClient
 
 from sothix.agente.conversacion import Bayes, evaluar, interpretar
 from sothix.db import session
@@ -11,7 +11,7 @@ H = {"X-SothiX": "1"}
 
 @pytest.fixture(scope="module")
 def cli():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     yield TestClient(app)
     with session() as s:
         s.execute(text("delete from chat_turn where conversation_id like '00000000-%'"))

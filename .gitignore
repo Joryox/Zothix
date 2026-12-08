@@ -22,3 +22,6 @@ Entrega_SothiX/
 # Guía personal: contiene contraseñas, nunca va a git
 guia_personal/
 backend/static_build/
+
+# Carpetas de trabajo locales de Claude Code (worktrees de agentes)
+.claude/

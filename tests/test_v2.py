@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import text
+from starlette.testclient import TestClient
 
 from sothix import vocabulario as V
 from sothix.config import get_settings
@@ -17,7 +17,7 @@ H = {"X-SothiX": "1"}
 
 @pytest.fixture(scope="module")
 def cli():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     return TestClient(app)
 
 

@@ -11,8 +11,9 @@ install: ## Instala dependencias (Python y Node)
 	cd backend && PATH=$$HOME/.local/bin:$$PATH uv sync --python 3.13 && cd ../frontend && npm ci
 db-init: ## Crea los usuarios SOTHIX y SOTHIX_LECTOR en Oracle
 	scripts/db_init.sh
-migrate: ## Aplica las migraciones de Alembic
+migrate: ## Migraciones: Alembic (tablas del motor de IA) y Django (tablas de la web y del admin)
 	$(PY) alembic upgrade head
+	$(PY) python manage.py migrate
 db-lector: ## Da lectura al usuario SOTHIX_LECTOR
 	scripts/db_lector.sh
 ingest: ## Descarga una muestra real de ALeRCE/ZTF (repetible)
@@ -30,8 +31,8 @@ usuario-demo: ## Crea la cuenta de demostración para marcar candidatos
 	$(PY) python -m sothix.cli usuario-demo
 candidatos: ## Agente: prioriza candidatos y arma el plan de la noche
 	$(PY) python -m sothix.cli candidatos
-api: ## API en http://127.0.0.1:8000/api/docs
-	$(PY) uvicorn sothix.api:app --host 127.0.0.1 --port 8000
+api: ## API Django en http://127.0.0.1:8000/api/docs (admin: /api/admin/)
+	$(PY) uvicorn sothix_web.asgi:application --lifespan off --host 127.0.0.1 --port 8000
 web: ## Interfaz en http://127.0.0.1:5173
 	cd frontend && npm run dev
 demo: ## Todo listo para presentar (API en segundo plano + interfaz)
