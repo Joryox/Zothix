@@ -10,7 +10,10 @@
 6. **Consulta el plan** para saber a qué hora observar cada candidato, a qué altura y qué tan lejos de la Luna.
 7. **Juega el reto** para comparar tu ojo con el de la red.
 8. **Marca candidatos** (con sesión): en la ficha, «Marcar como revisado» o «Descartar». Queda registrado quién y cuándo.
-9. **Mira el centro «En vivo».** «Ingerir de ZTF» o «Ingerir de Rubin» pide hasta 6 objetos nuevos y muestra cada paso en la bitácora. La etiqueta ZTF o Rubin de cada candidato dice de qué telescopio viene.
+9. **Mira el centro «En vivo».** «Ingerir de ZTF» o «Ingerir de Rubin» pide hasta 6 objetos nuevos y muestra cada paso en la bitácora. La etiqueta ZTF o Rubin de cada candidato dice de qué telescopio viene. Sin conexión, reproduce alertas guardadas y las marca «sin conexión».
+10. **Mira tu cielo.** Abre «Mira tu cielo» y sube o arrastra una foto del cielo tomada con tu celular. Si la foto no trae fecha o lugar (por ejemplo, si llegó por WhatsApp), elige la fecha, la hora y un lugar de la lista. Lee las tres tarjetas: «¿Dónde y cuándo?» (fecha, lugar y si era de día, crepúsculo o noche), «¿Qué hay arriba?» (Sol, Luna, constelaciones y objetos de SothiX; con brújula, los que estaban hacia donde apuntaste) y «¿Qué tan oscuro está tu cielo?» (estrellas detectadas, marcadas en la foto, e índice de cielo oscuro). Si quieres aportar tu observación, marca la casilla de consentimiento: se guarda sin la foto y con el lugar redondeado.
+11. **Consulta la base en el admin** (profesor u operador). Abre `http://127.0.0.1:8000/api/admin/`, entra con la cuenta de administrador creada con `createsuperuser` y elige una tabla, por ejemplo «observaciones ciudadanas»; puedes filtrar, pero no modificar.
+12. **Sin internet todo sigue.** Si se cae la conexión, un aviso dice «Funcionando con datos locales» y la fecha de la última ingesta; todas las páginas siguen con lo guardado.
 
 {% if 'panel' in compuestas %}{{ figura_ruta(compuestas['panel'], 'Panel de la noche (referencia del manual)') }}{% endif %}
 

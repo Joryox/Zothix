@@ -6,7 +6,7 @@ Este documento describe qué hace SothiX, cómo está construido, cómo se verif
 
 ## Alcance
 
-SothiX cubre desde la descarga de una muestra de alertas hasta el plan de observación de una noche: base de datos Oracle, tres modelos entrenados con sus líneas base, un agente de priorización, un planificador, una API documentada y una interfaz web en modo claro y oscuro. No incluye el envío de reportes a catálogos oficiales (Transient Name Server, Minor Planet Center) ni el despliegue en internet; la sección 13 deja lista la guía para hacerlo.
+SothiX cubre desde la descarga de una muestra de alertas hasta el plan de observación de una noche: base de datos Oracle, tres modelos entrenados con sus líneas base, un agente de priorización, un planificador, una API documentada con Django y una interfaz web en modo claro y oscuro. Desde la versión 4 incluye además «Mira tu cielo», que analiza fotos del cielo tomadas por los usuarios, y funciona sin internet con los datos guardados. No incluye el envío de reportes a catálogos oficiales (Transient Name Server, Minor Planet Center) ni el despliegue en internet; la sección 13 deja lista la guía para hacerlo.
 
 ## Problema
 
@@ -16,9 +16,17 @@ Un telescopio moderno fotografía el cielo cada noche y compara cada foto con un
 
 Las alertas de Rubin se distribuyen por los mismos brokers que ya publican las del telescopio ZTF {{ cita('bellm2019') }}. SothiX se construyó sobre ALeRCE y ZTF porque su API es pública, no pide cuenta y entrega curvas de luz e imágenes reales con clasificaciones de referencia {{ cita('forster2021') }}. En la versión 3.1 se conectó también Rubin, y quedó claro que no bastaba con cambiar el origen: hubo que convertir sus flujos, redefinir qué es «falso» y reentrenar la red (sección 8). El volumen de los datos permite entrenar y evaluar en una computadora personal.
 
+## Objetivo social: ciencia ciudadana en México
+
+El cielo oscuro se está perdiendo: más del 80 % de la población mundial vive bajo cielos con contaminación lumínica y la Vía Láctea ya no es visible para más de un tercio de la humanidad {{ cita('falchi2016') }}. Programas de ciencia ciudadana como Globe at Night invitan a cualquier persona a medir el brillo de su cielo y enviar la observación para conocer el problema {{ cita('globeatnight') }}.
+
+SothiX lleva esa idea a escuelas y clubes de astronomía de México con **«Mira tu cielo»**: un estudiante sube una foto del cielo tomada con su celular y el sistema le explica qué había arriba de él en ese momento (Sol, Luna, constelaciones y objetos que SothiX sigue) y qué tan oscuro es su cielo. Si la persona lo autoriza, la observación se guarda **sin la foto** y con el lugar redondeado a cerca de 1 km, y con muchas de ellas se forma un registro de la calidad del cielo nocturno. Todo funciona sin internet, en español, en una computadora sin tarjeta gráfica y con explicaciones de cada paso, lo que importa en escuelas sin conexión confiable. Contribuye al Objetivo de Desarrollo Sostenible 4, educación de calidad {{ cita('ods4') }}: la astronomía es una puerta de entrada a la ciencia, y aquí el estudiante aprende con datos de su propio cielo.
+
+El beneficio original se mantiene: frente a los millones de alertas por noche que prevé Rubin {{ cita('slac2026') }}, SothiX ayuda a decidir cuáles revisar primero.
+
 ## Objetivos
 
-**Objetivo general.** Desarrollar SothiX, un sistema web que analiza alertas astronómicas públicas de los surveys ZTF y Rubin con visión por computadora, machine learning e inteligencia artificial, para identificar los objetos reales y poco comunes y proponer a una persona cuáles revisar primero y en qué horario observarlos desde un observatorio mexicano.
+**Objetivo general.** Desarrollar SothiX, un sistema web que analiza alertas astronómicas públicas de los surveys ZTF y Rubin con visión por computadora, machine learning e inteligencia artificial, para identificar los objetos reales y poco comunes y proponer a una persona cuáles revisar primero y en qué horario observarlos desde un observatorio mexicano, y que permite a estudiantes y clubes de astronomía analizar fotos de su propio cielo para formar, con su consentimiento, un registro ciudadano de la calidad del cielo nocturno.
 
 **Objetivos específicos.**
 
@@ -27,7 +35,9 @@ Las alertas de Rubin se distribuyen por los mismos brokers que ya publican las d
 3. Entrenar un clasificador de curvas de luz y un detector de anomalías, y evaluarlos con métricas en datos de prueba: el clasificador frente a un modelo base y el detector frente al azar.
 4. Implementar un agente inteligente que priorice los candidatos con reglas, razonamiento bayesiano y lógica difusa, que explique cada decisión y que responda preguntas en lenguaje natural citando sus fuentes.
 5. Generar un plan de observación nocturno mediante búsqueda con restricciones (altura, Luna y horario) para observatorios de México.
-6. Ofrecer una interfaz web responsiva que explique los resultados en lenguaje claro y muestre en vivo lo que el sistema hace, y verificar el sistema con pruebas automáticas.
+6. Ofrecer una interfaz web responsiva, servida por una API en Django sobre Oracle, que explique los resultados en lenguaje claro y muestre en vivo lo que el sistema hace, y verificar el sistema con pruebas automáticas.
+7. Analizar fotos del cielo de los usuarios con metadatos, cálculo astronómico, visión por computadora y lógica difusa, y guardar la observación solo con consentimiento, sin la foto y con la ubicación redondeada.
+8. Garantizar que el sistema siga funcionando sin conexión a internet ni a servicios externos, con los datos y modelos guardados localmente.
 
 ## Convenciones y referencias
 

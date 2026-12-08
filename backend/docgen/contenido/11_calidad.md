@@ -2,7 +2,7 @@
 
 ## Plan
 
-Se prueba en tres niveles: **unitarias** (normalización, reglas, Bayes, planificador, contraseñas), de **integración** (Oracle real, API, sesión, ingesta con servicio simulado) y de **interfaz** (componentes de React y requisitos de accesibilidad). El backend usa pytest y el frontend, Vitest. Además, ruff y ESLint revisan el estilo y TypeScript, los tipos.
+Se prueba en tres niveles: **unitarias** (normalización, reglas, Bayes, planificador, contraseñas), de **integración** (Oracle real, API, sesión, ingesta con servicio simulado) y de **interfaz** (componentes de React y requisitos de accesibilidad). El backend usa pytest y el frontend, Vitest. Las pruebas de «Mira tu cielo» generan fotos sintéticas con estrellas y metadatos EXIF conocidos, y las de autosuficiencia simulan la falta de red. Además, ruff y ESLint revisan el estilo y TypeScript, los tipos.
 
 {{ tabla('Resultado de la ejecución', ['Conjunto', 'Pruebas', 'Pasaron', 'Fallaron', 'Omitidas'], pruebas.resumen) }}
 
