@@ -32,9 +32,12 @@ El sistema tiene estas páginas:
  ['Pregúntale a SothiX', 'Conversación en lenguaje natural; cada respuesta muestra de dónde sale.'],
  ['Agujeros negros', 'Galería de imágenes reales con su crédito, licencia y su relación con los núcleos galácticos activos.'],
  ['Glosario', 'Palabras y tipos de objetos, con buscador.'],
- ['En vivo', 'Centro de control: actividad del sistema en tiempo real e ingesta de objetos nuevos.'],
+ ['En vivo', 'Centro de control: actividad del sistema en tiempo real e ingesta de objetos nuevos; sin conexión, reproduce alertas guardadas marcadas «sin conexión».'],
+ ['Mira tu cielo', 'Subir o arrastrar una foto del cielo, consentimiento explícito y resultados en tres tarjetas: «¿Dónde y cuándo?», «¿Qué hay arriba?» y «¿Qué tan oscuro está tu cielo?».'],
  ['Extras', 'Sonificación de la curva de luz y modo presentación.'],
  ['Bienvenida y sesión', 'Guía inicial opcional e inicio de sesión para marcar candidatos.']], 'paginas') }}
+
+Cuando no hay conexión, un aviso permanente dice «Funcionando con datos locales» y la fecha de la última ingesta, y las imágenes del cielo que salen del recorte guardado del telescopio lo indican con una leyenda.
 
 ## Wireframes
 

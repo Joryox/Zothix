@@ -173,8 +173,14 @@ def contexto() -> dict:
             ganancias.append((sa - sv) / sv if sv else 0.0)
     ctx["estres"] = dict(total=tot, mejoras=mejoras, ganancia_media=float(np.mean(ganancias)) if ganancias else 0.0)
     ctx["version"] = md.version("sothix")
-    ctx["hoy"] = dt.date(2026, 11, 18)
-    ctx["versiones"] = {n: md.version(n) for n in ("fastapi", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn", "astropy", "numpy", "matplotlib", "weasyprint", "pydantic")}
+    ctx["hoy"] = dt.date(2026, 12, 10)
+    def _ver(n):
+        try:
+            return md.version(n)
+        except md.PackageNotFoundError:
+            return None
+    ctx["versiones"] = {n: v for n in ("django", "django-ninja", "uvicorn", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn",
+                                       "astropy", "numpy", "pillow", "matplotlib", "weasyprint", "pydantic") if (v := _ver(n))}
     log = subprocess.run(["git", "-C", str(RAIZ), "log", "--reverse", "--format=%ad|%s", "--date=format:%Y-%m-%d %H:%M"], capture_output=True, text=True).stdout
     ctx["commits"] = [ln.split("|", 1) for ln in log.splitlines()]
     return ctx
@@ -223,7 +229,8 @@ def _resumen_pruebas(casos) -> str:
     nombres = {"agente": "el agente", "contraste": "el contraste de colores", "conversacion": "la conversación",
                "datos_y_modelos": "los datos y los modelos", "db_y_api": "la base y la API", "ingest": "la ingesta",
                "interfaz": "la interfaz", "rubin": "la integración con Rubin", "v2": "las mejoras de la versión 2",
-               "v3": "las funciones de la versión 3"}
+               "v3": "las funciones de la versión 3", "tu_cielo": "«Mira tu cielo»",
+               "autosuficiencia": "el funcionamiento sin conexión"}
     return "".join(f"<li>{n} pruebas sobre <strong>{nombres.get(g, g.replace('_', ' '))}</strong>.</li>"
                    for g, (n, _ok) in sorted(grupos.items(), key=lambda kv: -kv[1][0])).join(['<ul>', '</ul>'])
 
@@ -438,7 +445,7 @@ def construir(salida: Path) -> dict:
 
 
 def est_control(ctx) -> str:
-    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "3.1"), ("Fecha", "18 de noviembre de 2026"),
+    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "4.0"), ("Fecha", "10 de diciembre de 2026"),
             ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
             ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
     hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
@@ -448,7 +455,10 @@ def est_control(ctx) -> str:
                                   "centro de control en vivo, explorador del cielo, galería de agujeros negros, «Pregúntale a SothiX», "
                                   "sonido de la curva, modo presentación y fuentes públicas evaluadas."),
             ("3.1", "2026-11-18", "Conexión con las alertas públicas de Rubin vía ALeRCE (seis filtros, flujos en nJy, recortes "
-                                  "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin.")]
+                                  "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin."),
+            ("4.0", "2026-12-10", "Capa web con Django y Django Ninja sobre la misma base Oracle y admin de Django; «Mira tu cielo» "
+                                  "(ciencia ciudadana con fotos del usuario: visión por computadora, lógica difusa y astronomía sin "
+                                  "conexión); autosuficiencia sin internet; Luna corregida; desarrollo guiado por especificaciones.")]
     t1 = "".join(f"<tr><th style='width:22%'>{a}</th><td>{b}</td></tr>" for a, b in info)
     t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
     return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
@@ -463,7 +473,7 @@ def css() -> str:
     return faces + """
 @page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
   @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
-  @top-right { content: "Versión 3.1"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: "Versión 4.0"; font: 8pt "Inter"; color: #6b7280; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
   @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
 @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }

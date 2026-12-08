@@ -1,6 +1,6 @@
 # Datos y base de datos
 
-La base es **Oracle AI Database Free** (versión 23.26, familia 26ai) en el contenedor Docker `oracle23c`. SothiX usa su propio esquema, `SOTHIX`, en la base conectable `FREEPDB1`, sin tocar los demás esquemas del contenedor. Hay {{ esquema | length }} tablas creadas con migraciones de Alembic. El diagrama entidad-relación y el diccionario se leen de la base real.
+La base es **Oracle AI Database Free** (versión 23.26, familia 26ai) en el contenedor Docker `oracle23c`. SothiX usa su propio esquema, `SOTHIX`, en la base conectable `FREEPDB1`, sin tocar los demás esquemas del contenedor. Hay {{ esquema | length }} tablas de SothiX: {{ esquema | reject('in', ['lab_observacion']) | list | length }} del motor de IA, creadas con migraciones de Alembic, y `lab_observacion` (observaciones ciudadanas de «Mira tu cielo»), creada con las migraciones de Django. Las tablas internas de Django para el admin (`auth_*`, `django_*`) no son parte del modelo de datos y no se muestran. El diagrama entidad-relación y el diccionario se leen de la base real.
 
 ## Modelo conceptual
 
@@ -22,7 +22,7 @@ Se desnormalizó a propósito en cuatro casos, siempre con una razón:
 
 - **Totales y fechas del objeto** (número de detecciones y primera y última fecha). Se pueden derivar de las mediciones, pero el panel los consulta siempre.
 - **Probabilidad de ser real y puntaje de rareza del candidato.** Son una fotografía de lo que sabía el agente al decidir y sirven de auditoría.
-- **Documentos JSON** (métricas, parámetros y razonamiento). Su estructura varía y no se filtran por columna.
+- **Documentos JSON** (métricas, parámetros, razonamiento y constelaciones de una observación). Su estructura varía y no se filtran por columna.
 - **Imagen comprimida** de cada recorte, guardada como objeto opaco (BLOB).
 
 ## Diccionario de datos
@@ -40,4 +40,4 @@ Las llaves foráneas y las columnas que más se consultan tienen índice ({{ esq
 
 ## Acceso
 
-El usuario `SOTHIX_LECTOR` solo puede leer y no ve las tablas de cuentas y sesiones. Conexión: tipo Oracle, host `127.0.0.1`, puerto `1521`, servicio `FREEPDB1`. Los comandos de ejemplo están en el anexo E y las contraseñas, en el archivo `.env`.
+El usuario `SOTHIX_LECTOR` solo puede leer y no ve las tablas de cuentas y sesiones (ni las de SothiX ni las del admin de Django). Desde el navegador, el admin de Django (`/api/admin/`) muestra las tablas en modo de solo lectura a quien tenga una cuenta de administrador. Conexión: tipo Oracle, host `127.0.0.1`, puerto `1521`, servicio `FREEPDB1`. Los comandos de ejemplo están en el anexo E y las contraseñas, en el archivo `.env`.
