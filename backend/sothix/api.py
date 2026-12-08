@@ -521,13 +521,17 @@ def recorrido(cid: int | None, s: Session) -> dict:
 @app.get("/v1/cielo/imagen", tags=["mapa"])
 def cielo_imagen(request: HttpRequest, ra: float = Query(..., ge=0, lt=360), dec: float = Query(..., ge=-90, le=90),
                  fov: float = Query(0.1, ge=0.02, le=2)):
-    """Imagen real del cielo (DSS2 vía SkyView) alrededor de una posición; se guarda en caché local."""
-    from sothix.cielo import CREDITO, SinImagen, imagen
+    """Imagen real del cielo alrededor de una posición: caché local, SkyView (DSS2) si responde, y si no hay
+    conexión, el recorte de ciencia guardado del objeto. La cabecera X-Fuente dice cuál se usó."""
+    from sothix.cielo import CREDITO, SinImagen, imagen_o_recorte
     try:
-        datos, cache = imagen(round(ra, 4), round(dec, 4), round(fov, 3))
+        datos, fuente = imagen_o_recorte(bd(request), round(ra, 4), round(dec, 4), round(fov, 3))
     except SinImagen as e:
         raise HttpError(503, f"No hay imagen real disponible: {e}") from e
-    return HttpResponse(datos, content_type="image/jpeg", headers={"Cache-Control": "max-age=86400", "X-Credito": CREDITO.encode("ascii", "ignore").decode(), "X-Desde-Cache": str(cache)})
+    return HttpResponse(datos, content_type="image/jpeg", headers={
+        "Cache-Control": "max-age=86400" if fuente != "recorte" else "no-store",
+        "X-Credito": CREDITO.encode("ascii", "ignore").decode(), "X-Fuente": fuente,
+        "X-Desde-Cache": str(fuente == "cache")})
 
 
 @app.get("/v1/cielo/estado", tags=["mapa"])
@@ -679,6 +683,14 @@ def conversacion(request: HttpRequest, cid: str):
     return [dict(pregunta=t.question, respuesta=t.answer, intencion=t.intent, confianza=t.confidence,
                  fuentes=(t.sources or {}).get("fuentes", []), traza=(t.trace or {}).get("pasos", []), cuando=_iso(t.created_at))
             for t in filas]
+
+
+@app.get("/v1/salud/detalle", tags=["panel"])
+def salud_detalle(request: HttpRequest):
+    """Cómo está el sistema: Oracle, modelos, caché de imágenes, fuentes externas y última ingesta.
+    Dice si funciona «en línea» o con «datos locales» (sin conexión con ALeRCE)."""
+    from sothix.salud import detalle
+    return detalle(bd(request))
 
 
 @app.get("/v1/salud", tags=["panel"])

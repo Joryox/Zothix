@@ -6,6 +6,7 @@ import { Splash } from "./components/Cargando";
 import { ProveedorPresentacion, usePresentacion } from "./components/Presentacion";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
 import { ProveedorVivo, useVivo } from "./components/Vivo";
+import { EstadoLocal } from "./components/EstadoLocal";
 import { ProveedorVocab } from "./components/Vocab";
 import { Logo, ProveedorTema, useTema } from "./components/Tema";
 import { T } from "./textos";
@@ -91,6 +92,7 @@ function Rutas() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+        <EstadoLocal />
         <Suspense fallback={<p className="muted">{T.cargando}</p>}>
           <Routes location={loc}>
             <Route path="/" element={<Panel />} />
