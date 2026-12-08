@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     models_dir: str = "modelos/artefactos"
     demo_user: str = "demo"
     demo_password: str = ""
+    django_secret_key: str = ""
+    django_debug: bool = False
 
     @property
     def database_url(self) -> str:

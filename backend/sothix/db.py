@@ -21,6 +21,12 @@ def engine():
     return _engine
 
 
+def nueva_sesion() -> Session:
+    """Sesión suelta: quien la abre la confirma y la cierra (la capa web lo hace en su middleware)."""
+    engine()
+    return _Session()  # type: ignore[misc]
+
+
 @contextmanager
 def session() -> Iterator[Session]:
     engine()

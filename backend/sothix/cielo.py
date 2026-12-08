@@ -80,8 +80,10 @@ def estado(forzar: bool = False) -> dict:
     return _estado
 
 
-def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: float = 30, sep_min: float = 30) -> dict:
-    """El cielo en este momento para un lugar: cenit, Sol, Luna y qué candidatos se pueden observar ya."""
+def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: float = 30, sep_min: float = 30,
+          momento=None) -> dict:
+    """El cielo para un lugar: cenit, Sol, Luna y qué candidatos se pueden observar.
+    Sin `momento` (datetime con zona horaria) usa el instante actual; «Mira tu cielo» pasa la hora de la foto."""
     import datetime as dt
 
     import numpy as np
@@ -94,13 +96,15 @@ def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: floa
     iers.conf.iers_degraded_accuracy = "ignore"
     # Sin descarga, los datos IERS del paquete envejecen; sin este límite astropy falla pasados 30 días.
     iers.conf.auto_max_age = None
-    ahora = Time(dt.datetime.now(dt.UTC))
+    ahora = Time(momento if momento is not None else dt.datetime.now(dt.UTC))
     loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=elev * u.m)
     marco = AltAz(obstime=ahora, location=loc)
     lst = ahora.sidereal_time("apparent", longitude=lon * u.deg).deg
     sol_alt = float(get_sun(ahora).transform_to(marco).alt.deg)
     luna = get_body("moon", ahora, loc)
-    luna_icrs = luna.icrs
+    # Coordenadas geocéntricas (GCRS). NO .icrs: ICRS es baricéntrico y, para la Luna (384 000 km),
+    # daría la dirección de la Tierra vista desde el Sol, casi 180° fuera de lugar.
+    luna_eq = luna
     luna_hz = luna.transform_to(marco)
     sol = get_sun(ahora)
     elong = float(sol.separation(luna).rad)
@@ -118,7 +122,7 @@ def noche(lat: float, lon: float, elev: float, puntos: list[dict], alt_min: floa
     fase = ("de día" if sol_alt > 0 else "crepúsculo" if sol_alt > -18 else "noche astronómica")
     return dict(momento=ahora.utc.isot + "Z", lugar=dict(lat=lat, lon=lon, elev=elev), lst_deg=round(float(lst), 3),
                 cenit=dict(ra=round(float(lst), 3), dec=lat), sol_alt=round(sol_alt, 1), fase=fase,
-                luna=dict(ra=round(float(luna_icrs.ra.deg), 3), dec=round(float(luna_icrs.dec.deg), 3),
+                luna=dict(ra=round(float(luna_eq.ra.deg), 3), dec=round(float(luna_eq.dec.deg), 3),
                           alt=round(float(luna_hz.alt.deg), 1), az=round(float(luna_hz.az.deg), 1), iluminacion=round(ilum, 2)),
                 criterio=dict(altitud_min=alt_min, separacion_luna_min=sep_min, sol_max=-18),
                 candidatos=out, sobre_horizonte=sum(c["sobre_horizonte"] for c in out),

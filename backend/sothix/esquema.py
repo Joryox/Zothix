@@ -8,11 +8,17 @@ from sothix.db import engine
 from sothix.models import Base
 
 
+# Tablas internas de Django (sesiones, usuarios del admin, migraciones): no son del modelo de datos de SothiX.
+INTERNAS_DJANGO = ("auth_", "django_")
+# Tablas de la capa web que crea y versiona Django (no SQLAlchemy): salen en el diagrama, no en la comparación.
+PROPIAS_DJANGO = ("lab_",)
+
+
 def esquema_db() -> dict:
     ins = inspect(engine())
     out: dict = {}
     for t in sorted(ins.get_table_names()):
-        if t == "alembic_version":
+        if t == "alembic_version" or t.startswith(INTERNAS_DJANGO):
             continue
         pk = set(ins.get_pk_constraint(t).get("constrained_columns", []))
         fks = {c: (f["referred_table"], f["referred_columns"][0])
@@ -41,7 +47,8 @@ def esquema_modelos() -> dict:
 
 
 def diferencias() -> list[str]:
-    real = {k: sorted(c["nombre"] for c in v["columnas"]) for k, v in esquema_db().items()}
+    real = {k: sorted(c["nombre"] for c in v["columnas"]) for k, v in esquema_db().items()
+            if not k.startswith(PROPIAS_DJANGO)}
     modelo = esquema_modelos()
     d: list[str] = []
     for t in sorted(set(real) | set(modelo)):
