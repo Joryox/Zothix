@@ -120,7 +120,7 @@
   "id": "spm_tapia",
   "url": "https://www.astrossp.unam.mx/misc/obstools/sitio/spm_site_tapiaetal07.pdf",
   "verificada": false,
-  "nota": "ConnectTimeout",
+  "nota": "ConnectError",
   "bytes": 0,
   "apa": "Tapia, M., Cruz-González, I., Richer, M. G., et al. (2007). Sitio del Observatorio Astronómico Nacional en San Pedro Mártir. Instituto de Astronomía, UNAM. https://www.astrossp.unam.mx/misc/obstools/sitio/spm_site_tapiaetal07.pdf",
   "fecha": "2026-12-08"
@@ -129,7 +129,7 @@
   "id": "inaoe_oagh",
   "url": "https://astro.inaoep.mx/en/observatories/oagh",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 17110,
   "apa": "Instituto Nacional de Astrofísica, Óptica y Electrónica. (s. f.). The Guillermo Haro Astrophysics Observatory in Cananea, Sonora. https://astro.inaoep.mx/en/observatories/oagh",
   "fecha": "2026-12-08"
@@ -138,7 +138,7 @@
   "id": "alerce_api",
   "url": "https://api.alerce.online/ztf/v1/classifiers",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 2847,
   "apa": "ALeRCE. (s. f.). ALeRCE API for ZTF (v1). https://api.alerce.online/ztf/v1",
   "fecha": "2026-12-08"
@@ -147,7 +147,7 @@
   "id": "aladin2014",
   "url": "https://aladin.cds.unistra.fr/AladinLite/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 93595,
   "apa": "Boch, T., & Fernique, P. (2014). Aladin Lite: Embed your sky in the browser. Astronomical Data Analysis Software and Systems XXIII, ASP Conference Series, 485, 277. https://aladin.cds.unistra.fr/AladinLite/",
   "fecha": "2026-12-08"
@@ -156,7 +156,7 @@
   "id": "aladin_licencia",
   "url": "https://raw.githubusercontent.com/cds-astro/aladin-lite/master/LICENSE",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 7651,
   "apa": "CDS, Observatoire astronomique de Strasbourg. (s. f.). Aladin Lite [Software, licencia LGPL-3.0]. https://github.com/cds-astro/aladin-lite",
   "fecha": "2026-12-08"
@@ -165,7 +165,7 @@
   "id": "skyview",
   "url": "https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 17475,
   "apa": "NASA Goddard Space Flight Center. (s. f.). SkyView Virtual Observatory. https://skyview.gsfc.nasa.gov/current/cgi/titlepage.pl",
   "fecha": "2026-12-08"
@@ -174,7 +174,7 @@
   "id": "dss",
   "url": "https://archive.stsci.edu/dss/copyright.html",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 81970,
   "apa": "Space Telescope Science Institute. (s. f.). Digitized Sky Survey: copyright and acknowledgement (uso educativo y sin lucro, CC BY-NC-SA 4.0). https://archive.stsci.edu/dss/copyright.html",
   "fecha": "2026-12-08"
@@ -183,7 +183,7 @@
   "id": "d3celestial",
   "url": "https://cdn.jsdelivr.net/npm/d3-celestial@0.7.35/LICENSE",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 1491,
   "apa": "Frohn, O. (2015). d3-celestial: Interactive celestial map [Software y datos de constelaciones y estrellas, licencia BSD-3-Clause]. https://github.com/ofrohn/d3-celestial",
   "fecha": "2026-12-08"
@@ -192,7 +192,7 @@
   "id": "eso_copyright",
   "url": "https://www.eso.org/public/outreach/copyright/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 82958,
   "apa": "European Southern Observatory. (s. f.). Usage of ESO images, videos, web texts and music (CC BY 4.0). https://www.eso.org/public/outreach/copyright/",
   "fecha": "2026-12-08"
@@ -201,7 +201,7 @@
   "id": "eso1907",
   "url": "https://www.eso.org/public/news/eso1907/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 111806,
   "apa": "European Southern Observatory. (2019, 10 de abril). Astronomers capture first image of a black hole (eso1907). https://www.eso.org/public/news/eso1907/",
   "fecha": "2026-12-08"
@@ -210,7 +210,7 @@
   "id": "eso2208",
   "url": "https://www.eso.org/public/news/eso2208-eht-mw/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 115307,
   "apa": "European Southern Observatory. (2022, 12 de mayo). Astronomers reveal first image of the black hole at the heart of our galaxy (eso2208). https://www.eso.org/public/news/eso2208-eht-mw/",
   "fecha": "2026-12-08"
@@ -219,7 +219,7 @@
   "id": "eso2105",
   "url": "https://www.eso.org/public/news/eso2105/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 97994,
   "apa": "European Southern Observatory. (2021, 24 de marzo). Astronomers image magnetic fields at the edge of M87’s black hole (eso2105). https://www.eso.org/public/news/eso2105/",
   "fecha": "2026-12-08"
@@ -228,7 +228,7 @@
   "id": "eso0846",
   "url": "https://www.eso.org/public/news/eso0846/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 88300,
   "apa": "European Southern Observatory. (2008, 10 de diciembre). Unprecedented 16-year long study tracks stars orbiting Milky Way black hole (eso0846). https://www.eso.org/public/news/eso0846/",
   "fecha": "2026-12-08"
@@ -237,7 +237,7 @@
   "id": "jpl_ssd_api",
   "url": "https://ssd-api.jpl.nasa.gov/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 14514,
   "apa": "NASA Jet Propulsion Laboratory, Solar System Dynamics. (s. f.). SSD/CNEOS API service: Small-Body Database and Close-Approach Data APIs. https://ssd-api.jpl.nasa.gov/",
   "fecha": "2026-12-08"
@@ -246,7 +246,7 @@
   "id": "exoplanet_archive",
   "url": "https://exoplanetarchive.ipac.caltech.edu/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 60702,
   "apa": "NASA Exoplanet Science Institute. (s. f.). NASA Exoplanet Archive. https://exoplanetarchive.ipac.caltech.edu/",
   "fecha": "2026-12-08"
@@ -255,7 +255,7 @@
   "id": "rubin_brokers",
   "url": "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 275382,
   "apa": "Vera C. Rubin Observatory. (2026). Alerts and brokers. https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
   "fecha": "2026-12-08"
@@ -264,7 +264,7 @@
   "id": "alerce_lsst",
   "url": "https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 34835,
   "apa": "ALeRCE. (2026). ALeRCE is now live processing Rubin alerts [Mensaje en el foro de la comunidad de Rubin]. https://community.lsst.org/t/alerce-is-now-live-processing-rubin-alerts/11632",
   "fecha": "2026-12-08"
@@ -273,7 +273,7 @@
   "id": "rubin_politica_datos",
   "url": "https://prompt-products.lsst.io/access/index.html",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 27336,
   "apa": "Vera C. Rubin Observatory. (2026). Data access: Prompt products. https://prompt-products.lsst.io/access/index.html",
   "fecha": "2026-12-08"
@@ -282,7 +282,7 @@
   "id": "lsstcam_filtros",
   "url": "https://lsstcam.lsst.io/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 30745,
   "apa": "Vera C. Rubin Observatory. (2026). The LSST Camera (LSSTCam). https://lsstcam.lsst.io/",
   "fecha": "2026-12-08"
@@ -291,7 +291,7 @@
   "id": "alerce_cliente_multisurvey",
   "url": "https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 39735,
   "apa": "ALeRCE. (2026). Multi Survey Access: ALeRCE Python client documentation. https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html",
   "fecha": "2026-12-08"
@@ -300,7 +300,7 @@
   "id": "globeatnight",
   "url": "https://globeatnight.org/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 40844,
   "apa": "NSF NOIRLab. (s. f.). Globe at Night: An international citizen-science campaign to raise public awareness of the impact of light pollution. https://globeatnight.org/",
   "fecha": "2026-12-08"
@@ -309,7 +309,7 @@
   "id": "falchi2016",
   "url": "https://arxiv.org/abs/1609.01041",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 43423,
   "apa": "Falchi, F., Cinzano, P., Duriscoe, D., Kyba, C. C. M., Elvidge, C. D., Baugh, K., Portnov, B. A., Rybnikova, N. A., & Furgoni, R. (2016). The new world atlas of artificial night sky brightness. Science Advances, 2(6), e1600377. https://doi.org/10.1126/sciadv.1600377",
   "fecha": "2026-12-08"
@@ -318,7 +318,7 @@
   "id": "ods4",
   "url": "https://www.un.org/sustainabledevelopment/es/education/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 485860,
   "apa": "Naciones Unidas. (s. f.). Objetivo 4: Garantizar una educación inclusiva, equitativa y de calidad y promover oportunidades de aprendizaje durante toda la vida para todos. https://www.un.org/sustainabledevelopment/es/education/",
   "fecha": "2026-12-08"
@@ -327,7 +327,7 @@
   "id": "lang2010",
   "url": "https://arxiv.org/abs/0910.2233",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 44598,
   "apa": "Lang, D., Hogg, D. W., Mierle, K., Blanton, M., & Roweis, S. (2010). Astrometry.net: Blind astrometric calibration of arbitrary astronomical images. The Astronomical Journal, 139(5), 1782-1800. https://doi.org/10.1088/0004-6256/139/5/1782",
   "fecha": "2026-12-08"
@@ -336,7 +336,7 @@
   "id": "django",
   "url": "https://docs.djangoproject.com/en/5.2/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 54538,
   "apa": "Django Software Foundation. (2025). Django documentation (versión 5.2). https://docs.djangoproject.com/en/5.2/",
   "fecha": "2026-12-08"
@@ -345,7 +345,7 @@
   "id": "django_ninja",
   "url": "https://django-ninja.dev/",
   "verificada": true,
-  "nota": "HTTP 200",
+  "nota": "HTTP 200 (hoy: ConnectError; se conserva la verificación del 2026-12-08)",
   "bytes": 48197,
   "apa": "Django Ninja. (s. f.). Django Ninja: Fast Django REST framework. https://django-ninja.dev/",
   "fecha": "2026-12-08"
