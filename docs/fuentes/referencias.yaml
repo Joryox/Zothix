@@ -131,3 +131,28 @@
   url: https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html
   contiene: ["lsst"]
   apa: "ALeRCE. (2026). Multi Survey Access: ALeRCE Python client documentation. https://alerce.readthedocs.io/en/latest/tutorials/multisurvey_api.html"
+# Versión 4: objetivo social, «Mira tu cielo» y capa web con Django
+- id: globeatnight
+  url: https://globeatnight.org/
+  contiene: ["Globe at Night", "citizen-science"]
+  apa: "NSF NOIRLab. (s. f.). Globe at Night: An international citizen-science campaign to raise public awareness of the impact of light pollution. https://globeatnight.org/"
+- id: falchi2016
+  url: https://arxiv.org/abs/1609.01041
+  contiene: ["world atlas", "Falchi"]
+  apa: "Falchi, F., Cinzano, P., Duriscoe, D., Kyba, C. C. M., Elvidge, C. D., Baugh, K., Portnov, B. A., Rybnikova, N. A., & Furgoni, R. (2016). The new world atlas of artificial night sky brightness. Science Advances, 2(6), e1600377. https://doi.org/10.1126/sciadv.1600377"
+- id: ods4
+  url: https://www.un.org/sustainabledevelopment/es/education/
+  contiene: ["Objetivo 4", "educación inclusiva"]
+  apa: "Naciones Unidas. (s. f.). Objetivo 4: Garantizar una educación inclusiva, equitativa y de calidad y promover oportunidades de aprendizaje durante toda la vida para todos. https://www.un.org/sustainabledevelopment/es/education/"
+- id: lang2010
+  url: https://arxiv.org/abs/0910.2233
+  contiene: ["Astrometry.net", "Lang"]
+  apa: "Lang, D., Hogg, D. W., Mierle, K., Blanton, M., & Roweis, S. (2010). Astrometry.net: Blind astrometric calibration of arbitrary astronomical images. The Astronomical Journal, 139(5), 1782-1800. https://doi.org/10.1088/0004-6256/139/5/1782"
+- id: django
+  url: https://docs.djangoproject.com/en/5.2/
+  contiene: ["Django documentation"]
+  apa: "Django Software Foundation. (2025). Django documentation (versión 5.2). https://docs.djangoproject.com/en/5.2/"
+- id: django_ninja
+  url: https://django-ninja.dev/
+  contiene: ["Django Ninja", "type hints"]
+  apa: "Django Ninja. (s. f.). Django Ninja: Fast Django REST framework. https://django-ninja.dev/"

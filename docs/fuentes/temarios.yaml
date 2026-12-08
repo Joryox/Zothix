@@ -10,7 +10,9 @@ ia:
   - {u: "3.2-3.3", tema: "Espacios de estados y búsqueda sistemática", donde: "Búsqueda en profundidad con poda del plan de observación", archivo: "backend/sothix/agente/planificador.py"}
   - {u: "4.2", tema: "Redes neuronales", donde: "CNN de tres canales para real/falso", archivo: "backend/sothix/vision.py"}
   - {u: "4.3", tema: "Visión artificial", donde: "Clasificación de recortes y Grad-CAM", archivo: "backend/sothix/vision.py"}
+  - {u: "4.3", tema: "Visión artificial", donde: "«Mira tu cielo»: detección de estrellas y brillo del fondo en la foto del usuario", archivo: "backend/sothix/tu_cielo.py"}
   - {u: "4.4", tema: "Lógica difusa", donde: "Funciones de pertenencia trapezoidales de brillo, recencia y evidencia", archivo: "backend/sothix/agente/motor.py"}
+  - {u: "4.4", tema: "Lógica difusa", donde: "Índice de cielo oscuro de «Mira tu cielo» (urbano, suburbano, rural, muy oscuro)", archivo: "backend/sothix/tu_cielo.py"}
   - {u: "4.6", tema: "Sistemas expertos", donde: "Base de conocimiento, motor de inferencia y explicación (traza)", archivo: "backend/sothix/agente/motor.py"}
 vcml:
   - {tema: "Adquisición y formato de imágenes astronómicas (FITS)", donde: "Lectura y normalización de recortes", archivo: "backend/sothix/datos.py"}
@@ -21,3 +23,5 @@ vcml:
   - {tema: "Ingeniería de características y series de tiempo", donde: "18 variables, periodograma de Lomb-Scargle", archivo: "backend/sothix/curvas.py"}
   - {tema: "Aprendizaje no supervisado y detección de anomalías", donde: "Isolation Forest con clases retenidas", archivo: "backend/sothix/curvas.py"}
   - {tema: "Evaluación: particiones, métricas, matriz de confusión, líneas base", donde: "Particiones por objeto, F1, AUC y errores", archivo: "backend/sothix/datos.py"}
+  - {tema: "Metadatos de imagen (EXIF)", donde: "Fecha, hora, GPS y brújula de la foto del celular en «Mira tu cielo»", archivo: "backend/sothix/tu_cielo.py"}
+  - {tema: "Procesamiento clásico de imágenes", donde: "Estimación y resta del fondo, umbral robusto y máximos locales para encontrar estrellas", archivo: "backend/sothix/tu_cielo.py"}

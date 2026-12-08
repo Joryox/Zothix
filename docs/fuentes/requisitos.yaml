@@ -360,3 +360,58 @@
   caso_uso: CU-02
   componente: backend/sothix/vision_rubin.py
   prueba: tests/test_rubin.py::test_etiqueta_debil_de_rubin
+# Versión 4 (specs/01_django.md, specs/02_mira_tu_cielo.md, specs/03_autosuficiencia.md)
+- id: RF-30
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe servir su API web con Django (Django Ninja) sobre la misma base Oracle, conservando las rutas y respuestas de la versión 3, y ofrecer el administrador de Django para consultar los datos en modo de solo lectura."
+  verificacion: "Las rutas /api/v1 responden el mismo JSON que en la versión 3, /api/docs muestra la documentación interactiva y /api/admin/ responde y lista las tablas de SothiX."
+  historia: {id: HU-41, texto: "Como profesor quiero ver la base de datos Oracle desde el navegador y comprobar que el sistema usa Django.", criterios: ["El admin pide usuario y contraseña.", "Las tablas se ven en solo lectura.", "La interfaz React no cambia."]}
+  caso_uso: CU-15
+  componente: backend/sothix_web/settings.py
+  prueba: tests/test_db_y_api.py::test_admin_django_responde
+- id: RF-31
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol y la Luna, y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
+  verificacion: "Una foto con EXIF conocido devuelve la fase del cielo esperada sin preguntar nada; una foto sin metadatos responde 422 con la lista de datos que faltan."
+  historia: {id: HU-42, texto: "Como estudiante quiero subir una foto del cielo tomada con mi celular y saber qué había arriba de mí.", criterios: ["Con EXIF completo no pide nada.", "Sin EXIF pide fecha y lugar.", "Funciona sin internet."]}
+  caso_uso: CU-14
+  componente: backend/sothix/tu_cielo.py
+  prueba: tests/test_tu_cielo.py::test_metadatos_y_fase_del_cielo
+- id: RF-32
+  tipo: funcional
+  prioridad: Alta
+  texto: "El sistema debe detectar las estrellas de la foto y medir el brillo del fondo del cielo con visión por computadora, y estimar con lógica difusa un índice de cielo oscuro (urbano, suburbano, rural o muy oscuro), contrastándolo con la fase calculada."
+  verificacion: "En una imagen sintética con estrellas conocidas se detecta el número esperado y el índice difuso baja cuando el fondo es más brillante."
+  historia: {id: HU-43, texto: "Como integrante de un club de astronomía quiero saber qué tan oscuro es el cielo donde observo.", criterios: ["Se marcan las estrellas detectadas.", "Se explica el grado de cada concepto difuso.", "Se dice si la foto coincide con la fase calculada."]}
+  caso_uso: CU-14
+  componente: backend/sothix/tu_cielo.py
+  prueba: tests/test_tu_cielo.py::test_detecta_estrellas_e_indice_difuso
+- id: RF-33
+  tipo: funcional
+  prioridad: Alta
+  texto: "Solo con el consentimiento explícito de la persona, el sistema debe guardar la observación en Oracle sin la foto y con el lugar redondeado a unos 1 km, para formar un registro ciudadano de la calidad del cielo nocturno."
+  verificacion: "Sin consentimiento no se guarda nada; con consentimiento se guarda una fila en lab_observacion con latitud y longitud de dos decimales y ninguna columna con la imagen."
+  historia: {id: HU-44, texto: "Como ciudadano quiero aportar mi observación a un registro del cielo de México sin exponer mi foto ni dónde vivo.", criterios: ["Consentimiento explícito.", "La foto nunca se guarda.", "Ubicación redondeada."]}
+  caso_uso: CU-14
+  componente: backend/sothix_web/models.py
+  prueba: tests/test_tu_cielo.py::test_guarda_observacion_sin_foto
+- id: RF-34
+  tipo: funcional
+  prioridad: Alta
+  texto: "Sin conexión a internet, todas las páginas deben seguir funcionando con los datos guardados: la imagen del cielo cae al recorte guardado del telescopio y «En vivo» reproduce alertas guardadas marcadas como «sin conexión»."
+  verificacion: "Con la red desactivada, la imagen del cielo de un candidato se sirve desde el recorte guardado y ninguna petición espera más de unos segundos a un servidor externo."
+  historia: {id: HU-45, texto: "Como presentador quiero que el sistema funcione aunque se caiga el internet o un servicio externo.", criterios: ["Aviso de «datos locales».", "Sin esperas largas.", "La réplica no altera métricas."]}
+  caso_uso: CU-10
+  componente: backend/sothix/cielo.py
+  prueba: tests/test_autosuficiencia.py::test_sin_red_imagen_cae_a_recorte
+- id: RF-35
+  tipo: funcional
+  prioridad: Media
+  texto: "El sistema debe informar su estado: Oracle, modelos presentes, cobertura de la caché de imágenes, fuentes externas disponibles y fecha de la última ingesta."
+  verificacion: "GET /api/v1/salud/detalle devuelve esos campos y el modo «en línea» o «datos locales»."
+  historia: {id: HU-46, texto: "Como operador quiero saber de un vistazo con qué datos está trabajando el sistema.", criterios: ["Dice si hay conexión.", "Dice cuándo fue la última ingesta."]}
+  caso_uso: CU-06
+  componente: backend/sothix/salud.py
+  prueba: tests/test_autosuficiencia.py::test_salud_detalle
