@@ -1,0 +1,211 @@
+"""«Mira tu cielo» (RF-31, RF-32, RF-33): fotos sintéticas con EXIF conocido, generadas aquí mismo."""
+import io
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import ejemplos_tu_cielo as ej  # noqa: E402
+
+from sothix import tu_cielo as tc  # noqa: E402
+
+HUIXQUILUCAN = (19.3612, -99.3478, 2700)
+CDMX = (19.4326, -99.1332, 2240)
+M87 = dict(nombre="M87*", tipo="agujero negro", ra=187.7059, dec=12.3911, prioridad=0.0)
+ORION_NEBULOSA = dict(nombre="M42", tipo="nebulosa", ra=83.82, dec=-5.39, prioridad=0.5)
+
+
+def foto_noche(n=40, con_exif=True, rumbo=90.0, **kw) -> bytes:
+    lat, lon, alt = HUIXQUILUCAN
+    datos = ej.exif("2026:12:07 23:00:00", "-06:00", lat, lon, alt, rumbo=rumbo) if con_exif else None
+    return ej.jpeg(ej.cielo_nocturno(n=n, **kw), datos)
+
+
+def foto_dia() -> bytes:
+    lat, lon, alt = CDMX
+    return ej.jpeg(ej.cielo_de_dia(), ej.exif("2026:12:07 13:00:00", "-06:00", lat, lon, alt))
+
+
+def png(arr: np.ndarray) -> bytes:
+    buf = io.BytesIO()
+    Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), "RGB").save(buf, "PNG")
+    return buf.getvalue()
+
+
+# ------------------------------------------------------------------ RF-31
+
+
+def test_metadatos_y_fase_del_cielo():
+    md = tc.leer_metadatos(foto_noche())
+    assert md.origen == "exif" and md.camara == "SothiX Foto sintetica"
+    assert md.fecha == datetime(2026, 12, 7, 23, 0, tzinfo=timezone(timedelta(hours=-6)))
+    assert md.lat == pytest.approx(19.3612, abs=1e-4) and md.lon == pytest.approx(-99.3478, abs=1e-4)
+    assert md.alt_m == pytest.approx(2700) and md.rumbo == pytest.approx(90) and md.focal_35mm == 26
+    assert md.campo_deg() == pytest.approx(69.4, abs=0.1)  # 2·atan(36 / 52)
+
+    c = tc.calcular_cielo(md.fecha, md.lat, md.lon, md.alt_m, rumbo=md.rumbo, campo_deg=md.campo_deg(),
+                          objetos=[M87, ORION_NEBULOSA])
+    assert c["fase"] == "noche astronómica" and c["fase_clave"] == "noche" and c["sol"]["alt"] < -18
+    assert {"alt", "az", "iluminacion", "sobre_horizonte"} <= set(c["luna"])
+    nombres = [o["nombre"] for o in c["objetos"]]
+    assert "M42" in nombres and "M87*" not in nombres  # en diciembre a las 23 h Orión está arriba y Virgo no
+    m42 = next(o for o in c["objetos"] if o["nombre"] == "M42")
+    assert m42["alt"] > 0 and m42["direccion"] in {"este", "sureste"}
+    assert m42["en_tu_direccion"] == (abs(m42["az"] - 90) <= md.campo_deg() / 2)  # la cámara miraba al este
+    if c["constelaciones"]:  # el atlas d3-celestial está en frontend/public/datos
+        arriba = {x["nombre"] for x in c["constelaciones"]}
+        assert {"Orión", "Toro"} <= arriba and "Escorpión" not in arriba
+        assert all(x["alt"] >= 0 for x in c["constelaciones"])
+        assert "Orión" in c["constelaciones_en_tu_direccion"]
+
+    md_dia = tc.leer_metadatos(foto_dia())
+    c_dia = tc.calcular_cielo(md_dia.fecha, md_dia.lat, md_dia.lon, md_dia.alt_m)
+    assert c_dia["fase"] == "de día" and c_dia["sol"]["alt"] > 30 and c_dia["rumbo"] is None
+
+
+def test_sin_exif_pide_fecha_y_lugar():
+    sin = foto_noche(con_exif=False)
+    assert tc.leer_metadatos(sin).origen == "ninguno"
+    with pytest.raises(tc.FaltanDatos) as e:
+        tc.analizar(sin)
+    assert e.value.faltan == ["fecha", "lugar"]
+    tesh = tc.lugar("tesh")
+    r = tc.analizar(sin, fecha="2026-12-07T23:00", lat=tesh["lat"], lon=tesh["lon"], alt_m=tesh["elev"],
+                    zona=tesh["zona"])
+    assert r["metadatos"]["origen"] == "formulario" and r["metadatos"]["fecha"] == "2026-12-07T23:00:00-06:00"
+    assert r["cielo"]["fase_clave"] == "noche"
+    assert {x["id"] for x in tc.lugares()} >= {"cdmx", "tesh", "san-pedro-martir", "guillermo-haro"}
+
+
+def test_heic_y_archivos_que_no_son_imagen_se_rechazan():
+    heic = b"\x00\x00\x00\x18ftypheic" + b"\x00" * 64
+    with pytest.raises(tc.FotoInvalida, match="JPEG"):
+        tc.leer_metadatos(heic)
+    with pytest.raises(tc.FotoInvalida):
+        tc.mirar_foto(b"esto no es una imagen")
+
+
+# ------------------------------------------------------------------ RF-32
+
+
+def test_detecta_estrellas_e_indice_difuso():
+    f = tc.mirar_foto(foto_noche(n=40))
+    assert abs(f["n_estrellas"] - 40) <= 2
+    assert f["brillo_fondo"] < 0.12 and f["aspecto"] == "cielo oscuro"
+    assert f["imagen_marcada"].startswith("data:image/png;base64,")
+    assert max(f["tamano_analisis"]) <= tc.LADO_ANALISIS
+    e = f["estrellas"][0]
+    assert {"x", "y", "brillo"} <= set(e) and 0 <= e["x"] <= f["tamano_analisis"][0]
+
+    osc = tc.indice_oscuridad(f["n_estrellas"], f["brillo_fondo"], "noche astronómica", f["aspecto"])
+    assert osc["aplica"] and osc["categoria"] in {"rural", "muy oscuro"} and 0.55 <= osc["indice"] <= 1
+    assert osc["coincide"] is True and osc["reglas"]
+    assert set(osc["pertenencias"]["estrellas"]) == {"pocas", "algunas", "muchas"}
+    assert osc["pertenencias"]["brillo"]["oscuro"] == 1.0
+
+    # Ciudad: fondo anaranjado y brillante con muy pocas estrellas → urbano.
+    assert tc.indice_oscuridad(3, 0.5, "noche")["categoria"] == "urbano"
+    assert tc.indice_oscuridad(90, 0.04, "noche")["categoria"] == "muy oscuro"
+    ciudad = np.zeros((600, 800, 3)) + np.array([0.42, 0.30, 0.18])
+    fc = tc.mirar_foto(png(ciudad))
+    assert fc["aspecto"] == "nublado o con luz" and fc["n_estrellas"] == 0
+
+    # De día el índice no aplica, y una foto clara «de noche» no coincide con lo calculado.
+    fd = tc.mirar_foto(foto_dia())
+    assert fd["aspecto"] == "cielo claro" and fd["n_estrellas"] == 0
+    assert tc.indice_oscuridad(0, fd["brillo_fondo"], "dia", fd["aspecto"])["aplica"] is False
+    noche_clara = tc.indice_oscuridad(0, fd["brillo_fondo"], "noche", fd["aspecto"])
+    assert noche_clara["coincide"] is False and "hora" in noche_clara["nota"]
+
+
+def test_la_luna_y_las_luces_no_cuentan_como_estrellas():
+    img = np.asarray(ej.cielo_nocturno(n=25), dtype=np.float32) / 255
+    y, x = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+    img[(x - 1300) ** 2 + (y - 250) ** 2 < 90 ** 2] = 0.95   # la Luna: un disco enorme
+    img[1000:1012, 100:700] = 0.9                               # un foco alargado (un edificio, un cable)
+    f = tc.mirar_foto(png(img))
+    assert f["rechazadas"]["grandes"] >= 1
+    assert abs(f["n_estrellas"] - 25) <= 3
+
+
+def test_analisis_completo_y_rapido_con_foto_de_12_mp():
+    import time
+    grande = ej.jpeg(ej.cielo_nocturno(n=60, ancho=4000, alto=3000),
+                     ej.exif("2026:12:07 23:00:00", "-06:00", *HUIXQUILUCAN))
+    t = time.perf_counter()
+    r = tc.analizar(grande, objetos=[M87, ORION_NEBULOSA])
+    assert time.perf_counter() - t < 5
+    assert r["metadatos"]["origen"] == "exif" and abs(r["foto"]["n_estrellas"] - 60) <= 3
+    assert r["oscuridad"]["categoria"] in {"rural", "muy oscuro"} and r["resumen"].startswith("Noche astronómica")
+    assert len(r["limites"]) >= 2
+
+
+# ------------------------------------------------------------------ RF-33
+
+
+@pytest.fixture(scope="module")
+def cliente():
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "sothix_web.settings")
+    import django
+    django.setup()
+    from ninja.testing import TestClient
+
+    from sothix.api_tu_cielo import router
+    return TestClient(router)
+
+
+def test_guarda_observacion_sin_foto(cliente):
+    from django.db import models
+
+    from sothix_web.models import ObservacionCielo
+
+    # Ningún campo del modelo puede guardar una imagen.
+    assert not any(isinstance(f, models.BinaryField | models.FileField) for f in ObservacionCielo._meta.get_fields())
+    foto = foto_noche(n=40)
+    sin_cabecera = cliente.post("/tu-cielo", FILES={"foto": _archivo(foto)})
+    assert sin_cabecera.status_code == 403
+
+    r = cliente.post("/tu-cielo", data={"guardar": "true"}, FILES={"foto": _archivo(foto)}, headers={"X-SothiX": "1"})
+    assert r.status_code == 200, r.content
+    cuerpo = r.json()
+    assert cuerpo["guardada"]["ok"] is True
+    oid = cuerpo["guardada"]["id"]
+    try:
+        o = ObservacionCielo.objects.get(id=oid)
+        assert (o.lat, o.lon) == (19.36, -99.35)  # redondeado a ~1 km
+        assert o.fase == "noche astronómica" and o.origen == "exif" and abs(o.estrellas - 40) <= 2
+        assert o.categoria in {"rural", "muy oscuro"} and "Orión" in o.constelaciones
+        resumen = cliente.get("/tu-cielo/observaciones?n=5").json()
+        assert resumen["total"] >= 1 and any(x["id"] == oid for x in resumen["observaciones"])
+        assert "foto" not in resumen["observaciones"][0]
+    finally:
+        ObservacionCielo.objects.filter(id=oid).delete()
+
+    # Sin consentimiento no se guarda nada.
+    r = cliente.post("/tu-cielo", FILES={"foto": _archivo(foto)}, headers={"X-SothiX": "1"})
+    assert r.status_code == 200 and r.json()["guardada"] is None
+
+
+def test_ruta_pide_datos_y_valida_tamano_y_tipo(cliente):
+    h = {"X-SothiX": "1"}
+    r = cliente.post("/tu-cielo", FILES={"foto": _archivo(foto_noche(con_exif=False))}, headers=h)
+    assert r.status_code == 422 and r.json()["faltan"] == ["fecha", "lugar"]
+    r = cliente.post("/tu-cielo", data={"fecha": "2026-12-07T23:00", "lugar": "tesh"},
+                     FILES={"foto": _archivo(foto_noche(con_exif=False))}, headers=h)
+    assert r.status_code == 200 and r.json()["metadatos"]["origen"] == "formulario"
+    grande = _archivo(b"\xff\xd8" + b"0" * (5 * 1024 * 1024 + 10))
+    assert cliente.post("/tu-cielo", FILES={"foto": grande}, headers=h).status_code == 413
+    heic = _archivo(b"\x00\x00\x00\x18ftypheic" + b"\x00" * 64, "foto.heic", "image/heic")
+    assert cliente.post("/tu-cielo", FILES={"foto": heic}, headers=h).status_code == 415
+    lugares = cliente.get("/tu-cielo/lugares").json()
+    assert any(x["id"] == "tesh" for x in lugares)
+
+
+def _archivo(contenido: bytes, nombre: str = "cielo.jpg", tipo: str = "image/jpeg"):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    return SimpleUploadedFile(nombre, contenido, content_type=tipo)
