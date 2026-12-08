@@ -819,6 +819,150 @@
   "unicas": [],
   "checks": []
  },
+ "lab_observacion": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "creada",
+    "tipo": "TIMESTAMP",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fecha_foto",
+    "tipo": "TIMESTAMP",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "lat",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "lon",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "origen",
+    "tipo": "NVARCHAR(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fase",
+    "tipo": "NVARCHAR(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "sol_alt",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "luna_alt",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "luna_iluminada",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "estrellas",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "brillo_fondo",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "indice_oscuridad",
+    "tipo": "DOUBLE PRECISION",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "categoria",
+    "tipo": "NVARCHAR(40)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "coincide",
+    "tipo": "NUMBER",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "constelaciones",
+    "tipo": "NCLOB",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   }
+  ],
+  "indices": [],
+  "unicas": [],
+  "checks": [
+   {
+    "nombre": "sys_c009962",
+    "sql": "\"COINCIDE\" IN (0,1)"
+   },
+   {
+    "nombre": "sys_c009963",
+    "sql": "\"CONSTELACIONES\" IS JSON"
+   }
+  ]
+ },
  "ml_model": {
   "columnas": [
    {
