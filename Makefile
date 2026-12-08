@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env oracle-up install db-init migrate admin db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo
+.PHONY: help env oracle-up install db-init migrate admin db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo docker-app docker-app-down
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -57,3 +57,7 @@ regenerar: ## Pruebas + diagramas + PDF + guía + entrega + coherencia
 	scripts/regenerar.sh
 guia: ## Guía personal en PDF (fuera de la entrega)
 	$(PY) python -m docgen --guia
+docker-app: ## API (Django) e interfaz (nginx) en Docker contra tu Oracle: http://127.0.0.1:8080 (solo Linux)
+	docker compose -f infra/docker-compose.app.yml up -d --build
+docker-app-down: ## Apaga los contenedores de la API y la interfaz (Oracle sigue encendido)
+	docker compose -f infra/docker-compose.app.yml stop

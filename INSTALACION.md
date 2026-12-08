@@ -60,6 +60,8 @@ make demo         # arranca API e interfaz
 ```
 
 Abre: **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API) y http://127.0.0.1:8000/api/admin/ (admin de Django, con el usuario de `make admin`).
+**Variante con Docker (Linux):** en lugar de `make demo`, `make docker-app` construye y enciende la API y la interfaz en contenedores (la primera vez tarda unos minutos) → http://127.0.0.1:8080. Se apagan con `make docker-app-down`.
+
 Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracle-up && make demo`.
 
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).

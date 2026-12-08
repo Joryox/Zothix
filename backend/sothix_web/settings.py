@@ -13,7 +13,8 @@ DEBUG = cfg.django_debug
 # Sin clave en .env (instalación vieja): una aleatoria por arranque; solo cierra las sesiones del admin.
 SECRET_KEY = cfg.django_secret_key or secrets.token_urlsafe(50)
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver", "api", "0.0.0.0"]  # noqa: S104 (dentro de Docker)
-CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "http://localhost", "http://127.0.0.1"]
+CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "http://localhost", "http://127.0.0.1",
+                        "http://127.0.0.1:8080", "http://localhost:8080"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
