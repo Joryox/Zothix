@@ -19,6 +19,25 @@ export async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+/** Error de la API con su código y su cuerpo (por ejemplo, el 422 de «Mira tu cielo» trae `faltan`). */
+export class ErrorApi extends Error {
+  constructor(public estado: number, mensaje: string, public datos: unknown) { super(mensaje); }
+}
+
+/** Envío de archivos (multipart). Sin Content-Type: el navegador pone el separador; con la cabecera X-SothiX. */
+export async function enviarArchivos<T>(ruta: string, datos: FormData): Promise<T> {
+  const r = await fetch(`/api/v1${ruta}`, {
+    method: "POST", credentials: "same-origin", headers: { "X-SothiX": "1" }, body: datos,
+  });
+  if (!r.ok) {
+    let cuerpo: unknown = null;
+    try { cuerpo = await r.json(); } catch { /* sin cuerpo */ }
+    const detalle = (cuerpo as { detail?: unknown } | null)?.detail;
+    throw new ErrorApi(r.status, typeof detalle === "string" ? detalle : `${r.status}`, cuerpo);
+  }
+  return r.json() as Promise<T>;
+}
+
 export type MateriaClave = "IA" | "VCML";
 export interface Clase { codigo: string | null; es: string; que_es: string }
 export interface Resumen { objetos: number; detecciones: number; candidatos_pendientes: number; descartados: number; revisados: number; por_survey?: Record<string, number> }

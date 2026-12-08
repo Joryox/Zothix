@@ -24,6 +24,7 @@ const Vivo = lazy(() => import("./pages/Vivo"));
 const Explorador = lazy(() => import("./pages/Explorador"));
 const Galeria = lazy(() => import("./pages/Galeria"));
 const Preguntale = lazy(() => import("./pages/Preguntale"));
+const TuCielo = lazy(() => import("./pages/TuCielo"));
 
 function MenuMas() {
   const [abierto, setAbierto] = useState(false);
@@ -68,6 +69,7 @@ function Barra({ ayuda }: { ayuda: () => void }) {
         <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
         <NavLink to="/explorador">Explorador</NavLink>
         <NavLink to="/preguntale">Pregúntale</NavLink>
+        <NavLink to="/tu-cielo">Mira tu cielo</NavLink>
         <NavLink to="/vivo">En vivo</NavLink>
         <NavLink to="/reto">{T.nav.reto}</NavLink>
       </nav>
@@ -103,6 +105,7 @@ function Rutas() {
             <Route path="/explorador" element={<Explorador />} />
             <Route path="/galeria" element={<Galeria />} />
             <Route path="/preguntale" element={<Preguntale />} />
+            <Route path="/tu-cielo" element={<TuCielo />} />
           </Routes>
         </Suspense>
       </motion.main>
