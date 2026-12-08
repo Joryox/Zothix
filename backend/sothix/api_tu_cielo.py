@@ -12,24 +12,19 @@ from pathlib import Path
 import yaml
 from django.db.models import Count
 from django.http import JsonResponse
-from ninja import File, Form, Router
+from ninja import File, Form
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
 from sothix import tu_cielo
+from sothix_web.ninja_base import CABECERA, RouterEnHilos
 
-router = Router(tags=["Mira tu cielo"])
+router = RouterEnHilos(tags=["Mira tu cielo"])  # cada foto se analiza en su propio hilo
 
 MAX_BYTES = 5 * 1024 * 1024
 TIPOS = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
 TIPOS_HEIC = {"image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"}
 GALERIA = Path(__file__).with_name("galeria.yaml")
-
-
-def _exige_cabecera(request) -> None:
-    # Misma defensa que el resto de escrituras: un sitio ajeno no puede mandar esta cabecera sin permiso (CORS).
-    if request.headers.get("X-SothiX") != "1":
-        raise HttpError(403, "Falta la cabecera X-SothiX")
 
 
 @lru_cache(maxsize=1)
@@ -89,14 +84,13 @@ def _guardar(r: dict) -> dict:
     return dict(ok=True, id=o.id, lat=o.lat, lon=o.lon)
 
 
-@router.post("/tu-cielo", summary="Analiza una foto del cielo")
+@router.post("/tu-cielo", summary="Analiza una foto del cielo", auth=CABECERA)
 def analizar_foto(request, foto: UploadedFile = File(...), fecha: str | None = Form(None),
                   lat: float | None = Form(None), lon: float | None = Form(None), lugar: str | None = Form(None),
                   guardar: bool = Form(False)):
     """Sube una foto (JPEG, PNG o WebP, máximo 5 MB). Si no trae fecha o lugar en sus metadatos, responde 422 con
     `faltan` y se vuelve a enviar con `fecha` (hora local, AAAA-MM-DDThh:mm) y `lugar` (de /tu-cielo/lugares) o
     `lat` y `lon`. Con `guardar=true` (consentimiento) registra la observación sin la foto."""
-    _exige_cabecera(request)
     if foto.size is not None and foto.size > MAX_BYTES:
         raise HttpError(413, "La foto pesa más de 5 MB: redúcela o envía una más pequeña.")
     tipo = (foto.content_type or "").lower()

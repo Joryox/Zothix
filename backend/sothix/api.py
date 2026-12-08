@@ -10,10 +10,8 @@ Cómo se lee este archivo:
 """
 from __future__ import annotations
 
-import asyncio
 import datetime as dt
 import decimal
-import functools
 import io
 import json
 import random
@@ -29,13 +27,12 @@ from sothix_web import arranque  # noqa: F401  (configura Django si este módulo
 
 # isort: split
 
-from django.db import close_old_connections
 from django.http import HttpRequest, HttpResponse, StreamingHttpResponse
-from ninja import NinjaAPI, Query, Router, Schema
+from ninja import NinjaAPI, Query, Schema
 from ninja.errors import HttpError
 from ninja.renderers import JSONRenderer
 from ninja.responses import NinjaJSONEncoder
-from ninja.security import APIKeyCookie, APIKeyHeader
+from ninja.security import APIKeyCookie
 
 from sothix import vocabulario as V
 from sothix.config import RAIZ
@@ -70,6 +67,7 @@ from sothix.seguridad import (
     verificar,
 )
 from sothix_web.middleware import bd
+from sothix_web.ninja_base import CABECERA, RouterEnHilos
 
 
 # ---------- la API ----------
@@ -88,33 +86,6 @@ class CodificadorJSON(NinjaJSONEncoder):
 class Renderizador(JSONRenderer):
     encoder_class = CodificadorJSON
     json_dumps_params = {"ensure_ascii": False}
-
-
-def en_hilo(vista):
-    """Convierte una vista normal en una que corre en su propio hilo.
-
-    Bajo ASGI, Django ejecuta las vistas síncronas de una en una en un solo hilo compartido: una imagen
-    lenta (Grad-CAM, SkyView) frenaría a todas las demás peticiones. Así cada petición corre por su cuenta."""
-
-    @functools.wraps(vista)
-    async def envoltura(*args, **kwargs):
-        def correr():
-            try:
-                return vista(*args, **kwargs)
-            finally:
-                close_old_connections()  # conexiones de Django abiertas en este hilo (admin, Mira tu cielo)
-        return await asyncio.to_thread(correr)
-
-    return envoltura
-
-
-class RouterEnHilos(Router):
-    """Router que aplica `en_hilo` a todas sus rutas (para no repetirlo en cada una)."""
-
-    def add_api_operation(self, path, methods, view_func, **kwargs):
-        if not asyncio.iscoroutinefunction(view_func):
-            view_func = en_hilo(view_func)
-        return super().add_api_operation(path, methods, view_func, **kwargs)
 
 
 class SothixAPI(NinjaAPI):
@@ -192,18 +163,6 @@ def _hora_local(t: dt.datetime, tz: str) -> str:
 
 
 # ---------- sesión ----------
-class Cabecera(APIKeyHeader):
-    """Defensa contra peticiones de otros sitios: las escrituras exigen esta cabecera propia
-    (un sitio ajeno no puede añadirla sin permiso del navegador)."""
-
-    param_name = "X-SothiX"
-
-    def authenticate(self, request: HttpRequest, key: str | None):
-        if key != "1":
-            raise HttpError(403, "Falta la cabecera X-SothiX")
-        return True
-
-
 class Sesion(APIKeyCookie):
     """Exige haber iniciado sesión (cookie httpOnly con un token aleatorio; en Oracle solo se guarda su hash)."""
 
@@ -222,7 +181,6 @@ class Sesion(APIKeyCookie):
         return u  # queda en request.auth
 
 
-CABECERA = Cabecera()
 SESION = Sesion()
 
 
@@ -727,3 +685,9 @@ def conversacion(request: HttpRequest, cid: str):
 def salud(request: HttpRequest):
     bd(request).scalar(select(func.count(Observatory.id)))  # prueba la conexión a Oracle
     return {"estado": "ok"}
+
+
+# ---------- Mira tu cielo (ciencia ciudadana) ----------
+from sothix.api_tu_cielo import router as tu_cielo_router  # noqa: E402
+
+app.add_router("/v1", tu_cielo_router)

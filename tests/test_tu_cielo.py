@@ -148,15 +148,27 @@ def test_analisis_completo_y_rapido_con_foto_de_12_mp():
 # ------------------------------------------------------------------ RF-33
 
 
+class _ClienteApi:
+    """Las rutas se prueban a través de la app real de Django (/api/v1/...), como el resto de la API."""
+
+    def __init__(self):
+        from starlette.testclient import TestClient
+
+        from sothix_web.asgi import application
+        self.c = TestClient(application)
+
+    def get(self, ruta: str):
+        return self.c.get("/api/v1" + ruta)
+
+    def post(self, ruta: str, data=None, FILES=None, headers=None):  # noqa: N803 (mismo nombre que el cliente de Ninja)
+        archivos = {k: (f.name, f.read(), f.content_type) for k, f in (FILES or {}).items()}
+        return self.c.post("/api/v1" + ruta, data=data, files=archivos, headers=headers)
+
+
 @pytest.fixture(scope="module")
 def cliente():
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "sothix_web.settings")
-    import django
-    django.setup()
-    from ninja.testing import TestClient
-
-    from sothix.api_tu_cielo import router
-    return TestClient(router)
+    return _ClienteApi()
 
 
 def test_guarda_observacion_sin_foto(cliente):
