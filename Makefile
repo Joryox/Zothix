@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env oracle-up install db-init migrate db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar
+.PHONY: help env oracle-up install db-init migrate db-lector ingest entrenar rubin sql candidatos usuario-demo api web demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -27,6 +27,10 @@ sql: ## Consola SQL*Plus de solo lectura (las consultas guiadas: scripts/sql.sh 
 rubin: ## Alertas públicas de Rubin vía ALeRCE (repetible) y su red de visión reentrenada
 	$(PY) python -m sothix.cli rubin
 	$(PY) python -m sothix.vision_rubin
+precargar-cielo: ## Baja una vez la imagen del cielo de cada candidato (para funcionar sin internet)
+	$(PY) python -m sothix.cli precargar-cielo
+respaldo: ## Respaldo del esquema SOTHIX con Data Pump en ../Respaldos_Oracle
+	scripts/respaldo.sh
 usuario-demo: ## Crea la cuenta de demostración para marcar candidatos
 	$(PY) python -m sothix.cli usuario-demo
 candidatos: ## Agente: prioriza candidatos y arma el plan de la noche
