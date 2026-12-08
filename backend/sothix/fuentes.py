@@ -41,23 +41,40 @@ def disponible(nombre: str, url: str, timeout: float = 3.0, *, rechazar: str | N
 
     def sondear() -> None:
         try:
-            kw = dict(timeout=timeout, follow_redirects=True, headers={"User-Agent": get_settings().alerce_user_agent})
             if rechazar:
-                r = httpx.get(url, **kw)
-                resultado["ok"] = r.status_code < 500 and rechazar.lower() not in r.text[:3000].lower()
+                r = _cliente().get(url, timeout=timeout)
+                ok = r.status_code < 500 and rechazar.lower() not in r.text[:3000].lower()
             else:
-                r = httpx.head(url, **kw)  # HEAD: solo encabezados, lo más ligero posible
-                resultado["ok"] = r.status_code < 500
+                r = _cliente().head(url, timeout=timeout)  # HEAD: solo encabezados, lo más ligero posible
+                ok = r.status_code < 500
         except httpx.HTTPError:  # sin DNS, sin ruta, tiempo agotado…
-            resultado["ok"] = False
+            ok = False
+        resultado["ok"] = ok
+        # Si la respuesta llega tarde (después del plazo) también se anota: un servidor lento pero vivo
+        # deja de contarse como caído en cuanto contesta.
+        (marcar_exito if ok else marcar_falla)(nombre)
 
     # El tiempo límite de httpx es por fase (conexión, lectura…); el hilo garantiza un plazo TOTAL.
     hilo = threading.Thread(target=sondear, daemon=True)
     hilo.start()
     hilo.join(timeout)
-    ok = resultado.get("ok", False)
-    (marcar_exito if ok else marcar_falla)(nombre)
-    return ok
+    if "ok" not in resultado:
+        marcar_falla(nombre)
+        return False
+    return resultado["ok"]
+
+
+_http: httpx.Client | None = None
+
+
+def _cliente() -> httpx.Client:
+    """Un solo cliente HTTP compartido (seguro entre hilos): reutiliza conexiones y certificados,
+    así cada comprobación tarda lo que tarda la red y no lo que tarda preparar TLS."""
+    global _http
+    with _candado:
+        if _http is None:
+            _http = httpx.Client(follow_redirects=True, headers={"User-Agent": get_settings().alerce_user_agent})
+        return _http
 
 
 def marcar_falla(nombre: str) -> None:
