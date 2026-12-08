@@ -101,7 +101,7 @@ escalas:
     - [0.60, "Inusual"]
     - [0.40, "Algo inusual"]
     - [0.00, "Común"]
-  anomalia_sin_dato: "Sin curva suficiente para medirlo"
+  anomalia_sin_dato: "Rareza sin medir (pocas mediciones o telescopio sin clasificador de curvas)"
   prioridad:
     - [0.50, "Alta"]
     - [0.30, "Media"]

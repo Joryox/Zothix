@@ -28,7 +28,7 @@ export function VistaRapida({ id, cerrar }: { id: number | null; cerrar: () => v
               <figcaption className="pista"><LeyendaCielo fuente={cielo.img?.fuente} enlinea="Cielo alrededor (6′, DSS2 vía SkyView)" /></figcaption>
             </figure>
           </div>
-          <p className="pista">{d.p_real_frase} · curva {d.anomalia_frase.toLowerCase()} · {d.observaciones} observaciones · prioridad {d.prioridad_frase.toLowerCase()}</p>
+          <p className="pista">{d.p_real_frase} · {d.anomalia == null || d.anomalia < 0 ? d.anomalia_frase.toLowerCase() : `curva ${d.anomalia_frase.toLowerCase()}`} · {d.observaciones} observaciones · prioridad {d.prioridad_frase.toLowerCase()}</p>
         </>
       )}
     </Modal>

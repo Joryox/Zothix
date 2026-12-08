@@ -59,7 +59,7 @@ export default function Panel() {
               <span className="chip" title={x.clase.que_es}>{x.clase.es}</span>
               {x.banderas.map((b) => <span key={b} className={`chip ${b}`}>{b}</span>)}
               <span className="muted" style={{ display: "block", fontSize: ".86rem", marginTop: 2 }}>
-                {x.p_real_frase} · Curva {x.anomalia_frase.toLowerCase()} · {x.observaciones.toLocaleString("es-MX")} observaciones
+                {x.p_real_frase} · {x.anomalia == null || x.anomalia < 0 ? x.anomalia_frase : `Curva ${x.anomalia_frase.toLowerCase()}`} · {x.observaciones.toLocaleString("es-MX")} observaciones
               </span>
             </button>
             <span style={{ minWidth: 130 }}>

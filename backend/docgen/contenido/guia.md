@@ -241,6 +241,10 @@ Abre **«En vivo»** (o el indicador «● n/min» del menú). Verás peticiones
 {{ cap('explorador_oscuro', '92%') }}
 Arrastra para moverte, usa la rueda o pellizca para acercarte, y con el teclado usa flechas y + −. «Volar hasta…» lleva a un candidato y abre su ficha lateral con una imagen real del cielo. En **«El cielo de esta noche»** elige San Pedro Mártir, Cananea o «Mi ubicación»: verás el horizonte, la Luna y qué candidatos se pueden observar ahora. Casi todo lo de Rubin está muy al sur: desde México solo se ve la franja más al norte.
 
+### Mira tu cielo
+{{ cap('tucielo_oscuro', '92%') }}
+Abre **«Mira tu cielo»** y sube una foto (hay tres de ejemplo en `frontend/public/ejemplos/`: de día en la CDMX, de noche en el TESH y una sin datos). Si la foto no trae fecha o lugar, la página los pide. Verás si era de día o de noche, la Luna, las constelaciones sobre el horizonte, las estrellas marcadas sobre tu foto y el índice de cielo oscuro con la regla difusa que lo decidió. La casilla de consentimiento guarda la observación sin la foto (sección 22).
+
 ### Pregúntale a SothiX
 {{ cap('preguntale_oscuro', '92%') }}
 Escribe «¿Qué miro esta noche desde Cananea?», «Enséñame los más urgentes», «¿Por qué es raro el primero?» y luego «¿y por qué este objeto es raro?» (entiende el contexto), o «Explícame qué es una supernova». Cada respuesta dice de dónde salen los datos. Fuera de su dominio responde «no lo sé».
