@@ -1,0 +1,31 @@
+# La API (Django) y la interfaz (nginx) en Docker, contra el Oracle que ya tienes encendido (oracle23c).
+#   make docker-app       →  http://127.0.0.1:8080 (interfaz), /api/docs y /api/admin/
+#   make docker-app-down  →  los apaga (Oracle sigue encendido)
+# Usan la red del equipo (network_mode: host, solo Linux) para hablar con Oracle en 127.0.0.1:1521.
+# Para un servidor de verdad (Oracle + API + sitio en una red propia) está docker-compose.prod.yml.
+services:
+  api:
+    build: {context: .., dockerfile: infra/Dockerfile.api}
+    image: sothix-api
+    container_name: sothix_api
+    restart: unless-stopped  # si se cae o la máquina se reinicia, Docker la vuelve a levantar
+    network_mode: host
+    env_file: ../.env
+    environment: {ORACLE_HOST: 127.0.0.1}
+    volumes:
+      - ../datos:/app/datos  # la caché de imágenes del cielo sobrevive a los reinicios
+    healthcheck:  # la imagen slim no trae curl: se usa el Python de la propia imagen
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/salud', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+  web:
+    build: {context: .., dockerfile: infra/Dockerfile.web}
+    image: sothix-web
+    container_name: sothix_web
+    restart: unless-stopped
+    network_mode: host
+    environment: {API_UPSTREAM: "127.0.0.1:8000", WEB_PORT: "8080"}
+    depends_on:
+      api: {condition: service_healthy}

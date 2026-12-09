@@ -4,13 +4,38 @@ version = "0.1.0"
 description = "SothiX: filtrado, clasificación y priorización de alertas astronómicas con IA"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-  "fastapi>=0.115", "uvicorn[standard]>=0.32", "sqlalchemy>=2.0.36", "alembic>=1.14",
-  "oracledb>=2.5", "pydantic-settings>=2.6", "httpx>=0.28",
-  "numpy>=2.1", "scipy>=1.14", "scikit-learn>=1.5", "astropy>=7.0", "pillow>=11",
-  "matplotlib>=3.9", "joblib>=1.4", "torch>=2.5", "torchvision>=0.20", "astroplan>=0.10", "jinja2>=3.1", "weasyprint>=63", "pyyaml>=6", "markdown-it-py>=3",
+  "uvicorn[standard]>=0.32",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "oracledb>=2.5",
+  "pydantic-settings>=2.6",
+  "httpx>=0.28",
+  "numpy>=2.1",
+  "scipy>=1.14",
+  "scikit-learn>=1.5",
+  "astropy>=7.0",
+  "pillow>=11",
+  "matplotlib>=3.9",
+  "joblib>=1.4",
+  "torch>=2.5",
+  "torchvision>=0.20",
+  "astroplan>=0.10",
+  "jinja2>=3.1",
+  "weasyprint>=63",
+  "pyyaml>=6",
+  "markdown-it-py>=3",
+  "django>=5.2,<6",
+  "django-ninja>=1.4,<2",
 ]
 [dependency-groups]
-dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.8", "mypy>=1.13", "bandit>=1.8"]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=6",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "bandit>=1.8",
+    "starlette>=0.40",
+]
 [tool.uv]
 index-strategy = "unsafe-best-match"
 [[tool.uv.index]]
@@ -37,4 +62,4 @@ pythonpath = ["."]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
-packages = ["sothix"]
+packages = ["sothix", "sothix_web"]

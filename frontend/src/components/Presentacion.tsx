@@ -2,13 +2,14 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useNavigate } from "react-router-dom";
 
 const PASOS = [
-  { ruta: "/", t: "1 · El problema", d: "Rubin emite cientos de miles de alertas por noche; nadie puede revisarlas. SothiX ordena las que merecen una mirada. Los números del panel son reales.", min: 0.5 },
-  { ruta: "/como-piensa", t: "2 · Dónde está cada materia", d: "Recorre los siete pasos: 1–4 son Visión y ML (red neuronal, Grad-CAM, curvas, rarezas); 5–7 son IA (reglas, Bayes, lógica difusa, búsqueda).", min: 1 },
-  { ruta: "/explorador", t: "3 · El cielo real", d: "«Volar hasta» el primer candidato y «El cielo de esta noche» desde Cananea: horizonte, Luna y observables ahora.", min: 1 },
-  { ruta: "/vivo", t: "4 · El sistema trabajando", d: "Pulsa «Ingerir más ahora»: peticiones reales a ALeRCE, esperas, inferencias y el objeto nuevo en la bitácora.", min: 0.75 },
-  { ruta: "/preguntale", t: "5 · Pregúntale a SothiX", d: "«¿Qué miro esta noche desde Cananea?» y «¿Dónde está la IA?». Abre «Ver por qué respondió así».", min: 0.75 },
-  { ruta: "/reto", t: "6 · Reto «¿Humano o IA?»", d: "Que el profesor clasifique tres recortes y compare con la red.", min: 0.5 },
-  { ruta: "/galeria", t: "7 · Cierre", d: "Los cuásares que SothiX clasifica se alimentan de agujeros negros como estos. Un candidato no es un descubrimiento.", min: 0.5 },
+  { ruta: "/tu-cielo", t: "1 · Mira tu cielo", d: "La acción principal: sube una foto del cielo (o un ejemplo). Visión por computadora cuenta estrellas y mide el brillo; la lógica difusa da el índice de cielo oscuro y astropy calcula qué hay arriba. Sin internet.", min: 1 },
+  { ruta: "/panel", t: "2 · Las supernovas por revisar", d: "Rubin emite cientos de miles de alertas por noche; nadie puede revisarlas. SothiX ordena las que merecen una mirada. Los números del panel son reales.", min: 0.5 },
+  { ruta: "/como-piensa", t: "3 · Dónde está cada materia", d: "Recorre los siete pasos: 1–4 son Visión y ML (red neuronal, Grad-CAM, curvas, rarezas); 5–7 son IA (reglas, Bayes, lógica difusa, búsqueda).", min: 1 },
+  { ruta: "/explorador", t: "4 · El cielo real", d: "«Volar hasta» el primer candidato y «El cielo de esta noche» desde Cananea: horizonte, Luna y observables ahora.", min: 0.75 },
+  { ruta: "/vivo", t: "5 · El sistema trabajando", d: "Pulsa «Ingerir más ahora»: peticiones reales a ALeRCE (o la réplica de alertas guardadas si no hay red), inferencias y el objeto nuevo en la bitácora.", min: 0.5 },
+  { ruta: "/preguntale", t: "6 · Pregúntale a SothiX", d: "«¿Qué miro esta noche desde Cananea?» y «¿Dónde está la IA?». Abre «Ver por qué respondió así».", min: 0.5 },
+  { ruta: "/reto", t: "7 · Reto «¿Humano o IA?»", d: "Que el profesor clasifique tres recortes y compare con la red.", min: 0.5 },
+  { ruta: "/galeria", t: "8 · Cierre", d: "Los cuásares que SothiX clasifica se alimentan de agujeros negros como estos. Un candidato no es un descubrimiento.", min: 0.25 },
 ];
 const Ctx = createContext<{ iniciar: () => void }>({ iniciar: () => {} });
 export const usePresentacion = () => useContext(Ctx);

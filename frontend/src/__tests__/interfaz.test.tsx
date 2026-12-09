@@ -34,9 +34,9 @@ describe("interfaz", () => {
   it("la_bienvenida_se_puede_saltar", () => {
     const cerrar = vi.fn();
     render(<Bienvenida abierta cerrar={cerrar} />);
-    expect(screen.getByText("¿Qué es una alerta?")).toBeTruthy();
+    expect(screen.getByText("Toma una foto del cielo")).toBeTruthy();
     fireEvent.click(screen.getByText("Siguiente"));
-    expect(screen.getByText("¿Qué hace SothiX?")).toBeTruthy();
+    expect(screen.getByText("SothiX te responde")).toBeTruthy();
     fireEvent.click(screen.getByText("Saltar"));
     expect(cerrar).toHaveBeenCalled();
   });

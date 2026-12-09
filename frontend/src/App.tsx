@@ -6,12 +6,14 @@ import { Splash } from "./components/Cargando";
 import { ProveedorPresentacion, usePresentacion } from "./components/Presentacion";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
 import { ProveedorVivo, useVivo } from "./components/Vivo";
+import { EstadoLocal } from "./components/EstadoLocal";
 import { ProveedorVocab } from "./components/Vocab";
 import { Logo, ProveedorTema, useTema } from "./components/Tema";
 import { T } from "./textos";
 
 const CAPTURA = new URLSearchParams(window.location.search).has("captura"); // modo para fotografiar sin animaciones
 
+const Inicio = lazy(() => import("./pages/Inicio"));
 const Panel = lazy(() => import("./pages/Panel"));
 const Candidato = lazy(() => import("./pages/Candidato"));
 const Plan = lazy(() => import("./pages/Plan"));
@@ -24,6 +26,7 @@ const Vivo = lazy(() => import("./pages/Vivo"));
 const Explorador = lazy(() => import("./pages/Explorador"));
 const Galeria = lazy(() => import("./pages/Galeria"));
 const Preguntale = lazy(() => import("./pages/Preguntale"));
+const TuCielo = lazy(() => import("./pages/TuCielo"));
 
 function MenuMas() {
   const [abierto, setAbierto] = useState(false);
@@ -44,10 +47,17 @@ function MenuMas() {
       <button className="btn" aria-expanded={abierto} aria-controls="menu-mas" onClick={() => setAbierto(!abierto)}>Más ▾</button>
       {abierto && (
         <nav id="menu-mas" className="glass mas-menu nav" aria-label="Más páginas">
-          <NavLink to="/mapa">{T.nav.mapa}</NavLink>
-          <NavLink to="/plan">{T.nav.plan}</NavLink>
+          <p className="mas-grupo">Cómo funciona</p>
+          <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
           <NavLink to="/modelos">{T.nav.modelos}</NavLink>
+          <NavLink to="/mapa">{T.nav.mapa}</NavLink>
+          <p className="mas-grupo">Explorar</p>
+          <NavLink to="/explorador">Explorador del cielo</NavLink>
+          <NavLink to="/vivo">En vivo</NavLink>
+          <NavLink to="/plan">{T.nav.plan}</NavLink>
           <NavLink to="/galeria">Agujeros negros</NavLink>
+          <p className="mas-grupo">Jugar y aprender</p>
+          <NavLink to="/reto">{T.nav.reto}</NavLink>
           <NavLink to="/glosario">{T.nav.glosario}</NavLink>
           <button className="btn" onClick={presentar} style={{ marginTop: 6 }}>▶ Modo presentación (5 min)</button>
         </nav>
@@ -64,12 +74,9 @@ function Barra({ ayuda }: { ayuda: () => void }) {
     <header className="glass topbar">
       <NavLink to="/" aria-label="SothiX, inicio"><Logo /></NavLink>
       <nav className="nav" aria-label="Principal">
-        <NavLink to="/" end>{T.nav.panel}</NavLink>
-        <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
-        <NavLink to="/explorador">Explorador</NavLink>
+        <NavLink to="/tu-cielo">Mira tu cielo</NavLink>
+        <NavLink to="/panel">Supernovas</NavLink>
         <NavLink to="/preguntale">Pregúntale</NavLink>
-        <NavLink to="/vivo">En vivo</NavLink>
-        <NavLink to="/reto">{T.nav.reto}</NavLink>
       </nav>
       <MenuMas />
       <NavLink to="/vivo" className={`indicador-vivo ${vivo.conectado ? "on" : ""}`} title="Centro de control en vivo" aria-label={vivo.conectado ? `En vivo: ${vivo.porMinuto} eventos en el último minuto` : "Sin conexión en vivo"}>{vivo.conectado ? `● ${vivo.porMinuto}/min` : "○ en vivo"}</NavLink>
@@ -89,9 +96,11 @@ function Rutas() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+        <EstadoLocal />
         <Suspense fallback={<p className="muted">{T.cargando}</p>}>
           <Routes location={loc}>
-            <Route path="/" element={<Panel />} />
+            <Route path="/" element={<Inicio />} />
+            <Route path="/panel" element={<Panel />} />
             <Route path="/candidato/:id" element={<Candidato />} />
             <Route path="/plan" element={<Plan />} />
             <Route path="/modelos" element={<Modelos />} />
@@ -103,6 +112,7 @@ function Rutas() {
             <Route path="/explorador" element={<Explorador />} />
             <Route path="/galeria" element={<Galeria />} />
             <Route path="/preguntale" element={<Preguntale />} />
+            <Route path="/tu-cielo" element={<TuCielo />} />
           </Routes>
         </Suspense>
       </motion.main>

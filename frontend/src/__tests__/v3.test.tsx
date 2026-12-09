@@ -81,9 +81,9 @@ describe("extras", () => {
     function Boton() { const { iniciar } = usePresentacion(); return <button onClick={iniciar}>empezar</button>; }
     render(<MemoryRouter><ProveedorPresentacion><Boton /></ProveedorPresentacion></MemoryRouter>);
     fireEvent.click(screen.getByText("empezar"));
-    expect(screen.getByText("1 · El problema")).toBeTruthy();
+    expect(screen.getByText("1 · Mira tu cielo")).toBeTruthy();
     fireEvent.click(screen.getByText("Siguiente →"));
-    expect(screen.getByText("2 · Dónde está cada materia")).toBeTruthy();
+    expect(screen.getByText("2 · Las supernovas por revisar")).toBeTruthy();
     fireEvent.click(screen.getByText("Salir"));
     expect(screen.queryByLabelText("Modo presentación")).toBeNull();
   });

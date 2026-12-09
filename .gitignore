@@ -9,6 +9,8 @@ __pycache__/
 node_modules/
 frontend/dist/
 datos/
+# Atlas de constelaciones (d3-celestial, BSD-3) que usan el Explorador y «Mira tu cielo»: sí va en git.
+!frontend/public/datos/
 modelos/artefactos/
 entregables/
 Entrega_SothiX/
@@ -21,3 +23,7 @@ Entrega_SothiX/
 
 # Guía personal: contiene contraseñas, nunca va a git
 guia_personal/
+backend/static_build/
+
+# Carpetas de trabajo locales de Claude Code (worktrees de agentes)
+.claude/

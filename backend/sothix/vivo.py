@@ -15,13 +15,14 @@ import numpy as np
 import torch
 from sqlalchemy import func, select, text
 
+from sothix import fuentes
 from sothix.config import get_settings
 from sothix.curvas import NOMBRES, caracteristicas
 from sothix.datos import tripleta
 from sothix.db import session
 from sothix.eventos import registrar
 from sothix.ingest import Alerce, _guardar
-from sothix.models import AstroObject, Detection, Prediction, SystemEvent
+from sothix.models import AstroObject, Candidate, Detection, Prediction, Stamp, SystemEvent
 from sothix.pipeline import contexto_agente, evaluar_objeto, mjd_ahora, modelo_principal
 from sothix.seed import seed_catalogs
 from sothix.vision import cargar_red
@@ -66,9 +67,11 @@ def lanzar(n: int = 6, survey: str = "ztf") -> tuple[bool, str]:
     return True, f"Ingesta de {SURVEYS[survey]} iniciada."
 
 
-def _inferir(s, o: AstroObject) -> None:
-    """Red neuronal, clasificador de curvas y detector de rarezas sobre un objeto recién llegado.
-    Cada survey con su modelo de visión; el de curvas (entrenado con ZTF) solo se aplica a ZTF."""
+def _predecir(s, o: AstroObject) -> list[dict]:
+    """Red neuronal y clasificador de curvas sobre un objeto. Solo CALCULA: no escribe nada en Oracle.
+    Cada survey con su modelo de visión; el de curvas (entrenado con ZTF) solo se aplica a ZTF.
+    Devuelve una lista de resultados (modelo, etiqueta, puntaje, ms y el mensaje para la bitácora)."""
+    out: list[dict] = []
     rubin = o.survey_id == 2
     vis = modelo_principal(s, "vision_rubin" if rubin else "vision")
     x = tripleta(s, o.id, o.survey_id)
@@ -81,12 +84,11 @@ def _inferir(s, o: AstroObject) -> None:
             with torch.no_grad():
                 p = float(torch.sigmoid(cargar_red()(torch.tensor(x[None]))).item())
         ms = (time.perf_counter() - t0) * 1000
-        s.add(Prediction(object_id=o.id, model_id=vis.id, label="real" if p >= 0.5 else "falso", score=p))
-        registrar("inferencia", f"{'Modelo de Rubin' if rubin else 'Red neuronal'}: {o.oid} real con {p * 100:.0f} %",
-                  {"oid": o.oid, "modelo": vis.name, "ms": round(ms, 2), "p": p})
+        out.append(dict(modelo=vis, label="real" if p >= 0.5 else "falso", score=p,
+                        mensaje=f"{'Modelo de Rubin' if rubin else 'Red neuronal'}: {o.oid} real con {p * 100:.0f} %",
+                        datos={"oid": o.oid, "modelo": vis.name, "ms": round(ms, 2), "p": p}))
     if rubin:
-        s.flush()
-        return
+        return out
     dets = s.execute(select(Detection.mjd, Detection.mag, Detection.mag_err, Detection.band_id)
                      .where(Detection.object_id == o.id).order_by(Detection.mjd)).all()
     cur = modelo_principal(s, "curvas")
@@ -98,14 +100,84 @@ def _inferir(s, o: AstroObject) -> None:
             t0 = time.perf_counter()
             pr = art["modelo"].predict_proba(np.where(np.isfinite(f), f, art["med"])[None])[0]
             j = int(np.argmax(pr))
-            s.add(Prediction(object_id=o.id, model_id=cur.id, label=str(art["modelo"].classes_[j]), score=float(pr[j])))
-            registrar("inferencia", f"Clasificador de curvas: {o.oid} → {art['modelo'].classes_[j]}",
-                      {"oid": o.oid, "modelo": cur.name, "ms": round((time.perf_counter() - t0) * 1000, 2), "variables": len(NOMBRES)})
+            clase = str(art["modelo"].classes_[j])
+            out.append(dict(modelo=cur, label=clase, score=float(pr[j]),
+                            mensaje=f"Clasificador de curvas: {o.oid} → {clase}",
+                            datos={"oid": o.oid, "modelo": cur.name, "ms": round((time.perf_counter() - t0) * 1000, 2),
+                                   "variables": len(NOMBRES)}))
+    return out
+
+
+def _inferir(s, o: AstroObject) -> None:
+    """Inferencia sobre un objeto recién llegado: guarda cada predicción y la anota en la bitácora."""
+    for r in _predecir(s, o):
+        s.add(Prediction(object_id=o.id, model_id=r["modelo"].id, label=r["label"], score=r["score"]))
+        registrar("inferencia", r["mensaje"], r["datos"])
     s.flush()
+
+
+MENSAJE_REPETICION = "Sin conexión con ALeRCE: reproduciendo alertas guardadas"
+
+
+def _repeticion(n: int, survey: str = "ztf", pausa: float = 1.0) -> int:
+    """Sin ALeRCE, «En vivo» no se queda vacío ni esperando: toma n objetos YA guardados en Oracle,
+    les corre la inferencia real (los mismos modelos) y emite eventos `repeticion`.
+    No escribe predicciones ni eventos `inferencia`, así que las métricas de la ingesta no cambian:
+    es una demostración honesta, marcada como «sin conexión», no una ingesta inventada."""
+    sid = 2 if survey == "rubin" else 1
+    nombre = SURVEYS[survey]
+    registrar("repeticion", f"{MENSAJE_REPETICION} de {nombre}", {"n": n, "survey": nombre, "fase": "inicio"})
+    ESTADO.update(fase="sin conexión: reproduciendo alertas guardadas", hechos=0, nuevos=0)
+    hechos = 0
+    with session() as s:
+        con_recortes = select(Stamp.id).join(Detection, Detection.id == Stamp.detection_id).where(
+            Detection.object_id == AstroObject.id).exists()
+        objetos = s.scalars(select(AstroObject).where(AstroObject.survey_id == sid, con_recortes)
+                            .order_by(text("dbms_random.value")).limit(n)).all()
+        ESTADO["total"] = len(objetos)
+        for o in objetos:
+            error = None
+            try:
+                res = _predecir(s, o)
+            except Exception as e:  # noqa: BLE001  — un modelo ilegible no detiene la réplica; se dice cuál falló
+                res, error = [], f"{type(e).__name__}: {str(e)[:120]}"
+            c = s.scalar(select(Candidate).where(Candidate.object_id == o.id).order_by(Candidate.id.desc()).limit(1))
+            partes = ([r["mensaje"].split(": ", 1)[-1] for r in res] or
+                      [f"{o.oid}: el modelo no se pudo ejecutar ({error})" if error else f"{o.oid} sin recortes completos"])
+            registrar("repeticion", f"Repetición (sin conexión) · {' · '.join(partes)}",
+                      {"oid": o.oid, "ra": o.ra_deg, "dec": o.dec_deg, "survey": nombre, "sin_conexion": True,
+                       "resultados": [dict(modelo=r["datos"]["modelo"], etiqueta=r["label"], p=r["score"],
+                                           ms=r["datos"]["ms"]) for r in res],
+                       "error": error, "candidato_id": c.id if c else None, "prioridad": c.priority if c else None})
+            hechos += 1
+            ESTADO["hechos"] = hechos
+            if pausa:
+                time.sleep(pausa)  # a ritmo humano, para que se vea en la pantalla
+        s.rollback()  # nada que guardar: la réplica es de solo lectura
+    registrar("repeticion", f"Repetición terminada: {hechos} alertas guardadas analizadas de nuevo (sin conexión)",
+              {"n": hechos, "survey": nombre, "fase": "fin"})
+    return hechos
+
+
+def _url_alerce(survey: str) -> str:
+    st = get_settings()
+    return st.alerce_lsst_url if survey == "rubin" else st.alerce_base_url
 
 
 def _trabajo(n: int, survey: str = "ztf") -> None:
     nombre = SURVEYS[survey]
+    # Antes de pedirle nada a ALeRCE: ¿responde? (al instante si ya se sabe que no). Este hilo corre de
+    # fondo, así que se le dan hasta 6 s para no confundir una red lenta con una caída. Si no responde,
+    # en lugar de reintentar durante minutos (ingest.Alerce), se reproducen alertas guardadas.
+    if not fuentes.disponible(f"alerce_{survey}", _url_alerce(survey), timeout=6.0):
+        try:
+            _repeticion(n, survey)
+        except Exception as e:  # noqa: BLE001  — se reporta tal cual, sin inventar
+            ESTADO["error"] = f"{type(e).__name__}: {e}"
+            registrar("error", f"La repetición sin conexión falló: {ESTADO['error']}", {})
+        finally:
+            ESTADO.update(activa=False, fase="en espera", fin=dt.datetime.now(dt.UTC).isoformat())
+        return
     registrar("ingesta_inicio", f"Ingesta en vivo: hasta {n} objetos nuevos de {nombre} vía ALeRCE", {"n": n, "survey": nombre})
     try:
         ahora = mjd_ahora()
@@ -194,23 +266,54 @@ def metricas() -> dict:
         medido_en=dt.datetime.now(dt.UTC).isoformat())
 
 
-def flujo(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
-    """Generador de eventos SSE: lee la bitácora de Oracle (sirve aunque la ingesta corra en otro proceso)."""
+def _evento_sse(e: SystemEvent) -> str:
+    cuando = (e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=dt.UTC)).isoformat()
+    datos = json.dumps(dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {}, cuando=cuando),
+                       ensure_ascii=False, default=_json)
+    return f"id: {e.id}\nevent: evento\ndata: {datos}\n\n"
+
+
+def _punto_de_partida(desde: int | None) -> int:
     with session() as s:
-        ultimo = desde if desde is not None else (s.scalar(select(func.max(SystemEvent.id))) or 0) - 15
-    t0 = time.monotonic()
+        return desde if desde is not None else (s.scalar(select(func.max(SystemEvent.id))) or 0) - 15
+
+
+def _eventos_despues(ultimo: int) -> list[tuple[int, str]]:
+    """Los eventos nuevos de la bitácora (id, texto SSE). Cada lectura abre y cierra su sesión."""
+    with session() as s:
+        nuevos = s.scalars(select(SystemEvent).where(SystemEvent.id > ultimo).order_by(SystemEvent.id).limit(200)).all()
+        return [(e.id, _evento_sse(e)) for e in nuevos]
+
+
+def flujo(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
+    """Generador de eventos SSE (versión síncrona): lee la bitácora de Oracle."""
+    ultimo = _punto_de_partida(desde)
+    t0 = latido = time.monotonic()
     yield "retry: 3000\n\n"
-    latido = time.monotonic()
     while time.monotonic() - t0 < max_segundos:
-        with session() as s:
-            nuevos = s.scalars(select(SystemEvent).where(SystemEvent.id > ultimo).order_by(SystemEvent.id).limit(200)).all()
-            for e in nuevos:
-                ultimo = e.id
-                datos = json.dumps(dict(id=e.id, tipo=e.kind, mensaje=e.message, datos=e.data or {},
-                                        cuando=(e.created_at if e.created_at.tzinfo else e.created_at.replace(tzinfo=dt.UTC)).isoformat()),
-                                   ensure_ascii=False, default=_json)
-                yield f"id: {e.id}\nevent: evento\ndata: {datos}\n\n"
+        for id_evento, texto in _eventos_despues(ultimo):
+            ultimo = id_evento
+            yield texto
         if time.monotonic() - latido > 15:
             latido = time.monotonic()
             yield ": latido\n\n"
         time.sleep(intervalo)
+
+
+async def flujo_async(desde: int | None = None, max_segundos: float = 3600, intervalo: float = 1.0):
+    """La misma transmisión para el servidor ASGI de Django. La lectura de Oracle corre en un hilo y la espera
+    es asíncrona: así una transmisión abierta durante una hora no ocupa al servidor ni frena otras peticiones.
+    (Un generador síncrono, bajo ASGI, Django lo leería completo antes de enviar nada.)"""
+    import asyncio
+
+    ultimo = await asyncio.to_thread(_punto_de_partida, desde)
+    t0 = latido = time.monotonic()
+    yield "retry: 3000\n\n"
+    while time.monotonic() - t0 < max_segundos:
+        for id_evento, texto in await asyncio.to_thread(_eventos_despues, ultimo):
+            ultimo = id_evento
+            yield texto
+        if time.monotonic() - latido > 15:
+            latido = time.monotonic()
+            yield ": latido\n\n"
+        await asyncio.sleep(intervalo)

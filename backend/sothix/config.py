@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -28,6 +29,10 @@ class Settings(BaseSettings):
     models_dir: str = "modelos/artefactos"
     demo_user: str = "demo"
     demo_password: str = ""
+    django_secret_key: str = ""
+    django_debug: bool = False
+    # Modo sin red (SOTHIX_SIN_RED=1): no se consulta ninguna fuente externa; todo sale de Oracle y la caché.
+    sin_red: bool = Field(False, validation_alias=AliasChoices("SOTHIX_SIN_RED", "SIN_RED"))
 
     @property
     def database_url(self) -> str:

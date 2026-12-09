@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from sothix.esquema import diferencias, esquema_db
 
@@ -32,7 +32,7 @@ def test_tercera_forma_normal_sin_columnas_repetidas():
 
 @pytest.fixture(scope="module")
 def cliente():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     return TestClient(app)
 
 
@@ -67,3 +67,30 @@ def test_lector_no_puede_escribir():
     with pytest.raises(oracledb.DatabaseError):
         cur.execute("insert into sothix.survey (id, name, broker, license, url) values (99,'x','x','x','x')")
     con.close()
+
+
+def test_admin_django_responde():
+    """RF-30: el admin de Django muestra las tablas de Oracle (solo lectura) y la API sigue en /api."""
+    from django.contrib.auth.models import User
+    from django.test import Client
+
+    from sothix_web import arranque  # noqa: F401
+    from sothix_web import models as m
+
+    assert Client().get("/api/admin/").status_code == 302  # sin sesión: al login
+    u = User.objects.create_superuser("prueba_admin_auto", password=None)
+    try:
+        c = Client()
+        c.force_login(u)
+        assert c.get("/api/admin/").status_code == 200
+        for modelo in (m.AstroObject, m.Candidate, m.Prediction, m.MLModel, m.Detection, m.HumanReview,
+                       m.SystemEvent, m.ChatTurn, m.Observatory, m.Survey, m.ObservacionCielo):
+            url = f"/api/admin/sothix_web/{modelo._meta.model_name}/"
+            assert c.get(url).status_code == 200, url
+        cand = m.Candidate.objects.order_by("-priority").first()
+        if cand is not None:  # las columnas JSON nativas de Oracle se leen como dict
+            assert isinstance(cand.reasoning, dict)
+            assert c.get(f"/api/admin/sothix_web/candidate/{cand.pk}/change/").status_code == 200
+        assert c.post("/api/admin/sothix_web/candidate/add/").status_code == 403  # nadie escribe desde el admin
+    finally:
+        u.delete()

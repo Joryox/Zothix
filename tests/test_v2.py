@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import text
+from starlette.testclient import TestClient
 
 from sothix import vocabulario as V
 from sothix.config import get_settings
@@ -17,7 +17,7 @@ H = {"X-SothiX": "1"}
 
 @pytest.fixture(scope="module")
 def cli():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     return TestClient(app)
 
 
@@ -82,7 +82,7 @@ def test_el_principal_se_elige_con_validacion():
 
 def test_frases_de_las_escalas():
     assert V.frase_p_real(0.99) == "Casi seguro que es real" and V.frase_p_real(0.1) == "Casi seguro que es falso"
-    assert V.frase_anomalia(None).startswith("Sin curva") and V.frase_anomalia(0.85) == "Muy inusual"
+    assert V.frase_anomalia(None).startswith("Rareza sin medir") and V.frase_anomalia(0.85) == "Muy inusual"
     assert V.clasificador("lc_classifier_BHRF_forced_phot_periodic").endswith("variables periódicas")
 
 

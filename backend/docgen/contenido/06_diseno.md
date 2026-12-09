@@ -14,6 +14,8 @@
 
 {{ figura('secuencia_pregunta', 'Secuencia: «Pregúntale a SothiX»', ancho='76%') }}
 
+{{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='76%') }}
+
 ## Actividad y estados
 
 {{ figura('actividad', 'Actividad: canalización de datos', ancho='80%') }}

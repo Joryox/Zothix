@@ -9,7 +9,9 @@
  ['Detector de rarezas', 'Visión y ML', 'Isolation Forest', 'backend/sothix/curvas.py'],
  ['Agente de prioridad', 'Inteligencia artificial', 'Reglas de producción, red semántica, Bayes, lógica difusa', 'backend/sothix/agente/motor.py'],
  ['Planificador de la noche', 'Inteligencia artificial', 'Satisfacción de restricciones con ramificación y acotamiento', 'backend/sothix/agente/planificador.py'],
- ['Agente conversacional «Pregúntale a SothiX»', 'Inteligencia artificial', 'Bayes ingenuo para la intención, reglas de producción y base de conocimiento', 'backend/sothix/agente/conversacion.py']]) }}
+ ['Agente conversacional «Pregúntale a SothiX»', 'Inteligencia artificial', 'Bayes ingenuo para la intención, reglas de producción y base de conocimiento', 'backend/sothix/agente/conversacion.py'],
+ ['«Mira tu cielo»: estrellas y fondo de la foto', 'Visión y ML', 'Visión clásica: resta del fondo, umbral robusto y máximos locales', 'backend/sothix/tu_cielo.py'],
+ ['«Mira tu cielo»: índice de cielo oscuro', 'Inteligencia artificial', 'Lógica difusa con trapecios y cálculo astronómico', 'backend/sothix/tu_cielo.py']]) }}
 
 ## Materia 1 · Inteligencia artificial
 
@@ -152,6 +154,28 @@ Un **Isolation Forest** aísla con pocos cortes los puntos poco comunes. Como no
  ['Resultado en prueba', 'AUC ' ~ ('%.3f' % v.cnn.auc_roc), 'F1 macro ' ~ ('%.3f' % c.principal_metricas.f1_macro), 'AUC ' ~ ('%.3f' % c.anomalias_clases_retenidas.auc) ~ ' (clases retenidas)'],
  ['Limitaciones', 'Etiquetas por reglas; los falsos son recientes', 'Reproduce a otro clasificador; pocas clases', 'Indicador indirecto de rareza'],
  ['Uso previsto', 'Ordenar para revisión humana', 'Orientar al revisor', 'Señalar casos atípicos']], clase='dic') }}
+
+## «Mira tu cielo»: las dos materias con la foto del usuario
+
+Es la entrada que el usuario da a la IA y a la visión por computadora: **una foto del cielo tomada con su celular** (JPEG, PNG o WebP de hasta 5 MB) y, si la foto no los trae, la fecha, la hora y un lugar de una lista local. Todo se calcula en la computadora, sin internet, en tres pasos que la interfaz muestra como tres tarjetas.
+
+**1. ¿Dónde y cuándo?** Se leen los metadatos EXIF que guarda el celular: fecha y hora con su zona horaria (si falta la zona, se supone la de la Ciudad de México), latitud, longitud y altitud del GPS, el rumbo de la brújula y la distancia focal equivalente, de la que se estima el campo de visión. Si falta la fecha o el lugar, como en las fotos reenviadas por WhatsApp, que pierden sus metadatos, la API responde 422 con la lista de lo que falta y la interfaz lo pide. La lista de lugares es local (`lugares.yaml`): ciudades de México, el TESH en Huixquilucan y los observatorios de San Pedro Mártir y Guillermo Haro. Como casi ninguna foto trae el rumbo, con el botón de cámara el navegador lo mide: los tres ángulos de la brújula y el giroscopio forman la matriz de rotación R = Rz(α)·Rx(β)·Ry(γ), que da el rumbo y la altura de la cámara de atrás (`rumboCamara`, `frontend/src/sensores.ts`); se envían con el GPS y la hora y mandan sobre el EXIF.
+
+**2. ¿Qué hay arriba?** Con astropy {{ cita('astropy2022') }} y los datos de rotación terrestre que trae el paquete, se calcula la altura del Sol y, con ella, la fase: de día (Sol sobre el horizonte), crepúsculo (entre 0° y −18°) o noche astronómica (más de 18° bajo el horizonte). También la altura, la dirección y la fracción iluminada de la Luna, las constelaciones sobre el horizonte y los objetos de SothiX que estaban arriba: candidatos y agujeros negros de la galería. Si se conoce el rumbo (de la foto o del celular), se marcan los que caen dentro del campo de la cámara («en tu dirección»).
+
+**3. ¿Qué tan oscuro está tu cielo?** La visión por computadora es propia y clásica, sin red neuronal: se estima el fondo del cielo y se resta, se calcula un umbral robusto (que unas cuantas estrellas brillantes o un farol no mueven) y se buscan los máximos locales que lo superan; cada uno es una estrella detectada, con su posición y su brillo. También se mide el brillo del fondo, de 0 a 1. Después, la **lógica difusa** convierte el número de estrellas y el brillo del fondo en grados de pertenencia con funciones trapezoidales (la misma función `trapecio` del agente), los combina en un **índice de cielo oscuro** de 0 a 1 y lo traduce a una categoría: urbano, suburbano, rural o muy oscuro. Por último, contrasta lo que ve la foto con la fase calculada: un fondo claro con el Sol arriba concuerda; un fondo claro en plena noche astronómica indica luz artificial, Luna o nubes, y así se dice.
+
+La respuesta incluye la foto reducida con las estrellas detectadas marcadas en círculos y la explicación de cada grado difuso. La foto vive solo en memoria durante la petición y nunca se guarda (sección 12).
+
+{{ tabla('Técnicas de «Mira tu cielo» y su lugar en las materias', ['Paso', 'Técnica', 'Materia y tema'], [
+ ['Metadatos', 'Lectura de EXIF y estimación del campo de visión', 'Visión y ML: adquisición y formato de imágenes'],
+ ['Orientación de la cámara', 'Matriz de rotación con los ángulos de la brújula y el giroscopio', 'Visión y ML: geometría de la cámara'],
+ ['Astronomía', 'Coordenadas horizontales del Sol, la Luna, las constelaciones y los objetos con astropy', 'IA: conocimiento del dominio para el agente'],
+ ['Estrellas y fondo', 'Resta del fondo, umbral robusto y máximos locales', 'Visión y ML: procesamiento clásico de imágenes (IA 4.3, visión artificial)'],
+ ['Índice de cielo oscuro', 'Funciones de pertenencia trapezoidales y reglas', 'IA 4.4: lógica difusa'],
+ ['Coincidencia', 'Contraste entre la evidencia de la foto y la fase calculada', 'IA: razonamiento con evidencia']], clase='dic') }}
+
+{{ advertencia('«Mira tu cielo» no identifica cada estrella de la foto: para eso habría que resolver la placa con catálogos e índices grandes, como hace Astrometry.net ' ~ cita('lang2010') ~ '. Lo que muestra es qué hay en esa zona del cielo según la fecha, el lugar y el rumbo; los cuásares y agujeros negros están en esa dirección aunque la cámara de un celular no pueda verlos. El índice de cielo oscuro es relativo: depende de la exposición automática de cada celular y no sustituye a un fotómetro calibrado.', 'Límites, dichos en pantalla') }}
 
 ## Cómo piensa SothiX: una alerta real, paso a paso
 

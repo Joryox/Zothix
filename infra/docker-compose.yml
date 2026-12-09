@@ -5,6 +5,7 @@ services:
   oracle:
     image: container-registry.oracle.com/database/free:latest
     container_name: oracle23c
+    restart: unless-stopped  # si la máquina se reinicia o el contenedor cae, Docker lo vuelve a levantar
     environment:
       ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?define ORACLE_SYS_PASSWORD}
     ports:

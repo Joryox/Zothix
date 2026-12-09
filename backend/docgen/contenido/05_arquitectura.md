@@ -6,7 +6,11 @@ La arquitectura se describe con el modelo C4 {{ cita('c4model') }} (contexto en 
 
 {{ figura('c4_contenedores', 'Contenedores (nivel 2 del modelo C4)', ancho='92%') }}
 
-La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI). La API consulta Oracle, usa los modelos entrenados, ejecuta el agente y controla las sesiones. La **ingesta** se ejecuta por comando o desde el centro de control, consulta ALeRCE y guarda en Oracle. Todo lo que hace el sistema queda en una **bitácora de eventos** (tabla `system_event`), que la API transmite a la interfaz con *Server-Sent Events* (SSE): como se lee de Oracle, funciona aunque la ingesta corra en otro proceso.
+La **interfaz web** (React con TypeScript, que se compila a JavaScript, y CSS) solo habla con la **capa web en Django** {{ cita('django') }} (`backend/sothix_web/`). Esa capa publica la API REST con **Django Ninja** {{ cita('django_ninja') }} bajo `/api/v1`, con las mismas rutas y el mismo JSON que la versión 3, de modo que la interfaz no cambió; además ofrece el **administrador de Django** en `/api/admin/` para consultar los datos de Oracle desde el navegador. Se sirve con uvicorn sobre la aplicación ASGI de Django, porque «En vivo» transmite eventos con *Server-Sent Events* (SSE).
+
+El **motor de IA** (`backend/sothix/`: ingesta, modelos, agente, planificador y «Mira tu cielo») no depende de ningún marco web: Django lo importa como una librería, y el mismo código corre desde la terminal (`make ingest`, `make entrenar`). Todo lo que hace el sistema queda en una **bitácora de eventos** (tabla `system_event`) que se transmite a la interfaz; como se lee de Oracle, funciona aunque la ingesta corra en otro proceso.
+
+La base Oracle es una sola, con dos dueños de tablas: las {{ esquema | reject('in', ['lab_observacion']) | list | length }} tablas del motor se crean y versionan con **Alembic**, y Django crea y versiona solo las suyas (`auth_*` y `django_*` para el admin, y `lab_observacion` para las observaciones ciudadanas).
 
 ## Componentes del backend
 
@@ -21,7 +25,11 @@ La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI
 ## Decisiones de diseño
 
 {{ tabla('Decisiones de diseño y su justificación', ['Decisión', 'Alternativa', 'Motivo'], [
- ['FastAPI para la API', 'Django', 'Asíncrono, valida con Pydantic, genera la documentación OpenAPI sola y es el estándar para servir modelos. El administrador y el ORM de Django no aportaban aquí.'],
+ ['Django para la capa web', 'FastAPI (versión 3)', 'Requisito del proyecto. Aporta el admin para revisar la base, sesiones y migraciones propias; el motor de IA no cambia.'],
+ ['Django Ninja para la API', 'Django REST Framework', 'Rutas tipadas que validan entradas y generan OpenAPI solas, con la misma forma que la API anterior: la interfaz no cambió.'],
+ ['ASGI con uvicorn', 'WSGI', 'La transmisión «En vivo» (SSE) mantiene conexiones abiertas; ASGI las atiende sin bloquear el servidor.'],
+ ['Alembic para el motor, migraciones de Django para la web', 'Pasar todo al ORM de Django', 'Las tablas del motor ya estaban versionadas y el motor también corre sin Django; Django solo crea sus tablas.'],
+ ['Motor de IA sin marco web', 'IA dentro de las vistas', 'Se prueba y se ejecuta desde la terminal; cambiar de marco web no tocó la IA.'],
  ['Oracle en contenedor Docker', 'PostgreSQL', 'Requisito del proyecto; se usa un esquema propio (SOTHIX) en el contenedor existente. El controlador oracledb no necesita cliente instalado.'],
  ['SQLAlchemy 2 y Alembic', 'SQL a mano', 'Migraciones versionadas; los modelos y la base real son la fuente del diagrama entidad-relación.'],
  ['ALeRCE para ZTF y Rubin', 'Plataforma de datos de Rubin', 'API pública sin cuenta y con clasificaciones de referencia; la plataforma de Rubin exige derechos de datos.'],
@@ -29,7 +37,9 @@ La **interfaz web** (React y TypeScript) solo habla con la **API REST** (FastAPI
  ['Selección de modelos con validación', 'Elegir el mejor en prueba', 'Elegir con la prueba sesga el resultado final; la prueba solo se usa para reportar.'],
  ['Agente con reglas, Bayes y lógica difusa', 'Una sola red neuronal', 'Cada técnica cubre un tema de IA y la decisión queda explicada.'],
  ['Ramificación y acotamiento en el plan', 'Solo estrategia voraz', 'Permite comprobar el óptimo y medir cuándo mejora a la voraz.'],
+ ['Visión clásica y lógica difusa en «Mira tu cielo»', 'Resolver la placa (plate solving) o un servicio en línea', 'Corre en milisegundos, sin internet y se explica paso a paso; identificar cada estrella requeriría catálogos e índices grandes.'],
+ ['Datos locales primero', 'Depender de servicios en línea', 'Lo externo solo actualiza; si falla, el sistema sigue con lo guardado y lo dice.'],
  ['Vocabulario único en YAML', 'Textos repartidos en el código', 'La API, la interfaz y este documento usan las mismas palabras.'],
  ['Sesión solo para marcar', 'Login para todo', 'Mirar sigue siendo libre; la identidad solo hace falta para registrar quién decidió.'],
  ['SSE desde la bitácora en Oracle', 'WebSockets o métricas en memoria', 'Unidireccional y simple; al leer de la base, los números son reales y sobreviven a reinicios.'],
- ['Imágenes del cielo por el servidor (SkyView)', 'Visor WebGL como única vía', 'Funciona en cualquier navegador y sin WebGL; con caché comprimida y una consulta por segundo como máximo.']]) }}
+ ['Imágenes del cielo por el servidor (SkyView)', 'Visor WebGL como única vía', 'Funciona en cualquier navegador y sin WebGL; con caché y, sin red, el recorte guardado del telescopio.']]) }}

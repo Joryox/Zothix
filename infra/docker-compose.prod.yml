@@ -1,5 +1,7 @@
 # Producción (NO desplegada): Oracle + API + sitio estático detrás de un proxy con HTTPS.
 # Falta decidir: dominio, servidor y certificado (ver docs/despliegue.md).
+# Autosuficiencia: cada servicio se reinicia solo (restart) y tiene chequeo de salud; la API no arranca
+# hasta que Oracle esté sano y el sitio no arranca hasta que la API responda.
 services:
   oracle:
     image: container-registry.oracle.com/database/free:latest
@@ -8,17 +10,35 @@ services:
       ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?}
     volumes: [oracle_data:/opt/oracle/oradata]
     expose: ["1521"]
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
   api:
     build: {context: .., dockerfile: infra/Dockerfile.api}
     restart: unless-stopped
     env_file: ../.env
     environment: {ORACLE_HOST: oracle}
-    depends_on: [oracle]
+    depends_on:
+      oracle: {condition: service_healthy}
     expose: ["8000"]
+    healthcheck:  # la imagen slim no trae curl: se usa el Python de la propia imagen
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/salud', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
   web:
     build: {context: .., dockerfile: infra/Dockerfile.web}
     restart: unless-stopped
-    depends_on: [api]
+    depends_on:
+      api: {condition: service_healthy}
     ports: ["80:80"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 volumes:
   oracle_data:

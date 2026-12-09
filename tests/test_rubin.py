@@ -5,7 +5,7 @@ import io
 import numpy as np
 import pytest
 from astropy.io import fits
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from sothix import rubin
 from sothix.datos import GEOMETRIA, _centrar, etiqueta_vision_rubin, normalizar
@@ -96,7 +96,7 @@ def test_guardar_objeto_de_rubin_con_bandas_y_magnitudes():
 
 @pytest.fixture(scope="module")
 def cli():
-    from sothix.api import app
+    from sothix_web.asgi import application as app
     return TestClient(app)
 
 

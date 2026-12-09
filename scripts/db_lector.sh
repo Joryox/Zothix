@@ -9,17 +9,17 @@ whenever sqlerror exit failure
 alter session set container=${ORACLE_SERVICE};
 begin
   for t in (select table_name from dba_tables where owner = '${ORACLE_USER}'
-            and table_name not in ('APP_USER', 'USER_SESSION')) loop
+            and not (table_name in ('APP_USER', 'USER_SESSION', 'DJANGO_SESSION') or table_name like 'AUTH\_%' escape '\')) loop
     execute immediate 'grant select on ${ORACLE_USER}.' || t.table_name || ' to ${ORACLE_READONLY_USER}';
   end loop;
-  -- Las cuentas y sesiones no se exponen al usuario de lectura (aunque solo guarden hashes).
+  -- Las cuentas y sesiones (de la app y del admin de Django) no se exponen al usuario de lectura (aunque solo guarden hashes).
   for t in (select table_name from dba_tables where owner = '${ORACLE_USER}'
-            and table_name in ('APP_USER', 'USER_SESSION')) loop
+            and (table_name in ('APP_USER', 'USER_SESSION', 'DJANGO_SESSION') or table_name like 'AUTH\_%' escape '\')) loop
     begin execute immediate 'revoke select on ${ORACLE_USER}.' || t.table_name || ' from ${ORACLE_READONLY_USER}';
     exception when others then null; end;
   end loop;
   for s in (select table_name from dba_tables where owner = '${ORACLE_USER}'
-            and table_name not in ('APP_USER', 'USER_SESSION')) loop
+            and not (table_name in ('APP_USER', 'USER_SESSION', 'DJANGO_SESSION') or table_name like 'AUTH\_%' escape '\')) loop
     begin execute immediate 'create or replace synonym ${ORACLE_READONLY_USER}.' || s.table_name || ' for ${ORACLE_USER}.' || s.table_name;
     exception when others then null; end;
   end loop;

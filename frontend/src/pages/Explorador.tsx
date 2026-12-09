@@ -2,6 +2,7 @@ import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Detalle, Observatorio, PuntoCielo } from "../api";
+import { LeyendaCielo, useImagenCielo } from "../components/EstadoLocal";
 import { Materia } from "../components/ui";
 import { useVivo } from "../components/Vivo";
 import { useApi } from "../hooks";
@@ -54,13 +55,15 @@ export default function Explorador() {
   const detalle = useApi<Detalle>(sel ? `/candidatos/${sel.id}` : null);
 
   useEffect(() => { fetch("/datos/cielo_base.json").then((r) => r.json()).then(setBase).catch(() => setBase(null)); }, []);
+  // Una sola descarga (como blob, para leer X-Fuente) sirve al panel lateral y a la esfera.
+  const cielo = useImagenCielo(sel ? sel.ra : null, sel ? sel.dec : null);
   useEffect(() => {
-    if (!sel) return;
+    if (!sel || !cielo.img) return;
     const img = new Image();
     img.onload = () => { imgCielo.current = { id: sel.id, img }; dibujar(); };
-    img.src = `/api/v1/cielo/imagen?ra=${sel.ra.toFixed(4)}&dec=${sel.dec.toFixed(4)}&fov=0.1`;
+    img.src = cielo.img.url;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel]);
+  }, [sel, cielo.img]);
 
   const visibles = useMemo(() => {
     if (!noche) return puntos.datos ?? [];
@@ -230,8 +233,9 @@ export default function Explorador() {
               <>
                 <p><span className="chip">{detalle.datos.clase.es}</span> {detalle.datos.clase.que_es}</p>
                 <p>{detalle.datos.resumen}</p>
-                <img src={`/api/v1/cielo/imagen?ra=${sel.ra.toFixed(4)}&dec=${sel.dec.toFixed(4)}&fov=0.1`} alt="Cielo real alrededor del candidato (DSS2)" style={{ width: "100%", borderRadius: 10 }} />
-                <p className="pista">Cielo real (6′ de lado): DSS2 vía SkyView. Acércate más para verlo sobre la esfera. <Materia m="IA" /></p>
+                {cielo.img ? <img src={cielo.img.url} alt={cielo.img.fuente === "recorte" ? "Recorte de ciencia guardado del telescopio" : "Cielo real alrededor del candidato (DSS2)"} style={{ width: "100%", borderRadius: 10 }} />
+                  : <p className="pista">{cielo.error ? "Imagen del cielo no disponible ahora (la fuente no respondió)." : "Cargando el cielo…"}</p>}
+                <p className="pista"><LeyendaCielo fuente={cielo.img?.fuente} enlinea="Cielo real (6′ de lado): DSS2 vía SkyView." /> Acércate más para verlo sobre la esfera. <Materia m="IA" /></p>
                 <Link className="btn primary" to={`/candidato/${sel.id}`} style={{ textDecoration: "none" }}>Ficha completa</Link>
               </>
             ) : <p className="pista">Cargando…</p>}
