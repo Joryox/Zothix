@@ -13,6 +13,7 @@ import { T } from "./textos";
 
 const CAPTURA = new URLSearchParams(window.location.search).has("captura"); // modo para fotografiar sin animaciones
 
+const Inicio = lazy(() => import("./pages/Inicio"));
 const Panel = lazy(() => import("./pages/Panel"));
 const Candidato = lazy(() => import("./pages/Candidato"));
 const Plan = lazy(() => import("./pages/Plan"));
@@ -46,10 +47,17 @@ function MenuMas() {
       <button className="btn" aria-expanded={abierto} aria-controls="menu-mas" onClick={() => setAbierto(!abierto)}>Más ▾</button>
       {abierto && (
         <nav id="menu-mas" className="glass mas-menu nav" aria-label="Más páginas">
-          <NavLink to="/mapa">{T.nav.mapa}</NavLink>
-          <NavLink to="/plan">{T.nav.plan}</NavLink>
+          <p className="mas-grupo">Cómo funciona</p>
+          <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
           <NavLink to="/modelos">{T.nav.modelos}</NavLink>
+          <NavLink to="/mapa">{T.nav.mapa}</NavLink>
+          <p className="mas-grupo">Explorar</p>
+          <NavLink to="/explorador">Explorador del cielo</NavLink>
+          <NavLink to="/vivo">En vivo</NavLink>
+          <NavLink to="/plan">{T.nav.plan}</NavLink>
           <NavLink to="/galeria">Agujeros negros</NavLink>
+          <p className="mas-grupo">Jugar y aprender</p>
+          <NavLink to="/reto">{T.nav.reto}</NavLink>
           <NavLink to="/glosario">{T.nav.glosario}</NavLink>
           <button className="btn" onClick={presentar} style={{ marginTop: 6 }}>▶ Modo presentación (5 min)</button>
         </nav>
@@ -66,13 +74,9 @@ function Barra({ ayuda }: { ayuda: () => void }) {
     <header className="glass topbar">
       <NavLink to="/" aria-label="SothiX, inicio"><Logo /></NavLink>
       <nav className="nav" aria-label="Principal">
-        <NavLink to="/" end>{T.nav.panel}</NavLink>
-        <NavLink to="/como-piensa">{T.nav.piensa}</NavLink>
-        <NavLink to="/explorador">Explorador</NavLink>
-        <NavLink to="/preguntale">Pregúntale</NavLink>
         <NavLink to="/tu-cielo">Mira tu cielo</NavLink>
-        <NavLink to="/vivo">En vivo</NavLink>
-        <NavLink to="/reto">{T.nav.reto}</NavLink>
+        <NavLink to="/panel">Supernovas</NavLink>
+        <NavLink to="/preguntale">Pregúntale</NavLink>
       </nav>
       <MenuMas />
       <NavLink to="/vivo" className={`indicador-vivo ${vivo.conectado ? "on" : ""}`} title="Centro de control en vivo" aria-label={vivo.conectado ? `En vivo: ${vivo.porMinuto} eventos en el último minuto` : "Sin conexión en vivo"}>{vivo.conectado ? `● ${vivo.porMinuto}/min` : "○ en vivo"}</NavLink>
@@ -95,7 +99,8 @@ function Rutas() {
         <EstadoLocal />
         <Suspense fallback={<p className="muted">{T.cargando}</p>}>
           <Routes location={loc}>
-            <Route path="/" element={<Panel />} />
+            <Route path="/" element={<Inicio />} />
+            <Route path="/panel" element={<Panel />} />
             <Route path="/candidato/:id" element={<Candidato />} />
             <Route path="/plan" element={<Plan />} />
             <Route path="/modelos" element={<Modelos />} />

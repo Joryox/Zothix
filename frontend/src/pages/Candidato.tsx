@@ -24,7 +24,7 @@ export default function Candidato() {
   };
   return (
     <>
-      <p><Link to="/">← {T.detalle.volver}</Link></p>
+      <p><Link to="/panel">← {T.detalle.volver}</Link></p>
       <h1 className="mono" style={{ fontSize: "clamp(1.6rem,3.6vw,2.4rem)", marginBottom: 6 }}>{d.oid}</h1>
       <p className="muted" style={{ marginBottom: 6 }}>
         {d.survey && <span className="chip survey">{d.survey}</span>} <span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}

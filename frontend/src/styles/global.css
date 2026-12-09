@@ -212,3 +212,15 @@ label.campo { display: grid; gap: 6px; margin-bottom: 12px; font-size: .9rem; co
 .mas-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; padding: 8px; display: grid; gap: 2px; background: var(--bar); z-index: 60; }
 .mas-menu a { display: block; }
 .presentacion { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; width: min(640px, calc(100% - 24px)); padding: 14px 16px; z-index: 80; background: var(--bar); }
+
+/* Portada (Inicio.tsx): una acción principal y dos puertas. */
+.inicio { text-align: center; display: grid; justify-items: center; gap: 10px; }
+.inicio h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3.2rem); }
+.inicio-sub { max-width: 640px; margin: 0; }
+.inicio-cta { font-size: 1.2rem; padding: 14px 30px; text-decoration: none; margin-top: 8px; }
+.inicio-puertas { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.puerta { display: grid; gap: 6px; text-decoration: none; color: var(--text); transition: transform .2s var(--ease); }
+.puerta:hover { transform: translateY(-2px); }
+.mas-grupo { margin: 8px 10px 2px; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.mas-grupo:first-child { margin-top: 2px; }
+@media (max-width: 420px) { .topbar { gap: 6px; } .topbar .btn { padding: 6px 10px; } .nav a { padding: 6px 10px; } .topbar .indicador-vivo { display: none; } }

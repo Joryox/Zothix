@@ -111,6 +111,11 @@ export default function TuCielo() {
           <strong>{archivo ? archivo.name : "Arrastra aquí tu foto o haz clic para elegirla"}</strong>
           <span className="pista">JPEG, PNG o WebP, hasta 5 MB. Las fotos HEIC del iPhone hay que convertirlas a JPEG.</span>
         </label>
+        <label className="btn primary camara">
+          📷 Tomar foto con la cámara
+          <input type="file" accept="image/*" capture="environment" className="sr-only"
+            onChange={(e) => elegir(e.target.files?.[0] ?? null)} />
+        </label>
         <p className="pista" style={{ marginTop: 10 }}>
           ¿No tienes una a la mano? Prueba con un ejemplo (fotos sintéticas, dibujadas por SothiX):{" "}
           {EJEMPLOS.map((x) => <button key={x.archivo} className="chip boton-chip" onClick={() => ejemplo(x.archivo)}>{x.texto}</button>)}

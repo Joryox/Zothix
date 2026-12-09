@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Modal } from "./Modal";
 
 const PASOS = [
-  { t: "¿Qué es una alerta?", d: "Los telescopios fotografían el cielo noche tras noche. Cuando algo cambia entre dos fotos —una estrella que brilla más, algo que aparece o se mueve— se genera una alerta. El observatorio Rubin ya emite millones por noche." },
-  { t: "¿Qué hace SothiX?", d: "Revisa alertas reales de los telescopios ZTF y Rubin. Una red neuronal descarta los defectos de cámara, otros modelos leen cómo cambia el brillo y miden qué tan raro es, y un agente de inteligencia artificial decide qué conviene mirar primero y a qué hora observarlo desde México." },
-  { t: "¿Cómo lo uso?", d: "Empieza por el panel: la lista ya está ordenada. Abre un candidato para ver la evidencia explicada. «Cómo piensa SothiX» muestra el recorrido completo de una alerta, el mapa ubica los candidatos en el cielo y el reto te deja competir con la red neuronal. Las palabras técnicas están en el glosario." },
+  { t: "Toma una foto del cielo", d: "Entra a «Mira tu cielo» y toma o sube una foto del cielo (de día o de noche). Si no tienes una, prueba con los ejemplos." },
+  { t: "SothiX te responde", d: "Cuenta las estrellas de tu foto, mide qué tan claro está el fondo y te dice qué tan oscuro es tu cielo, qué constelaciones y objetos había arriba y por qué llegó a esa conclusión. Todo se calcula en esta computadora, sin internet, y la foto nunca se guarda." },
+  { t: "¿Quieres ver más?", d: "«Supernovas» muestra alertas reales de los telescopios ZTF y Rubin ordenadas por un agente de inteligencia artificial, y «Pregúntale» responde preguntas con sus propios datos. Todo lo demás (cómo piensa, modelos, mapa, en vivo, reto, glosario) está en el menú «Más»." },
 ];
 const CLAVE = "sothix-bienvenida-vista";
 

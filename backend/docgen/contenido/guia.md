@@ -203,7 +203,8 @@ Si prefieres hacerlo a mano: `docker exec -it oracle23c sqlplus {{ e.ORACLE_READ
 
 | Pantalla | Dirección | Atajos y trucos |
 |---|---|---|
-| Panel | `/` | Tab recorre la lista, Enter abre la vista rápida, Esc la cierra; la etiqueta ZTF o Rubin dice de dónde viene |
+| **Portada** | `/` | Una sola acción: «📷 Mira tu cielo». Abajo, dos puertas: Supernovas y Pregúntale |
+| Panel (Supernovas) | `/panel` | Tab recorre la lista, Enter abre la vista rápida, Esc la cierra; la etiqueta ZTF o Rubin dice de dónde viene |
 | Ficha de un candidato | `/candidato/<id>` | Escribe el número directo en la barra; «♪ Escuchar la curva» (apagado por defecto) |
 | Cómo piensa SothiX | `/como-piensa` | ← → avanzan, Inicio y Fin van al primer o al último paso; «Saltar al resultado» |
 | Explorador del cielo | `/explorador` | Flechas mueven, + y − acercan, rueda o pellizco; círculos azules = ZTF, rombos verdes = Rubin |
@@ -213,15 +214,20 @@ Si prefieres hacerlo a mano: `docker exec -it oracle23c sqlplus {{ e.ORACLE_READ
 | Agujeros negros y glosario | `/galeria`, `/glosario` | El glosario tiene buscador |
 
 - **Tema:** el botón ☀/☾ cambia entre claro y oscuro; también `?tema=claro` u `?tema=oscuro` al final de cualquier dirección.
-- **Menú «Más»:** se cierra con Esc; ahí está **«Modo presentación (5 min)»**.
+- **La barra solo tiene 3 entradas** (Mira tu cielo, Supernovas, Pregúntale). Todo lo demás está en **«Más»**, en tres grupos: *Cómo funciona* (Cómo piensa, Modelos, Mapa), *Explorar* (Explorador, En vivo, Plan, Agujeros negros) y *Jugar y aprender* (Reto, Glosario). Se cierra con Esc; ahí está **«Modo presentación (5 min)»**, que ahora empieza en «Mira tu cielo».
+- **Desde el celular del profe:** en «Mira tu cielo» aparece el botón **«📷 Tomar foto con la cámara»** (solo en pantallas táctiles). El celular debe estar en la misma red que la laptop y la interfaz debe escuchar en la red: en la terminal del frontend usa `npm run dev -- --host 0.0.0.0` (Vite imprime la dirección *Network*, por ejemplo `http://192.168.1.20:5173`). Las llamadas a `/api` las reenvía Vite a la API de la laptop, así que la API sigue escuchando solo en 127.0.0.1. Al terminar, vuelve a `npm run dev` normal.
 - **Celular:** F12 → ícono de teléfono (Ctrl+Shift+M en Firefox) para ver la versión móvil sin otro aparato.
 - **La API a mano:** http://127.0.0.1:8000/api/docs → elige una ruta → **Try it out** → **Execute**. La bitácora en vivo se puede ver cruda en http://127.0.0.1:8000/api/v1/vivo/eventos?max_segundos=30.
 
 ## 7. Recorridos con capturas
 
-### Panel
+### Portada
+{{ cap('inicio_oscuro', '92%') }}
+1. **Abre** http://127.0.0.1:5173. *Verás:* la guía de bienvenida de 3 pasos (la primera vez; se salta con «Saltar» y se reabre con «?») y **un solo botón grande: «📷 Mira tu cielo»**. *Significa:* quien llega sabe qué hacer en 5 segundos; lo técnico está en «Más».
+
+### Panel (Supernovas)
 {{ cap('panel_oscuro', '92%') }}
-1. **Abre** http://127.0.0.1:5173. *Verás:* la guía de bienvenida (la primera vez; se salta con «Saltar» y se reabre con «?»), los cuatro números y la lista. *Significa:* el sistema ya ordenó las alertas de ZTF y de Rubin que merecen una mirada.
+1. **Abre** «Supernovas» en la barra (http://127.0.0.1:5173/panel). *Verás:* los cuatro números y la lista. *Significa:* el sistema ya ordenó las alertas de ZTF y de Rubin que merecen una mirada.
 2. Cada fila dice de qué telescopio viene, el **tipo de objeto en español**, si parece real, qué tan rara es su curva y su prioridad. Las etiquetas «Visión y ML» e «Inteligencia artificial» dicen qué materia hizo cada cosa.
 
 ### Ficha de un candidato
@@ -376,7 +382,7 @@ Si vuelves a priorizar (`make candidatos`) o ingieres más objetos, los números
 
 ## 10. Guion de demostración (9 minutos)
 
-**Atajo:** «Más» → «Modo presentación (5 min)» pone en pantalla un guion de siete pasos con cronómetro.
+**Atajo:** «Más» → «Modo presentación (5 min)» pone en pantalla un guion de ocho pasos con cronómetro (empieza en «Mira tu cielo»). Para la entrega usa el guion v4 de la sección 24.1.
 
 | Minuto | Qué hacer y decir |
 |---|---|
@@ -488,10 +494,10 @@ Otras carpetas del backend: **`backend/alembic/`** (migraciones: la historia de 
 | Archivo o carpeta | Qué es |
 |---|---|
 | `main.tsx` | El punto de entrada: monta React en la página |
-| `App.tsx` | El menú, el tema claro/oscuro y las **rutas** (`/`, `/candidato/:id`, `/plan`, `/modelos`, `/como-piensa`, `/mapa`, `/reto`, `/glosario`, `/vivo`, `/explorador`, `/galeria`, `/preguntale`) |
+| `App.tsx` | El menú, el tema claro/oscuro y las **rutas** (`/` portada, `/panel`, `/tu-cielo`, `/candidato/:id`, `/plan`, `/modelos`, `/como-piensa`, `/mapa`, `/reto`, `/glosario`, `/vivo`, `/explorador`, `/galeria`, `/preguntale`) |
 | `api.ts` | **Las únicas dos funciones que hablan con tu API**: `obtener` (GET) y `enviar` (POST con la cabecera `X-SothiX`), más los tipos de los datos |
 | `hooks.ts` | `useApi`: pide un dato a la API cuando se abre la pantalla y avisa si falla |
-| `pages/` | Una pantalla por archivo: `Panel`, `Candidato`, `ComoPiensa`, `Explorador`, `Mapa`, `Plan`, `Modelos`, `Reto`, `Preguntale`, `Vivo`, `Galeria`, `Glosario` |
+| `pages/` | Una pantalla por archivo: `Inicio` (portada), `TuCielo`, `Panel`, `Candidato`, `ComoPiensa`, `Explorador`, `Mapa`, `Plan`, `Modelos`, `Reto`, `Preguntale`, `Vivo`, `Galeria`, `Glosario` |
 | `components/` | Piezas reutilizables: `Modal`, `CurvaLuz`, `VistaRapida`, `Vivo` (bitácora), `Sesion`, `Sonido`, `Presentacion`, `Tema`… |
 | `styles/` | Los estilos (colores, claro y oscuro) |
 | `__tests__/` | {{ pruebas.resumen[1][2] }} pruebas de la interfaz (incluida una de accesibilidad con axe) |
@@ -1143,16 +1149,18 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | **¿Y si se cae ALeRCE?** | Sección 23: sigue funcionando con lo guardado, lo avisa y reproduce alertas guardadas | Apaga el wifi |
 | ¿Y si se cae el servidor? | No hay servidor externo: corre en la laptop con Docker. Si se apaga, se enciende de nuevo; hay respaldo con `make respaldo` | `Makefile` |
 | ¿Cuál es el objetivo social? | Ciencia ciudadana: medir la contaminación lumínica de México con fotos de celular, sin internet, para escuelas y comunidades | Sección 22.5; el texto de arriba de «Mira tu cielo»; introducción del documento |
+| ¿Por qué la portada es tan sencilla si el sistema hace tanto? | Porque quien llega solo necesita una acción: tomar una foto. Las otras 11 pantallas siguen ahí, agrupadas en «Más» para quien quiera ver cómo funciona por dentro | `pages/Inicio.tsx`, `MenuMas` en `App.tsx` |
+| ¿Por qué no está en internet (Vercel u otro)? | Vercel no ejecuta Docker ni Oracle, y PyTorch pesa ~780 MB, más que el límite de sus funciones. Además, subirlo a la nube lo haría depender de la nube, que es justo lo que usted preguntó («¿y si se cae?»). Corre en la laptop y en cualquier celular de la misma red | `docker ps`; `npm run dev -- --host 0.0.0.0` y el celular abre la dirección *Network* |
 | ¿Cómo trabajaste? | Con especificaciones por frente (`specs/`): cada una dice qué pregunta responde, sus requisitos (RF-30 a RF-35), cómo se prueba y cómo se demuestra | `specs/README.md` |
 
 ### 24.1 Guion de demostración v4 (9 minutos)
 
 | Minuto | Qué hacer y decir |
 |---|---|
-| 0–1 | **Objetivo social** y Panel: «SothiX revisa alertas reales y, además, cualquier persona puede medir su cielo». |
-| 1–2 | **Cómo piensa SothiX**: dónde está cada materia. |
-| 2–3 | Ficha de un candidato: fotos, Grad-CAM, curva y razonamiento. |
-| 3–5 | **Mira tu cielo**: sube la foto de ejemplo de noche; muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
+| 0–1 | **Portada**: «Tomas una foto del cielo y SothiX te dice qué hay arriba y qué tan oscuro está. Ese es el objetivo social: ciencia ciudadana contra la contaminación lumínica.» |
+| 1–3 | **Mira tu cielo**: sube la foto de ejemplo de noche (o que el profe tome una con su celular); muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
+| 3–4 | **Supernovas** (Panel) y una ficha: alertas reales de ZTF y Rubin, Grad-CAM, curva y razonamiento. |
+| 4–5 | «Más» → **Cómo piensa SothiX**: dónde está cada materia. |
 | 5–6 | **Admin de Django** (`/api/admin/`): la observación recién guardada y las tablas de Oracle. `/api/docs`: la API. |
 | 6–8 | **Apaga el wifi**: el aviso de datos locales, el Explorador y «En vivo» reproduciendo alertas guardadas. Enciende el wifi. |
 | 8–9 | Cierre: un candidato no es un descubrimiento; lo externo solo actualiza; limitaciones y trabajo futuro. |

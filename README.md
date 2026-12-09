@@ -20,7 +20,7 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 | Capa web y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py` |
 | «Mira tu cielo» | Pillow (EXIF), astropy sin red, visión propia, lógica difusa | `backend/sothix/tu_cielo.py`, `frontend/src/pages/TuCielo.tsx` |
 | Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/fuentes.py`, `salud.py`, `cielo.py`, `vivo.py` |
-| Interfaz | React, TypeScript, Vite (panel, ficha explicada, «Cómo piensa SothiX», mapa del cielo, reto, glosario) | `frontend/` |
+| Interfaz | React, TypeScript, Vite (portada con una sola acción, «Mira tu cielo»; en «Más»: panel, ficha explicada, «Cómo piensa SothiX», mapa del cielo, reto, glosario) | `frontend/` |
 | Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/vocabulario.yaml` |
 | Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/seguridad.py` |
 | Documentación | Markdown + WeasyPrint | `backend/docgen/`, `docs/` |
@@ -59,7 +59,7 @@ make usuario-demo # cuenta para marcar candidatos (contraseña en .env)
 make demo         # API en :8000 e interfaz en :5173
 ```
 
-- Interfaz: http://127.0.0.1:5173 · API: http://127.0.0.1:8000/api/docs · Admin: http://127.0.0.1:8000/api/admin/
+- Interfaz: http://127.0.0.1:5173 (portada; el panel está en `/panel`) · API: http://127.0.0.1:8000/api/docs · Admin: http://127.0.0.1:8000/api/admin/
 - Sin internet: `make precargar-cielo` (una vez, con red) guarda las imágenes del cielo; `SOTHIX_SIN_RED=1` en `.env` simula estar desconectado.
 - Respaldo de Oracle: `make respaldo`
 - Todo en Docker (Linux): `make docker-app` levanta la API (Django) y la interfaz (nginx) en contenedores contra tu Oracle → http://127.0.0.1:8080. Se apagan con `make docker-app-down`.

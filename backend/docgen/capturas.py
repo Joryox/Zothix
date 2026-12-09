@@ -22,7 +22,7 @@ def correr() -> list[str]:
     SALIDA.mkdir(parents=True, exist_ok=True)
     cands = httpx.get("http://127.0.0.1:8000/api/v1/candidatos?limite=5", timeout=30).json()
     cid = cands[0]["id"] if cands else 1
-    paginas = {"panel": "/", "detalle": f"/candidato/{cid}", "piensa": "/como-piensa", "mapa": "/mapa",
+    paginas = {"inicio": "/", "panel": "/panel", "detalle": f"/candidato/{cid}", "piensa": "/como-piensa", "mapa": "/mapa",
                "plan": "/plan", "modelos": "/modelos", "reto": "/reto", "glosario": "/glosario", "vivo": "/vivo", "explorador": "/explorador", "galeria": "/galeria", "preguntale": "/preguntale",
                "tucielo": "/tu-cielo"}
     hechas = []
