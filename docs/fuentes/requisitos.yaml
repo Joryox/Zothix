@@ -338,7 +338,7 @@
   prioridad: Baja
   texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de 5 minutos por las páginas clave."
   verificacion: "El modo guía paso a paso y se puede salir en cualquier momento."
-  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Siete pasos.", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
+  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Ocho pasos; empieza en «Mira tu cielo».", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
   caso_uso: CU-01
   componente: frontend/src/components/Presentacion.tsx
   prueba: frontend/src/__tests__/v3.test.tsx::el_modo_presentacion_guia_paso_a_paso
@@ -415,3 +415,12 @@
   caso_uso: CU-06
   componente: backend/sothix/salud.py
   prueba: tests/test_autosuficiencia.py::test_salud_detalle
+- id: RF-36
+  tipo: funcional
+  prioridad: Media
+  texto: "Al tomar la foto con la cámara del celular, el sistema debe usar la orientación (brújula y giroscopio) y la ubicación (GPS) del dispositivo para saber hacia dónde apuntaba la cámara y marcar las constelaciones y objetos que caían en esa dirección; el rumbo del celular manda sobre el de la foto."
+  verificacion: "Con rumbo=180 el resultado indica rumbo 180 de origen «celular» y solo marca en la dirección de la foto lo que está a menos de medio campo de visión del sur; un rumbo fuera de 0–360 responde 422."
+  historia: {id: HU-47, texto: "Como estudiante quiero apuntar mi celular al cielo, tomar la foto y saber qué hay justo en esa dirección.", criterios: ["Se pide permiso al tocar el botón.", "Se ve el rumbo en vivo antes de tomar la foto.", "Sin sensores sigue funcionando con el EXIF o el formulario."]}
+  caso_uso: CU-14
+  componente: frontend/src/sensores.ts
+  prueba: tests/test_tu_cielo.py::test_rumbo_del_celular

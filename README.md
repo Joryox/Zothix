@@ -18,7 +18,7 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 | Machine learning | scikit-learn (bosque aleatorio, Isolation Forest) | `backend/sothix/curvas.py` |
 | Agente de IA | reglas, Bayes, lógica difusa, búsqueda | `backend/sothix/agente/` |
 | Capa web y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py` |
-| «Mira tu cielo» | Pillow (EXIF), astropy sin red, visión propia, lógica difusa | `backend/sothix/tu_cielo.py`, `frontend/src/pages/TuCielo.tsx` |
+| «Mira tu cielo» | Pillow (EXIF), brújula/giroscopio/GPS del celular, astropy sin red, visión propia, lógica difusa | `backend/sothix/tu_cielo.py`, `frontend/src/pages/TuCielo.tsx`, `frontend/src/sensores.ts` |
 | Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/fuentes.py`, `salud.py`, `cielo.py`, `vivo.py` |
 | Interfaz | React, TypeScript, Vite (portada con una sola acción, «Mira tu cielo»; en «Más»: panel, ficha explicada, «Cómo piensa SothiX», mapa del cielo, reto, glosario) | `frontend/` |
 | Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/vocabulario.yaml` |
@@ -57,6 +57,7 @@ make entrenar     # entrena visión y curvas de luz
 make candidatos   # el agente prioriza y arma el plan de la noche
 make usuario-demo # cuenta para marcar candidatos (contraseña en .env)
 make demo         # API en :8000 e interfaz en :5173
+make web-celular  # opcional: interfaz por HTTPS en tu red para usar «Mira tu cielo» desde el celular
 ```
 
 - Interfaz: http://127.0.0.1:5173 (portada; el panel está en `/panel`) · API: http://127.0.0.1:8000/api/docs · Admin: http://127.0.0.1:8000/api/admin/

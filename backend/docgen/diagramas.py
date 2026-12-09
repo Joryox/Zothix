@@ -143,9 +143,10 @@ def sec_pregunta():
 def sec_tu_cielo():
     secuencia("secuencia_tu_cielo", "Secuencia: «Mira tu cielo»",
               ["Persona", "Interfaz", "API (Django Ninja)", "tu_cielo.py", "Oracle"],
-              [(0, 1, "sube la foto; consentimiento sí o no"), (1, 2, "POST /tu-cielo (multipart)"),
+              [(0, 1, "toma o sube la foto; consentimiento sí o no"),
+               (1, 1, "con la cámara: rumbo (matriz de rotación), GPS y hora"), (1, 2, "POST /tu-cielo (multipart)"),
                (2, 2, "valida cabecera, tamaño y tipo"), (2, 3, "analizar(foto)"),
-               (3, 3, "1. EXIF: fecha, lugar, brújula"), (3, 3, "2. astropy: Sol, Luna, constelaciones"),
+               (3, 3, "1. EXIF o celular: fecha, lugar, rumbo"), (3, 3, "2. astropy: Sol, Luna, constelaciones"),
                (3, 3, "3. estrellas, fondo e índice difuso"), (3, 2, "resultado (o 422: faltan fecha o lugar)"),
                (2, 4, "solo con consentimiento: guarda sin foto"), (2, 1, "JSON + imagen marcada (no se guarda)"),
                (1, 0, "tres tarjetas con la explicación")])
@@ -274,14 +275,21 @@ def plt_fig(W, H):
 
 
 def navegacion():
+    """Portada con una sola acción; la barra tiene 3 entradas y el resto vive en el menú «Más» (tres grupos)."""
     fig, ax = lienzo(6, 3.4, "Mapa de navegación")
-    p = caja(ax, 36, 40, 26, 18, "Panel de la noche (/)", "acento")
-    hijos = [("Detalle (/candidato/:id)", 2, 74), ("Cómo piensa (/como-piensa)", 26, 78), ("Explorador (/explorador)", 50, 78), ("Mapa (/mapa)", 74, 74),
-             ("Plan (/plan)", 1, 8), ("Modelos (/modelos)", 21, 8), ("Reto (/reto)", 41, 8), ("Glosario (/glosario)", 61, 8), ("En vivo (/vivo)", 81, 8)]
-    for t, x, y in hijos:
-        flecha(ax, p, caja(ax, x, y, 21 if y > 50 else 18, 14, t, "componente", tam=5.4))
-    flecha(ax, p, caja(ax, 2, 40, 24, 14, "Mira tu cielo (/tu-cielo)", "componente", tam=5.6))
-    caja(ax, 72, 40, 26, 14, "Bienvenida y sesión (ventanas)", "neutro", tam=5.8)
+    p = caja(ax, 38, 80, 24, 13, "Portada (/)", "acento")
+    caja(ax, 2, 80, 28, 13, "Bienvenida y sesión (ventanas)", "neutro", tam=5.4)
+    caja(ax, 70, 80, 28, 13, "Barra: 3 entradas y el menú «Más»", "neutro", tam=5.4)
+    flecha(ax, p, caja(ax, 2, 54, 28, 14, "Mira tu cielo (/tu-cielo)", "acento", tam=5.6))
+    sup = caja(ax, 36, 54, 28, 14, "Supernovas (/panel)", "componente", tam=5.6)
+    flecha(ax, p, sup)
+    flecha(ax, p, caja(ax, 70, 54, 28, 14, "Pregúntale (/preguntale)", "componente", tam=5.6))
+    flecha(ax, sup, caja(ax, 36, 36, 28, 11, "Ficha (/candidato/:id)", "componente", tam=5.4))
+    grupos = [("Cómo funciona", "Cómo piensa · Modelos · Mapa", 2), ("Explorar", "Explorador · En vivo · Plan · Agujeros negros", 35),
+              ("Jugar y aprender", "Reto · Glosario · Modo presentación", 68)]
+    caja(ax, 2, 23, 96, 6, "Menú «Más»: las demás páginas, en tres grupos", "neutro", tam=5.6)
+    for titulo, paginas, x in grupos:
+        caja(ax, x, 2, 30, 17, titulo, "componente", tam=5.6, sub=paginas)
     guardar(fig, "mapa_navegacion")
 
 

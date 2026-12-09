@@ -2,6 +2,7 @@
 
 ## Principios
 
+- **Una sola acción al entrar.** La portada tiene un solo botón grande, «📷 Mira tu cielo»; la barra superior solo tiene tres entradas (Mira tu cielo, Supernovas y Pregúntale) y las demás páginas están en el menú «Más», agrupadas en *Cómo funciona*, *Explorar* y *Jugar y aprender*.
 - **Lenguaje claro primero, detalle técnico después.** Cada número va acompañado de una frase («Casi seguro que es real», «Muy inusual», «300 observaciones») y las fórmulas quedan en un apartado plegable «Ver detalle técnico».
 - **Una sola fuente de palabras.** Las clases en español, los nombres de los modelos y las escalas viven en un vocabulario único que usan la API, la interfaz y este documento.
 - **Se ve dónde está cada materia.** Una etiqueta discreta marca cada sección como *Inteligencia artificial* o *Visión y ML*.
@@ -21,7 +22,8 @@ Las cifras se traducen a palabras con escalas fijas:
 El sistema tiene estas páginas:
 
 {{ lista_def([
- ['Panel', 'Indicadores y lista ordenada de candidatos, con una explicación de cómo leerla.'],
+ ['Portada', 'Una frase y un solo botón, «📷 Mira tu cielo»; debajo, dos accesos: «Supernovas por revisar» y «Pregúntale».'],
+ ['Supernovas (panel)', 'En /panel: indicadores y lista ordenada de candidatos, con una explicación de cómo leerla.'],
  ['Ficha del candidato', 'Las tres imágenes explicadas, dónde miró la red, la curva de luz, el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
  ['Cómo piensa SothiX', 'Recorrido animado de una alerta real, paso a paso.'],
  ['Explorador del cielo', 'Esfera celeste interactiva con constelaciones, estrellas y candidatos, y una ficha lateral con imagen real del cielo.'],
@@ -33,7 +35,7 @@ El sistema tiene estas páginas:
  ['Agujeros negros', 'Galería de imágenes reales con su crédito, licencia y su relación con los núcleos galácticos activos.'],
  ['Glosario', 'Palabras y tipos de objetos, con buscador.'],
  ['En vivo', 'Centro de control: actividad del sistema en tiempo real e ingesta de objetos nuevos; sin conexión, reproduce alertas guardadas marcadas «sin conexión».'],
- ['Mira tu cielo', 'Subir o arrastrar una foto del cielo, consentimiento explícito y resultados en tres tarjetas: «¿Dónde y cuándo?», «¿Qué hay arriba?» y «¿Qué tan oscuro está tu cielo?».'],
+ ['Mira tu cielo', 'Subir o arrastrar una foto del cielo o, en el celular, tomarla con la cámara: entonces la página lee la brújula, el giroscopio y el GPS (hacia dónde apuntaba la cámara, a qué altura y desde dónde) y los envía con la foto; consentimiento explícito y resultados en tres tarjetas: «¿Dónde y cuándo?», «¿Qué hay arriba?» y «¿Qué tan oscuro está tu cielo?».'],
  ['Extras', 'Sonificación de la curva de luz y modo presentación.'],
  ['Bienvenida y sesión', 'Guía inicial opcional e inicio de sesión para marcar candidatos.']], 'paginas') }}
 
@@ -47,9 +49,9 @@ Cuando no hay conexión, un aviso permanente dice «Funcionando con datos locale
 
 ## Capturas del sistema
 
-Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular. Las capturas de todas las páginas (también mapa, plan, modelos, reto y glosario) están en la carpeta 3_Wireframes_y_mockups de la entrega.
+Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular. Las capturas de todas las páginas (también mapa, plan, modelos, reto, glosario, en vivo, Pregúntale y la galería) están en la carpeta 3_Wireframes_y_mockups de la entrega.
 
-{% for clave, titulo in [('panel', 'Panel'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo'), ('vivo', 'Centro de control en vivo'), ('preguntale', 'Pregúntale a SothiX'), ('galeria', 'Galería de agujeros negros')] %}
+{% for clave, titulo in [('inicio', 'Portada'), ('tucielo', 'Mira tu cielo'), ('panel', 'Supernovas (panel)'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo')] %}
 {% if clave in compuestas %}
 {{ figura_ruta(compuestas[clave], titulo) }}
 

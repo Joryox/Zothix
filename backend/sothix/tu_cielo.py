@@ -75,6 +75,7 @@ class Metadatos:
     focal_35mm: float | None  # distancia focal equivalente a 35 mm, para estimar el campo de visión
     camara: str | None
     origen: str              # "exif" | "formulario" | "mixto" ("ninguno" si la foto no trae nada)
+    rumbo_origen: str | None = None  # "exif" (lo escribió la cámara) o "celular" (brújula y giroscopio del navegador)
 
     def campo_deg(self) -> float:
         """Campo de visión horizontal. Una foto de 35 mm mide 36 mm de ancho; con una lente de distancia focal f,
@@ -235,7 +236,8 @@ def leer_metadatos(contenido: bytes) -> Metadatos:
     hay_algo = any(v is not None for v in (fecha, lat, rumbo, focal, camara))
     return Metadatos(fecha=fecha, lat=None if lat is None else round(lat, 6), lon=None if lon is None else round(lon, 6),
                      alt_m=None if alt is None else round(alt, 1), rumbo=None if rumbo is None else round(rumbo, 1),
-                     focal_35mm=focal, camara=camara, origen="exif" if hay_algo else "ninguno")
+                     focal_35mm=focal, camara=camara, origen="exif" if hay_algo else "ninguno",
+                     rumbo_origen=None if rumbo is None else "exif")
 
 
 # ---------------------------------------------------------------- paso 2: el cielo calculado
@@ -535,9 +537,10 @@ LIMITES = [
 
 def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float | None = None,
              lon: float | None = None, objetos: list[dict] | None = None, alt_m: float | None = None,
-             zona: str | None = None) -> dict:
-    """Orquesta los tres pasos. Lo que llega del formulario (fecha, lat, lon) tiene prioridad sobre el EXIF porque
-    la persona lo escribió a propósito. Si después de juntar ambos falta la fecha o el lugar, lanza FaltanDatos
+             zona: str | None = None, rumbo: float | None = None) -> dict:
+    """Orquesta los tres pasos. Lo que llega del formulario (fecha, lat, lon, rumbo) tiene prioridad sobre el EXIF
+    porque la persona lo escribió a propósito o lo midió su celular al tomar la foto (`rumbo`: brújula y giroscopio,
+    grados desde el norte; ver frontend/src/sensores.ts). Si después de juntar ambos falta la fecha o el lugar, lanza FaltanDatos
     con la lista `faltan` (la interfaz los pide). Una fecha sin zona se toma como hora local (`zona`)."""
     md = leer_metadatos(contenido)
     de_exif = {"fecha": md.fecha is not None, "lugar": md.lat is not None}
@@ -548,6 +551,8 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
         md.alt_m = alt_m if alt_m is not None else None
     elif alt_m is not None and md.alt_m is None:
         md.alt_m = alt_m
+    if rumbo is not None:
+        md.rumbo, md.rumbo_origen = round(float(rumbo) % 360, 1), "celular"
     faltan = [k for k, v in (("fecha", md.fecha), ("lugar", md.lat)) if v is None]
     if faltan:
         raise FaltanDatos(faltan, md)

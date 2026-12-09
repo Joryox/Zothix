@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ErrorApi, enviarArchivos } from "../api";
 import { ComoLeer, Materia, Medidor, Tecnico } from "../components/ui";
 import { useApi } from "../hooks";
+import { direccion, useSensores, type Lectura } from "../sensores";
 import "../styles/tu_cielo.css";
 
 interface Lugar { id: string; nombre: string; estado: string; lat: number; lon: number; elev: number; zona: string }
@@ -12,7 +13,7 @@ interface Regla { regla: string; conclusion: string; fuerza: number }
 export interface ResultadoCielo {
   resumen: string; notas: string[]; limites: string[]; aviso_objetos: string | null;
   guardada: { ok: boolean; id?: number; lat?: number; lon?: number; motivo?: string } | null;
-  metadatos: { fecha: string; lat: number; lon: number; alt_m: number | null; rumbo: number | null; focal_35mm: number | null;
+  metadatos: { fecha: string; lat: number; lon: number; alt_m: number | null; rumbo: number | null; rumbo_origen: "exif" | "celular" | null; focal_35mm: number | null;
     camara: string | null; origen: string; campo_deg: number };
   cielo: { fase: string; fase_clave: "dia" | "crepusculo" | "noche"; momento_local: string;
     sol: { alt: number; az: number; direccion: string };
@@ -37,6 +38,13 @@ const EJEMPLOS = [
 const ORIGEN: Record<string, string> = {
   exif: "leídos de la foto (metadatos EXIF)", formulario: "los escribiste tú", mixto: "parte de la foto y parte escritos por ti",
 };
+// Cuando la fecha y el lugar los midió el celular (GPS y reloj) al tomar la foto, no los «escribió» la persona.
+const ORIGEN_CELULAR: Record<string, string> = {
+  exif: "leídos de la foto (metadatos EXIF)", formulario: "medidos por tu celular al tomar la foto (GPS y reloj)",
+  mixto: "parte de la foto y parte medidos por tu celular",
+};
+const LIMITE_BRUJULA = "La brújula del celular puede fallar de 10 a 20° cerca de metal o imanes: calíbrala moviendo el celular en forma de 8 y sostenlo vertical al tomar la foto.";
+const ahoraLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const fmt = (n: number, d = 1) => n.toLocaleString("es-MX", { maximumFractionDigits: d, minimumFractionDigits: d });
 
 function fechaLocal(iso: string) {
@@ -58,9 +66,17 @@ export default function TuCielo() {
   const [fecha, setFecha] = useState("");
   const [lugar, setLugar] = useState("");
   const [r, setR] = useState<ResultadoCielo | null>(null);
+  const sens = useSensores();
+  // Lo que midieron los sensores en el momento de tomar la foto (solo con el botón de cámara).
+  const [lectura, setLectura] = useState<(Lectura & { momento: string }) | null>(null);
+  const [usoCelular, setUsoCelular] = useState(false);
 
   const elegir = (f: File | null) => {
-    setArchivo(f); setR(null); setError(null); setFaltan([]); setFecha(""); setLugar("");
+    setArchivo(f); setR(null); setError(null); setFaltan([]); setFecha(""); setLugar(""); setLectura(null);
+  };
+  const deCamara = (f: File | null) => {
+    elegir(f);
+    if (f && sens.activos) setLectura({ rumbo: sens.rumbo, altura: sens.altura, lat: sens.lat, lon: sens.lon, precision: sens.precision, momento: ahoraLocal() });
   };
   const soltar = (e: DragEvent) => { e.preventDefault(); setArrastrando(false); elegir(e.dataTransfer.files?.[0] ?? null); };
   const ejemplo = async (nombre: string) => {
@@ -75,7 +91,13 @@ export default function TuCielo() {
     if (faltan.includes("lugar") && !lugar) { setError("Elige el lugar más cercano a donde tomaste la foto."); return; }
     const datos = new FormData();
     datos.append("foto", archivo);
+    // Sensores del celular: el rumbo siempre; el GPS y la hora solo si la persona no eligió otros.
+    const gps = lectura && lectura.lat != null && lectura.lon != null && !lugar;
+    if (lectura?.rumbo != null) datos.append("rumbo", String(lectura.rumbo));
+    if (gps) { datos.append("lat", String(lectura.lat)); datos.append("lon", String(lectura.lon)); }
     if (fecha) datos.append("fecha", fecha);
+    else if (gps && lectura) datos.append("fecha", lectura.momento);
+    setUsoCelular(Boolean(gps));
     if (lugar) datos.append("lugar", lugar);
     datos.append("guardar", guardar ? "true" : "false");
     setEsperando(true); setError(null); setR(null);
@@ -111,11 +133,19 @@ export default function TuCielo() {
           <strong>{archivo ? archivo.name : "Arrastra aquí tu foto o haz clic para elegirla"}</strong>
           <span className="pista">JPEG, PNG o WebP, hasta 5 MB. Las fotos HEIC del iPhone hay que convertirlas a JPEG.</span>
         </label>
-        <label className="btn primary camara">
+        <label className="btn primary camara" onClick={() => { void sens.activar(); }}>
           📷 Tomar foto con la cámara
           <input type="file" accept="image/*" capture="environment" className="sr-only"
-            onChange={(e) => elegir(e.target.files?.[0] ?? null)} />
+            onChange={(e) => deCamara(e.target.files?.[0] ?? null)} />
         </label>
+        {sens.activos && (
+          <p className="pista sensores" aria-live="polite">
+            {sens.rumbo != null ? `🧭 ${sens.rumbo}° (${direccion(sens.rumbo)}) · ${sens.altura}° sobre el horizonte` : "🧭 buscando la brújula…"}
+            {" · "}{sens.lat != null ? `📍 GPS ±${sens.precision} m` : "📍 buscando GPS…"}
+          </p>
+        )}
+        {sens.error && <p className="pista">{sens.error}</p>}
+        {lectura && <p className="pista">Al tomar la foto: {lectura.rumbo != null ? `apuntabas al ${direccion(lectura.rumbo)} (${lectura.rumbo}°), ${lectura.altura}° sobre el horizonte` : "sin brújula"}{lectura.lat != null ? " · con tu ubicación GPS" : ""}.</p>}
         <p className="pista" style={{ marginTop: 10 }}>
           ¿No tienes una a la mano? Prueba con un ejemplo (fotos sintéticas, dibujadas por SothiX):{" "}
           {EJEMPLOS.map((x) => <button key={x.archivo} className="chip boton-chip" onClick={() => ejemplo(x.archivo)}>{x.texto}</button>)}
@@ -150,13 +180,13 @@ export default function TuCielo() {
         {error && <p className="aviso" role="alert">{error}</p>}
       </section>
 
-      {r && <Resultado r={r} />}
+      {r && <Resultado r={r} usoCelular={usoCelular} altura={lectura?.altura ?? null} />}
       <CielosDeMexico />
     </>
   );
 }
 
-function Resultado({ r }: { r: ResultadoCielo }) {
+function Resultado({ r, usoCelular, altura }: { r: ResultadoCielo; usoCelular: boolean; altura: number | null }) {
   const { metadatos: md, cielo: c, foto: f, oscuridad: o } = r;
   const destacadas = c.constelaciones.filter((x) => x.destacada);
   const otras = c.constelaciones.filter((x) => !x.destacada);
@@ -172,15 +202,15 @@ function Resultado({ r }: { r: ResultadoCielo }) {
           <dl className="datos-cielo">
             <dt>Fecha</dt><dd>{fechaLocal(md.fecha)}</dd>
             <dt>Lugar</dt><dd>{fmt(md.lat, 3)}°, {fmt(md.lon, 3)}°{md.alt_m != null ? ` · ${fmt(md.alt_m, 0)} m` : ""}</dd>
-            <dt>Origen</dt><dd>{ORIGEN[md.origen] ?? md.origen}</dd>
+            <dt>Origen</dt><dd>{(usoCelular ? ORIGEN_CELULAR : ORIGEN)[md.origen] ?? md.origen}</dd>
             {md.camara && <><dt>Cámara</dt><dd>{md.camara}</dd></>}
-            {md.rumbo != null && <><dt>Apuntaba</dt><dd>{fmt(md.rumbo, 0)}° (brújula) · campo de {fmt(md.campo_deg, 0)}°</dd></>}
+            {md.rumbo != null && <><dt>Apuntaba</dt><dd>{fmt(md.rumbo, 0)}° ({md.rumbo_origen === "celular" ? "brújula del celular" : "brújula, de la foto"}){md.rumbo_origen === "celular" && altura != null ? ` · ${altura}° sobre el horizonte` : ""} · campo de {fmt(md.campo_deg, 0)}°</dd></>}
             <dt>Momento</dt><dd><span className="chip">{c.fase}</span></dd>
             <dt>Sol</dt><dd>{c.sol.alt > 0 ? `${fmt(c.sol.alt)}° sobre el horizonte` : `${fmt(-c.sol.alt)}° bajo el horizonte`}, hacia el {c.sol.direccion}</dd>
             <dt>Luna</dt><dd>{c.luna.sobre_horizonte ? `${fmt(c.luna.alt)}° de altura, hacia el ${c.luna.direccion}` : "bajo el horizonte"} · iluminada al {Math.round(c.luna.iluminacion * 100)} %</dd>
           </dl>
           <Tecnico titulo="¿Cómo se calcula?">
-            <p className="pista">Los celulares guardan dentro de la foto la fecha, la zona horaria y el GPS (EXIF). Con eso, astropy convierte la posición fija de cada objeto en el cielo a altura y dirección para ese instante y lugar, sin internet. Si el Sol está más de 18° bajo el horizonte es noche astronómica.</p>
+            <p className="pista">Los celulares guardan dentro de la foto la fecha, la zona horaria y el GPS (EXIF). Con eso, astropy convierte la posición fija de cada objeto en el cielo a altura y dirección para ese instante y lugar, sin internet. Si el Sol está más de 18° bajo el horizonte es noche astronómica. Con el botón de cámara, el celular aporta además su GPS, su hora y hacia dónde apuntaba: la brújula y el giroscopio dan tres ángulos y una matriz de rotación los convierte en el rumbo y la altura de la cámara de atrás.</p>
           </Tecnico>
         </article>
 
@@ -244,7 +274,7 @@ function Resultado({ r }: { r: ResultadoCielo }) {
       </div>
       {r.notas.length > 0 && <ul className="notas-cielo">{r.notas.map((x) => <li key={x}>{x}</li>)}</ul>}
       <ComoLeer titulo="Lo que esta herramienta no hace">
-        <ul style={{ margin: "6px 0 0" }}>{r.limites.map((x) => <li key={x}>{x}</li>)}</ul>
+        <ul style={{ margin: "6px 0 0" }}>{[...r.limites, ...(md.rumbo_origen === "celular" ? [LIMITE_BRUJULA] : [])].map((x) => <li key={x}>{x}</li>)}</ul>
       </ComoLeer>
     </section>
   );

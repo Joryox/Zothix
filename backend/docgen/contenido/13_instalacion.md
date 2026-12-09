@@ -19,6 +19,7 @@ make rubin          # alertas públicas de Rubin y su red reentrenada (usa la re
 make candidatos     # agente y plan de la noche
 make usuario-demo   # cuenta para marcar candidatos
 make demo           # API (Django) en :8000 e interfaz en :5173
+make web-celular    # opcional: HTTPS en la red local; el celular abre la dirección «Network» y acepta el certificado
 ```
 
 `make migrate` corre dos pasos sobre la misma base: `alembic upgrade head` crea las tablas del motor de IA y `python manage.py migrate` (desde `backend/`) crea las tablas propias de Django: las del admin y `lab_observacion`. Para entrar al admin hay que crear una cuenta de administrador una sola vez; la contraseña la elige quien la crea y no se guarda en el repositorio:

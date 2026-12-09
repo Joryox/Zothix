@@ -6,6 +6,6 @@ Los servicios se agrupan por área. Cada ruta lleva el prefijo del servidor (`ht
 
 {{ api_grupos() }}
 
-**Nuevas en la versión 4.** `POST /api/v1/tu-cielo` recibe la foto (*multipart*: `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `guardar` es el consentimiento); si faltan la fecha o el lugar responde 422 con la lista `faltan`. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El admin de Django, de solo lectura, está en `/api/admin/`.
+**Nuevas en la versión 4.** `POST /api/v1/tu-cielo` recibe la foto (*multipart*: `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `rumbo`, de 0 a 360°, es hacia dónde apuntaba la cámara según la brújula del celular; `guardar` es el consentimiento); si faltan la fecha o el lugar responde 422 con la lista `faltan`. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El admin de Django, de solo lectura, está en `/api/admin/`.
 
 Mirar es libre. Las escrituras (`POST`) exigen la cabecera `X-SothiX: 1` y, para marcar candidatos, una sesión. Errores: 422 validación, 404 inexistente, 401 sin sesión, 429 demasiados intentos. Nada se reporta a servicios externos.

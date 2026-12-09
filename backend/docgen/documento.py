@@ -314,7 +314,7 @@ def compuestas() -> dict:
     salida = GEN / "capturas_compuestas"
     salida.mkdir(parents=True, exist_ok=True)
     out = {}
-    for clave in ("panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria", "preguntale"):
+    for clave in ("inicio", "tucielo", "panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria", "preguntale"):
         r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
         if not all(p.exists() for p in r):
             continue

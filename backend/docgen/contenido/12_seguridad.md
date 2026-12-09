@@ -40,7 +40,7 @@ Los observatorios de San Pedro Mártir y Guillermo Haro son solo coordenadas gua
 
 **Un candidato no es un descubrimiento.** SothiX nunca reporta a catálogos oficiales; solo prepara objetos para que una persona decida, y cada ficha lo recuerda. Los datos son públicos y se cita su origen. La ubicación de «el cielo de esta noche» solo se pide con permiso del navegador, se usa para ese cálculo y no se guarda. Las conversaciones se guardan sin datos de la persona (solo un identificador aleatorio) para poder explicar cada respuesta.
 
-**Las fotos de las personas.** En «Mira tu cielo» la foto nunca se guarda: solo los números que se calcularon (fase, estrellas, brillo del fondo, índice), y solo si la persona marca el consentimiento. El GPS de una foto puede revelar dónde vive alguien, por eso el lugar se redondea a unos 1 km antes de guardarlo, y la imagen marcada que regresa a la pantalla tampoco se guarda. No se guardan otros datos personales más allá del nombre de usuario de quien marca un candidato.
+**Las fotos de las personas.** En «Mira tu cielo» la foto nunca se guarda: solo los números que se calcularon (fase, estrellas, brillo del fondo, índice), y solo si la persona marca el consentimiento. El GPS de una foto puede revelar dónde vive alguien, por eso el lugar se redondea a unos 1 km antes de guardarlo, y la imagen marcada que regresa a la pantalla tampoco se guarda. La ubicación y la orientación del celular solo se piden al tocar «Tomar foto con la cámara», con permiso del navegador. El modo celular usa HTTPS con un certificado propio en la red local (sin él, el navegador no da esos sensores) y la API sigue escuchando solo en la computadora. No se guardan otros datos personales más allá del nombre de usuario de quien marca un candidato.
 
 ## Limitaciones
 
@@ -49,5 +49,5 @@ Los observatorios de San Pedro Mártir y Guillermo Haro son solo coordenadas gua
 - Los «falsos» son recientes y de una sola detección: la red puede aprender rasgos de época además de rasgos de forma.
 - El agente usa supuestos expertos no calibrados con astrónomos.
 - Se probó con alertas reales de Rubin, pero no con usuarios reales.
-- «Mira tu cielo» no identifica cada estrella y su índice de cielo oscuro es relativo a cada celular, no una medida calibrada.
+- «Mira tu cielo» no identifica cada estrella y su índice de cielo oscuro es relativo a cada celular, no una medida calibrada. La brújula del celular puede fallar de 10 a 20° cerca de metal.
 - Las imágenes reales del cielo necesitan internet la primera vez; sin red se usa el recorte guardado del telescopio. Durante el desarrollo, los servidores de imágenes del CDS no respondían, por lo que el visor Aladin quedó como opcional.

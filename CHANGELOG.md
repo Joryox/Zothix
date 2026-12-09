@@ -5,6 +5,7 @@
 - **«Mira tu cielo»** (ciencia ciudadana): foto del cielo → EXIF → cielo calculado sin internet → estrellas detectadas e índice de cielo oscuro con lógica difusa. Se guarda la observación con consentimiento, nunca la foto.
 - **Autosuficiencia**: modo sin red, imagen del cielo con respaldo al recorte local, réplica de alertas guardadas, `/api/v1/salud/detalle` y aviso de «datos locales». `make precargar-cielo` y `make respaldo`.
 - **Interfaz más sencilla**: portada nueva con una sola acción («📷 Mira tu cielo»); la barra baja de 7 entradas a 3 (Mira tu cielo, Supernovas, Pregúntale) y el resto queda en «Más» en tres grupos. El panel pasa a `/panel`. Botón de cámara en celulares; guía de bienvenida y modo presentación empiezan por «Mira tu cielo».
+- **Brújula, giroscopio y GPS del celular** en «Mira tu cielo» (RF-36): al tomar la foto con la cámara se envían el rumbo (matriz de rotación con alfa, beta y gama), la ubicación y la hora; se marcan las constelaciones y objetos en esa dirección. `make web-celular` sirve la interfaz por HTTPS en la red local.
 - Arreglo: posición de la Luna (GCRS en lugar de ICRS).
 - Especificaciones por frente en `specs/`; requisitos RF-30 a RF-35.
 

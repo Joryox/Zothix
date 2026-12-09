@@ -215,8 +215,9 @@ Si prefieres hacerlo a mano: `docker exec -it oracle23c sqlplus {{ e.ORACLE_READ
 
 - **Tema:** el botón ☀/☾ cambia entre claro y oscuro; también `?tema=claro` u `?tema=oscuro` al final de cualquier dirección.
 - **La barra solo tiene 3 entradas** (Mira tu cielo, Supernovas, Pregúntale). Todo lo demás está en **«Más»**, en tres grupos: *Cómo funciona* (Cómo piensa, Modelos, Mapa), *Explorar* (Explorador, En vivo, Plan, Agujeros negros) y *Jugar y aprender* (Reto, Glosario). Se cierra con Esc; ahí está **«Modo presentación (5 min)»**, que ahora empieza en «Mira tu cielo».
-- **Desde el celular del profe:** en «Mira tu cielo» aparece el botón **«📷 Tomar foto con la cámara»** (solo en pantallas táctiles). El celular debe estar en la misma red que la laptop y la interfaz debe escuchar en la red: en la terminal del frontend usa `npm run dev -- --host 0.0.0.0` (Vite imprime la dirección *Network*, por ejemplo `http://192.168.1.20:5173`). Las llamadas a `/api` las reenvía Vite a la API de la laptop, así que la API sigue escuchando solo en 127.0.0.1. Al terminar, vuelve a `npm run dev` normal.
+- **Desde el celular del profe:** en «Mira tu cielo» aparece el botón **«📷 Tomar foto con la cámara»** (en celulares). En lugar de `make web` usa **`make web-celular`**: la interfaz escucha en tu red y por **HTTPS** (el navegador del celular solo da la brújula y el GPS con conexión segura). Vite imprime la dirección *Network*, por ejemplo `https://192.168.1.20:5173`; en el celular ábrela, acepta el aviso del certificado («Avanzado → Continuar») y los permisos de ubicación y movimiento. Las llamadas a `/api` las reenvía Vite a la API de la laptop, así que la API sigue escuchando solo en 127.0.0.1. Al terminar, Ctrl+C y vuelve a `make web`. Detalle en la sección 22.6.
 - **Celular:** F12 → ícono de teléfono (Ctrl+Shift+M en Firefox) para ver la versión móvil sin otro aparato.
+- **Si la API deja de responder** después de editar código: pasa con `--reload`, porque espera a que se cierren las conexiones y «En vivo» deja una abierta siempre. Ctrl+C en esa terminal y enciéndela otra vez. Para presentar usa `make api` (sin `--reload`).
 - **La API a mano:** http://127.0.0.1:8000/api/docs → elige una ruta → **Try it out** → **Execute**. La bitácora en vivo se puede ver cruda en http://127.0.0.1:8000/api/v1/vivo/eventos?max_segundos=30.
 
 ## 7. Recorridos con capturas
@@ -1099,6 +1100,27 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 - **Lo que aporta SothiX:** cualquier persona —una escuela, un grupo de astronomía, alguien con su celular— mide su cielo y suma un dato. Funciona **sin internet**, así que sirve en escuelas rurales.
 - **Si te preguntan por los ODS:** se relaciona con el 4 (educación de calidad) y el 11 (ciudades y comunidades sostenibles). El documento trae el objetivo social en la introducción, con fuentes (Falchi 2016, Globe at Night).
 
+### 22.6 Brújula, giroscopio y GPS del celular
+
+**La idea:** al tocar «📷 Tomar foto con la cámara», la página enciende los sensores del celular y muestra en vivo hacia dónde apuntas («🧭 312° (noroeste) · 35° sobre el horizonte · 📍 GPS ±12 m»). En el momento de tomar la foto guarda esa lectura y la manda junto con la foto: **rumbo, latitud, longitud y hora**. Así SothiX marca «· en tu foto» las constelaciones y objetos que estaban justo en esa dirección, aunque la foto no traiga EXIF.
+
+**Explícalo en un minuto:** «El celular da tres ángulos: alfa (giro como brújula), beta (inclinación adelante-atrás) y gama (de lado). Con una matriz de rotación R = Rz(alfa)·Rx(beta)·Ry(gama) paso la dirección de la cámara de atrás, que en el celular es (0, 0, −1), al marco de la Tierra (este, norte, arriba). Con `atan2(este, norte)` sale el rumbo y con `asin(arriba)` la altura. El servidor compara ese rumbo con el azimut de cada constelación, calculado con astropy: si la diferencia es menor que la mitad del campo de visión de la cámara, está en tu foto.»
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| La matemática | `{{ donde('frontend/src/sensores.ts', 'export function rumboCamara') }}` | Ángulos → rumbo y altura de la cámara (función pura, con prueba) |
+| Los sensores | `{{ donde('frontend/src/sensores.ts', 'export function useSensores') }}` | Pide permisos al tocar el botón; escucha la brújula (`deviceorientationabsolute` en Android, `webkitCompassHeading` en iPhone) y el GPS (`watchPosition`) |
+| El envío | `{{ donde('frontend/src/pages/TuCielo.tsx', 'Sensores del celular') }}` | Agrega `rumbo`, `lat`, `lon` y `fecha` al formulario |
+| El servidor | `{{ donde('backend/sothix/tu_cielo.py', 'rumbo_origen = round') }}` | El rumbo del celular manda sobre el del EXIF y queda `rumbo_origen = "celular"` |
+| «¿Está en tu foto?» | `{{ donde('backend/sothix/tu_cielo.py', 'def en_direccion') }}` | Diferencia angular ≤ campo/2 |
+| Las pruebas | `tests/test_tu_cielo.py::test_rumbo_del_celular` y `src/__tests__/sensores.test.ts` | Rumbo 180 marca solo lo del sur; 400 → 422; celular vertical al norte → 0° |
+
+**Por qué HTTPS:** los navegadores solo dan la ubicación y la orientación en una conexión segura (o en `localhost`). Por la red local no hay `localhost`, así que `make web-celular` usa un certificado propio (`@vitejs/plugin-basic-ssl`); por eso el celular avisa «la conexión no es privada»: es tu propio certificado y se acepta una vez.
+
+**Límites (salen en pantalla):** la brújula falla de 10 a 20° cerca de metal o imanes (calíbrala moviendo el celular en forma de 8); sostén el celular vertical. Si no hay permisos o sensores, todo sigue igual que antes (EXIF o formulario).
+
+**Prueba en casa (5 min):** `make api` y `make web-celular` → en el celular abre la dirección *Network* → «Mira tu cielo» → «Tomar foto» → apunta al sur → revisa que diga «Apuntaba ~180° (brújula del celular)».
+
 ## 23. ¿Y si se cae ALeRCE, los observatorios o el servidor?
 
 ### 23.1 La tabla que debes saber explicar
@@ -1150,7 +1172,9 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | ¿Y si se cae el servidor? | No hay servidor externo: corre en la laptop con Docker. Si se apaga, se enciende de nuevo; hay respaldo con `make respaldo` | `Makefile` |
 | ¿Cuál es el objetivo social? | Ciencia ciudadana: medir la contaminación lumínica de México con fotos de celular, sin internet, para escuelas y comunidades | Sección 22.5; el texto de arriba de «Mira tu cielo»; introducción del documento |
 | ¿Por qué la portada es tan sencilla si el sistema hace tanto? | Porque quien llega solo necesita una acción: tomar una foto. Las otras 11 pantallas siguen ahí, agrupadas en «Más» para quien quiera ver cómo funciona por dentro | `pages/Inicio.tsx`, `MenuMas` en `App.tsx` |
-| ¿Por qué no está en internet (Vercel u otro)? | Vercel no ejecuta Docker ni Oracle, y PyTorch pesa ~780 MB, más que el límite de sus funciones. Además, subirlo a la nube lo haría depender de la nube, que es justo lo que usted preguntó («¿y si se cae?»). Corre en la laptop y en cualquier celular de la misma red | `docker ps`; `npm run dev -- --host 0.0.0.0` y el celular abre la dirección *Network* |
+| ¿Cómo sabes hacia dónde apunta el celular? | La brújula y el giroscopio dan tres ángulos; una matriz de rotación da el rumbo y la altura de la cámara de atrás. Se mandan con la foto y el servidor marca lo que cae en el campo de visión | Sección 22.6; `sensores.ts`, `rumboCamara` |
+| ¿Por qué no es una app (APK) o una cámara en vivo tipo planetario? | Es el trabajo futuro: la versión web ya usa los mismos sensores y funciona en cualquier celular sin instalar nada | Conclusiones del documento |
+| ¿Por qué no está en internet (Vercel u otro)? | Vercel no ejecuta Docker ni Oracle, y PyTorch pesa ~780 MB, más que el límite de sus funciones. Además, subirlo a la nube lo haría depender de la nube, que es justo lo que usted preguntó («¿y si se cae?»). Corre en la laptop y en cualquier celular de la misma red | `docker ps`; `make web-celular` y el celular abre la dirección *Network* |
 | ¿Cómo trabajaste? | Con especificaciones por frente (`specs/`): cada una dice qué pregunta responde, sus requisitos (RF-30 a RF-35), cómo se prueba y cómo se demuestra | `specs/README.md` |
 
 ### 24.1 Guion de demostración v4 (9 minutos)
@@ -1158,7 +1182,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | Minuto | Qué hacer y decir |
 |---|---|
 | 0–1 | **Portada**: «Tomas una foto del cielo y SothiX te dice qué hay arriba y qué tan oscuro está. Ese es el objetivo social: ciencia ciudadana contra la contaminación lumínica.» |
-| 1–3 | **Mira tu cielo**: sube la foto de ejemplo de noche (o que el profe tome una con su celular); muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
+| 1–3 | **Mira tu cielo**: sube la foto de ejemplo de noche o, mejor, que el profe tome una con su celular (`make web-celular`): que vea el rumbo en vivo y las constelaciones «en tu foto»; muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
 | 3–4 | **Supernovas** (Panel) y una ficha: alertas reales de ZTF y Rubin, Grad-CAM, curva y razonamiento. |
 | 4–5 | «Más» → **Cómo piensa SothiX**: dónde está cada materia. |
 | 5–6 | **Admin de Django** (`/api/admin/`): la observación recién guardada y las tablas de Oracle. `/api/docs`: la API. |

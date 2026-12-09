@@ -87,10 +87,10 @@ def _guardar(r: dict) -> dict:
 @router.post("/tu-cielo", summary="Analiza una foto del cielo", auth=CABECERA)
 def analizar_foto(request, foto: UploadedFile = File(...), fecha: str | None = Form(None),
                   lat: float | None = Form(None), lon: float | None = Form(None), lugar: str | None = Form(None),
-                  guardar: bool = Form(False)):
+                  rumbo: float | None = Form(None), guardar: bool = Form(False)):
     """Sube una foto (JPEG, PNG o WebP, máximo 5 MB). Si no trae fecha o lugar en sus metadatos, responde 422 con
     `faltan` y se vuelve a enviar con `fecha` (hora local, AAAA-MM-DDThh:mm) y `lugar` (de /tu-cielo/lugares) o
-    `lat` y `lon`. Con `guardar=true` (consentimiento) registra la observación sin la foto."""
+    `lat` y `lon`. `rumbo` (0–360°, opcional) es hacia dónde apuntaba la cámara según la brújula del celular. Con `guardar=true` (consentimiento) registra la observación sin la foto."""
     if foto.size is not None and foto.size > MAX_BYTES:
         raise HttpError(413, "La foto pesa más de 5 MB: redúcela o envía una más pequeña.")
     tipo = (foto.content_type or "").lower()
@@ -112,6 +112,8 @@ def analizar_foto(request, foto: UploadedFile = File(...), fecha: str | None = F
         return JsonResponse({"detail": "Envía latitud y longitud juntas.", "faltan": ["lugar"]}, status=422)
     if lat is not None and not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return JsonResponse({"detail": "Latitud o longitud fuera de rango.", "faltan": ["lugar"]}, status=422)
+    if rumbo is not None and not 0 <= rumbo <= 360:
+        return JsonResponse({"detail": "El rumbo debe estar entre 0 y 360 grados.", "faltan": []}, status=422)
     fecha_dt = None
     if fecha:
         try:
@@ -122,7 +124,8 @@ def analizar_foto(request, foto: UploadedFile = File(...), fecha: str | None = F
 
     objetos, aviso = _objetos(request)
     try:
-        r = tu_cielo.analizar(contenido, fecha=fecha_dt, lat=lat, lon=lon, objetos=objetos, alt_m=alt_m, zona=zona)
+        r = tu_cielo.analizar(contenido, fecha=fecha_dt, lat=lat, lon=lon, objetos=objetos, alt_m=alt_m, zona=zona,
+                              rumbo=rumbo)
     except tu_cielo.FotoInvalida as e:
         raise HttpError(415, str(e)) from e
     except tu_cielo.FaltanDatos as e:

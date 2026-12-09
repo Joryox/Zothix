@@ -218,6 +218,25 @@ def test_ruta_pide_datos_y_valida_tamano_y_tipo(cliente):
     assert any(x["id"] == "tesh" for x in lugares)
 
 
+def test_rumbo_del_celular(cliente):
+    """RF-36: la brújula del celular (campo `rumbo`) manda sobre el EXIF y marca lo que hay en esa dirección."""
+    h = {"X-SothiX": "1"}
+    r = cliente.post("/tu-cielo", data={"fecha": "2026-12-07T23:00", "lat": "19.3612", "lon": "-99.3478", "rumbo": "180"},
+                     FILES={"foto": _archivo(foto_noche(con_exif=False))}, headers=h)
+    assert r.status_code == 200
+    j = r.json()
+    assert j["metadatos"]["rumbo"] == 180 and j["metadatos"]["rumbo_origen"] == "celular"
+    assert j["cielo"]["rumbo"] == 180
+    assert all(c["en_tu_direccion"] is not None for c in j["cielo"]["constelaciones"])
+    al_sur = [c for c in j["cielo"]["constelaciones"] if c["en_tu_direccion"]]
+    assert al_sur and all(abs(c["az"] - 180) <= j["cielo"]["campo_deg"] / 2 + 0.1 for c in al_sur)
+    # El rumbo del celular manda sobre el del EXIF (la foto de ejemplo trae 90°).
+    r = cliente.post("/tu-cielo", data={"rumbo": "270"}, FILES={"foto": _archivo(foto_noche())}, headers=h)
+    assert r.json()["metadatos"]["rumbo"] == 270
+    r = cliente.post("/tu-cielo", data={"rumbo": "400"}, FILES={"foto": _archivo(foto_noche())}, headers=h)
+    assert r.status_code == 422
+
+
 def _archivo(contenido: bytes, nombre: str = "cielo.jpg", tipo: str = "image/jpeg"):
     from django.core.files.uploadedfile import SimpleUploadedFile
     return SimpleUploadedFile(nombre, contenido, content_type=tipo)

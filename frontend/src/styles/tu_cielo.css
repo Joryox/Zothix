@@ -22,6 +22,6 @@ input[type=datetime-local] { font: inherit; color: var(--text); background: var(
 .pertenencia { display: grid; grid-template-columns: 70px 1fr 42px; gap: 8px; align-items: center; font-size: .85rem; }
 .notas-cielo { color: var(--text-muted); margin: 14px 0; }
 
-/* Botón de cámara: solo en pantallas táctiles (celular); en la computadora basta la zona de arriba. */
+/* Botón de cámara: en celulares (pantalla táctil o angosta); en la computadora basta la zona de arriba. */
 .camara { display: none; margin-top: 12px; width: 100%; justify-content: center; text-align: center; }
-@media (pointer: coarse) { .camara { display: flex; } }
+@media (pointer: coarse), (max-width: 760px) { .camara { display: flex; } }

@@ -62,6 +62,8 @@ make demo         # arranca API e interfaz
 Abre: **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API) y http://127.0.0.1:8000/api/admin/ (admin de Django, con el usuario de `make admin`).
 **Variante con Docker (Linux):** en lugar de `make demo`, `make docker-app` construye y enciende la API y la interfaz en contenedores (la primera vez tarda unos minutos) → http://127.0.0.1:8080. Se apagan con `make docker-app-down`.
 
+**Desde el celular** (brújula, giroscopio y GPS en «Mira tu cielo»): con la API encendida, en lugar de `make web` usa `make web-celular`, abre en el celular (misma red) la dirección *Network* que imprime Vite (`https://…:5173`) y acepta el aviso del certificado propio. La API sigue escuchando solo en tu computadora.
+
 Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracle-up && make demo`.
 
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).
@@ -95,6 +97,7 @@ Si git avisa de un **conflicto**, es que los dos editaron lo mismo: abran el arc
 | `make oracle-up` no termina | La primera vez tarda. Mira el avance: `docker logs -f oracle23c`. Necesita ~4 GB de RAM libres para Docker. |
 | `pull access denied` al bajar Oracle | Crea cuenta gratis en container-registry.oracle.com, acepta los términos y ejecuta `docker login container-registry.oracle.com`. |
 | `uv: command not found` | Cierra y abre la terminal, o ejecuta `export PATH=$HOME/.local/bin:$PATH`. |
+| La API deja de responder después de cambiar código (con `--reload`) | `--reload` espera a que se cierren las conexiones abiertas y la página «En vivo» mantiene una abierta siempre. Ctrl+C en la terminal de la API y vuelve a encenderla; para presentar usa `make api` (sin `--reload`). |
 | Puerto 1521, 8000 o 5173 ocupado | Cierra lo que lo use (`scripts/apagar.sh`) o `fuser -k 8000/tcp`. |
 | Scripts con `\r: command not found` (Windows) | Clonaste fuera de WSL. Vuelve a clonar dentro de Ubuntu (`cd ~`). |
 | `make ingest` falla o va lento | ALeRCE limita las peticiones; vuelve a correrlo, es repetible. |
