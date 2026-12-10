@@ -1,6 +1,6 @@
 # SothiX · Space Object Detection
 
-**Versión 4.0.** Sistema de inteligencia artificial que recibe alertas astronómicas públicas (ZTF y Rubin vía ALeRCE), separa las reales de las falsas, clasifica las curvas de luz, detecta comportamientos atípicos y propone a una persona qué objetos revisar primero y cuándo observarlos desde México. **Un candidato no es un descubrimiento**: el sistema nunca reporta a catálogos oficiales.
+Sistema **cliente-servidor** de inteligencia artificial (cliente: React en el navegador; servidor: Django con Django Ninja; base de datos: Oracle en Docker) que recibe alertas astronómicas públicas (ZTF y Rubin vía ALeRCE), separa las reales de las falsas, clasifica las curvas de luz, detecta comportamientos atípicos y propone a una persona qué objetos revisar primero y cuándo observarlos desde México. **Un candidato no es un descubrimiento**: el sistema nunca reporta a catálogos oficiales.
 
 **Objetivo social: ciencia ciudadana en México.** En «Mira tu cielo» cualquier persona sube una foto del cielo tomada con su celular; SothiX lee cuándo y dónde se tomó, calcula qué hay arriba y mide con visión por computadora qué tan oscuro está ese cielo. Con su permiso guarda la observación (nunca la foto, y el lugar redondeado a ~1 km) para un registro ciudadano de la contaminación lumínica.
 
@@ -17,10 +17,10 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 | Visión por computadora | PyTorch (CNN) + Grad-CAM | `backend/sothix/services/ia/vision.py` |
 | Machine learning | scikit-learn (bosque aleatorio, Isolation Forest) | `backend/sothix/services/ia/curvas.py` |
 | Agente de IA | reglas, Bayes, lógica difusa, búsqueda | `backend/sothix/services/ia/agente/` |
-| Capa web y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py`, `backend/sothix/routers/` |
+| Servidor y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py`, `backend/sothix/routers/` |
 | «Mira tu cielo» | Pillow (EXIF), brújula/giroscopio/GPS del celular, astropy sin red, visión propia, filtro «¿es cielo?», lógica difusa | `backend/sothix/services/ia/tu_cielo.py`, `services/ia/es_cielo.py`, `frontend/src/pages/TuCielo.tsx`, `frontend/src/sensores.ts` |
 | Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/core/fuentes.py`, `services/salud.py`, `services/cielo.py`, `services/vivo.py` |
-| Interfaz | React, TypeScript, Vite, PWA. Ocho páginas: `/` portada, `/tu-cielo`, `/panel` (con el plan de esta noche), `/candidato/:id`, `/preguntale`, `/como-funciona`, `/explorador`, `/vivo` | `frontend/` |
+| Interfaz (cliente) | React, TypeScript, Vite; se instala en el celular. Ocho pantallas: `/` portada, `/tu-cielo`, `/panel` (con el plan de esta noche), `/candidato/:id`, `/preguntale`, `/como-funciona`, `/explorador`, `/vivo` | `frontend/` |
 | Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/setup/vocabulario.yaml` |
 | Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/core/seguridad.py`, `utils/auth.py` |
 | Documentación | Markdown + WeasyPrint | `backend/docgen/`, `docs/` |
@@ -40,6 +40,8 @@ tests/          pruebas del backend (las del frontend: frontend/src/__tests__)
 docs/           fuentes de la documentación y material generado
 infra/          Docker Compose de desarrollo y de producción
 scripts/        operación: usuarios Oracle, demostración, apagado y túnel de make celular
+Entrega_SothiX/ (se genera) documentación en PDF y paquete de entrega: make docs y make entrega
+guia_personal/ (se genera, privada) guía de estudio y guía de comandos: make guia
 ```
 
 ## Puesta en marcha
