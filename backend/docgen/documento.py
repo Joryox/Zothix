@@ -117,10 +117,7 @@ def contexto() -> dict:
             par = par if isinstance(par, dict) else json.loads(par)
             ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
                                           principal=bool(par.get("principal")), m=met))
-    from sothix.services.ia.agente.conversacion import UMBRAL
-    from sothix.services.ia.agente.conversacion import evaluar as _ev_conv
     from sothix.services.ia.agente.motor import RUTA as BASE_CONOCIMIENTO
-    ctx["conv"] = dict(_ev_conv(), umbral=UMBRAL)
     ctx["kb"] = yaml.safe_load(BASE_CONOCIMIENTO.read_text())
     with session() as s2:
         r = s2.execute(text("select c.id, o.oid, c.priority, c.p_real, c.anomaly_score, c.reasoning from candidate c join astro_object o on o.id=c.object_id "
@@ -222,7 +219,6 @@ def _resumen_pruebas(casos) -> str:
         grupos[g][1] += 1 if str(r).lower().startswith("pas") else 0
     nombres = {"agente": ("el agente de prioridad y el planificador", "tests/test_agente.py"),
                "contraste": ("el contraste de colores", "tests/test_contraste.py"),
-               "conversacion": ("«Pregúntale a SothiX»", "tests/test_conversacion.py"),
                "datos_y_modelos": ("los datos y los modelos", "tests/test_datos_y_modelos.py"),
                "db_y_api": ("la base de datos y la API", "tests/test_db_y_api.py"),
                "ingest": ("la descarga de alertas", "tests/test_ingest.py"),

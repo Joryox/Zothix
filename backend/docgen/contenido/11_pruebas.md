@@ -41,4 +41,4 @@ Al generar este documento se leen de Oracle el esquema y las cifras, se toman la
 - cada ruta de la API y cada tabla de la base aparezcan en este documento;
 - cada ruta escrita en los diagramas de secuencia exista en la API;
 - cada archivo citado en el texto exista en el proyecto;
-- estén las capturas de las ocho pantallas y el documento tenga entre 50 y 80 páginas.
+- estén las capturas de las siete pantallas y el documento tenga entre 50 y 80 páginas.

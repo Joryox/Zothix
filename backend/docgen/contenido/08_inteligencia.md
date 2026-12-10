@@ -10,7 +10,6 @@ Toda la inteligencia del sistema es propia: se entrenó en esta computadora, sin
  ['Rareza', 'Isolation Forest', 'curvas.py', 'AUC ' ~ ('%.3f' % c.anomalias_clases_retenidas.auc) ~ ' con clases nunca vistas'],
  ['Agente de prioridad', 'Reglas de producción, red semántica, Bayes y lógica difusa', 'agente/motor.py', d.candidatos ~ ' candidatos pendientes y ' ~ d.descartados ~ ' descartados, cada uno con su explicación'],
  ['Plan de la noche', 'Satisfacción de restricciones: voraz y ramificación y acotamiento', 'agente/planificador.py', (planes[0].n ~ ' observaciones programadas en ' ~ planes[0].obs) if planes else '—'],
- ['«Pregúntale a SothiX»', 'Bayes ingenuo para la intención, reglas y consultas a la base', 'agente/conversacion.py y agente/respuestas.py', 'Intención correcta en ' ~ pct(conv.exactitud_bayes, 0) ~ ' de ' ~ conv.casos ~ ' frases de prueba'],
  ['¿La foto es del cielo?', 'Visión clásica: lisura, color de cielo y rectas perfectas', 'es_cielo.py', '21 de 21 cielos aceptados y 13 de 15 no cielos rechazados'],
  ['Estrellas e índice de cielo oscuro', 'Visión clásica, cálculo astronómico y lógica difusa', 'tu_cielo.py', 'En una foto sintética de 40 estrellas encuentra 40 ± 2 (prueba test_detecta_estrellas_e_indice_difuso)']], clase='dic') }}
 
@@ -123,22 +122,6 @@ Armar el plan es un **problema de satisfacción de restricciones**: hay que repa
 
 Cuando sobra tiempo para todos los candidatos visibles, ambas estrategias coinciden. Para medir cuándo importa la búsqueda se resolvieron {{ estres.total }} problemas al azar más apretados (9 candidatos, 5 ranuras): la búsqueda superó a la voraz en {{ estres.mejoras }} casos ({{ pct(estres.mejoras / estres.total, 1) }}), con una mejora media de {{ pct(estres.ganancia_media, 1) }}.
 
-## «Pregúntale a SothiX»
-
-Responde preguntas escritas con palabras comunes **sin modelo de lenguaje**: nada sale a internet y nada se inventa. Funciona en cinco pasos, y cada uno queda en una traza que se guarda con la respuesta (tabla `chat_turn`):
-
-1. **Normaliza** la pregunta (minúsculas, sin acentos ni palabras vacías).
-2. **Clasifica la intención** con un clasificador **Bayes ingenuo**, entrenado con frases de ejemplo de nueve intenciones (`services/ia/agente/intenciones.yaml`): plan de la noche, por qué es raro, explicar un concepto, urgentes, prioritarios, cuántos, métricas, dónde está la IA y saludo.
-3. **Reglas de producción** ajustan la decisión y extraen datos: si se menciona un objeto, se explica ese objeto; «este objeto» se resuelve con la conversación anterior; un observatorio junto con «esta noche» lleva al plan.
-4. **Consulta** la base y los modelos y **cita la fuente** de cada dato.
-5. Si la probabilidad de la intención es menor que {{ conv.umbral }}, responde **«no lo sé»**.
-
-{{ tabla('Evaluación del clasificador de intenciones (frases de prueba nunca usadas para entrenar)', ['Método', 'Exactitud', 'Casos'], [['Línea base: palabras clave', pct(conv.exactitud_palabras_clave, 1), conv.casos], ['Bayes ingenuo (elegido)', pct(conv.exactitud_bayes, 1), conv.casos]]) }}
-
-{% if conv.errores %}
-{{ nota('Errores en la prueba: ' ~ (conv.errores | map(attribute='frase') | join('; ')) ~ '. Se dejan a la vista para mostrar dónde falla.', 'Dónde falla') }}
-
-{% endif %}
 
 ## «Mira tu cielo»
 

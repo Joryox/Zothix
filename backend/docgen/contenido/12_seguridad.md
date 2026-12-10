@@ -15,7 +15,6 @@
  ['Que otro dominio muestre el sistema dentro de un marco', 'Cabecera X-Frame-Options: DENY', 'backend/sothix_web/settings.py'],
  ['Abusar de ALeRCE', 'Pocas conexiones, pausa entre consultas y espera creciente ante el error 429', 'backend/sothix/services/ingest.py'],
  ['Ingestas en vivo repetidas', 'Candado, máximo 10 objetos y una ingesta por minuto; cabecera propia', 'backend/sothix/services/vivo.py'],
- ['Preguntas maliciosas o enormes', 'Máximo 500 caracteres y consultas con parámetros; el agente no ejecuta lo que se le escribe', 'backend/sothix/schemas/preguntale.py'],
  ['Abusar de SkyView', 'Al menos un segundo entre consultas y copia local de cada imagen', 'backend/sothix/services/cielo.py']], clase='dic') }}
 
 {{ advertencia('Si el sistema se publicara en internet, la cookie debe marcarse como Secure (solo HTTPS), la cuenta de demostración debe borrarse o cambiar de contraseña y DJANGO_DEBUG debe quedar en 0.') }}
@@ -46,7 +45,6 @@ Lo externo solo sirve para **actualizar**. Si falla, el sistema sigue con lo que
 - **Un candidato no es un descubrimiento.** El sistema nunca reporta a catálogos oficiales; solo prepara objetos para que una persona decida, y cada ficha lo recuerda.
 - **Las fotos de las personas.** En «Mira tu cielo» la foto nunca se guarda: solo los números que se calcularon (fase, estrellas, brillo del fondo, índice), y solo si la persona marca el consentimiento. El lugar se redondea antes de guardarlo.
 - **Sensores del celular.** La ubicación y la orientación del celular solo se piden al tocar «Tomar foto con la cámara», con permiso del navegador. La ubicación de «El cielo de esta noche» en el explorador también se pide con permiso y no se guarda.
-- **Conversaciones.** Se guardan sin datos de la persona, solo con un identificador al azar, para poder explicar cada respuesta.
 - **Datos personales.** El único dato personal que se guarda es el nombre de usuario de quien marca un candidato.
 
 ## Limitaciones

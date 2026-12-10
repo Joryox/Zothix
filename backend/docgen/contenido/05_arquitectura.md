@@ -34,8 +34,8 @@ La base de datos tiene dos dueños de tablas: las {{ esquema | reject('in', ['la
 
 El código del servidor está en `backend/sothix/`, ordenado por capas. Solo las tres primeras saben de HTTP:
 
-- `api.py`: crea la API de Django Ninja y monta sus 12 grupos de rutas (*routers*).
-- `routers/`: las rutas, un archivo por tema: `cuentas.py`, `candidatos.py`, `panel.py`, `imagenes.py`, `plan.py`, `modelos.py`, `recorrido.py`, `cielo.py`, `vivo.py`, `preguntale.py`, `salud.py` y `tu_cielo.py`.
+- `api.py`: crea la API de Django Ninja y monta sus 11 grupos de rutas (*routers*).
+- `routers/`: las rutas, un archivo por tema: `cuentas.py`, `candidatos.py`, `panel.py`, `imagenes.py`, `plan.py`, `modelos.py`, `recorrido.py`, `cielo.py`, `vivo.py`, `salud.py` y `tu_cielo.py`.
 - `schemas/` y `utils/`: la forma de los datos que se reciben, y la autenticación, los hilos y el formato JSON.
 - `services/`: el motor: descarga de alertas (`ingest.py`, `rubin.py`), candidatos y plan (`pipeline.py`), ingesta en vivo (`vivo.py`), imágenes del cielo (`cielo.py`), estado del sistema (`salud.py`) y vocabulario (`vocabulario.py`).
 - `services/ia/`: toda la inteligencia artificial: la red neuronal (`vision.py`, `vision_rubin.py`), las curvas de luz (`curvas.py`, `datos.py`), el agente (`agente/`), «Mira tu cielo» (`tu_cielo.py`) y el filtro «¿es cielo?» (`es_cielo.py`).

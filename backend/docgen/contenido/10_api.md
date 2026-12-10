@@ -11,7 +11,6 @@ La lista siguiente se genera leyendo la descripción OpenAPI de la propia API, a
 ## Rutas que reciben datos
 
 - `POST /api/v1/tu-cielo` recibe la foto en un formulario (*multipart*): `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `rumbo` (de 0 a 360°) es hacia dónde apuntaba la cámara según la brújula del celular, y `guardar` es el consentimiento. Si la imagen no parece el cielo responde 422 con `no_es_cielo`, las razones y las medidas, sin pedir fecha ni guardar nada; si faltan la fecha o el lugar responde 422 con la lista `faltan`.
-- `POST /api/v1/preguntar` recibe la pregunta (hasta 500 caracteres) y, si sigue una conversación, su identificador.
 - `POST /api/v1/candidatos/{cid}/revision` recibe el nuevo estado de un candidato (pendiente, revisado o descartado) y un comentario opcional; exige sesión.
 - `POST /api/v1/candidatos/regenerar` vuelve a ejecutar el agente sobre los objetos guardados; exige sesión.
 - `POST /api/v1/vivo/ingerir` dispara una ingesta pequeña (hasta 10 objetos, una vez por minuto).

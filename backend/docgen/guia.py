@@ -93,19 +93,11 @@ def navegacion() -> dict:
         g = q("select id, wavelength_nm from band where survey_id = 2 and name = 'g'")
         n["rubin_g"] = dict(codigo=g[0], nm=g[1])
         n["revisiones"] = s.execute(text("select count(*) from human_review")).scalar()
-        n["preguntas"] = s.execute(text("select count(*) from chat_turn")).scalar()
         n["eventos"] = s.execute(text("select count(*) from system_event")).scalar()
         n["tablas"] = s.execute(text("select count(*) from user_tables")).scalar()
         n["pendientes"] = dict(s.execute(text("select o.survey_id, count(*) from candidate c join astro_object o "
                                               "on o.id = c.object_id where c.status = 'pendiente' group by o.survey_id")).all())
     n["llm_archivos"], n["llm_coincidencias"] = buscar_llm()
-    from sothix.services.ia.agente.conversacion import interpretar
-    n["frases"] = {}
-    for clave, frase in (("plan", "¿Qué miro esta noche desde Cananea?"), ("futbol", "¿quién ganó el partido?"),
-                         ("corta", "¿Qué es una supernova?"), ("larga", "Explícame qué es una supernova")):
-        r = interpretar(frase)
-        n["frases"][clave] = dict(frase=frase, intencion=r["intencion"], conf=f"{r['confianza']:.2f}",
-                                  bayes=r["candidatas"][0][0])
     return n
 
 

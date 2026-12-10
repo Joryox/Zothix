@@ -16,8 +16,6 @@ Un **diagrama de secuencia** muestra, de arriba abajo, qué mensajes se envían 
 
 {{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='80%', alto='10cm') }}
 
-{{ figura('secuencia_pregunta', 'Secuencia: «Pregúntale a SothiX»', ancho='80%', alto='9.4cm') }}
-
 {{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='82%', alto='11cm') }}
 
 ## Diagrama de flujo

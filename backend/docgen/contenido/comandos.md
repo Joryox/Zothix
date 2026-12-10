@@ -95,7 +95,7 @@ Apágalo solo cuando termines (antes apaga la API: `scripts/apagar.sh`). **Nunca
 
 ```
 make sql                                        # consola SQL*Plus de SOLO LECTURA; lee usuario y contraseña del .env
-scripts/sql.sh scripts/sql/navegacion.sql       # corre las 15 consultas guiadas y muestra los resultados
+scripts/sql.sh scripts/sql/navegacion.sql       # corre las 14 consultas guiadas y muestra los resultados
 docker exec -it oracle23c sqlplus {{ e.ORACLE_READONLY_USER }}@//localhost:1521/{{ e.ORACLE_SERVICE }}   # lo mismo, a mano: pide la contraseña
 ```
 

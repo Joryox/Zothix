@@ -81,19 +81,13 @@ SELECT TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS cuando_utc, kind AS tipo,
 FROM sothix.system_event ORDER BY id DESC
 FETCH FIRST 15 ROWS ONLY;
 
--- 13. «Pregúntale a SothiX»: últimas preguntas, intención detectada y confianza (no hay modelo de lenguaje)
-SELECT TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI') AS cuando_utc, question AS pregunta, intent AS intencion,
-       ROUND(confidence, 2) AS confianza, mentioned_oid AS objeto
-FROM sothix.chat_turn ORDER BY id DESC
-FETCH FIRST 10 ROWS ONLY;
-
--- 14. Imágenes guardadas por telescopio y cuánto pesan
+-- 13. Imágenes guardadas por telescopio y cuánto pesan
 SELECT s.name AS survey, COUNT(*) AS imagenes, ROUND(SUM(DBMS_LOB.GETLENGTH(t.fits_gz)) / 1048576, 1) AS mb
 FROM sothix.stamp t JOIN sothix.detection d ON d.id = t.detection_id
 JOIN sothix.astro_object o ON o.id = d.object_id JOIN sothix.survey s ON s.id = o.survey_id
 GROUP BY s.name ORDER BY s.name;
 
--- 15. Revisiones humanas: quién marcó qué y cuándo (las cuentas y sesiones no las ve este usuario)
+-- 14. Revisiones humanas: quién marcó qué y cuándo (las cuentas y sesiones no las ve este usuario)
 SELECT TO_CHAR(r.created_at, 'YYYY-MM-DD HH24:MI') AS cuando_utc, o.oid, r.status AS decision, r.note AS comentario
 FROM sothix.human_review r JOIN sothix.astro_object o ON o.id = r.object_id
 ORDER BY r.created_at DESC;

@@ -1,8 +1,9 @@
 # Historial de cambios
 
 ## 5.0 · 10-dic-2026
-- **Backend por capas**: `api.py` solo monta 12 routers (`routers/`), con `schemas/` y `utils/`; el motor queda en `services/` y toda la IA en `services/ia/`, sobre `core/`, `models/` y `setup/`. `services/` no importa Django ni Ninja.
+- **Backend por capas**: `api.py` solo monta 11 routers (`routers/`), con `schemas/` y `utils/`; el motor queda en `services/` y toda la IA en `services/ia/`, sobre `core/`, `models/` y `setup/`. `services/` no importa Django ni Ninja.
 - **Interfaz enfocada**: se quitan cuatro páginas (reto «¿Humano o IA?», glosario, galería de agujeros negros y mapa del cielo) y sus rutas de la API (`/reto`, `/galeria`, `/cielo/estado`). Se unen el plan en Supernovas («Plan de esta noche») y los modelos en «Cómo funciona» (`/como-funciona`; `/como-piensa` redirige). Modo presentación de seis pasos.
+- **Se quita «Pregúntale»**: pantalla, rutas (`/preguntar`, `/conversaciones`), agente conversacional y tabla `chat_turn` (migración reversible `0008`). El sistema queda con siete pantallas y 19 tablas del motor.
 - **«Mira tu cielo» muestra solo el resultado**: una línea de resumen y tres bloques (Momento, Arriba, Tu cielo).
 - **Filtro «¿es cielo?»** (RF-37): visión clásica (cielo arriba y rectas perfectas) calibrada con fotos reales; si la imagen no es del cielo, 422 `no_es_cielo` sin pedir fecha ni guardar nada.
 - **`make celular`**: enlace https temporal (túnel de Cloudflare) con QR; `make web-celular` también muestra QR. PWA instalable.

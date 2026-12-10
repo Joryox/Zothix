@@ -288,15 +288,6 @@
   caso_uso: CU-11
   componente: frontend/src/pages/Explorador.tsx
   prueba: tests/test_cielo.py::test_cielo_de_esta_noche
-- id: RF-25
-  tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe responder preguntas en lenguaje natural («Pregúntale a SothiX») solo con lo que hay en la base y en los modelos, citar la fuente de cada dato, decir «no lo sé» cuando no sepa y guardar la traza de cada respuesta; sin modelo de lenguaje ni servicios externos."
-  verificacion: "Entiende las preguntas de ejemplo, responde «no lo sé» fuera de su dominio, cita fuentes, guarda la traza y su clasificador supera a la línea base en frases de prueba."
-  historia: {id: HU-36, texto: "Como visitante quiero preguntarle al sistema con mis palabras.", criterios: ["Respuestas con fuentes.", "«No lo sé» cuando no sabe.", "Traza visible."]}
-  caso_uso: CU-13
-  componente: backend/sothix/services/ia/agente/conversacion.py
-  prueba: tests/test_conversacion.py::test_responde_citando_fuentes_y_guarda_la_traza
 - id: RF-26
   tipo: funcional
   prioridad: Baja
@@ -309,9 +300,9 @@
 - id: RF-27
   tipo: funcional
   prioridad: Baja
-  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de seis pasos y 5 minutos por las pantallas clave."
+  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de cinco pasos y 5 minutos por las pantallas clave."
   verificacion: "El modo guía paso a paso y se puede salir en cualquier momento."
-  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Seis pasos; empieza en «Mira tu cielo».", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
+  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Cinco pasos; empieza en «Mira tu cielo».", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
   caso_uso: CU-01
   componente: frontend/src/components/Presentacion.tsx
   prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_modo_presentacion_guia_paso_a_paso

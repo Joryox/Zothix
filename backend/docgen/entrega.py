@@ -117,7 +117,7 @@ def armar():
         if x != pdf:
             shutil.rmtree(x) if x.is_dir() else x.unlink()
     d = GEN / "diagramas"
-    for n in ("c4_contexto", "c4_contenedores", "c4_componentes", "despliegue", "clases", "secuencia_flujo", "secuencia_revision", "secuencia_vivo", "secuencia_pregunta", "secuencia_tu_cielo", "actividad", "estados_candidato", "modelo_conceptual", "mapa_navegacion"):
+    for n in ("c4_contexto", "c4_contenedores", "c4_componentes", "despliegue", "clases", "secuencia_flujo", "secuencia_revision", "secuencia_vivo", "secuencia_tu_cielo", "actividad", "estados_candidato", "modelo_conceptual", "mapa_navegacion"):
         for ext in ("png", "svg"):
             copiar(d / f"{n}.{ext}", DEST / "1_Diagramas_UML_y_C4" / f"{n}.{ext}")
     for ext in ("png", "svg"):

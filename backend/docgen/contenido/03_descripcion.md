@@ -18,7 +18,7 @@
  ['Revisor (estudiante o astrónomo)', 'Saber qué mirar primero y por qué', '«Supernovas» (con el plan de esta noche), ficha explicada de cada candidato y «Explorador»'],
  ['Revisor con sesión', 'Dejar constancia de su decisión', 'Marcar un candidato como revisado o descartado; queda registrado quién y cuándo'],
  ['Estudiante o club de astronomía', 'Saber qué hay en su cielo y qué tan oscuro es', '«Mira tu cielo» con su foto; con su permiso, aporta la observación'],
- ['Visitante o profesor', 'Entender cómo funciona', 'Portada, «Cómo funciona», «Pregúntale» y la definición de cada término al tocarlo'],
+ ['Visitante o profesor', 'Entender cómo funciona', 'Portada, «Cómo funciona» y la definición de cada término al tocarlo'],
  ['Operador técnico', 'Encender, cargar datos, entrenar y revisar la base', 'Comandos make, administrador de Django y pantalla «En vivo»']]) }}
 
 ## Contexto

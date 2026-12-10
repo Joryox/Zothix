@@ -2,7 +2,7 @@
 
 # Guía personal de SothiX
 
-*Documento solo para usted: no lo entregue.* **No trae contraseñas**: cada una está en su archivo `.env` y aquí solo se dice en qué variable. Versión 5.0 (cliente-servidor con Django, capas del backend, ocho pantallas y filtro «¿es cielo?»). Generada el {{ hoy.strftime('%d/%m/%Y') }} con los datos reales de la base.
+*Documento solo para usted: no lo entregue.* **No trae contraseñas**: cada una está en su archivo `.env` y aquí solo se dice en qué variable. Versión 5.0 (cliente-servidor con Django, capas del backend, siete pantallas y filtro «¿es cielo?»). Generada el {{ hoy.strftime('%d/%m/%Y') }} con los datos reales de la base.
 
 **Cómo usar esta guía.** Está en tres partes. **Parte A (secciones 1 a 12):** operar el sistema: encenderlo, mover el código, abrir la base, usar las pantallas, ejercicios y el guion de la demostración. **Parte B (secciones 13 a 20): defender el código.** **Parte C (secciones 21 a 24): lo nuevo de la versión 4.** Es lo que más te va a servir con el profesor: dónde está cada cosa, cómo se alimenta y consume datos, dónde está la red neuronal, qué pasa si quitas algo y las preguntas que seguro hará, con respuesta y con el lugar exacto del código para señalar.
 
@@ -74,7 +74,7 @@ Usa siempre el usuario de **solo lectura** para explorar: no puede borrar ni cam
 
 Abre la carpeta del proyecto, no la de arriba: **Archivo → Abrir carpeta… → `~/Escritorio/Proyecto_Zothix/sothix`** (o en una terminal: `code ~/Escritorio/Proyecto_Zothix/sothix`). Así VS Code carga la configuración de `.vscode/`:
 
-- **Tareas de un clic** (Ctrl+Shift+P → «Tasks: Run Task»): encender, apagar, consola SQL, las 15 consultas de navegación, pruebas del backend y de la interfaz, revisar estilo y regenerar la documentación.
+- **Tareas de un clic** (Ctrl+Shift+P → «Tasks: Run Task»): encender, apagar, consola SQL, las 14 consultas de navegación, pruebas del backend y de la interfaz, revisar estilo y regenerar la documentación.
 - **Depurador** (F5): «API con depurador» arranca la API con puntos de interrupción y «pytest del archivo abierto» depura una prueba.
 - **Pruebas en la barra lateral** (ícono del matraz): ve y corre las {{ pruebas.resumen[0][2] }} pruebas de Python una por una.
 - **Extensiones recomendadas:** VS Code las ofrece al abrir (Python, depurador de Python, Ruff y ESLint).
@@ -100,9 +100,9 @@ Abre la carpeta del proyecto, no la de arriba: **Archivo → Abrir carpeta… �
 
 | Carpeta | Para qué sirve | Archivos clave |
 |---|---|---|
-| `backend/sothix/api.py` | Crea la API (`SothixAPI`) y monta los 12 routers bajo `/api/v1` | — |
-| `backend/sothix/routers/` | Las rutas, un archivo por tema | `cuentas`, `candidatos`, `panel`, `imagenes`, `plan`, `modelos`, `recorrido`, `cielo`, `vivo`, `preguntale`, `salud`, `tu_cielo` |
-| `backend/sothix/schemas/` | La forma de lo que llega en un POST (Pydantic) | `Credenciales`, `Revision`, `Pregunta` |
+| `backend/sothix/api.py` | Crea la API (`SothixAPI`) y monta los 11 routers bajo `/api/v1` | — |
+| `backend/sothix/routers/` | Las rutas, un archivo por tema | `cuentas`, `candidatos`, `panel`, `imagenes`, `plan`, `modelos`, `recorrido`, `cielo`, `vivo`, `salud`, `tu_cielo` |
+| `backend/sothix/schemas/` | La forma de lo que llega en un POST (Pydantic) | `Credenciales`, `Revision` |
 | `backend/sothix/utils/` | Ayudas de la capa que habla HTTP | `auth.py` (`SESION`, `CABECERA`), `hilos.py` (`RouterEnHilos`), `json.py` |
 | `backend/sothix/services/` | El motor: datos y orquestación | `ingest.py`, `rubin.py`, `pipeline.py`, `vivo.py`, `cielo.py`, `salud.py`, `vocabulario.py` |
 | `backend/sothix/services/ia/` | Toda la IA y la visión | `vision.py`, `vision_rubin.py`, `curvas.py`, `datos.py`, `tu_cielo.py`, `es_cielo.py`, `agente/` |
@@ -110,7 +110,7 @@ Abre la carpeta del proyecto, no la de arriba: **Archivo → Abrir carpeta… �
 | `backend/sothix/models/` | Las {{ esquema | length }} tablas como clases (SQLAlchemy) | `tablas.py`, `esquema.py` |
 | `backend/sothix/setup/` | Carga inicial y catálogos YAML | `seed.py`, `lugares.yaml`, `vocabulario.yaml`, `agujeros_negros.yaml` |
 | `backend/sothix_web/` | El proyecto Django | `settings.py`, `urls.py`, `asgi.py`, `middleware.py`, `admin.py`, `models.py` (`lab_observacion`) |
-| `backend/alembic/` | Migraciones de las tablas del motor | `versions/0001…0007` |
+| `backend/alembic/` | Migraciones de las tablas del motor | `versions/0001…0008` |
 | `modelos/` (raíz) | **No es `sothix/models/`**: los modelos entrenados (`artefactos/`, fuera de git) y sus métricas (`resultados/`) | `vision_metricas.json`… |
 | `frontend/src/` | La interfaz en React | `App.tsx`, `api.ts`, `pages/`, `components/` |
 | `tests/` y `frontend/src/__tests__/` | Las pruebas | `test_cuentas.py`, `test_es_cielo.py`… |
@@ -139,17 +139,17 @@ Abre la carpeta del proyecto, no la de arriba: **Archivo → Abrir carpeta… �
 
 El razonamiento que ves ya estaba guardado en `candidate.reasoning`: lo escribió antes `services/pipeline.py` (`evaluar_objeto`) llamando al agente (`services/ia/agente/motor.py`, `evaluar`).
 
-**Ejemplo 2: preguntarle algo a SothiX (una escritura, `POST`).** Aquí sí entran `schemas/` y `services/ia/`:
+**Ejemplo 2: marcar un candidato como revisado (una escritura, `POST`).** Aquí sí entran `schemas/`, la sesión y la tabla de revisiones:
 
 | # | Dónde pasa | Qué pasa |
 |---|---|---|
-| 1 | `frontend/src/pages/Preguntale.tsx` | Escribes la pregunta; `enviar("/preguntar", {pregunta})` (`{{ donde('frontend/src/api.ts', 'export async function enviar') }}`) manda un `POST` con la cabecera `X-SothiX` |
+| 1 | `frontend/src/pages/Candidato.tsx` | Con la sesión iniciada, das clic en «Marcar como revisado»; `enviar("/candidatos/5/revision", {estado})` (`{{ donde('frontend/src/api.ts', 'export async function enviar') }}`) manda un `POST` con la cabecera `X-SothiX` y la cookie de sesión |
 | 2 | pasos 3 a 6 de arriba | Vite → uvicorn → Django → API, igual que antes |
-| 3 | `{{ donde('backend/sothix/schemas/preguntale.py', 'class Pregunta') }}` | **Capa `schemas/`**: revisa la forma de lo que llegó (que `pregunta` sea texto de 1 a 500 caracteres) |
-| 4 | `{{ donde('backend/sothix/routers/preguntale.py', 'def preguntar') }}` | **Capa `routers/`**: comprueba la cabecera (`utils/auth.py`, `CABECERA`) y llama al servicio |
-| 5 | `{{ donde('backend/sothix/services/ia/agente/respuestas.py', 'def responder') }}` | **Capa `services/ia/`**: `interpretar` (Bayes y reglas, en `conversacion.py`) decide la intención y `responder` consulta Oracle para armar la respuesta |
-| 6 | tabla `chat_turn` | Guarda la pregunta, la intención, la confianza y la traza |
-| 7 | de regreso | JSON → React lo pinta como burbuja de chat, con «Ver por qué respondió así» |
+| 3 | `{{ donde('backend/sothix/schemas/candidatos.py', 'class Revision') }}` | **Capa `schemas/`**: revisa la forma de lo que llegó (que `estado` sea `pendiente`, `revisado` o `descartado` y que el comentario no pase de 500 caracteres) |
+| 4 | `{{ donde('backend/sothix/utils/auth.py', 'class Sesion') }}` | **Capa `utils/`**: `SESION` comprueba la cabecera `X-SothiX` y que la cookie corresponda a una sesión válida; si no, responde 403 o 401 |
+| 5 | `{{ donde('backend/sothix/routers/candidatos.py', 'def revisar') }}` | **Capa `routers/`**: busca el candidato (404 si no existe) y guarda la revisión |
+| 6 | tabla `human_review` | Guarda quién lo marcó, el estado y el comentario; también cambia `candidate.status` |
+| 7 | de regreso | JSON con el estado y el nombre de quien lo marcó; React muestra «Marcado como …» |
 
 **La regla de capas en una frase:** `routers/` recibe y responde, `schemas/` revisa lo que llega, `services/` (y `services/ia/`) piensa, `models/` describe las tablas, `core/` conecta con Oracle y guarda lo básico, `setup/` carga lo fijo y `utils/` ayuda a la capa HTTP. Si te preguntan «¿por qué capas?»: para poder cambiar una parte (por ejemplo, Django) sin tocar las demás.
 
@@ -168,17 +168,9 @@ SothiX **no usa ningún modelo de lenguaje** (ni ChatGPT, ni Claude, ni uno loca
 grep -rniE "openai|anthropic|ollama|langchain|transformers|llama_cpp" backend/sothix frontend/src backend/pyproject.toml frontend/package.json
 ```
 
-«Pregúntale a SothiX» parece conversar, pero funciona así:
+**Entonces, ¿cómo «explica» el sistema lo que decide?** Con texto armado a partir de reglas y datos, no escrito por un modelo de lenguaje: el agente (`agente/motor.py` → `evaluar`) deja una **traza** (qué regla se disparó, qué probabilidad de Bayes salió y qué grados difusos tuvo) y `_explicar` la convierte en frases y un resumen («En pocas palabras»). La traza queda guardada en `candidate.reasoning` (consulta 6 en la sección 5).
 
-| Paso | Archivo y función | Qué hace |
-|---|---|---|
-| 1. Normaliza | `agente/conversacion.py` → `normalizar`, `fichas` | Quita acentos y palabras vacías; parte la pregunta en palabras |
-| 2. Clasifica la intención | `conversacion.py` → clase `Bayes` | Bayes ingenuo entrenado con las frases de `agente/intenciones.yaml` ({{ pct(conv.exactitud_bayes, 0) }} de acierto en {{ conv.casos }} frases de prueba) |
-| 3. Aplica reglas | `conversacion.py` → `interpretar` | Reconoce un objeto, «este objeto» (contexto) u observatorio; si la confianza es menor a {{ conv.umbral }}, dice «no lo sé» |
-| 4. Consulta la base | `agente/respuestas.py` → `responder` | Arma la respuesta con datos reales de Oracle y cita de dónde salen |
-| 5. Guarda la traza | tabla `chat_turn` | Pregunta, intención, confianza, fuentes y pasos (consulta 13 en la sección 5) |
-
-**¿Por qué así?** Porque usted pidió que cualquier modelo de lenguaje fuera opcional, sin internet y sin costo, y porque el núcleo debe ser explicable: cada respuesta dice por qué respondió. Si algún día se quiere uno, solo serviría para redactar mejor la respuesta que ya calculó `responder`, nunca para decidir; un modelo local pesa varios gigabytes, así que habría que autorizar la descarga.
+**¿Por qué así?** Porque usted pidió que cualquier modelo de lenguaje fuera opcional, sin internet y sin costo, y porque el núcleo debe ser explicable: cada decisión dice por qué se tomó. Si algún día se quiere uno, solo serviría para redactar mejor un texto que ya calculó el agente, nunca para decidir; un modelo local pesa varios gigabytes, así que habría que autorizar la descarga.
 
 ## 5. Cómo abrir la base de datos
 
@@ -192,7 +184,7 @@ grep -rniE "openai|anthropic|ollama|langchain|transformers|llama_cpp" backend/so
 | Rubin | {{ rubin.objetos }} | {{ rubin.detecciones }} | {{ nav.pendientes.get(2, 0) }} |
 | **Total** | **{{ d.objetos }}** | **{{ d.detecciones }}** | **{{ nav.pendientes.get(1, 0) + nav.pendientes.get(2, 0) }}** |
 
-Las 15 consultas guiadas están en **`scripts/sql/navegacion.sql`**, comentadas en español y numeradas (los ejercicios las citan por número): cuántos objetos hay por telescopio (1), los de Rubin (2) y los de ZTF (3), los filtros (4), los candidatos (5), la traza del agente (6), lo que dijo cada modelo (7), las métricas (8), la confiabilidad de Rubin (9), las particiones (10), el plan (11), la bitácora (12), las preguntas a «Pregúntale» (13), el peso de las imágenes (14) y las revisiones humanas (15).
+Las 14 consultas guiadas están en **`scripts/sql/navegacion.sql`**, comentadas en español y numeradas (los ejercicios las citan por número): cuántos objetos hay por telescopio (1), los de Rubin (2) y los de ZTF (3), los filtros (4), los candidatos (5), la traza del agente (6), lo que dijo cada modelo (7), las métricas (8), la confiabilidad de Rubin (9), las particiones (10), el plan (11), la bitácora (12), el peso de las imágenes (13) y las revisiones humanas (14).
 
 ### 5.2 Con DBeaver, paso a paso
 
@@ -226,7 +218,7 @@ DBeaver es un programa para ver y consultar bases de datos con ventanas. Los dat
 
 ```
 make sql                                       # consola de solo lectura, con formato (la forma fácil)
-scripts/sql.sh scripts/sql/navegacion.sql      # corre las 15 consultas guiadas y muestra los resultados
+scripts/sql.sh scripts/sql/navegacion.sql      # corre las 14 consultas guiadas y muestra los resultados
 ```
 
 `make sql` corre `scripts/sql.sh`: lee el usuario y la contraseña de tu `.env` (no tienes que escribirlos), entra al contenedor `oracle23c`, usa UTF-8 (los acentos salen bien) y deja columnas legibles. Si dice «El contenedor oracle23c no está encendido», enciéndelo primero.
@@ -249,7 +241,7 @@ Dentro de la consola:
 | `COLUMN oid FORMAT A20` | ancho de una columna |
 | `EXIT` | salir |
 
-### 5.4 Ocho consultas útiles (probadas en esta base)
+### 5.4 Siete consultas útiles (probadas en esta base)
 
 Cópialas en DBeaver o en `make sql`. Todas son de solo lectura.
 
@@ -289,31 +281,26 @@ ORDER BY i.start_utc FETCH FIRST 10 ROWS ONLY;
 -- 7. La bitácora: lo último que hizo el sistema (lo mismo que «En vivo»)
 SELECT TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS cuando_utc, kind AS tipo, SUBSTR(message, 1, 80) AS mensaje
 FROM sothix.system_event ORDER BY created_at DESC FETCH FIRST 10 ROWS ONLY;
-
--- 8. Las últimas preguntas a «Pregúntale», con su intención y confianza
-SELECT SUBSTR(question, 1, 60) AS pregunta, intent AS intencion, ROUND(confidence, 2) AS confianza
-FROM sothix.chat_turn ORDER BY created_at DESC FETCH FIRST 10 ROWS ONLY;
 ```
 
-Hoy la 1 da {{ d.objetos }} objetos en total y la 8 tiene {{ nav.preguntas }} preguntas guardadas. La base tiene {{ nav.tablas }} tablas: las {{ esquema | length }} del motor (las crea Alembic, que además lleva su control en `alembic_version`) y las de Django (`auth_*`, `django_*` y `lab_observacion`).
+Hoy la 1 da {{ d.objetos }} objetos en total. La base tiene {{ nav.tablas }} tablas: las {{ esquema | length }} del motor (las crea Alembic, que además lleva su control en `alembic_version`) y las de Django (`auth_*`, `django_*` y `lab_observacion`).
 
-## 6. Las ocho pantallas del sistema
+## 6. Las siete pantallas del sistema
 
-La interfaz tiene **ocho pantallas** (las rutas están en `frontend/src/App.tsx`):
+La interfaz tiene **siete pantallas** (las rutas están en `frontend/src/App.tsx`):
 
 | Pantalla | Dirección | Atajos y trucos |
 |---|---|---|
-| **Portada** | `/` | Una sola acción: «Mira tu cielo». Abajo, dos puertas: Supernovas y Pregúntale |
+| **Portada** | `/` | Una sola acción: «Mira tu cielo». Abajo, una puerta más: Supernovas |
 | Mira tu cielo | `/tu-cielo` | Primero el filtro **«¿es cielo?»** (`services/ia/es_cielo.py`) revisa que la foto sea del cielo; si no, lo dice y no guarda nada. Tres fotos de ejemplo; solo el resultado: resumen y 3 bloques (Momento, Arriba, Tu cielo) |
 | Supernovas | `/panel` | Tab recorre la lista, Enter abre la vista rápida, Esc la cierra; abajo, «Plan de esta noche» |
 | Ficha de un candidato | `/candidato/<id>` | Escribe el número directo en la barra; «♪ Escuchar la curva» (apagado por defecto) |
-| Pregúntale | `/preguntale` | Enter envía; «Ver por qué respondió así» abre la traza |
 | Cómo funciona | `/como-funciona` | ← → avanzan, Inicio y Fin van al primer o al último paso; abajo, «Los modelos». `/como-piensa` redirige aquí |
 | Explorador del cielo | `/explorador` | Flechas mueven, + y − acercan, rueda o pellizco; círculos azules = ZTF, rombos verdes = Rubin |
 | En vivo | `/vivo` | «Ingerir de ZTF» o «Ingerir de Rubin» (una vez por minuto) |
 
 - **Tema:** el botón ☀/☾ cambia entre claro y oscuro; también `?tema=claro` u `?tema=oscuro` al final de cualquier dirección.
-- **La barra solo tiene 3 entradas** (Mira tu cielo, Supernovas, Pregúntale). En **«Más»** están Cómo funciona, Explorador y En vivo, la «Guía de bienvenida» y **«Modo presentación (5 min)»** (seis pasos, empieza en «Mira tu cielo»). Se cierra con Esc.
+- **La barra solo tiene 2 entradas** (Mira tu cielo, Supernovas). En **«Más»** están Cómo funciona, Explorador y En vivo, la «Guía de bienvenida» y **«Modo presentación (5 min)»** (cinco pasos, empieza en «Mira tu cielo»). Se cierra con Esc.
 - **Celular por internet:** `make celular` (con `make api` encendida en otra terminal) compila la interfaz, la sirve con `vite preview` en 127.0.0.1:4173 y abre un túnel temporal de Cloudflare: imprime una dirección `https://….trycloudflare.com` y un **QR**. El túnel solo reenvía `/api/v1` (el admin `/api/admin` no sale). Cualquiera con el enlace entra mientras esté encendido; Ctrl+C lo apaga.
 - **Desde el celular del profe:** en «Mira tu cielo» aparece el botón **«📷 Tomar foto con la cámara»** (en celulares). En lugar de `make web` usa **`make web-celular`**: la interfaz escucha en tu red y por **HTTPS** (el navegador del celular solo da la brújula y el GPS con conexión segura). Vite imprime la dirección *Network*, por ejemplo `https://192.168.1.20:5173`; en el celular ábrela, acepta el aviso del certificado («Avanzado → Continuar») y los permisos de ubicación y movimiento. Las llamadas a `/api` las reenvía Vite a la API de la laptop, así que la API sigue escuchando solo en 127.0.0.1. Al terminar, Ctrl+C y vuelve a `make web`. Detalle en la sección 22.6.
 - **Ver cómo se ve en celular sin tener uno:** F12 → ícono de teléfono (Ctrl+Shift+M en Firefox) para ver la versión móvil sin otro aparato.
@@ -352,13 +339,9 @@ Arrastra para moverte, usa la rueda o pellizca para acercarte, y con el teclado 
 {{ cap('tucielo_oscuro', '92%') }}
 Abre **«Mira tu cielo»** y sube una foto (hay tres de ejemplo en `frontend/public/ejemplos/`: de día en la CDMX, de noche en el TESH y una sin datos). Primero el filtro **«¿es cielo?»** comprueba que sea una foto del cielo (si no, lo dice y explica por qué; prueba subiendo una captura de pantalla). Si la foto no trae fecha o lugar, la página los pide. Verás solo el resultado: una línea de resumen y tres bloques, «Momento» (de día o de noche), «Arriba» (Sol, Luna, constelaciones y objetos) y «Tu cielo» (las estrellas marcadas sobre tu foto y el índice de cielo oscuro). La casilla de consentimiento guarda la observación sin la foto (sección 22).
 
-### Pregúntale a SothiX
-{{ cap('preguntale_oscuro', '92%') }}
-Escribe «¿Qué miro esta noche desde Cananea?», «Enséñame los más urgentes», «¿Por qué es raro el primero?» y luego «¿y por qué este objeto es raro?» (entiende el contexto), o «Explícame qué es una supernova». Cada respuesta dice de dónde salen los datos. Fuera de su dominio responde «no lo sé».
-
 ## 8. Ejercicios por historia de usuario
 
-Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la recorre en **el sistema**, **el código** y **la base**. Hazlos en orden: del 1 al 4 conoces el flujo principal; del 5 al 12, el resto del sistema. Las soluciones están en la sección 9.
+Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la recorre en **el sistema**, **el código** y **la base**. Hazlos en orden: del 1 al 4 conoces el flujo principal; del 5 al 11, el resto del sistema. Las soluciones están en la sección 9.
 
 ### Ejercicio 1 · Lo más prometedor y por qué (HU-06, HU-08, HU-09)
 *«Como revisor quiero ver primero lo más prometedor y entender por qué.»*
@@ -409,25 +392,15 @@ Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la
 
 **Lo lograste si** la primera observación de Cananea en la consulta 11 coincide con el sistema (la pantalla muestra hora local de Cananea, UTC−7).
 
-### Ejercicio 7 · Pregúntale… y dónde no hay un modelo de lenguaje (HU-36)
-*«Como visitante quiero preguntarle al sistema con mis palabras.»*
-1. **Sistema:** pregunta «¿Qué miro esta noche desde Cananea?» y abre «Ver por qué respondió así». Luego pregunta algo fuera de tema («¿quién ganó el partido?»). Al final compara «¿Qué es una supernova?» con «Explícame qué es una supernova»: ¿por qué una funciona y la otra no?
-2. **Código:** `agente/intenciones.yaml` (frases de entrenamiento), `conversacion.py` → `Bayes` e `interpretar`, `respuestas.py` → `responder`.
-3. **Base:** consulta **13**, y para ver la traza completa de la última pregunta:
-   `SELECT JSON_QUERY(trace, '$' RETURNING CLOB PRETTY) FROM sothix.chat_turn ORDER BY id DESC FETCH FIRST 1 ROWS ONLY;`
-4. **Terminal:** corre el `grep` de la sección 4.
-
-**Lo lograste si** ves la intención y la confianza de cada pregunta, la de fútbol respondió «no lo sé» y sabes explicar la diferencia entre las dos de la supernova.
-
-### Ejercicio 8 · Dejar constancia de una decisión (HU-27, HU-28)
+### Ejercicio 7 · Dejar constancia de una decisión (HU-27, HU-28)
 *«Como astrónomo quiero dejar constancia de mi decisión.»*
 1. **Sistema:** «Entrar» con la cuenta de demostración → abre un candidato → «Marcar como revisado» con un comentario.
 2. **Código:** `seguridad.py` → `hash_contrasena` (scrypt) y `crear_sesion`; `routers/candidatos.py` → `revisar` (exige sesión y la cabecera `X-SothiX`: `auth=SESION`).
-3. **Base:** consulta **15**; después intenta `SELECT * FROM sothix.app_user;` con el usuario de lectura.
+3. **Base:** consulta **14**; después intenta `SELECT * FROM sothix.app_user;` con el usuario de lectura.
 
-**Lo lograste si** tu comentario aparece en la consulta 15 y la lectura de `app_user` falla con ORA-00942: las cuentas no están a la vista.
+**Lo lograste si** tu comentario aparece en la consulta 14 y la lectura de `app_user` falla con ORA-00942: las cuentas no están a la vista.
 
-### Ejercicio 9 · Probar la API desde el navegador (HU-12)
+### Ejercicio 8 · Probar la API desde el navegador (HU-12)
 *«Como desarrollador quiero probar la API desde el navegador.»*
 1. **Sistema:** http://127.0.0.1:8000/api/docs → `GET /api/v1/candidatos` → Try it out → `limite = 3` → Execute.
 2. **Código:** en `routers/candidatos.py`, Ctrl+F `@router.get("/candidatos"`: compara sus parámetros con lo que muestra la página.
@@ -435,7 +408,7 @@ Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la
 
 **Lo lograste si** los tres primeros resultados de la API, del Panel y de la consulta 5 son los mismos.
 
-### Ejercicio 10 · Explorar la base sin poder dañarla (HU-13)
+### Ejercicio 9 · Explorar la base sin poder dañarla (HU-13)
 *«Como alumno quiero explorar la base sin poder dañarla.»*
 1. **DBeaver:** conecta con el usuario de lectura, abre el diagrama y corre todo `navegacion.sql` con Alt+X.
 2. **Consola:** `make sql` y prueba `DELETE FROM sothix.survey WHERE id = 2;`.
@@ -443,20 +416,20 @@ Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la
 
 **Lo lograste si** el `DELETE` falla en las dos herramientas y sabes por qué.
 
-### Ejercicio 11 · Dónde está cada materia (HU-23)
+### Ejercicio 10 · Dónde está cada materia (HU-23)
 *«Como profesor quiero ver dónde está la IA y dónde la visión y el ML.»*
 1. **Sistema:** «Cómo funciona» → recorre los siete pasos con ← → y fíjate en la etiqueta de materia de cada uno.
 2. **Código:** `routers/recorrido.py` → `recorrido`: cada paso declara su `materia`. Con el mapa de la sección 3.3 ubica el archivo de cada paso.
 
 **Lo lograste si** dices qué pasos son de Visión y ML, cuáles de IA, y en qué archivo vive cada uno.
 
-### Ejercicio 12 · Depurar el sistema en vivo (VS Code)
+### Ejercicio 11 · Depurar el agente en vivo (VS Code)
 *«Como desarrollador quiero ver al agente pensar línea por línea.»*
-1. **Código:** punto de interrupción en `agente/conversacion.py` → `interpretar` (primera línea). F5 → «API con depurador».
-2. **Sistema:** en «Pregúntale», pregunta «Explícame qué es una supernova». VS Code se detiene.
-3. **Depurador:** F10 línea por línea; en *Variables* mira `top` (las tres intenciones más probables según Bayes) y `conf`; F5 para continuar. Repite con «¿Qué es una supernova?» y observa cómo `conf` queda debajo de `UMBRAL`.
+1. **Código:** punto de interrupción en `agente/motor.py` → `evaluar` (primera línea). F5 → «API con depurador».
+2. **Sistema:** abre «En vivo» y pulsa «Ingerir de ZTF». Cada objeto nuevo pasa por el agente y VS Code se detiene.
+3. **Depurador:** F10 línea por línea; en *Variables* mira `post` (la probabilidad de Bayes), `mu` (los grados de la lógica difusa: brillo, reciente y evidencia) y `ev.traza`, que va creciendo; F5 para continuar con el siguiente objeto.
 
-**Lo lograste si** la intención y la confianza que viste en el depurador son las que guardó la consulta 13.
+**Lo lograste si** el `post`, el `mu` y la traza que viste en el depurador son los mismos que muestra «Ver detalle técnico» del candidato que se acaba de guardar.
 
 ## 9. Soluciones (con los datos del {{ hoy.strftime('%d/%m/%Y') }})
 
@@ -470,16 +443,15 @@ Si vuelves a priorizar (`make candidatos`) o ingieres más objetos, los números
 | 4 | Compiten cinco modelos y gana el de mejor AUC en **validación** ({{ nombre_modelo(m.rubin.principal) }}: {{ '%.3f' % m.rubin.validacion[m.rubin.principal] }}). Consulta 9: los objetos de una sola detección tienen confiabilidad mínima de **{{ rubin.unica_min }}**, así que no existen «falsos» con menos de 0.25 como en ZTF; en Rubin, «falso» es una detección única que ALeRCE llama artefacto. |
 | 5 | La «g» de Rubin es el código **{{ nav.rubin_g.codigo }}** con {{ nav.rubin_g.nm }} nm (la de ZTF: código 1, 480 nm). El candidato de Rubin con más mediciones es **{{ nav.rubin_curva.oid }}** ({{ nav.rubin_curva.n_det }} mediciones, filtros {{ nav.rubin_curva.bandas }}). Como los dos surveys tienen «g», la restricción única es (survey, nombre). |
 | 6 | {% if nav.plan %}Primera observación en Cananea: **{{ nav.plan.oid }}** a las {{ nav.plan.utc }} UTC = **{{ nav.plan.local }}** hora de Cananea.{% else %}Esta noche no hay plan para Cananea.{% endif %} `ramificar_acotar` explora todas las combinaciones con poda y garantiza el óptimo; `voraz` es rápida pero no lo garantiza. |
-| 7 | «{{ nav.frases.plan.frase }}» → `{{ nav.frases.plan.intencion }}` ({{ nav.frases.plan.conf }}; la regla R-observatorio la confirma). «{{ nav.frases.futbol.frase }}» → `{{ nav.frases.futbol.intencion }}` ({{ nav.frases.futbol.conf }}, menor al umbral {{ conv.umbral }}). «{{ nav.frases.corta.frase }}» → `{{ nav.frases.corta.intencion }}` ({{ nav.frases.corta.conf }}) y «{{ nav.frases.larga.frase }}» → `{{ nav.frases.larga.intencion }}` ({{ nav.frases.larga.conf }}): «que» aparece en las frases de casi todas las intenciones y «supernova» solo en una frase de entrenamiento, así que sin «explícame» la evidencia no alcanza el umbral y el agente prefiere decir «no lo sé». Es un límite real de Bayes ingenuo con pocas frases. El `grep` no encuentra nada ({{ nav.llm_coincidencias }} coincidencias). |
-| 8 | Tu comentario aparece con su fecha en la consulta 15 (hoy hay {{ nav.revisiones }} revisiones guardadas). `app_user` da ORA-00942 («la tabla o vista no existe»): Oracle ni siquiera le dice al usuario de lectura que existe, porque `db_lector.sh` no le da permiso. |
-| 9 | Los tres primeros: los mismos de la consulta 5 (el primero es {{ nav.top.oid }}). |
-| 10 | El `DELETE` da ORA-41900: «falta el privilegio DELETE en "SOTHIX"."SURVEY"» (comprobado en esta base). Quedan fuera `APP_USER` y `USER_SESSION`. |
-| 11 | Pasos 1–4: Visión y ML (`datos.py`, `vision.py` o `vision_rubin.py`, `curvas.py`); pasos 5–7: IA (`agente/motor.py`, `pipeline.py`, `agente/planificador.py`). |
-| 12 | Con «{{ nav.frases.larga.frase }}», `top[0]` es `{{ nav.frases.larga.bayes }}` con {{ nav.frases.larga.conf }} y la respuesta sale del glosario; con la versión corta, `conf` = {{ nav.frases.corta.conf }} &lt; `UMBRAL` = {{ conv.umbral }}. La consulta 13 guarda las dos con esas confianzas. |
+| 7 | Tu comentario aparece con su fecha en la consulta 14 (hoy hay {{ nav.revisiones }} revisiones guardadas). `app_user` da ORA-00942 («la tabla o vista no existe»): Oracle ni siquiera le dice al usuario de lectura que existe, porque `db_lector.sh` no le da permiso. |
+| 8 | Los tres primeros: los mismos de la consulta 5 (el primero es {{ nav.top.oid }}). |
+| 9 | El `DELETE` da ORA-41900: «falta el privilegio DELETE en "SOTHIX"."SURVEY"» (comprobado en esta base). Quedan fuera `APP_USER` y `USER_SESSION`. |
+| 10 | Pasos 1–4: Visión y ML (`datos.py`, `vision.py` o `vision_rubin.py`, `curvas.py`); pasos 5–7: IA (`agente/motor.py`, `pipeline.py`, `agente/planificador.py`). |
+| 11 | `post` es lo que devuelve `posterior_bayes`; `mu` son los tres grados difusos (`trapecio`); `ev.traza` es la lista que luego se guarda en `candidate.reasoning` y que ves en «Ver detalle técnico». Si el objeto lo descarta una regla (por ejemplo R1), la traza termina ahí y la utilidad queda en 0. |
 
-## 10. Guion de demostración (5 minutos, 6 pasos)
+## 10. Guion de demostración (5 minutos, 5 pasos)
 
-**Atajo:** «Más» → «Modo presentación (5 min)» pone en pantalla estos mismos seis pasos con cronómetro.
+**Atajo:** «Más» → «Modo presentación (5 min)» pone en pantalla estos mismos cinco pasos con cronómetro.
 
 | Paso | Página | Qué hacer y decir |
 |---|---|---|
@@ -488,7 +460,8 @@ Si vuelves a priorizar (`make candidatos`) o ingieres más objetos, los números
 | 3 | Cómo funciona | Pasos 1–4 Visión y ML; 5–7 Inteligencia artificial. Abajo, «Los modelos»: la red de ZTF en Rubin baja de AUC {{ '%.3f' % m.rubin.cambio_de_dominio.auc_red_ztf_en_ztf }} a {{ '%.3f' % m.rubin.cambio_de_dominio.auc_red_ztf_en_rubin }}; reentrenada, {{ '%.3f' % m.rubin.prueba[m.rubin.principal].auc_roc }}. |
 | 4 | Explorador | «Volar hasta» el primer candidato y «El cielo de esta noche» desde Cananea. |
 | 5 | En vivo | «Ingerir de ZTF»: peticiones reales (o alertas guardadas sin red) y el objeto nuevo en la bitácora. |
-| 6 | Pregúntale | «¿Qué miro esta noche desde Cananea?» y «¿Dónde está la IA?». Cierre: un candidato no es un descubrimiento. |
+
+Cierre: un candidato no es un descubrimiento; la decisión final es de una persona.
 
 ## 11. Cada modelo, explicado simple
 
@@ -508,7 +481,7 @@ Si vuelves a priorizar (`make candidatos`) o ingieres más objetos, los números
 | ¿Cómo está organizado el backend? | En capas dentro de `backend/sothix/`: `routers/` (rutas), `schemas/` (lo que llega), `services/` y `services/ia/` (la lógica y la IA), `models/` (tablas), `core/` (conexión, configuración y seguridad), `setup/` (datos fijos) y `utils/` (ayudas HTTP). Solo `api.py`, `routers/`, `schemas/` y `utils/` conocen Django. |
 | ¿Cómo lo abro en el celular? | En la misma red: `make web-celular` (HTTPS para brújula y GPS). Desde cualquier red: `make celular`, que abre un enlace temporal de Cloudflare con QR; solo sale `/api/v1`, el admin no. |
 | **¿Dónde está la IA?** | En el agente y el planificador: reglas de producción con encadenamiento hacia adelante, red semántica, Bayes, lógica difusa y búsqueda con restricciones (ramificación y acotamiento). La visión y el ML son las redes, el clasificador de curvas y el detector de rarezas. |
-| ¿El chat usa ChatGPT u otro modelo de lenguaje? | No. Clasifica la intención con Bayes ingenuo ({{ pct(conv.exactitud_bayes, 0) }} en frases de prueba contra {{ pct(conv.exactitud_palabras_clave, 0) }} de palabras clave), aplica reglas y consulta la base; cada respuesta cita su fuente y guarda su traza. |
+| ¿Usa ChatGPT u otro modelo de lenguaje? | No. Se revisaron {{ nav.llm_archivos }} archivos y hay {{ nav.llm_coincidencias }} menciones (sección 4). Decide con reglas, Bayes y lógica difusa, y cada decisión guarda su traza. |
 | ¿Qué cambió al conectar Rubin? | Seis filtros (u a y), flujos en nanoJansky convertidos a magnitud, recortes de 31 × 31 a 0.2″ y otra definición de «falso». La red de ZTF bajó de {{ '%.3f' % r.cambio_de_dominio.auc_red_ztf_en_ztf }} a {{ '%.3f' % r.cambio_de_dominio.auc_red_ztf_en_rubin }} de AUC: hubo que reentrenarla. |
 | ¿Por qué en Rubin «falso» es distinto? | Porque ninguna alerta de Rubin se dispara con confiabilidad menor a 0.5: no hay detecciones únicas con puntaje bajo. Se usó lo que ALeRCE llama artefacto, y la confiabilidad de Rubin quedó como referencia justa. |
 | ¿Por qué no se clasifican las curvas de Rubin? | ALeRCE todavía no publica etiquetas de curvas para Rubin; aplicar el modelo de ZTF sin medirlo sería inventar. |
@@ -570,9 +543,9 @@ Lo que **no** está en git (por `.gitignore`): `.env`, `.venv/`, `node_modules/`
 
 | Archivo | Qué hace en una frase | Quién lo usa | Materia |
 |---|---|---|---|
-| `api.py` | Crea la API (`SothixAPI`) y monta los 12 routers bajo `/api/v1` | Django (`sothix_web/urls.py`) | — |
-| `routers/*.py` | **Las rutas**, un archivo por tema (cuentas, candidatos, panel, imagenes, plan, modelos, recorrido, cielo, vivo, preguntale, salud, tu_cielo) | La interfaz | — |
-| `schemas/*.py` | La forma de lo que llega en un POST: `Credenciales`, `Revision`, `Pregunta` | routers | — |
+| `api.py` | Crea la API (`SothixAPI`) y monta los 11 routers bajo `/api/v1` | Django (`sothix_web/urls.py`) | — |
+| `routers/*.py` | **Las rutas**, un archivo por tema (cuentas, candidatos, panel, imagenes, plan, modelos, recorrido, cielo, vivo, salud, tu_cielo) | La interfaz | — |
+| `schemas/*.py` | La forma de lo que llega en un POST: `Credenciales`, `Revision` | routers | — |
 | `utils/auth.py` | `CABECERA` (exige `X-SothiX`) y `SESION` (exige además la cookie) | routers | — |
 | `utils/hilos.py`, `utils/json.py` | `RouterEnHilos` (cada ruta en su hilo) y el JSON de fechas y números | routers | — |
 | `core/config.py` | Lee `.env` y guarda las direcciones de ALeRCE, de Oracle y la ruta de los modelos | Todos | — |
@@ -593,20 +566,20 @@ Lo que **no** está en git (por `.gitignore`): `.env`, `.venv/`, `node_modules/`
 | `services/ia/curvas.py` | 18 números por curva, bosque aleatorio e Isolation Forest | `make entrenar`, pipeline, en vivo | Visión y ML |
 | `services/ia/tu_cielo.py` | «Mira tu cielo»: EXIF, astropy sin red, estrellas y lógica difusa | `routers/tu_cielo.py` | Ambas |
 | `services/ia/es_cielo.py` | Filtro «¿es cielo?»: cielo arriba y rectas perfectas | `tu_cielo.analizar` | Visión y ML |
-| `services/ia/agente/` | `motor.py` (agente), `planificador.py`, `conversacion.py`, `respuestas.py` y sus YAML | pipeline, routers | IA |
+| `services/ia/agente/` | `motor.py` (agente), `planificador.py` y `base_conocimiento.yaml` | pipeline, routers | IA |
 | `cli.py` | Comandos `python -m sothix.cli …` (ingest, rubin, candidatos, usuario-demo) | `Makefile` | — |
 
-Otras carpetas del backend: **`backend/alembic/`** (migraciones: la historia de cómo se fue construyendo la base, 0001 a 0007), **`backend/docgen/`** (el programa que genera el PDF, los diagramas, esta guía y comprueba que todo cuadre; no forma parte del sistema), **`backend/.venv/`** (las librerías de Python instaladas; se recrea con `make install`) y **`backend/pyproject.toml`** (lista de dependencias).
+Otras carpetas del backend: **`backend/alembic/`** (migraciones: la historia de cómo se fue construyendo la base, 0001 a 0008), **`backend/docgen/`** (el programa que genera el PDF, los diagramas, esta guía y comprueba que todo cuadre; no forma parte del sistema), **`backend/.venv/`** (las librerías de Python instaladas; se recrea con `make install`) y **`backend/pyproject.toml`** (lista de dependencias).
 
 ### 13.3 `frontend/src/`: la interfaz
 
 | Archivo o carpeta | Qué es |
 |---|---|
 | `main.tsx` | El punto de entrada: monta React en la página |
-| `App.tsx` | El menú, el tema claro/oscuro y las **rutas** (`/` portada, `/tu-cielo`, `/panel`, `/candidato/:id`, `/explorador`, `/preguntale`, `/como-funciona`, `/vivo`; `/como-piensa` redirige a `/como-funciona`) |
+| `App.tsx` | El menú, el tema claro/oscuro y las **rutas** (`/` portada, `/tu-cielo`, `/panel`, `/candidato/:id`, `/explorador`, `/como-funciona`, `/vivo`; `/como-piensa` redirige a `/como-funciona`) |
 | `api.ts` | **Las únicas dos funciones que hablan con tu API**: `obtener` (GET) y `enviar` (POST con la cabecera `X-SothiX`), más los tipos de los datos |
 | `hooks.ts` | `useApi`: pide un dato a la API cuando se abre la pantalla y avisa si falla |
-| `pages/` | Una pantalla por archivo: `Inicio` (portada), `TuCielo`, `Panel` (con «Plan de esta noche»), `Candidato`, `ComoPiensa` (página «Cómo funciona», con «Los modelos»), `Explorador`, `Preguntale`, `Vivo` |
+| `pages/` | Una pantalla por archivo: `Inicio` (portada), `TuCielo`, `Panel` (con «Plan de esta noche»), `Candidato`, `ComoPiensa` (página «Cómo funciona», con «Los modelos»), `Explorador`, `Vivo` |
 | `components/` | Piezas reutilizables: `Modal`, `CurvaLuz`, `VistaRapida`, `Vivo` (bitácora), `Sesion`, `Sonido`, `Presentacion`, `Tema`… |
 | `styles/` | Los estilos (colores, claro y oscuro) |
 | `__tests__/` | {{ pruebas.resumen[1][2] }} pruebas de la interfaz (incluida una de accesibilidad con axe) |
@@ -728,7 +701,6 @@ Por eso en el navegador solo ves el puerto 5173: Vite recibe todo y reenvía a l
 | Cómo funciona (recorrido y «Los modelos») | `/recorrido`, `/recorrido/{id}`, `/modelos`, `/resultados`, `/figuras/{nombre}.png` |
 | Explorador | `/cielo`, `/cielo/imagen`, `/cielo/noche` |
 | Mira tu cielo | `/tu-cielo` (POST), `/tu-cielo/lugares` |
-| Pregúntale | `/preguntar` (POST) |
 | En vivo | `/vivo`, `/vivo/ingerir` (POST), `/vivo/eventos` (flujo), `/vivo/recientes` |
 | Todas | `/vocabulario` (los textos en español), `/auth/yo` y `/auth/entrar` (sesión) |
 
@@ -756,9 +728,8 @@ Por eso en el navegador solo ves el puerto 5173: Vite recibe todo y reenvía a l
 | En vivo | `GET /vivo`, `POST /vivo/ingerir`, `GET /vivo/recientes`, `GET /vivo/eventos` | Métricas, ingesta, últimos objetos y flujo de eventos |
 | Mira tu cielo | `POST /tu-cielo`, `GET /tu-cielo/lugares`, `GET /tu-cielo/observaciones` | Analizar una foto (o 422 `no_es_cielo`), lugares y observaciones guardadas |
 | Salud | `GET /salud`, `GET /salud/detalle` | ¿En línea o con datos locales? |
-| Pregúntale | `POST /preguntar`, `GET /preguntar/evaluacion`, `GET /conversaciones/{id}` | Conversación, su exactitud y su historial |
 
-**Diferencia GET y POST** (te la pueden preguntar): `GET` **lee** y no cambia nada (por eso es libre); `POST` **escribe** o dispara algo (marcar un candidato, ingerir, preguntar), y por eso exige la cabecera `X-SothiX` y, para marcar, una sesión iniciada.
+**Diferencia GET y POST** (te la pueden preguntar): `GET` **lee** y no cambia nada (por eso es libre); `POST` **escribe** o dispara algo (marcar un candidato, ingerir), y por eso exige la cabecera `X-SothiX` y, para marcar, una sesión iniciada.
 
 ## 15. La red neuronal convolucional (CNN)
 
@@ -861,7 +832,6 @@ Rubin es **otro telescopio**: otros píxeles (0.2″ en vez de 1″), recortes d
 | **18 variables** de la curva | `curvas.py`, `caracteristicas` | Resumen numérico de la curva: amplitud, asimetría, pendiente, periodo (Lomb-Scargle), color g–r… | Lista `NOMBRES` |
 | **Isolation Forest** (rarezas) | `curvas.py`, `correr` | Da un puntaje de qué tan «aislable», o sea rara, es una curva | 300 árboles; se probó con clases que nunca vio |
 | **Regresión logística** | `vision.py`, `curvas.py` | **Modelo base** de comparación | Simple y rápido |
-| **Bayes ingenuo** (conversación) | `agente/conversacion.py`, clase `Bayes` | Adivina la intención de una pregunta | Implementado a mano (sin librería) |
 
 Todos se guardan juntos en `modelos/artefactos/curvas_rf_iso.joblib` (`joblib` guarda objetos de Python en un archivo).
 
@@ -917,10 +887,6 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 {% for p in planes %}| {{ p.obs }} | {{ p.params.visibles }} de {{ p.params.considerados }} | {{ '%.3f' % p.params.voraz }} | {{ '%.3f' % p.params.optimo }} | {{ p.params.nodos }} | {{ 'Sí' if p.params.exacto else 'No' }} | {{ p.n }} |
 {% endfor %}
 
-### 16.5 El chat «Pregúntale a SothiX» (sin modelo de lenguaje)
-
-`agente/conversacion.py` → `interpretar` y `agente/respuestas.py` → `responder`. **Bayes ingenuo**: cuenta cuántas veces aparece cada palabra en las frases de ejemplo de cada intención (`intenciones.yaml`) y calcula `P(intención | palabras) ∝ P(intención) × Π P(palabra | intención)`, con **suavizado de Laplace** (suma 1 para que una palabra nueva no dé probabilidad cero). Si la confianza queda debajo de **0.45**, responde «no lo sé». Reglas extra reconocen un identificador de objeto (`ztf…`), un observatorio o «este objeto» (contexto de la conversación). La respuesta se arma con **consultas a Oracle** y cita sus fuentes.
-
 ## 17. ¿Qué pasa si quito…? (el interrogatorio favorito)
 
 > **Cómo comprobarlo sin romper nada:** mueve el archivo a otro lugar en vez de borrarlo, **reinicia la API** (los modelos se cargan una sola vez por proceso, así que si no reinicias no verás el efecto) y devuélvelo al terminar:
@@ -940,7 +906,6 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | `modelos/artefactos/curvas_rf_iso.joblib` | `contexto_agente` falla: no se pueden generar candidatos, ni evaluar objetos nuevos en vivo, ni usar «regenerar». Lo ya guardado se sigue viendo | `make entrenar` |
 | `vision_rubin_cnn.pt` o `vision_rubin.joblib` | `vision_rubin.cargar()` falla: no hay inferencia ni Grad-CAM para Rubin; ZTF sigue normal | `make rubin` |
 | `agente/base_conocimiento.yaml` | `cargar_base()` falla: no hay agente, ni candidatos, ni plan | Restaurar el archivo (está en git) |
-| `agente/intenciones.yaml` | «Pregúntale» deja de funcionar | Restaurar (git) |
 | `setup/vocabulario.yaml` | Fallan las rutas que traducen clases y frases (candidatos, ficha, definiciones) | Restaurar (git) |
 | `setup/agujeros_negros.yaml` | «Mira tu cielo» ya no puede señalar M87* ni Sagitario A* | Restaurar (git) |
 | `frontend/vite.config.ts` (el proxy) | Las peticiones a `/api` las contesta Vite con su página, no con JSON: todas las pantallas muestran error de carga | Restaurar (git) |
@@ -967,7 +932,6 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | La regla **R1** (descartar si `p_real < 0.3`) | Dejan de descartarse los que la red cree falsos y se cuelan al plan |
 | `prior_interesante` de 0.05 a 0.5 | Sube la probabilidad de todos los candidatos; ya no se distingue lo realmente raro |
 | `altitud_min_deg` de 30 a 60 | Menos candidatos visibles y planes más cortos |
-| `UMBRAL` de la conversación a 0 | El chat contesta siempre algo, aunque no entienda |
 | `time.sleep` y más hilos en la ingesta | ALeRCE responde 429; el código espera y reintenta, pero te arriesgas a que te bloqueen |
 | El candado `_lock` de `vivo.py` | Se podrían lanzar dos ingestas a la vez: peticiones de más y choques al guardar el mismo objeto |
 | `registrar(...)` / tabla `system_event` | La pantalla «En vivo» se queda sin bitácora ni métricas |
@@ -1025,7 +989,7 @@ Se usa la segunda para el plan y la primera como **base de comparación**. En la
 | **¿Cómo calcula la prioridad?** | Raíz del posterior de Bayes × interés de la familia × base difusa + bonos de reglas. Puede pasar de 1: es una escala de orden | Sección 16.2 |
 | **¿Qué es el encadenamiento hacia adelante y dónde está?** | Recorrer reglas, disparar las que se cumplen, y repetir si una crea un hecho nuevo | `evaluar`, el `while cambio` |
 | **¿Cómo arma el plan de la noche?** | Ranuras de 20 min en la noche astronómica, restricciones de altura y Luna, y búsqueda por ramificación y acotamiento (con la voraz como comparación) | `agente/planificador.py` |
-| **¿Cómo entiende el chat sin ChatGPT?** | Bayes ingenuo sobre frases de ejemplo, reglas para objetos y observatorios, y consulta a Oracle | `agente/conversacion.py`; sección 4 |
+| **¿Dónde está el modelo de lenguaje?** | En ningún lado: el agente decide con reglas, Bayes y lógica difusa, y sus explicaciones salen de su traza | `agente/motor.py` → `_explicar`; sección 4 |
 | **¿Qué es el modo en vivo?** | Un hilo que descarga objetos nuevos, corre los modelos y el agente, y anota cada paso en la base; la interfaz los recibe por SSE | `vivo.py`; pantalla «En vivo» |
 | **¿Cómo aseguraste el sistema?** | Contraseñas con scrypt y sal, cookie httpOnly, caducidad de 8 h, límite de 5 intentos, cabecera propia en escrituras, validación con Pydantic y usuario de solo lectura | `seguridad.py`; documento 12.1 |
 | **¿Cómo lo probaste?** | {{ pruebas.resumen[0][2] }} pruebas de Python (pytest) y {{ pruebas.resumen[1][2] }} de la interfaz (Vitest, con axe para accesibilidad), más una matriz de trazabilidad | `tests/`; `make test` |
@@ -1163,7 +1127,7 @@ Esta parte responde a las tres cosas que pidió el profesor: **Django**, que el 
 
 ### 21.4 ¿Por qué hay dos ORM (Django y SQLAlchemy)? (te lo van a preguntar)
 
-**Respuesta corta:** «Las 20 tablas del motor ya existían con SQLAlchemy y Alembic, con pruebas y diagramas que dependen de ellas. Reescribirlas era riesgo sin ganancia. Así que **cada quien es dueño de lo suyo**: Alembic, de las tablas del motor; Django, de sus tablas (usuarios del admin, sesiones y la tabla nueva de observaciones). Para que el admin pueda *ver* las tablas del motor, Django tiene modelos con `managed = False`: los lee, pero nunca los crea ni los cambia.»
+**Respuesta corta:** «Las 19 tablas del motor ya existían con SQLAlchemy y Alembic, con pruebas y diagramas que dependen de ellas. Reescribirlas era riesgo sin ganancia. Así que **cada quien es dueño de lo suyo**: Alembic, de las tablas del motor; Django, de sus tablas (usuarios del admin, sesiones y la tabla nueva de observaciones). Para que el admin pueda *ver* las tablas del motor, Django tiene modelos con `managed = False`: los lee, pero nunca los crea ni los cambia.»
 
 - Por eso `make migrate` corre **dos** pasos: `alembic upgrade head` y `python manage.py migrate`.
 - Alembic ignora las tablas de Django (`backend/alembic/env.py`, `include_object`) y la comprobación de esquema también (`backend/sothix/models/esquema.py`).
@@ -1171,7 +1135,7 @@ Esta parte responde a las tres cosas que pidió el profesor: **Django**, que el 
 ### 21.5 El admin de Django (para «¿dónde está tu base?»)
 
 - Dirección: **http://127.0.0.1:8000/api/admin/**. Primero crea tu usuario: `make admin` (te pide nombre y contraseña; queda solo en tu Oracle).
-- Ahí se ven candidatos, objetos, predicciones, modelos, bitácora, chat y las **observaciones ciudadanas**. Todo es de solo lectura: el admin sirve para *mirar*, no para alterar datos científicos.
+- Ahí se ven candidatos, objetos, predicciones, modelos, bitácora y las **observaciones ciudadanas**. Todo es de solo lectura: el admin sirve para *mirar*, no para alterar datos científicos.
 
 ## 22. «Mira tu cielo»: lo que la persona ingresa
 
@@ -1233,7 +1197,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 
 | Área | ¿Depende de fuera? | Qué pasa si se cae | Dónde está |
 |---|---|---|---|
-| **Inteligencia** (red, bosque, agente, chat) | **No.** Modelos propios entrenados aquí, en CPU. No hay ChatGPT ni APIs de IA | Nada: sigue igual | `modelos/artefactos/`, `agente/` |
+| **Inteligencia** (red, bosque, agente) | **No.** Modelos propios entrenados aquí, en CPU. No hay ChatGPT ni APIs de IA | Nada: sigue igual | `modelos/artefactos/`, `agente/` |
 | **Datos guardados** | **No.** Todo está en Oracle, dentro de Docker, en tu laptop | Nada | Oracle (`make sql`) |
 | **Infraestructura** | **No.** No hay servidor en la nube. Oracle corre en Docker y, con `make docker-app`, también la API (Django) y la interfaz (nginx), con reinicio automático | Si se apaga la laptop, se vuelve a encender: `docker start oracle23c && make demo` (o `make docker-app`) | `infra/docker-compose.app.yml`, `scripts/respaldo.sh` |
 | **Observatorios** (San Pedro Mártir, Guillermo Haro) | **No.** Son **solo coordenadas** para planear la noche; nunca se conecta a ellos | Nada | `backend/sothix/setup/seed.py` |
@@ -1267,7 +1231,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | **¿Dónde está Django?** | En `backend/sothix_web/` (configuración, middleware, modelos, admin) y en `backend/sothix/api.py` y `routers/`, cuyas rutas se escriben con Django Ninja | Sección 21.2; `/api/admin/` y `/api/docs` |
 | ¿Qué es Django Ninja? | Una extensión de Django para hacer APIs: valida los datos con tipos de Python y genera la documentación OpenAPI. Las vistas siguen siendo vistas de Django | `routers/*.py`, `app = SothixAPI(...)` |
 | ¿Por qué cambiaste de FastAPI a Django? | Fue un requisito del curso. Aporta el admin para revisar la base, sesiones y migraciones propias. El motor de IA no cambió y las rutas responden el mismo JSON, así que la interfaz no se tocó | `05_arquitectura` (decisiones) |
-| ¿Por qué no usas el ORM de Django para todo? | Sección 21.4: cada ORM es dueño de sus tablas; reescribir 20 tablas probadas era riesgo sin ganancia | `alembic/env.py`, `sothix_web/models.py` (`managed = False`) |
+| ¿Por qué no usas el ORM de Django para todo? | Sección 21.4: cada ORM es dueño de sus tablas; reescribir 19 tablas probadas era riesgo sin ganancia | `alembic/env.py`, `sothix_web/models.py` (`managed = False`) |
 | **¿Dónde está la base de datos?** | En Oracle 23ai, dentro del contenedor Docker `oracle23c`, esquema `SOTHIX` | `docker ps`; admin; DBeaver |
 | ¿Qué corre en Docker? | Oracle siempre. Con `make docker-app`, también la API (imagen `sothix-api`, Python + Django) y la interfaz (imagen `sothix-web`, nginx que sirve React y reenvía `/api`) en http://127.0.0.1:8080 | `infra/Dockerfile.api`, `infra/Dockerfile.web`, `infra/nginx.conf`; `docker ps` |
 | ¿Qué es lo que ingresa el usuario a la IA? | Una foto del cielo. La visión cuenta estrellas y mide el fondo; la lógica difusa da el índice de oscuridad; astropy calcula qué hay arriba | Sección 22; página «Mira tu cielo» |
@@ -1277,7 +1241,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | **¿Y si se cae ALeRCE?** | Sección 23: sigue funcionando con lo guardado, lo avisa y reproduce alertas guardadas | Apaga el wifi |
 | ¿Y si se cae el servidor? | No hay servidor externo: corre en la laptop con Docker. Si se apaga, se enciende de nuevo; hay respaldo con `make respaldo` | `Makefile` |
 | ¿Cuál es el objetivo social? | Ciencia ciudadana: medir la contaminación lumínica de México con fotos de celular, sin internet, para escuelas y comunidades | Sección 22.5; el texto de arriba de «Mira tu cielo»; introducción del documento |
-| ¿Por qué la portada es tan sencilla si el sistema hace tanto? | Porque quien llega solo necesita una acción: tomar una foto. Las otras siete páginas siguen ahí: dos en la barra y tres en «Más» para quien quiera ver cómo funciona por dentro | `pages/Inicio.tsx`, `MenuMas` en `App.tsx` |
+| ¿Por qué la portada es tan sencilla si el sistema hace tanto? | Porque quien llega solo necesita una acción: tomar una foto. Las otras seis pantallas siguen ahí: dos en la barra, tres en «Más» y la ficha de cada candidato para quien quiera ver cómo funciona por dentro | `pages/Inicio.tsx`, `MenuMas` en `App.tsx` |
 | ¿Cómo sabes hacia dónde apunta el celular? | La brújula y el giroscopio dan tres ángulos; una matriz de rotación da el rumbo y la altura de la cámara de atrás. Se mandan con la foto y el servidor marca lo que cae en el campo de visión | Sección 22.6; `sensores.ts`, `rumboCamara` |
 | ¿Por qué no se instala en el celular (APK) ni es una cámara en vivo tipo planetario? | Es el trabajo futuro: el sistema, abierto en el navegador del celular, ya usa los mismos sensores y funciona en cualquier celular sin instalar nada | Conclusiones del documento |
 | ¿Por qué no está en internet (Vercel u otro)? | Vercel no ejecuta Docker ni Oracle, y PyTorch pesa ~780 MB, más que el límite de sus funciones. Además, subirlo a la nube lo haría depender de la nube, que es justo lo que usted preguntó («¿y si se cae?»). Corre en la laptop y en cualquier celular de la misma red | `docker ps`; `make web-celular` y el celular abre la dirección *Network* |

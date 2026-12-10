@@ -20,7 +20,7 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 | Servidor y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py`, `backend/sothix/routers/` |
 | «Mira tu cielo» | Pillow (EXIF), brújula/giroscopio/GPS del celular, astropy sin red, visión propia, filtro «¿es cielo?», lógica difusa | `backend/sothix/services/ia/tu_cielo.py`, `services/ia/es_cielo.py`, `frontend/src/pages/TuCielo.tsx`, `frontend/src/sensores.ts` |
 | Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/core/fuentes.py`, `services/salud.py`, `services/cielo.py`, `services/vivo.py` |
-| Interfaz (cliente) | React, TypeScript, Vite; se instala en el celular. Ocho pantallas: `/` portada, `/tu-cielo`, `/panel` (con el plan de esta noche), `/candidato/:id`, `/preguntale`, `/como-funciona`, `/explorador`, `/vivo` | `frontend/` |
+| Interfaz (cliente) | React, TypeScript, Vite; se instala en el celular. Siete pantallas: `/` portada, `/tu-cielo`, `/panel` (con el plan de esta noche), `/candidato/:id`, `/como-funciona`, `/explorador`, `/vivo` | `frontend/` |
 | Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/setup/vocabulario.yaml` |
 | Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/core/seguridad.py`, `utils/auth.py` |
 | Documentación | Markdown + WeasyPrint | `backend/docgen/`, `docs/` |

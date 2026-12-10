@@ -82,7 +82,7 @@ def c4_componentes():
     cie = caja(ax, 75, 57, 23, 13, "cielo.py, salud.py, vocabulario.py", "componente", tam=5.4)
     vis = caja(ax, 2, 30, 22, 13, "vision.py, vision_rubin.py: CNN y Grad-CAM", "componente", tam=5.2)
     cur = caja(ax, 27, 30, 22, 13, "curvas.py, datos.py: curvas, rarezas y particiones", "componente", tam=5.0)
-    age = caja(ax, 52, 30, 20, 13, "agente/: motor, planificador, conversacion, respuestas", "acento", tam=5.0)
+    age = caja(ax, 52, 30, 20, 13, "agente/: motor y planificador", "acento", tam=5.0)
     caja(ax, 75, 30, 23, 13, "tu_cielo.py y es_cielo.py: «Mira tu cielo»", "acento", tam=5.2)
     caja(ax, 2, 4, 26, 14, "core/: config, db, seguridad, fuentes, eventos", "datos", tam=5.2)
     caja(ax, 31, 4, 20, 14, "models/: tablas de SQLAlchemy y esquema", "datos", tam=5.2)
@@ -128,7 +128,7 @@ def casos_uso():
     casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de esta noche", rev),
              ("CU-04 Consultar los modelos y sus métricas", rev), ("CU-07 Recorrer «Cómo funciona»", rev),
              ("CU-10 Centro de control en vivo", rev), ("CU-11 Explorador y cielo de esta noche", rev), ("CU-05 Marcar revisado o descartado", ses),
-             ("CU-13 Pregúntale a SothiX", vis), ("CU-14 Mira tu cielo (foto del celular)", vis), ("CU-06 Ingerir muestra de ALeRCE", ope),
+             ("CU-14 Mira tu cielo (foto del celular)", vis), ("CU-06 Ingerir muestra de ALeRCE", ope),
              ("CU-15 Consultar la base en el admin", ope)]
     for k, (t, actor) in enumerate(casos):
         c = caja(ax, 40, 85.5 - k * 7.3, 48, 5.0, t, "acento" if actor is rev else "contenedor", tam=6.0)
@@ -163,13 +163,6 @@ SECUENCIAS = {
          (3, 5, "predicciones de los modelos + evento inferencia"), (3, 5, "agente: candidate + evento candidato_nuevo"),
          (1, 2, "GET /vivo/eventos (SSE)"), (2, 3, "flujo_async()"), (3, 5, "lee system_event cada 1 s"),
          (3, 1, "eventos en vivo"), (1, 0, "bitácora; panel y explorador se actualizan")]),
-    "secuencia_pregunta": ("Secuencia: «Pregúntale a SothiX»",
-        ["Persona", "Interfaz", "routers/preguntale.py", "agente/respuestas.py", "agente/conversacion.py", "Oracle"],
-        [(0, 1, "escribe la pregunta"), (1, 2, "POST /preguntar (X-SothiX)"), (2, 3, "responder(s, pregunta, conversacion)"),
-         (3, 5, "último objeto mencionado (chat_turn)"), (3, 4, "interpretar(pregunta, previo)"),
-         (4, 4, "normaliza + Bayes ingenuo + reglas"), (4, 3, "intención, confianza y entidades"),
-         (3, 5, "consulta candidatos, plan o modelos"), (3, 5, "guarda chat_turn: respuesta, fuentes y traza"),
-         (3, 1, "respuesta + fuentes + traza"), (1, 0, "«De dónde sale» y «por qué»")]),
     "secuencia_tu_cielo": ("Secuencia: «Mira tu cielo»",
         ["Persona", "Interfaz", "routers/tu_cielo.py", "services/ia/tu_cielo.py", "services/ia/es_cielo.py", "Oracle"],
         [(0, 1, "toma o sube la foto; consentimiento sí o no"),
@@ -318,15 +311,14 @@ def plt_fig(W, H):
 
 
 def navegacion():
-    """Portada con una sola acción; la barra tiene 3 entradas y el menú «Más» lleva Cómo funciona, Explorador y En vivo."""
+    """Portada con una sola acción; la barra tiene 2 entradas y el menú «Más» lleva Cómo funciona, Explorador y En vivo."""
     fig, ax = lienzo(6, 3.0, "Mapa de navegación")
     p = caja(ax, 38, 80, 24, 13, "Portada (/)", "acento")
     caja(ax, 2, 80, 28, 13, "Bienvenida y sesión (ventanas)", "neutro", tam=5.4)
-    caja(ax, 70, 80, 28, 13, "Barra: 3 entradas y el menú «Más»", "neutro", tam=5.4)
+    caja(ax, 70, 80, 28, 13, "Barra: 2 entradas y el menú «Más»", "neutro", tam=5.4)
     flecha(ax, p, caja(ax, 2, 52, 28, 14, "Mira tu cielo (/tu-cielo)", "acento", tam=5.6))
     sup = caja(ax, 36, 52, 28, 14, "Supernovas (/panel)", "componente", tam=5.6, sub="incluye «Plan de esta noche»")
     flecha(ax, p, sup)
-    flecha(ax, p, caja(ax, 70, 52, 28, 14, "Pregúntale (/preguntale)", "componente", tam=5.6))
     flecha(ax, sup, caja(ax, 36, 30, 28, 11, "Ficha (/candidato/:id)", "componente", tam=5.4))
     caja(ax, 2, 19, 96, 6, "Menú «Más»", "neutro", tam=5.6)
     for titulo, ruta, x, sub in (("Cómo funciona", "/como-funciona", 2, "incluye «Los modelos»"), ("Explorador", "/explorador", 35, None),

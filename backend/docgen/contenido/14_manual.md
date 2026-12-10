@@ -6,13 +6,13 @@ Este manual es para cualquier persona, sin conocimientos técnicos. SothiX te di
 
 1. Abre el navegador en la dirección que te dé la persona que encendió el sistema. En la computadora donde corre es `http://127.0.0.1:5173`; en el celular, la dirección `https://….trycloudflare.com` del código QR (sección «Usar el sistema en el celular»).
 2. La primera vez aparece una **guía de bienvenida** de tres pasos. Puedes leerla o saltarla; para verla otra vez, abre el menú «Más» y elige «Guía de bienvenida».
-3. Arriba está la **barra**: el logotipo (te regresa a la portada), tres entradas («Mira tu cielo», «Supernovas» y «Pregúntale»), el indicador de actividad en vivo y el menú **«Más»**. En «Más» están las pantallas «Cómo funciona», «Explorador» y «En vivo», el modo presentación, la guía de bienvenida, el cambio entre modo claro y oscuro, y «Entrar» o «Salir».
+3. Arriba está la **barra**: el logotipo (te regresa a la portada), dos entradas («Mira tu cielo» y «Supernovas»), el indicador de actividad en vivo y el menú **«Más»**. En «Más» están las pantallas «Cómo funciona», «Explorador» y «En vivo», el modo presentación, la guía de bienvenida, el cambio entre modo claro y oscuro, y «Entrar» o «Salir».
 4. Si ves una palabra subrayada, tócala: se abre una ventana con su explicación. Las ventanas se cierran con la tecla Esc o con el botón de cerrar.
 
 ## Portada
 
 1. La portada dice «Toma una foto del cielo». Toca el botón grande **«Mira tu cielo»** para analizar una foto.
-2. Debajo hay dos accesos: «Supernovas por revisar» y «Pregúntale a SothiX».
+2. Debajo hay un acceso: «Supernovas por revisar».
 
 ## Mira tu cielo
 
@@ -52,13 +52,6 @@ Este manual es para cualquier persona, sin conocimientos técnicos. SothiX te di
 2. Escribe tu usuario y tu contraseña. Después de 5 intentos fallidos hay que esperar 15 minutos.
 3. La sesión dura 8 horas. Para cerrarla, abre «Más» y toca **«Salir»**.
 
-## Pregúntale
-
-1. Toca **«Pregúntale»** en la barra.
-2. Escribe tu pregunta con tus palabras, por ejemplo «¿Qué miro esta noche desde Cananea?», y toca **«Preguntar»**. También puedes tocar una de las sugerencias.
-3. Cada respuesta dice **«De dónde sale»** cada dato y con qué confianza entendió tu pregunta.
-4. Si el sistema no está seguro, responde «no lo sé» en lugar de inventar.
-5. Puedes seguir la conversación; por ejemplo, después de hablar de un objeto, pregunta «¿y por qué es raro este objeto?».
 
 ## Cómo funciona
 

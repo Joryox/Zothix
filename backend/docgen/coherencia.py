@@ -16,7 +16,7 @@ from sothix.services import vocabulario as V
 
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
-PAGINAS = ("inicio", "tucielo", "panel", "detalle", "como-funciona", "explorador", "preguntale", "vivo")
+PAGINAS = ("inicio", "tucielo", "panel", "detalle", "como-funciona", "explorador", "vivo")
 
 
 def _norma(ruta: str) -> str:

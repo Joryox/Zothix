@@ -23,7 +23,7 @@ def correr() -> list[str]:
     cands = httpx.get("http://127.0.0.1:8000/api/v1/candidatos?limite=5", timeout=30).json()
     cid = cands[0]["id"] if cands else 1
     paginas = {"inicio": "/", "tucielo": "/tu-cielo", "panel": "/panel", "detalle": f"/candidato/{cid}",
-               "como-funciona": "/como-funciona", "explorador": "/explorador", "preguntale": "/preguntale", "vivo": "/vivo"}
+               "como-funciona": "/como-funciona", "explorador": "/explorador", "vivo": "/vivo"}
     hechas = []
     for clave, ruta in paginas.items():
         for modo, tema, (w, h) in (("oscuro", "oscuro", (1360, 1500)), ("claro", "claro", (1360, 1500)), ("movil", "oscuro", (390, 1700))):
