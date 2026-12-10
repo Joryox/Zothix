@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from docgen.dibujo import caja, flecha, guardar, lienzo, secuencia
-from sothix.esquema import esquema_db
+from sothix.models.esquema import esquema_db
 
 GEN = Path(__file__).resolve().parents[2] / "docs" / "generado"
 

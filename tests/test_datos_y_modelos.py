@@ -1,7 +1,7 @@
 import numpy as np
 
-from sothix.curvas import caracteristicas
-from sothix.datos import etiqueta_vision, normalizar, particion
+from sothix.services.ia.curvas import caracteristicas
+from sothix.services.ia.datos import etiqueta_vision, normalizar, particion
 
 
 def test_normalizar_forma_y_rango():
@@ -32,6 +32,6 @@ def test_caracteristicas_encuentran_el_periodo():
     t = np.sort(np.random.default_rng(2).uniform(0, 120, 150))
     mag = 15 + 0.5 * np.sin(2 * np.pi * t / 0.6) + np.random.default_rng(3).normal(0, 0.02, 150)
     f = caracteristicas(t, mag, np.full(150, 0.02), np.full(150, 1))
-    from sothix.curvas import NOMBRES
+    from sothix.services.ia.curvas import NOMBRES
     assert abs(f[NOMBRES.index("ls_periodo")] - 0.6) < 0.02
     assert f[NOMBRES.index("amplitud")] > 0.6

@@ -3,14 +3,14 @@ import datetime as dt
 
 import numpy as np
 
-from sothix.agente.motor import (
+from sothix.services.ia.agente.motor import (
     cargar_base,
     evaluar,
     familia_de,
     posterior_bayes,
     trapecio,
 )
-from sothix.agente.planificador import Cand, planear, ramificar_acotar, voraz
+from sothix.services.ia.agente.planificador import Cand, planear, ramificar_acotar, voraz
 
 BASE = cargar_base()
 

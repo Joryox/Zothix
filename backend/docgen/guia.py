@@ -11,7 +11,7 @@ from markdown_it import MarkdownIt
 from weasyprint import HTML
 
 from docgen.documento import GEN, RAIZ, contexto, pct
-from sothix import vocabulario as V
+from sothix.services import vocabulario as V
 
 
 def env_vals() -> dict:
@@ -57,7 +57,7 @@ def navegacion() -> dict:
 
     from sqlalchemy import text
 
-    from sothix.db import session
+    from sothix.core.db import session
     n: dict = {}
     with session() as s:
         def q(sql: str, **k):
@@ -93,7 +93,7 @@ def navegacion() -> dict:
         n["pendientes"] = dict(s.execute(text("select o.survey_id, count(*) from candidate c join astro_object o "
                                               "on o.id = c.object_id where c.status = 'pendiente' group by o.survey_id")).all())
     n["llm_archivos"], n["llm_coincidencias"] = buscar_llm()
-    from sothix.agente.conversacion import interpretar
+    from sothix.services.ia.agente.conversacion import interpretar
     n["frases"] = {}
     for clave, frase in (("plan", "¿Qué miro esta noche desde Cananea?"), ("futbol", "¿quién ganó el partido?"),
                          ("corta", "¿Qué es una supernova?"), ("larga", "Explícame qué es una supernova")):

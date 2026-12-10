@@ -8,10 +8,10 @@ from pathlib import Path
 
 import yaml
 
-from sothix import vocabulario as V
 from sothix.api import app
-from sothix.db import session
-from sothix.esquema import diferencias, esquema_db
+from sothix.core.db import session
+from sothix.models.esquema import diferencias, esquema_db
+from sothix.services import vocabulario as V
 
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"

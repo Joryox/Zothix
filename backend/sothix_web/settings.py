@@ -1,10 +1,10 @@
-"""Configuración de Django. Todo sale de .env a través de sothix.config (una sola fuente)."""
+"""Configuración de Django. Todo sale de .env a través de sothix.core.config (una sola fuente)."""
 from __future__ import annotations
 
 import secrets
 from pathlib import Path
 
-from sothix.config import get_settings
+from sothix.core.config import get_settings
 
 cfg = get_settings()
 BASE_DIR = Path(__file__).resolve().parent.parent  # backend/

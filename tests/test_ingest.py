@@ -1,9 +1,9 @@
 """La ingesta es idempotente y reintenta ante 429 (con servicio simulado, sin red)."""
 import httpx
 
-from sothix.db import session
-from sothix.ingest import Alerce, _guardar
+from sothix.core.db import session
 from sothix.models import AstroObject
+from sothix.services.ingest import Alerce, guardar
 
 
 def paquete(oid="ZTFprueba00001"):
@@ -18,10 +18,10 @@ def test_guardar_es_idempotente():
     with session() as s:
         s.query(AstroObject).filter(AstroObject.oid.like("ZTFprueba%")).delete()
         s.flush()
-        from sothix.seed import seed_catalogs
+        from sothix.setup.seed import seed_catalogs
         seed_catalogs(s)
-        assert _guardar(s, paquete(), {}) is True
-        assert _guardar(s, paquete(), {}) is False  # repetido: se omite
+        assert guardar(s, paquete(), {}) is True
+        assert guardar(s, paquete(), {}) is False  # repetido: se omite
         s.rollback()
 
 

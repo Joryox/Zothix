@@ -3,8 +3,8 @@ import pytest
 from sqlalchemy import text
 from starlette.testclient import TestClient
 
-from sothix.agente.conversacion import Bayes, evaluar, interpretar
-from sothix.db import session
+from sothix.core.db import session
+from sothix.services.ia.agente.conversacion import Bayes, evaluar, interpretar
 
 H = {"X-SothiX": "1"}
 

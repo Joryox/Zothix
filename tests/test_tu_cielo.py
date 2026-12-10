@@ -12,7 +12,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import ejemplos_tu_cielo as ej  # noqa: E402
 
-from sothix import tu_cielo as tc  # noqa: E402
+from sothix.services.ia import tu_cielo as tc  # noqa: E402
 
 HUIXQUILUCAN = (19.3612, -99.3478, 2700)
 CDMX = (19.4326, -99.1332, 2240)

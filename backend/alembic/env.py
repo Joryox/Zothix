@@ -1,5 +1,5 @@
 from alembic import context
-from sothix.db import engine
+from sothix.core.db import engine
 from sothix.models import Base
 
 target_metadata = Base.metadata

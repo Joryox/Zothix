@@ -17,9 +17,9 @@ from markdown_it import MarkdownIt
 from sqlalchemy import text
 from weasyprint import HTML
 
-from sothix import vocabulario as V
-from sothix.db import session
-from sothix.esquema import esquema_db
+from sothix.core.db import session
+from sothix.models.esquema import esquema_db
+from sothix.services import vocabulario as V
 
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
@@ -105,7 +105,7 @@ def contexto() -> dict:
             "select o.name as obs, to_char(p.night,'YYYY-MM-DD') as noche, p.params as params, "
             "(select count(*) from plan_item i where i.plan_id=p.id) as n from observation_plan p join observatory o on o.id=p.observatory_id"))]
     ctx["esquema"] = esquema_db()
-    from sothix.api import recorrido as _recorrido
+    from sothix.routers.recorrido import recorrido as _recorrido
     with session() as s3:
         try:
             ctx["recorrido"] = _recorrido(None, s3)
@@ -118,10 +118,11 @@ def contexto() -> dict:
             par = par if isinstance(par, dict) else json.loads(par)
             ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
                                           principal=bool(par.get("principal")), m=met))
-    from sothix.agente.conversacion import UMBRAL
-    from sothix.agente.conversacion import evaluar as _ev_conv
+    from sothix.services.ia.agente.conversacion import UMBRAL
+    from sothix.services.ia.agente.conversacion import evaluar as _ev_conv
+    from sothix.services.ia.agente.motor import RUTA as BASE_CONOCIMIENTO
     ctx["conv"] = dict(_ev_conv(), umbral=UMBRAL)
-    ctx["kb"] = yaml.safe_load((RAIZ / "backend/sothix/agente/base_conocimiento.yaml").read_text())
+    ctx["kb"] = yaml.safe_load(BASE_CONOCIMIENTO.read_text())
     with session() as s2:
         r = s2.execute(text("select c.id, o.oid, c.priority, c.p_real, c.anomaly_score, c.reasoning from candidate c join astro_object o on o.id=c.object_id "
                             "where c.status='pendiente' order by c.priority desc fetch first 1 rows only")).first()
@@ -158,7 +159,7 @@ def contexto() -> dict:
     ctx["traz"] = traz
     import numpy as np
 
-    from sothix.agente.planificador import ramificar_acotar, voraz
+    from sothix.services.ia.agente.planificador import ramificar_acotar, voraz
     rng = np.random.default_rng(11)
     mejoras, ganancias, tot = 0, [], 300
     for _ in range(tot):

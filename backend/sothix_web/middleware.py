@@ -1,4 +1,4 @@
-"""Una sesión de SQLAlchemy por petición, como hacía la dependencia de FastAPI (sothix/db.py:get_session).
+"""Una sesión de SQLAlchemy por petición, como hacía la dependencia de FastAPI (sothix/core/db.py:get_session).
 
 La vista pide la sesión con `bd(request)`; al terminar la petición se confirma si salió bien
 (status < 400) y se deshace si no. Así una petición nunca deja cambios a medias en Oracle.
@@ -12,7 +12,7 @@ import asyncio
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from sqlalchemy.orm import Session
 
-from sothix.db import nueva_sesion
+from sothix.core.db import nueva_sesion
 
 
 def bd(request) -> Session:

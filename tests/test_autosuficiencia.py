@@ -9,9 +9,9 @@ import time
 import pytest
 from sqlalchemy import delete, func, select
 
-from sothix import fuentes
-from sothix.config import get_settings
-from sothix.db import session
+from sothix.core import fuentes
+from sothix.core.config import get_settings
+from sothix.core.db import session
 from sothix.models import AstroObject, Candidate, Prediction, SystemEvent
 
 
@@ -24,7 +24,7 @@ def sin_red(monkeypatch):
 
 
 def test_sin_red_imagen_cae_a_recorte(sin_red):
-    from sothix import cielo
+    from sothix.services import cielo
     with session() as s:
         o = s.scalar(select(AstroObject).join(Candidate, Candidate.object_id == AstroObject.id)
                      .where(AstroObject.survey_id == 1).order_by(AstroObject.id).limit(1))
@@ -46,7 +46,7 @@ def test_sin_red_imagen_cae_a_recorte(sin_red):
 
 
 def test_salud_detalle(sin_red):
-    from sothix import salud
+    from sothix.services import salud
     with session() as s:
         t0 = time.monotonic()
         d = salud.detalle(s)
@@ -61,7 +61,7 @@ def test_salud_detalle(sin_red):
 
 
 def test_replica_sin_alerce(sin_red, monkeypatch):
-    from sothix import vivo
+    from sothix.services import vivo
     # Sin pausa entre alertas para que la prueba sea rápida (la pausa es solo para la pantalla).
     monkeypatch.setattr(vivo, "_repeticion", functools.partial(vivo._repeticion, pausa=0))
     with session() as s:

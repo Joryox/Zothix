@@ -12,8 +12,8 @@ from pathlib import Path
 import yaml
 from sqlalchemy import text
 
-from sothix.db import engine
-from sothix.esquema import esquema_db
+from sothix.core.db import engine
+from sothix.models.esquema import esquema_db
 
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"

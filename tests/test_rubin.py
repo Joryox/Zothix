@@ -7,8 +7,8 @@ import pytest
 from astropy.io import fits
 from starlette.testclient import TestClient
 
-from sothix import rubin
-from sothix.datos import GEOMETRIA, _centrar, etiqueta_vision_rubin, normalizar
+from sothix.services import rubin
+from sothix.services.ia.datos import GEOMETRIA, centrar_en_lienzo, etiqueta_vision_rubin, normalizar
 
 
 def test_flujo_a_magnitud_ab():
@@ -41,10 +41,10 @@ def test_recorte_conserva_solo_la_imagen(en_primaria):
 
 def test_recortes_de_rubin_se_centran_en_31():
     assert GEOMETRIA[2] == (31, True) and GEOMETRIA[1] == (63, False)
-    c = _centrar(np.ones((30, 30), np.float32), 31)
+    c = centrar_en_lienzo(np.ones((30, 30), np.float32), 31)
     assert c.shape == (31, 31) and c.sum() == 900
     a = np.arange(33 * 33, dtype=np.float32).reshape(33, 33)
-    assert _centrar(a, 31)[0, 0] == a[1, 1]  # recorta alrededor del centro
+    assert centrar_en_lienzo(a, 31)[0, 0] == a[1, 1]  # recorta alrededor del centro
     assert normalizar(np.random.default_rng(1).normal(size=(30, 30)), 31, True).shape == (31, 31)
 
 
@@ -63,7 +63,7 @@ def test_etiqueta_debil_de_rubin(n_det, clase, p, esperado):
 def test_guardar_objeto_de_rubin_con_bandas_y_magnitudes():
     from sqlalchemy import select
 
-    from sothix.db import session
+    from sothix.core.db import session
     from sothix.models import AstroObject, Band, Detection, Stamp
     rec = rubin.recorte_principal(_fits_multi(True)[0])
     oid = "999000000000000001"

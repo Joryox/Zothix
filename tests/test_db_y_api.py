@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from sothix.esquema import diferencias, esquema_db
+from sothix.models.esquema import diferencias, esquema_db
 
 ER_JSON = Path(__file__).resolve().parents[1] / "docs" / "generado" / "er.json"
 
@@ -53,7 +53,7 @@ def test_api_resumen_y_candidatos(cliente):
 def test_lector_no_puede_escribir():
     import oracledb
 
-    from sothix.config import get_settings
+    from sothix.core.config import get_settings
     st = get_settings()
     if not st.oracle_readonly_password:
         pytest.skip("sin usuario de lectura configurado")

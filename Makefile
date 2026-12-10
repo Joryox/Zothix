@@ -22,13 +22,13 @@ ingest: ## Descarga una muestra real de ALeRCE/ZTF (repetible)
 	$(PY) python -m sothix.cli ingest --falsos 200 --solo-falsos
 	$(PY) python -m sothix.cli ingest --solo-curvas --por-clase-lc 45
 entrenar: ## Entrena visión y curvas de luz y guarda métricas
-	$(PY) python -m sothix.vision
-	$(PY) python -m sothix.curvas
+	$(PY) python -m sothix.services.ia.vision
+	$(PY) python -m sothix.services.ia.curvas
 sql: ## Consola SQL*Plus de solo lectura (las consultas guiadas: scripts/sql.sh scripts/sql/navegacion.sql)
 	scripts/sql.sh
 rubin: ## Alertas públicas de Rubin vía ALeRCE (repetible) y su red de visión reentrenada
 	$(PY) python -m sothix.cli rubin
-	$(PY) python -m sothix.vision_rubin
+	$(PY) python -m sothix.services.ia.vision_rubin
 precargar-cielo: ## Baja una vez la imagen del cielo de cada candidato (para funcionar sin internet)
 	$(PY) python -m sothix.cli precargar-cielo
 respaldo: ## Respaldo del esquema SOTHIX con Data Pump en ../Respaldos_Oracle

@@ -1,9 +1,9 @@
 """Comandos: python -m sothix.cli {ingest,seed,candidatos,usuario-demo,rubin,precargar-cielo}"""
 import argparse
 
-from sothix.db import session
-from sothix.ingest import ingest
-from sothix.seed import seed_catalogs
+from sothix.core.db import session
+from sothix.services.ingest import ingest
+from sothix.setup.seed import seed_catalogs
 
 CLASES_RECORTES = ("bogus", "asteroid", "AGN", "SN", "VS")
 CLASES_CURVAS = ("AGN", "QSO", "SNIa", "SNII", "RRL", "LPV", "E", "DSCT", "CEP", "Periodic-Other")
@@ -34,12 +34,12 @@ def main() -> None:
         return
     with session() as s:
         if a.cmd == "rubin":
-            from sothix import rubin
+            from sothix.services import rubin
             clases = {"asteroid": a.asteroides} | {k: a.por_clase for k in ("AGN", "SN", "VS")}
             print(f"objetos nuevos de Rubin: {rubin.ingest(s, a.falsos, a.reales, clases)}")
         elif a.cmd == "usuario-demo":
-            from sothix.config import get_settings
-            from sothix.seguridad import crear_o_actualizar
+            from sothix.core.config import get_settings
+            from sothix.core.seguridad import crear_o_actualizar
             st = get_settings()
             if not st.demo_password:
                 raise SystemExit("Define DEMO_PASSWORD en .env (make env)")
@@ -47,7 +47,7 @@ def main() -> None:
             print(f"usuario {st.demo_user} listo (contraseña en .env)")
         elif a.cmd == "candidatos":
             from sothix.models import Observatory
-            from sothix.pipeline import crear_plan, generar_candidatos
+            from sothix.services.pipeline import crear_plan, generar_candidatos
             print(generar_candidatos(s))
             for o in s.query(Observatory).all():
                 print(o.name, crear_plan(s, o.id))
@@ -67,8 +67,8 @@ def precargar_cielo(limite: int | None = None) -> dict:
     página la encuentra sin red. cielo.imagen respeta la pausa de 1 s entre consultas a SkyView."""
     from sqlalchemy import select
 
-    from sothix import cielo
     from sothix.models import AstroObject, Candidate
+    from sothix.services import cielo
     with session() as s:  # mismo orden que el mapa (/cielo): primero los de mayor prioridad
         filas = s.execute(select(AstroObject.ra_deg, AstroObject.dec_deg)
                           .join(Candidate, Candidate.object_id == AstroObject.id)
