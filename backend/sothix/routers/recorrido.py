@@ -26,13 +26,13 @@ def _prediccion(s: Session, object_id: int, tarea: str):
     return m, p
 
 
-@router.get("/recorrido", tags=["cómo piensa"])
+@router.get("/recorrido", tags=["cómo funciona"])
 def recorrido_principal(request: HttpRequest):
     """Los siete pasos que sigue la alerta más prioritaria dentro de SothiX, con su materia."""
     return recorrido(None, bd(request))
 
 
-@router.get("/recorrido/{cid}", tags=["cómo piensa"])
+@router.get("/recorrido/{cid}", tags=["cómo funciona"])
 def recorrido_de(request: HttpRequest, cid: int):
     """Los siete pasos que sigue una alerta real dentro de SothiX, con su materia."""
     return recorrido(cid, bd(request))

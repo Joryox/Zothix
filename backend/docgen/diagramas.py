@@ -70,7 +70,7 @@ def c4_componentes():
     age = caja(ax, 52, 30, 20, 13, "agente/: motor, planificador, conversacion, respuestas", "acento", tam=5.0)
     caja(ax, 75, 30, 23, 13, "tu_cielo.py y es_cielo.py: «Mira tu cielo»", "acento", tam=5.2)
     caja(ax, 2, 4, 26, 14, "core/: config, db, seguridad, fuentes, eventos", "datos", tam=5.2)
-    caja(ax, 31, 4, 20, 14, "models/: tablas (SQLAlchemy) y esquema", "datos", tam=5.2)
+    caja(ax, 31, 4, 20, 14, "models/: tablas de SQLAlchemy y esquema", "datos", tam=5.2)
     caja(ax, 54, 4, 20, 14, "setup/: seed y catálogos YAML", "datos", tam=5.2)
     caja(ax, 78, 4, 20, 14, "Oracle (esquema SOTHIX)", "externo", tam=5.6)
     for a_, b_ in ((dj, api), (api, rt), (rt, ut), (rt, pip), (rt, viv), (rt, cie), (viv, ing), (viv, pip), (pip, age),

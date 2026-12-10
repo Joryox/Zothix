@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   62,
-   62,
+   115,
+   113,
    0,
-   0
+   2
   ],
   [
    "Frontend (Vitest)",
-   13,
-   13,
+   19,
+   19,
    0,
    0
   ]
@@ -52,6 +52,46 @@
    "Pasó"
   ],
   [
+   "autosuficiencia",
+   "test_sin_red_imagen_cae_a_recorte",
+   "Pasó"
+  ],
+  [
+   "autosuficiencia",
+   "test_salud_detalle",
+   "Pasó"
+  ],
+  [
+   "autosuficiencia",
+   "test_replica_sin_alerce",
+   "Pasó"
+  ],
+  [
+   "cielo",
+   "test_imagen_del_cielo_comprimida_y_en_cache",
+   "Pasó"
+  ],
+  [
+   "cielo",
+   "test_imagen_sin_fuente_dice_por_que",
+   "Pasó"
+  ],
+  [
+   "cielo",
+   "test_coordenadas_invalidas",
+   "Pasó"
+  ],
+  [
+   "cielo",
+   "test_cielo_de_esta_noche",
+   "Pasó"
+  ],
+  [
+   "cielo",
+   "test_mapa_y_plan_explicado",
+   "Pasó"
+  ],
+  [
    "contraste",
    "test_contraste_oscuro",
    "Pasó"
@@ -79,6 +119,26 @@
   [
    "conversacion",
    "test_responde_citando_fuentes_y_guarda_la_traza",
+   "Pasó"
+  ],
+  [
+   "cuentas",
+   "test_contrasenas_con_scrypt_y_sal",
+   "Pasó"
+  ],
+  [
+   "cuentas",
+   "test_mirar_es_libre_y_marcar_exige_sesion",
+   "Pasó"
+  ],
+  [
+   "cuentas",
+   "test_entrar_marcar_y_salir",
+   "Pasó"
+  ],
+  [
+   "cuentas",
+   "test_limite_de_intentos",
    "Pasó"
   ],
   [
@@ -129,6 +189,221 @@
   [
    "db_y_api",
    "test_lector_no_puede_escribir",
+   "Pasó"
+  ],
+  [
+   "db_y_api",
+   "test_admin_django_responde",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[atardecer.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[atardecer_cumulonimbo.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[dia_azul.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[dia_nubes.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[luna_arbol.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[luna_ciudad.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[luna_nubes.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_arbol_josue.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_arboles.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_arboles_resplandor.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_casa.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_edificios.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_estrellada.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_osa_mayor.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[noche_rosa.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[nublado_gris.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[tormenta.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[urbano_resplandor.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[urbano_resplandor_cactus.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[via_lactea.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_fotos_de_cielo_se_aceptan[via_lactea_niebla.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[calle_mercado.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[calle_tienda.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[captura_glosario_movil.png]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[captura_inicio_oscuro.png]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[captura_tucielo_claro.png]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[captura_tucielo_oscuro.png]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[comida_tacos.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[cuarto.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[documento_impreso.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[documento_maquina.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[gato.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[monitor.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[monitores_escritorio.jpg]",
+   "Omitida"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[retrato_estudio.jpg]",
+   "Omitida"
+  ],
+  [
+   "es_cielo",
+   "test_lo_que_no_es_cielo_se_rechaza[selfie.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_ejemplos_de_la_demo_se_aceptan[dia_cdmx.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_ejemplos_de_la_demo_se_aceptan[noche_tesh.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_ejemplos_de_la_demo_se_aceptan[sin_datos.jpg]",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_sinteticas_de_tu_cielo_se_aceptan",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_captura_de_la_app_trae_razon_de_rectas",
+   "Pasó"
+  ],
+  [
+   "es_cielo",
+   "test_imagen_diminuta_se_rechaza_sin_fallar",
    "Pasó"
   ],
   [
@@ -227,103 +502,108 @@
    "Pasó"
   ],
   [
-   "v2",
-   "test_contrasenas_con_scrypt_y_sal",
+   "tu_cielo",
+   "test_metadatos_y_fase_del_cielo",
    "Pasó"
   ],
   [
-   "v2",
-   "test_mirar_es_libre_y_marcar_exige_sesion",
+   "tu_cielo",
+   "test_sin_exif_pide_fecha_y_lugar",
    "Pasó"
   ],
   [
-   "v2",
-   "test_entrar_marcar_y_salir",
+   "tu_cielo",
+   "test_heic_y_archivos_que_no_son_imagen_se_rechazan",
    "Pasó"
   ],
   [
-   "v2",
-   "test_limite_de_intentos",
+   "tu_cielo",
+   "test_detecta_estrellas_e_indice_difuso",
    "Pasó"
   ],
   [
-   "v2",
-   "test_toda_clase_de_la_base_tiene_nombre_en_espanol",
+   "tu_cielo",
+   "test_la_luna_y_las_luces_no_cuentan_como_estrellas",
    "Pasó"
   ],
   [
-   "v2",
-   "test_todo_modelo_tiene_nombre_claro_y_materia",
+   "tu_cielo",
+   "test_analisis_completo_y_rapido_con_foto_de_12_mp",
    "Pasó"
   ],
   [
-   "v2",
-   "test_el_principal_se_elige_con_validacion",
+   "tu_cielo",
+   "test_guarda_observacion_sin_foto",
    "Pasó"
   ],
   [
-   "v2",
-   "test_frases_de_las_escalas",
+   "tu_cielo",
+   "test_ruta_pide_datos_y_valida_tamano_y_tipo",
    "Pasó"
   ],
   [
-   "v2",
-   "test_recorrido_de_siete_pasos_con_materia",
+   "tu_cielo",
+   "test_rumbo_del_celular",
    "Pasó"
   ],
   [
-   "v2",
-   "test_reto_usa_solo_datos_de_prueba",
+   "tu_cielo",
+   "test_captura_de_pantalla_no_es_cielo",
    "Pasó"
   ],
   [
-   "v2",
-   "test_mapa_y_plan_explicado",
-   "Pasó"
-  ],
-  [
-   "v3",
-   "test_estado_de_las_fuentes_de_imagen",
-   "Pasó"
-  ],
-  [
-   "v3",
-   "test_imagen_del_cielo_comprimida_y_en_cache",
-   "Pasó"
-  ],
-  [
-   "v3",
-   "test_imagen_sin_fuente_dice_por_que",
-   "Pasó"
-  ],
-  [
-   "v3",
-   "test_coordenadas_invalidas",
-   "Pasó"
-  ],
-  [
-   "v3",
+   "vivo",
    "test_metricas_en_vivo_salen_de_la_bitacora",
    "Pasó"
   ],
   [
-   "v3",
+   "vivo",
    "test_ingesta_en_vivo_respeta_candado_y_espera",
    "Pasó"
   ],
   [
-   "v3",
+   "vivo",
    "test_transmision_de_eventos",
    "Pasó"
   ],
   [
-   "v3",
-   "test_cielo_de_esta_noche",
+   "vocabulario",
+   "test_toda_clase_de_la_base_tiene_nombre_en_espanol",
    "Pasó"
   ],
   [
-   "v3",
-   "test_galeria_real_con_fuente_y_licencia",
+   "vocabulario",
+   "test_todo_modelo_tiene_nombre_claro_y_materia",
+   "Pasó"
+  ],
+  [
+   "vocabulario",
+   "test_el_principal_se_elige_con_validacion",
+   "Pasó"
+  ],
+  [
+   "vocabulario",
+   "test_frases_de_las_escalas",
+   "Pasó"
+  ],
+  [
+   "vocabulario",
+   "test_recorrido_de_siete_pasos_con_materia",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "avisa_cuando_funciona_con_datos_locales",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "en_linea_o_sin_ruta_no_muestra_nada",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "dice_cuando_la_imagen_es_el_recorte_y_cuando_hay_replica",
    "Pasó"
   ],
   [
@@ -344,6 +624,21 @@
   [
    "interfaz",
    "marca_la_materia_y_pliega_lo_tecnico",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "la_matriz_de_rotacion_da_rumbo_y_altura_de_la_camara",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "pide_fecha_y_lugar_cuando_la_foto_no_los_trae",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "dice_cuando_la_foto_no_es_el_cielo",
    "Pasó"
   ],
   [

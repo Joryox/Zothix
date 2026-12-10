@@ -173,7 +173,7 @@ Si no pasa las dos, se lanza `NoEsCielo` y la API responde 422 con `no_es_cielo`
 
 {{ tabla('Calibración del filtro con 36 fotos: 21 cielos reales de Wikimedia Commons, 11 fotos que no son cielo y 4 capturas de la app (detalle en tests/fotos/CALIBRACION.md)', ['', 'Dice «es cielo»', 'Dice «no es cielo»'], [['Es cielo (21)', '21', '0'], ['No es cielo (15)', '2 (retrato_estudio y monitores_escritorio)', '13 (las 4 capturas y 9 de 11 fotos)']]) }}
 
-Todas las fotos reales dan 0 en «rectas», y las 42 capturas de `docs/generado/capturas` dan entre 0.038 y 0.235: más de tres veces el umbral. En «cielo arriba» el margen es corto: el cielo más bajo da 0.63 (Luna entre nubes) y el no cielo más alto que se rechaza, 0.57 (un gato sobre un sofá azul oscuro).
+Todas las fotos reales dan 0 en «rectas», y las 24 capturas de la versión 5.0 en `docs/generado/capturas` se rechazan todas, con valores entre 0.025 y 0.249: al menos 2.5 veces el umbral. En «cielo arriba» el margen es corto: el cielo más bajo da 0.63 (Luna entre nubes) y el no cielo más alto que se rechaza, 0.57 (un gato sobre un sofá azul oscuro).
 
 {{ advertencia('Si la mitad de arriba es lisa y de color de cielo, el filtro no distingue: un fondo de estudio oscuro (retrato_estudio) o una pared lisa sobre unos monitores (monitores_escritorio) pasan como cielo; las dos fallas quedan como pruebas marcadas xfail. Tampoco detecta la foto que un celular le toma a una pantalla que muestra la app, porque esa foto no tiene bordes de píxeles idénticos.', 'Límites del filtro') }}
 

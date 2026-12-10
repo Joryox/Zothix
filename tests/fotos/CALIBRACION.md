@@ -26,7 +26,7 @@
 | luna_nubes | 0.630 | 0 | ✓ | | | | |
 
 **Umbrales.** Es cielo si `arriba ≥ 0.60` **y** `rectas ≤ 0.01`.
-- `rectas ≤ 0.01`: las 32 fotos reales dan exactamente 0 (el ruido de la cámara impide bordes de píxeles idénticos). Las 42 capturas de `docs/generado/capturas` dan entre 0.038 y 0.235, y entre 0.033 y 0.214 recomprimidas en JPEG calidad 75. El margen es más de 3 veces el umbral. Las imágenes sintéticas de `test_tu_cielo.py` (incluida la barra de 600 px «edificio») dan 0.
+- `rectas ≤ 0.01`: las 32 fotos reales dan exactamente 0 (el ruido de la cámara impide bordes de píxeles idénticos). Al calibrar, las 42 capturas que había en `docs/generado/capturas` (versión 4) dieron entre 0.038 y 0.235, y entre 0.033 y 0.214 recomprimidas en JPEG calidad 75. Las 24 capturas de la versión 5.0 se rechazan todas, entre 0.025 y 0.249: al menos 2.5 veces el umbral. Las imágenes sintéticas de `test_tu_cielo.py` (incluida la barra de 600 px «edificio») dan 0.
 - `arriba ≥ 0.60`: el cielo más bajo es luna_nubes (0.63; las nubes iluminadas por la Luna tienen textura) y el no cielo más alto que se separa es el gato (0.57; el sofá azul oscuro del fondo parece cielo de noche). El margen es solo de ±0.03. Los demás no cielos dan ≤ 0.51.
 - Medidas descartadas: la *lisura* y los *colores de cielo* sobre toda la foto (cuartos, gatos y retratos también son lisos y de colores parecidos); casi-rectas con ±1° de tolerancia (rechazaban la barra sintética y no separaban cuartos de fotos con edificios); píxeles idénticos al vecino (un cielo nocturno muy oscuro da 0.73).
 
