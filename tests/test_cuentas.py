@@ -27,6 +27,8 @@ def test_mirar_es_libre_y_marcar_exige_sesion(cli):
     cid = cli.get("/api/v1/candidatos?limite=1").json()[0]["id"]
     assert cli.post(f"/api/v1/candidatos/{cid}/revision", json={"estado": "revisado"}, headers=H).status_code == 401
     assert cli.post(f"/api/v1/candidatos/{cid}/revision", json={"estado": "revisado"}).status_code == 403  # sin cabecera
+    # «regenerar» no se confunde con un id: la ruta de la ficha solo acepta números ({int:cid})
+    assert cli.post("/api/v1/candidatos/regenerar", headers=H).status_code == 401
 
 
 def test_entrar_marcar_y_salir(cli):

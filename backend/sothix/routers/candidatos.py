@@ -78,7 +78,7 @@ def candidatos(request: HttpRequest, estado: str = Query("pendiente", pattern="^
     return [fila_candidato(c, o) for c, o in filas]
 
 
-@router.get("/candidatos/{cid}", tags=["candidatos"])
+@router.get("/candidatos/{int:cid}", tags=["candidatos"])
 def detalle(request: HttpRequest, cid: int):
     s = bd(request)
     c = s.get(Candidate, cid)
@@ -121,7 +121,7 @@ def detalle(request: HttpRequest, cid: int):
                 aviso="Candidato para revisión humana; no es un descubrimiento.")
 
 
-@router.post("/candidatos/{cid}/revision", tags=["candidatos"], auth=SESION)
+@router.post("/candidatos/{int:cid}/revision", tags=["candidatos"], auth=SESION)
 def revisar(request: HttpRequest, cid: int, r: Revision):
     s, u = bd(request), request.auth
     c = s.get(Candidate, cid)
