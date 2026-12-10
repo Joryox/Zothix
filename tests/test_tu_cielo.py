@@ -59,7 +59,7 @@ def test_metadatos_y_fase_del_cielo():
     assert m42["en_tu_direccion"] == (abs(m42["az"] - 90) <= md.campo_deg() / 2)  # la cámara miraba al este
     if c["constelaciones"]:  # el atlas d3-celestial está en frontend/public/datos
         arriba = {x["nombre"] for x in c["constelaciones"]}
-        assert {"Orión", "Toro"} <= arriba and "Escorpión" not in arriba
+        assert {"Orión", "Tauro"} <= arriba and "Escorpio" not in arriba
         assert all(x["alt"] >= 0 for x in c["constelaciones"])
         assert "Orión" in c["constelaciones_en_tu_direccion"]
 
@@ -229,12 +229,107 @@ def test_rumbo_del_celular(cliente):
     assert j["cielo"]["rumbo"] == 180
     assert all(c["en_tu_direccion"] is not None for c in j["cielo"]["constelaciones"])
     al_sur = [c for c in j["cielo"]["constelaciones"] if c["en_tu_direccion"]]
-    assert al_sur and all(abs(c["az"] - 180) <= j["cielo"]["campo_deg"] / 2 + 0.1 for c in al_sur)
+    assert al_sur and all(c["cobertura_foto"] >= 0.01 for c in al_sur)  # cada una ocupa al menos el 1 % del cuadro
+    assert j["cielo"]["altura"] is None and j["metadatos"]["altura"] is None  # sin giroscopio solo se compara el azimut
     # El rumbo del celular manda sobre el del EXIF (la foto de ejemplo trae 90°).
     r = cliente.post("/tu-cielo", data={"rumbo": "270"}, FILES={"foto": _archivo(foto_noche())}, headers=h)
     assert r.json()["metadatos"]["rumbo"] == 270
     r = cliente.post("/tu-cielo", data={"rumbo": "400"}, FILES={"foto": _archivo(foto_noche())}, headers=h)
     assert r.status_code == 422
+
+
+# --------------------------------------------- planetas, Luna y la proyección de la cámara (RF-36)
+
+CDMX_HOY = datetime(2026, 12, 10, 19, 0, tzinfo=timezone(timedelta(hours=-6)))  # tarde-noche del 10 de diciembre
+
+
+def _hoy(**kw):
+    return tc.calcular_cielo(CDMX_HOY, 19.43, -99.13, 2240, campo_deg=69.4, aspecto=(3, 4), **kw)
+
+
+def test_los_siete_planetas_y_la_luna_con_su_constelacion():
+    """Mercurio a Neptuno salen con altura, rumbo y constelación; se_ve exige Sol bajo, altura y distancia al Sol."""
+    c = _hoy()
+    assert {p["nombre"] for p in c["planetas"]} == {"Mercurio", "Venus", "Marte", "Júpiter", "Saturno", "Urano", "Neptuno"}
+    saturno = next(p for p in c["planetas"] if p["nombre"] == "Saturno")
+    assert saturno["sobre_horizonte"] and saturno["se_ve"] and saturno["como_verlo"] == "a simple vista"
+    assert saturno["constelacion"] in {"Ballena", "Piscis"} and 60 < saturno["alt"] < 75
+    neptuno = next(p for p in c["planetas"] if p["nombre"] == "Neptuno")
+    assert neptuno["constelacion"] == "Piscis" and neptuno["como_verlo"] == "con telescopio"
+    venus = next(p for p in c["planetas"] if p["nombre"] == "Venus")
+    assert not venus["sobre_horizonte"] and not venus["se_ve"]  # ya se ocultó con el Sol
+    assert all(p["en_tu_direccion"] is None for p in c["planetas"])  # sin brújula no se sabe hacia dónde se apuntó
+    assert c["luna"]["constelacion"] and 0 <= c["luna"]["iluminacion"] <= 0.1  # Luna casi nueva: muy delgada
+    # De día ningún planeta «se ve», aunque estén sobre el horizonte.
+    dia = tc.calcular_cielo(datetime(2026, 12, 10, 11, 45, tzinfo=timezone(timedelta(hours=-6))), 19.43, -99.13, 2240)
+    assert not any(p["se_ve"] for p in dia["planetas"])
+
+
+def test_piscis_y_saturno_caen_en_la_foto_si_se_apunta_al_sur_arriba():
+    """El caso de la persona: apuntando al sur, 60° sobre el horizonte, Piscis y Saturno están en la foto."""
+    c = _hoy(rumbo=165, altura=60)
+    foto = c["en_tu_foto"]
+    assert "Piscis" in foto["constelaciones"] and "Saturno" in foto["planetas"]
+    assert foto["luna"] is False and foto["sol"] is False
+    assert foto["objetos"] == [] and foto["n_objetos"] == 0  # no se pasaron objetos de SothiX
+    assert c["campo_ancho_deg"] == pytest.approx(54.9, abs=0.1) and c["campo_alto_deg"] == pytest.approx(69.4, abs=0.1)
+    piscis = next(x for x in c["constelaciones"] if x["nombre"] == "Piscis")
+    assert piscis["abrev"] == "Psc" and piscis["cobertura_foto"] > 0.1  # llena más de una décima de la foto
+    # Hacia el norte, a 30° sobre el horizonte (el cuadro llega a 65°, sin pasar el cenit), no hay ni Piscis ni Saturno.
+    norte = _hoy(rumbo=0, altura=30)["en_tu_foto"]
+    assert "Piscis" not in norte["constelaciones"] and "Saturno" not in norte["planetas"]
+    # Y con el celular vertical a 60° al norte el cuadro pasa el cenit (94°): ahí sí entra la parte alta de Piscis.
+    assert "Piscis" in _hoy(rumbo=0, altura=60)["en_tu_foto"]["constelaciones"]
+
+
+def test_la_inclinacion_de_la_camara_cambia_lo_que_cae_en_la_foto():
+    """Con la brújula sola Saturno cuenta aunque la cámara mire al horizonte; con la inclinación, no."""
+    sin_altura = _hoy(rumbo=145)["en_tu_foto"]
+    horizonte = _hoy(rumbo=145, altura=0)["en_tu_foto"]
+    arriba = _hoy(rumbo=145, altura=68)["en_tu_foto"]
+    assert "Saturno" in sin_altura["planetas"]       # solo azimut: no sabe qué tan arriba se apuntó
+    assert "Saturno" not in horizonte["planetas"]    # Saturno está a 68° y el cuadro llega a ±35° del horizonte
+    assert "Saturno" in arriba["planetas"]           # apuntando a su altura queda en el centro
+
+
+def test_proyeccion_de_la_camara():
+    """en_campo: el centro está dentro, lo opuesto no, el azimut da la vuelta (350° y 10°) y el cuadro es más angosto de lado."""
+    assert tc.en_campo(90, 30, rumbo=90, altura=30, ancho=60, alto=45).item()                    # el centro
+    assert not tc.en_campo(270, 30, rumbo=90, altura=30, ancho=60, alto=45).item()               # detrás de la cámara
+    assert tc.en_campo(5, 10, rumbo=355, altura=10, ancho=40, alto=30).item()                   # cruza el norte
+    assert tc.en_campo(100, 30, rumbo=90, altura=30, ancho=60, alto=20).item()                   # 10° a un lado: cabe
+    assert not tc.en_campo(90, 45, rumbo=90, altura=30, ancho=60, alto=20).item()                # 15° arriba: alto/2 = 10°
+    assert not tc.en_campo(90, -5, rumbo=90, altura=-5, ancho=60, alto=45).item()                # bajo el horizonte nunca cuenta
+    assert tc.en_campo(0, 88, rumbo=0, altura=90, ancho=60, alto=45).item()                      # cámara al cenit
+    assert not tc.en_campo(250, 60, rumbo=None, altura=None, ancho=60, alto=45).any()            # sin brújula, nada
+    assert tc.campo_de_foto(69.4, (3, 4)) == pytest.approx((54.9, 69.4), abs=0.1)                # vertical: el lado largo es el alto
+    assert tc.campo_de_foto(69.4, (4, 3)) == pytest.approx((69.4, 54.9), abs=0.1)                # horizontal
+
+
+def test_constelaciones_por_area_incluyen_las_grandes():
+    """El cielo visible se reparte entre las constelaciones por su área; las coberturas suman 1 y están ordenadas."""
+    c = _hoy()
+    cob = [x["cobertura"] for x in c["constelaciones"]]
+    assert sum(cob) == pytest.approx(1.0, abs=0.01) and cob == sorted(cob, reverse=True)
+    nombres = {x["nombre"] for x in c["constelaciones"]}
+    assert {"Piscis", "Pegaso", "Acuario", "Ballena"} <= nombres
+    assert "Toro" not in nombres and "Peces" not in nombres  # el zodiaco con su nombre común
+
+
+def test_altura_del_celular_en_la_ruta(cliente):
+    """RF-36: `altura` (inclinación) viaja con `rumbo`, se valida entre −90 y 90 y define el cuadro de la foto."""
+    h = {"X-SothiX": "1"}
+    datos = {"fecha": "2026-12-10T19:00", "lat": "19.43", "lon": "-99.13", "rumbo": "165", "altura": "60"}
+    r = cliente.post("/tu-cielo", data=datos, FILES={"foto": _archivo(foto_noche(con_exif=False))}, headers=h)
+    assert r.status_code == 200
+    j = r.json()
+    assert j["metadatos"]["altura"] == 60 and j["cielo"]["altura"] == 60
+    foto = j["cielo"]["en_tu_foto"]
+    assert "Piscis" in foto["constelaciones"] and len(j["cielo"]["planetas"]) == 7
+    assert len(foto["objetos"]) <= 5 and foto["n_objetos"] >= len(foto["objetos"])  # la lista no crece sin límite
+    assert "En tu foto" in j["resumen"] and "Saturno" in j["resumen"]
+    r = cliente.post("/tu-cielo", data={**datos, "altura": "120"}, FILES={"foto": _archivo(foto_noche())}, headers=h)
+    assert r.status_code == 422 and "altura" in r.json()["detail"]
 
 
 def _archivo(contenido: bytes, nombre: str = "cielo.jpg", tipo: str = "image/jpeg"):

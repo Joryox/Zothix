@@ -17,14 +17,14 @@ Este manual es para cualquier persona, sin conocimientos técnicos. SothiX te di
 ## Mira tu cielo
 
 1. Toca **«Elige o arrastra una foto»** y elige una foto del cielo (JPEG, PNG o WebP, hasta 5 MB; las fotos HEIC del iPhone no se aceptan). También puedes arrastrar la foto a ese recuadro o tocar uno de los **ejemplos**.
-2. En el celular, toca **«Tomar foto con la cámara»** y acepta los permisos de ubicación y movimiento: así el sistema sabe hacia dónde apuntaba la cámara.
+2. En el celular, toca **«Tomar foto con la cámara»** y acepta los permisos de ubicación y movimiento: así el sistema sabe hacia dónde y qué tan arriba apuntaba la cámara.
 3. Si quieres aportar tu observación al registro ciudadano, marca la casilla **«Guardar mi observación (sin la foto)…»**. Si no la marcas, no se guarda nada.
 4. Toca **«Analizar mi cielo»** y espera unos segundos.
 5. Si aparece **«Esto no parece el cielo: apunta tu cámara hacia arriba»**, la foto no es del cielo; el sistema explica por qué. Toma otra foto con más cielo en la parte de arriba.
 6. Si aparece **«Datos que faltan»**, la foto no trae la fecha o el lugar (pasa con las fotos que llegan por WhatsApp). Escribe la fecha y la hora en que la tomaste, elige el lugar más cercano de la lista y vuelve a tocar «Analizar mi cielo».
 7. Lee el resultado:
-   - **Momento:** la fecha, el lugar y si era de día, crepúsculo o noche.
-   - **Arriba:** el Sol, la Luna, las constelaciones y los objetos que SothiX sigue que estaban sobre el horizonte.
+   - **Momento:** la fecha y la hora, si era de día, crepúsculo o noche, y la Luna: dónde estaba, en qué constelación y qué tanto estaba iluminada.
+   - **Arriba:** las constelaciones que más cielo ocupan, los planetas sobre el horizonte (dirección, altura, constelación y si se ven a simple vista) y los objetos que SothiX sigue. Si tomaste la foto con la cámara del celular, la línea **«En tu foto»** dice qué constelaciones, planetas y Luna caían dentro de tu foto.
    - **Tu cielo:** cuántas estrellas encontró (marcadas con círculos en tu foto) y qué tan oscuro es tu cielo: urbano, suburbano, rural o muy oscuro.
 8. Recuerda que es una estimación: depende de tu celular y no reemplaza a un medidor profesional.
 

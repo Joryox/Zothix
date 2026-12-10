@@ -35,7 +35,7 @@ El sistema se relaciona con dos tipos de personas y con tres servicios externos.
  ['Coordenadas de los observatorios', 'UNAM (San Pedro Mártir) e INAOE (Guillermo Haro, Cananea)', 'Cálculo de visibilidad (solo coordenadas guardadas; el sistema no se conecta a ellos)', 'Información pública'],
  ['Fotos del cielo', 'Los propios usuarios («Mira tu cielo»)', 'Análisis en memoria; nunca se guardan', 'Consentimiento explícito para guardar la observación'],
  ['Imágenes reales del cielo', 'Digitized Sky Survey 2 a través de SkyView (NASA)', 'Vista rápida de cada candidato, con copia local', 'Uso educativo y sin fines de lucro'],
- ['Constelaciones y estrellas', 'd3-celestial (archivo frontend/public/datos/cielo_base.json)', 'Esfera celeste de «Explorador»', 'BSD-3-Clause'],
+ ['Constelaciones y estrellas', 'd3-celestial (archivo frontend/public/datos/cielo_base.json)', 'Esfera celeste de «Explorador» y nombres en español de «Mira tu cielo»', 'BSD-3-Clause'],
  ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
 
 ## Supuestos y restricciones

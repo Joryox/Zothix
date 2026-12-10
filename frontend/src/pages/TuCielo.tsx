@@ -8,13 +8,17 @@ import "../styles/tu_cielo.css";
 
 interface Lugar { id: string; nombre: string; estado: string }
 interface Arriba { id?: number; nombre: string; tipo?: string; alt: number; direccion: string; en_tu_direccion: boolean | null }
+interface Planeta { nombre: string; constelacion: string; alt: number; direccion: string; sobre_horizonte: boolean; se_ve: boolean; como_verlo: string; en_tu_direccion: boolean | null }
+/** Todo lo que cae dentro del cuadro de la foto (solo si el celular dio la brújula). */
+interface EnTuFoto { constelaciones: string[]; planetas: string[]; luna: boolean; sol: boolean | null; objetos: string[]; n_objetos: number }
 /** Lo que esta página usa de la respuesta de POST /api/v1/tu-cielo. */
 interface ResultadoCielo {
   resumen: string; aviso_objetos: string | null;
   guardada: { ok: boolean; lat?: number; lon?: number; motivo?: string } | null;
-  metadatos: { fecha: string; rumbo: number | null; rumbo_origen: "exif" | "celular" | null };
+  metadatos: { fecha: string; rumbo: number | null; altura: number | null; rumbo_origen: "exif" | "celular" | null };
   cielo: { fase: string; fase_clave: "dia" | "crepusculo" | "noche";
-    luna: { alt: number; iluminacion: number; direccion: string; sobre_horizonte: boolean };
+    luna: { alt: number; iluminacion: number; direccion: string; sobre_horizonte: boolean; constelacion: string; en_tu_direccion: boolean | null };
+    planetas: Planeta[]; en_tu_foto: EnTuFoto | null;
     constelaciones: Arriba[]; objetos: Arriba[]; aviso_constelaciones: string | null };
   foto: { n_estrellas: number; imagen_marcada: string };
   oscuridad: { aplica: boolean; indice: number | null; categoria: string | null; mensaje: string; coincide: boolean; nota: string | null };
@@ -77,6 +81,7 @@ export default function TuCielo() {
     // Sensores del celular: el rumbo siempre; el GPS y la hora solo si la persona no eligió otros.
     const gps = lectura && lectura.lat != null && lectura.lon != null && !lugar;
     if (lectura?.rumbo != null) datos.append("rumbo", String(lectura.rumbo));
+    if (lectura?.rumbo != null && lectura.altura != null) datos.append("altura", String(lectura.altura));
     if (gps) { datos.append("lat", String(lectura.lat)); datos.append("lon", String(lectura.lon)); }
     if (fecha) datos.append("fecha", fecha);
     else if (gps && lectura) datos.append("fecha", lectura.momento);
@@ -173,8 +178,13 @@ export default function TuCielo() {
 /** El resultado: una línea de resumen y tres bloques (momento, qué hay arriba y qué tan oscuro está). */
 function Resultado({ r }: { r: ResultadoCielo }) {
   const { metadatos: md, cielo: c, foto: f, oscuridad: o } = r;
-  const altas = [...c.constelaciones].sort((a, b) => b.alt - a.alt).slice(0, 5);
-  const enFoto = c.constelaciones.filter((x) => x.en_tu_direccion).map((x) => x.nombre);
+  const extensas = c.constelaciones.slice(0, 5);  // la API las ordena por la parte del cielo que ocupan
+  const sobre = c.planetas.filter((p) => p.sobre_horizonte);
+  const bajo = c.planetas.filter((p) => !p.sobre_horizonte).map((p) => p.nombre);
+  const foto = c.en_tu_foto;
+  const enFoto = foto ? [...foto.constelaciones.slice(0, 6), ...foto.planetas, ...(foto.luna ? ["la Luna"] : []),
+    ...(foto.sol ? ["el Sol"] : []), ...(foto.n_objetos ? [`${foto.n_objetos} ${foto.n_objetos === 1 ? "objeto" : "objetos"} de SothiX`] : [])] : [];
+  const sobrantes = foto ? Math.max(0, foto.constelaciones.length - 6) : 0;
   return (
     <section className="resultado" aria-live="polite">
       <p className="resumen-cielo">{r.resumen}</p>
@@ -186,15 +196,30 @@ function Resultado({ r }: { r: ResultadoCielo }) {
           <h2>Momento</h2>
           <p className="grande">{c.fase}</p>
           <p className="pista">{fechaLocal(md.fecha)}</p>
-          <p>Luna: {c.luna.sobre_horizonte ? `a ${fmt(c.luna.alt, 0)}° hacia el ${c.luna.direccion}` : "bajo el horizonte"} · {Math.round(c.luna.iluminacion * 100)} % iluminada</p>
+          <p>Luna: {c.luna.sobre_horizonte ? `a ${fmt(c.luna.alt, 0)}° hacia el ${c.luna.direccion}, en ${c.luna.constelacion}` : "bajo el horizonte"} · {Math.round(c.luna.iluminacion * 100)} % iluminada</p>
         </article>
 
         <article className="glass card">
           <h2>Arriba</h2>
-          <p>{altas.map((x) => x.nombre).join(" · ") || "Ninguna constelación sobre el horizonte."}</p>
-          {c.fase_clave === "dia" && <p className="pista">De día están ahí, pero el Sol no deja verlas.</p>}
-          {md.rumbo != null && <p><span className="muted">En tu foto, hacia el {direccion(md.rumbo)}:</span> {enFoto.join(" · ") || "nada destacado"}</p>}
+          <p>{extensas.map((x) => x.nombre).join(" · ") || "Ninguna constelación sobre el horizonte."}</p>
+          {c.fase_clave === "dia" && <p className="pista">De día están ahí, pero el Sol no deja verlos.</p>}
+          {foto && md.rumbo != null && (
+            <p><span className="muted">En tu foto, hacia el {direccion(md.rumbo)}{md.altura != null ? `, ${fmt(md.altura, 0)}° sobre el horizonte` : ""}:</span>{" "}
+              {enFoto.length ? enFoto.join(" · ") + (sobrantes ? ` y ${sobrantes} más` : "") : "nada destacado"}</p>
+          )}
           {c.aviso_constelaciones && <p className="pista">{c.aviso_constelaciones}</p>}
+          <h3>Planetas</h3>
+          {sobre.length === 0 ? <p className="pista">Ningún planeta sobre el horizonte.</p> : (
+            <ul className="objetos">
+              {sobre.map((p) => (
+                <li key={p.nombre}>
+                  <strong>{p.nombre}</strong>
+                  <span className="muted"> · {fmt(p.alt, 0)}° {p.direccion} · en {p.constelacion} · {p.se_ve ? p.como_verlo : "no se ve ahora"}{p.en_tu_direccion ? " · en tu foto" : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {bajo.length > 0 && <p className="pista">Bajo el horizonte: {bajo.join(", ")}.</p>}
           <h3>Objetos de SothiX</h3>
           {c.objetos.length === 0 ? <p className="pista">Ninguno estaba sobre el horizonte.</p> : (
             <ul className="objetos">

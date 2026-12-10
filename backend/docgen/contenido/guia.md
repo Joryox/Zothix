@@ -337,7 +337,7 @@ Arrastra para moverte, usa la rueda o pellizca para acercarte, y con el teclado 
 
 ### Mira tu cielo
 {{ cap('tucielo_oscuro', '92%') }}
-Abre **«Mira tu cielo»** y sube una foto (hay tres de ejemplo en `frontend/public/ejemplos/`: de día en la CDMX, de noche en el TESH y una sin datos). Primero el filtro **«¿es cielo?»** comprueba que sea una foto del cielo (si no, lo dice y explica por qué; prueba subiendo una captura de pantalla). Si la foto no trae fecha o lugar, la página los pide. Verás solo el resultado: una línea de resumen y tres bloques, «Momento» (de día o de noche), «Arriba» (Sol, Luna, constelaciones y objetos) y «Tu cielo» (las estrellas marcadas sobre tu foto y el índice de cielo oscuro). La casilla de consentimiento guarda la observación sin la foto (sección 22).
+Abre **«Mira tu cielo»** y sube una foto (hay tres de ejemplo en `frontend/public/ejemplos/`: de día en la CDMX, de noche en el TESH y una sin datos). Primero el filtro **«¿es cielo?»** comprueba que sea una foto del cielo (si no, lo dice y explica por qué; prueba subiendo una captura de pantalla). Si la foto no trae fecha o lugar, la página los pide. Verás solo el resultado: una línea de resumen y tres bloques, «Momento» (de día o de noche), «Arriba» (constelaciones, planetas, lo que cae «en tu foto» y objetos) y «Tu cielo» (las estrellas marcadas sobre tu foto y el índice de cielo oscuro). La casilla de consentimiento guarda la observación sin la foto (sección 22).
 
 ## 8. Ejercicios por historia de usuario
 
@@ -1148,7 +1148,7 @@ Esta parte responde a las tres cosas que pidió el profesor: **Django**, que el 
 | Paso | Pregunta | Función | Técnica | Materia |
 |---|---|---|---|---|
 | 1 | ¿Dónde y cuándo? | `leer_metadatos` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def leer_metadatos') }}`) | Lee el **EXIF** de la foto con Pillow: fecha, hora, GPS y, si hay, brújula. Si faltan (WhatsApp los borra), la interfaz los pide con una lista de lugares (`lugares.yaml`) | — |
-| 2 | ¿Qué hay arriba? | `calcular_cielo` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def calcular_cielo') }}`) | **astropy sin internet**: altura del Sol → día, crepúsculo o noche; Luna y su fase; constelaciones sobre el horizonte (`cielo_base.json`); objetos de SothiX visibles | IA (conocimiento) |
+| 2 | ¿Qué hay arriba? | `calcular_cielo` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def calcular_cielo') }}`) | **astropy sin internet**: altura del Sol → día, crepúsculo o noche; Luna y su fase; los siete planetas (`_planetas`); constelaciones por área con los límites oficiales (cuadros de 2°, `_constelaciones`); objetos de SothiX visibles; con brújula e inclinación, lo que cae en la foto (`en_campo`) | IA (conocimiento) |
 | 3 | ¿Qué tan oscuro está? | `mirar_foto` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def mirar_foto') }}`) e `indice_oscuridad` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def indice_oscuridad') }}`) | **Visión por computadora propia**: escala de grises, se resta el fondo por bloques, se buscan máximos locales (estrellas) y se mide el brillo del fondo. Luego **lógica difusa** (conjuntos `CONJ_ESTRELLAS`, `CONJ_BRILLO` y `REGLAS`) da el índice de 0 a 1 | VCML + IA |
 
 `analizar` (`{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def analizar') }}`) junta los tres pasos y contrasta: «es de noche, pero la foto es muy clara: hay contaminación lumínica».
@@ -1172,24 +1172,26 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 
 ### 22.6 Brújula, giroscopio y GPS del celular
 
-**La idea:** al tocar «📷 Tomar foto con la cámara», la página enciende los sensores del celular y muestra en vivo hacia dónde apuntas («🧭 312° (noroeste) · 35° sobre el horizonte · 📍 GPS ±12 m»). En el momento de tomar la foto guarda esa lectura y la manda junto con la foto: **rumbo, latitud, longitud y hora**. Así SothiX marca «· en tu foto» las constelaciones y objetos que estaban justo en esa dirección, aunque la foto no traiga EXIF.
+**La idea:** al tocar «📷 Tomar foto con la cámara», la página enciende los sensores del celular y muestra en vivo hacia dónde apuntas («🧭 312° (noroeste) · 35° sobre el horizonte · 📍 GPS ±12 m»). En el momento de tomar la foto guarda esa lectura y la manda junto con la foto: **rumbo, inclinación (altura), latitud, longitud y hora**. Así SothiX dice «En tu foto: …» con las constelaciones, los planetas, la Luna y los objetos que caían dentro del cuadro, aunque la foto no traiga EXIF.
 
-**Explícalo en un minuto:** «El celular da tres ángulos: alfa (giro como brújula), beta (inclinación adelante-atrás) y gama (de lado). Con una matriz de rotación R = Rz(alfa)·Rx(beta)·Ry(gama) paso la dirección de la cámara de atrás, que en el celular es (0, 0, −1), al marco de la Tierra (este, norte, arriba). Con `atan2(este, norte)` sale el rumbo y con `asin(arriba)` la altura. El servidor compara ese rumbo con el azimut de cada constelación, calculado con astropy: si la diferencia es menor que la mitad del campo de visión de la cámara, está en tu foto.»
+**Explícalo en un minuto:** «El celular da tres ángulos: alfa (giro como brújula), beta (inclinación adelante-atrás) y gama (de lado). Con una matriz de rotación R = Rz(alfa)·Rx(beta)·Ry(gama) paso la dirección de la cámara de atrás, que en el celular es (0, 0, −1), al marco de la Tierra (este, norte, arriba). Con `atan2(este, norte)` sale el rumbo y con `asin(arriba)` la altura. El servidor imagina una cámara que mira hacia ese rumbo y esa altura, con un cuadro del tamaño que da el lente, y revisa qué puntos del cielo caen dentro: los planetas y la Luna por su posición, y las constelaciones por cuadros de 2° del cielo, así una grande como Piscis no se pierde.»
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | La matemática | `{{ donde('frontend/src/sensores.ts', 'export function rumboCamara') }}` | Ángulos → rumbo y altura de la cámara (función pura, con prueba) |
 | Los sensores | `{{ donde('frontend/src/sensores.ts', 'export function useSensores') }}` | Pide permisos al tocar el botón; escucha la brújula (`deviceorientationabsolute` en Android, `webkitCompassHeading` en iPhone) y el GPS (`watchPosition`) |
-| El envío | `{{ donde('frontend/src/pages/TuCielo.tsx', 'Sensores del celular') }}` | Agrega `rumbo`, `lat`, `lon` y `fecha` al formulario |
+| El envío | `{{ donde('frontend/src/pages/TuCielo.tsx', 'Sensores del celular') }}` | Agrega `rumbo`, `altura`, `lat`, `lon` y `fecha` al formulario |
 | El servidor | `{{ donde('backend/sothix/services/ia/tu_cielo.py', 'rumbo_origen = round') }}` | El rumbo del celular manda sobre el del EXIF y queda `rumbo_origen = "celular"` |
-| «¿Está en tu foto?» | `{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def en_direccion') }}` | Diferencia angular ≤ campo/2 |
-| Las pruebas | `tests/test_tu_cielo.py::test_rumbo_del_celular` y `src/__tests__/sensores.test.ts` | Rumbo 180 marca solo lo del sur; 400 → 422; celular vertical al norte → 0° |
+| El tamaño de la foto | `{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def campo_de_foto') }}` | Lado largo = ángulo del lente; lado corto según la forma de la foto (vertical u horizontal) |
+| «¿Está en tu foto?» | `{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def en_campo') }}` | Proyección de cámara: el punto debe quedar dentro del cuadro; sin altura, solo azimut ≤ campo/2 |
+| Los planetas | `{{ donde('backend/sothix/services/ia/tu_cielo.py', 'def _planetas') }}` | Mercurio a Neptuno con astropy (sin internet), su constelación y si se ven |
+| Las pruebas | `tests/test_tu_cielo.py::test_piscis_y_saturno_caen_en_la_foto_si_se_apunta_al_sur_arriba`, `test_rumbo_del_celular` y `src/__tests__/sensores.test.ts` | Al sur a 60°: Piscis y Saturno; al norte a 30°: no; 400 → 422; celular vertical al norte → 0° |
 
 **Por qué HTTPS:** los navegadores solo dan la ubicación y la orientación en una conexión segura (o en `localhost`). Por la red local no hay `localhost`, así que `make web-celular` usa un certificado propio (`@vitejs/plugin-basic-ssl`); por eso el celular avisa «la conexión no es privada»: es tu propio certificado y se acepta una vez.
 
 **Límites (salen en pantalla):** la brújula falla de 10 a 20° cerca de metal o imanes (calíbrala moviendo el celular en forma de 8); sostén el celular vertical. Si no hay permisos o sensores, todo sigue igual que antes (EXIF o formulario).
 
-**Prueba en casa (5 min):** `make api` y `make web-celular` → en el celular abre la dirección *Network* → «Mira tu cielo» → «Tomar foto» → apunta al sur → revisa que diga «Apuntaba ~180° (brújula del celular)».
+**Prueba en casa (5 min):** `make api` y `make celular` → escanea el QR → «Mira tu cielo» → «Tomar foto» → apunta al sur y hacia arriba → revisa que diga «En tu foto, hacia el sur, …° sobre el horizonte» y compáralo con Stellarium.
 
 ## 23. ¿Y si se cae ALeRCE, los observatorios o el servidor?
 
@@ -1242,7 +1244,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | ¿Y si se cae el servidor? | No hay servidor externo: corre en la laptop con Docker. Si se apaga, se enciende de nuevo; hay respaldo con `make respaldo` | `Makefile` |
 | ¿Cuál es el objetivo social? | Ciencia ciudadana: medir la contaminación lumínica de México con fotos de celular, sin internet, para escuelas y comunidades | Sección 22.5; el texto de arriba de «Mira tu cielo»; introducción del documento |
 | ¿Por qué la portada es tan sencilla si el sistema hace tanto? | Porque quien llega solo necesita una acción: tomar una foto. Las otras seis pantallas siguen ahí: dos en la barra, tres en «Más» y la ficha de cada candidato para quien quiera ver cómo funciona por dentro | `pages/Inicio.tsx`, `MenuMas` en `App.tsx` |
-| ¿Cómo sabes hacia dónde apunta el celular? | La brújula y el giroscopio dan tres ángulos; una matriz de rotación da el rumbo y la altura de la cámara de atrás. Se mandan con la foto y el servidor marca lo que cae en el campo de visión | Sección 22.6; `sensores.ts`, `rumboCamara` |
+| ¿Cómo sabes hacia dónde apunta el celular? | La brújula y el giroscopio dan tres ángulos; una matriz de rotación da el rumbo y la altura de la cámara de atrás. Se mandan con la foto y el servidor proyecta el cuadro de la cámara: dice qué constelaciones, planetas y Luna caen dentro | Sección 22.6; `sensores.ts`, `rumboCamara` |
 | ¿Por qué no se instala en el celular (APK) ni es una cámara en vivo tipo planetario? | Es el trabajo futuro: el sistema, abierto en el navegador del celular, ya usa los mismos sensores y funciona en cualquier celular sin instalar nada | Conclusiones del documento |
 | ¿Por qué no está en internet (Vercel u otro)? | Vercel no ejecuta Docker ni Oracle, y PyTorch pesa ~780 MB, más que el límite de sus funciones. Además, subirlo a la nube lo haría depender de la nube, que es justo lo que usted preguntó («¿y si se cae?»). Corre en la laptop y en cualquier celular de la misma red | `docker ps`; `make web-celular` y el celular abre la dirección *Network* |
 | ¿Cómo trabajaste? | Por frentes con requisitos y pruebas, cada uno en su rama de git y unidos al final: cada requisito tiene su componente y su prueba, y `make coherencia` comprueba que existan | `docs/fuentes/requisitos.yaml`; `git log --oneline --graph` |
@@ -1252,7 +1254,7 @@ No identifica cada estrella de la foto: dice qué hay **en esa zona del cielo**.
 | Minuto | Qué hacer y decir |
 |---|---|
 | 0–1 | **Portada**: «Tomas una foto del cielo y SothiX te dice qué hay arriba y qué tan oscuro está. Ese es el objetivo social: ciencia ciudadana contra la contaminación lumínica.» |
-| 1–3 | **Mira tu cielo**: sube la foto de ejemplo de noche o, mejor, que el profe tome una con su celular (`make web-celular`): que vea el rumbo en vivo y las constelaciones «en tu foto»; muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
+| 1–3 | **Mira tu cielo**: sube la foto de ejemplo de noche o, mejor, que el profe tome una con su celular (`make web-celular`): que vea el rumbo en vivo y lo que cae «en tu foto» (constelaciones, planetas, Luna); muestra el día/noche, las constelaciones, las estrellas marcadas y el índice; explica los 3 pasos y que la foto no se guarda. |
 | 3–4 | **Supernovas** (Panel) y una ficha: alertas reales de ZTF y Rubin, Grad-CAM, curva y razonamiento. |
 | 4–5 | «Más» → **Cómo funciona**: dónde está cada materia. |
 | 5–6 | **Admin de Django** (`/api/admin/`): la observación recién guardada y las tablas de Oracle. `/api/docs`: la API. |

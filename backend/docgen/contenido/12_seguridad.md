@@ -54,7 +54,7 @@ Lo externo solo sirve para **actualizar**. Si falla, el sistema sigue con lo que
 - Las etiquetas de ZTF son débiles: «falso» es un objeto con una sola detección y puntaje del telescopio menor a 0.25, y «real» el que persiste o es un asteroide. La red puede aprender esa diferencia además de la forma.
 - El agente usa supuestos sobre el interés de cada tipo de objeto que no se han calibrado con astrónomos.
 - El clasificador de curvas y el detector de rarezas no se aplican a Rubin.
-- «Mira tu cielo» no identifica cada estrella y su índice de cielo oscuro depende de cada celular; no es una medida calibrada. La brújula del celular puede fallar cerca de objetos de metal.
+- «Mira tu cielo» no identifica cada estrella y su índice de cielo oscuro depende de cada celular; no es una medida calibrada. La Luna y los planetas se calculan con la fecha, el lugar y la orientación del celular; no se reconocen en la imagen. La brújula del celular puede fallar cerca de objetos de metal.
 - El filtro «¿es cielo?» acepta fotos cuya mitad de arriba es lisa y de color de cielo aunque no sean cielo.
 - Las imágenes reales del cielo necesitan internet la primera vez; sin red se usa el recorte guardado del telescopio.
 - El sistema corre en una sola computadora; no está publicado en internet.

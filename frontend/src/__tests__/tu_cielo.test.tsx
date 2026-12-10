@@ -7,11 +7,14 @@ afterEach(() => vi.restoreAllMocks());
 
 const LUGARES = [{ id: "tesh", nombre: "TESH (Huixquilucan)", estado: "Estado de México", lat: 19.36, lon: -99.35, elev: 2700, zona: "America/Mexico_City" }];
 const RESULTADO = {
-  resumen: "Noche astronómica, 40 estrellas detectadas, cielo rural. Sobre ti: Orión, Toro.", notas: [], aviso_objetos: null,
+  resumen: "Noche astronómica, 40 estrellas detectadas, cielo rural. Sobre ti: Orión, Tauro.", notas: [], aviso_objetos: null,
   limites: ["No identifica cada estrella de la foto."], guardada: null,
-  metadatos: { fecha: "2026-12-07T23:00:00-06:00", lat: 19.36, lon: -99.35, alt_m: 2700, rumbo: null, focal_35mm: 26, camara: null, origen: "formulario", campo_deg: 69.4 },
+  metadatos: { fecha: "2026-12-07T23:00:00-06:00", lat: 19.36, lon: -99.35, alt_m: 2700, rumbo: null, altura: null, focal_35mm: 26, camara: null, origen: "formulario", campo_deg: 69.4 },
   cielo: { fase: "noche astronómica", fase_clave: "noche", momento_local: "2026-12-07T23:00:00-06:00",
-    sol: { alt: -69, az: 257, direccion: "oeste" }, luna: { alt: -77, az: 235, iluminacion: 0.01, direccion: "suroeste", sobre_horizonte: false },
+    sol: { alt: -69, az: 257, direccion: "oeste" }, luna: { alt: -77, az: 235, iluminacion: 0.01, direccion: "suroeste", sobre_horizonte: false, constelacion: "Sagitario", en_tu_direccion: null },
+    planetas: [{ nombre: "Saturno", constelacion: "Ballena", alt: 68, az: 145, direccion: "sureste", sobre_horizonte: true, se_ve: true, como_verlo: "a simple vista", en_tu_direccion: null },
+      { nombre: "Venus", constelacion: "Virgo", alt: -53, az: 278, direccion: "oeste", sobre_horizonte: false, se_ve: false, como_verlo: "a simple vista", en_tu_direccion: null }],
+    en_tu_foto: null,
     rumbo: null, campo_deg: null, constelaciones_en_tu_direccion: [], aviso_constelaciones: null,
     constelaciones: [{ nombre: "Orión", abrev: "Ori", destacada: true, alt: 50, az: 120, direccion: "sureste", en_tu_direccion: null }],
     objetos: [{ nombre: "M42", tipo: "nebulosa", alt: 50, az: 140, direccion: "sureste", en_tu_direccion: null }],
@@ -51,6 +54,32 @@ describe("mira tu cielo", () => {
     await waitFor(() => expect(screen.getByText(RESULTADO.resumen)).toBeTruthy());
     expect(screen.getByText("Tu cielo")).toBeTruthy();
     expect(screen.getByText(/están ahí aunque tu cámara no los vea/)).toBeTruthy();
+    // Los planetas sobre el horizonte con su constelación; los que están abajo, en una sola línea.
+    expect(screen.getByText("Saturno")).toBeTruthy();
+    expect(screen.getByText(/68° sureste · en Ballena · a simple vista/)).toBeTruthy();
+    expect(screen.getByText(/Bajo el horizonte: Venus/)).toBeTruthy();
+  });
+
+  it("muestra_lo_que_cae_en_la_foto_con_planetas_y_luna", async () => {
+    const conFoto = { ...RESULTADO,
+      metadatos: { ...RESULTADO.metadatos, rumbo: 165, altura: 60, rumbo_origen: "celular" },
+      cielo: { ...RESULTADO.cielo, rumbo: 165, campo_deg: 69.4,
+        luna: { ...RESULTADO.cielo.luna, sobre_horizonte: true, alt: 34, direccion: "sureste", en_tu_direccion: true },
+        planetas: [{ ...RESULTADO.cielo.planetas[0], en_tu_direccion: true }],
+        en_tu_foto: { constelaciones: ["Ballena", "Piscis", "Acuario"], planetas: ["Saturno"], luna: true, sol: false, objetos: ["M42"], n_objetos: 12 } } };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("/tu-cielo/lugares")) return { ok: true, json: async () => LUGARES };
+      if (url.includes("/tu-cielo/observaciones")) return { ok: true, json: async () => ({ total: 0, por_categoria: {} }) };
+      return { ok: true, json: async () => conFoto };
+    }));
+    const { container } = render(<MemoryRouter><TuCielo /></MemoryRouter>);
+    const entrada = container.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(entrada, { target: { files: [new File(["x"], "cielo.jpg", { type: "image/jpeg" })] } });
+    fireEvent.click(screen.getByText("Analizar mi cielo"));
+    await waitFor(() => expect(screen.getByText(/En tu foto, hacia el sur, 60° sobre el horizonte/)).toBeTruthy());
+    expect(screen.getByText(/Ballena · Piscis · Acuario · Saturno · la Luna · 12 objetos de SothiX/)).toBeTruthy();
+    expect(screen.getByText(/a 34° hacia el sureste, en Sagitario/)).toBeTruthy();
+    expect(screen.getByText(/· en tu foto/)).toBeTruthy();
   });
 
   it("dice_cuando_la_foto_no_es_el_cielo", async () => {

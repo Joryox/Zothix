@@ -43,7 +43,22 @@ FORMATOS = {"JPEG", "PNG", "WEBP"}
 LADO_ANALISIS = 1024   # la visión trabaja con el lado largo reducido a 1024 px: rápido y suficiente
 LADO_MARCADA = 640     # la miniatura con círculos que vuelve a la interfaz
 MAX_ESTRELLAS_LISTA = 300
-CAMPO_POR_OMISION = 60.0  # grados de campo horizontal si la foto no dice qué lente se usó
+CAMPO_POR_OMISION = 60.0  # grados de campo (lado largo de la foto) si la foto no dice qué lente se usó
+PASO_MALLA = 2.0          # el cielo visible se divide en cuadros de 2° × 2°; de cada uno astropy dice su constelación
+MIN_FOTO = 0.01           # una constelación «está en tu foto» si ocupa al menos el 1 % del cuadro
+SOL_BAJO_PARA_VER = -6.0  # con el Sol más abajo que esto (fin del crepúsculo civil) ya se distinguen los planetas
+ALTURA_MINIMA_VER = 5.0   # y deben estar al menos 5° sobre el horizonte para que la atmósfera no los apague
+
+# Planetas: nombre en astropy, nombre en español y con qué se alcanzan a ver (brillo típico).
+PLANETAS = [
+    ("mercury", "Mercurio", "a simple vista"), ("venus", "Venus", "a simple vista"),
+    ("mars", "Marte", "a simple vista"), ("jupiter", "Júpiter", "a simple vista"),
+    ("saturn", "Saturno", "a simple vista"), ("uranus", "Urano", "con binoculares"),
+    ("neptune", "Neptuno", "con telescopio"),
+]
+# El atlas escribe «Toro» y «Peces»; en español corriente las doce del zodiaco se llaman así.
+NOMBRES_COMUNES = {"Psc": "Piscis", "Tau": "Tauro", "Ari": "Aries", "Sco": "Escorpio", "Vir": "Virgo",
+                   "Gem": "Géminis", "Cnc": "Cáncer", "Lib": "Libra"}
 
 # Etiquetas EXIF (estándar EXIF 2.32 de CIPA). La foto guarda pares número → valor.
 EXIF_IFD, GPS_IFD = 0x8769, 0x8825
@@ -85,10 +100,11 @@ class Metadatos:
     camara: str | None
     origen: str              # "exif" | "formulario" | "mixto" ("ninguno" si la foto no trae nada)
     rumbo_origen: str | None = None  # "exif" (lo escribió la cámara) o "celular" (brújula y giroscopio del navegador)
+    altura: float | None = None      # inclinación de la cámara: 0° = horizonte, 90° = cenit (giroscopio del celular)
 
     def campo_deg(self) -> float:
-        """Campo de visión horizontal. Una foto de 35 mm mide 36 mm de ancho; con una lente de distancia focal f,
-        el ángulo que cabe es 2·atan(36 / 2f). Ejemplo: f = 26 mm (celular típico) → unos 69°."""
+        """Campo de visión del lado largo de la foto. Una foto de 35 mm mide 36 mm en su lado largo; con una lente de
+        distancia focal f, el ángulo que cabe es 2·atan(36 / 2f). Ejemplo: f = 26 mm (celular típico) → unos 69°."""
         if self.focal_35mm and self.focal_35mm > 0:
             return round(math.degrees(2 * math.atan(36 / (2 * self.focal_35mm))), 1)
         return CAMPO_POR_OMISION
@@ -114,14 +130,62 @@ def lugar(id_: str) -> dict | None:
 
 
 @lru_cache(maxsize=1)
-def _constelaciones() -> list[dict]:
-    """Nombre en español y posición de la etiqueta de cada constelación (ra, dec en grados) de d3-celestial."""
+def _atlas() -> dict[str, dict]:
+    """Nombre en español de cada constelación (abreviatura IAU → nombre), del atlas d3-celestial."""
     if not CONSTELACIONES.exists():
-        return []
+        return {}
     datos = json.loads(CONSTELACIONES.read_text(encoding="utf-8"))
     # Los nombres traen un espacio tipográfico (U+2005) para dibujarlos; aquí se cambia por un espacio normal.
-    return [dict(nombre=c["n"].replace(" ", " "), abrev=c["c"], ra=float(c["ra"]), dec=float(c["dec"]),
-                 destacada=str(c.get("r")) == "1") for c in datos["nombres"]]
+    return {c["c"]: dict(nombre=NOMBRES_COMUNES.get(c["c"], c["n"].replace("\u2005", " ")),
+                         destacada=str(c.get("r")) == "1") for c in datos["nombres"]}
+
+
+@lru_cache(maxsize=1)
+def _malla() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """El cielo sobre el horizonte hecho cuadros de PASO_MALLA grados: azimut, altura y peso de cada cuadro.
+    Cerca del cenit los cuadros de azimut se juntan, por eso pesan cos(altura): el peso es el área real."""
+    az = np.arange(PASO_MALLA / 2, 360, PASO_MALLA)
+    alt = np.arange(PASO_MALLA / 2, 90, PASO_MALLA)
+    a, h = np.meshgrid(az, alt)
+    return a.ravel(), h.ravel(), np.cos(np.radians(h.ravel()))
+
+
+def _vector(az, alt) -> np.ndarray:
+    """Azimut y altura → vector unitario (este, norte, arriba), para medir ángulos entre direcciones."""
+    a, h = np.radians(np.asarray(az, dtype=float)), np.radians(np.asarray(alt, dtype=float))
+    return np.stack([np.cos(h) * np.sin(a), np.cos(h) * np.cos(a), np.sin(h)], axis=-1)
+
+
+def campo_de_foto(campo_largo: float, aspecto: tuple[int, int] | None) -> tuple[float, float]:
+    """(ancho, alto) de la foto en grados. El lente da el ángulo del lado largo; el lado corto sale de la
+    proporción de la foto con la misma geometría de la cámara: 2·atan(tan(largo/2) · corto/largo).
+    Sin el tamaño de la foto se supone 4:3 horizontal."""
+    ancho_px, alto_px = aspecto or (4, 3)
+    corto = 2 * math.degrees(math.atan(math.tan(math.radians(campo_largo) / 2) * min(ancho_px, alto_px)
+                                       / max(ancho_px, alto_px)))
+    return (campo_largo, corto) if ancho_px >= alto_px else (corto, campo_largo)
+
+
+def en_campo(az, alt, rumbo: float | None, altura: float | None, ancho: float, alto: float) -> np.ndarray:
+    """¿Cae cada punto (azimut, altura) dentro de la foto? Es una proyección de cámara de agujero (gnomónica):
+    la cámara mira hacia (rumbo, altura) con el horizonte derecho; un punto con dirección p aparece en la foto si,
+    con r = derecha, u = arriba y f = adelante de la cámara, está delante (p·f > 0) y
+    |p·r| ≤ (p·f)·tan(ancho/2) y |p·u| ≤ (p·f)·tan(alto/2).
+    Sin `altura` (la brújula sola no dice qué tan arriba se apuntó) solo se compara el azimut con medio campo."""
+    az, alt = np.asarray(az, dtype=float), np.asarray(alt, dtype=float)
+    if rumbo is None:
+        return np.zeros(az.shape, dtype=bool)
+    if altura is None:
+        return (alt > 0) & (np.abs((az - rumbo + 180) % 360 - 180) <= max(ancho, alto) / 2)
+    f = _vector(rumbo, altura)
+    r = np.array([math.cos(math.radians(rumbo)), -math.sin(math.radians(rumbo)), 0.0])
+    u = np.cross(r, f)
+    p = _vector(az, alt)
+    z = p @ f
+    con_z = np.where(z > 1e-9, z, np.inf)
+    dentro = (np.abs(p @ r) <= con_z * math.tan(math.radians(ancho) / 2)) & \
+             (np.abs(p @ u) <= con_z * math.tan(math.radians(alto) / 2))
+    return (alt > 0) & (z > 1e-9) & dentro
 
 
 def _direccion(az: float) -> str:
@@ -260,22 +324,89 @@ def _astropy_sin_red() -> None:
     iers.conf.auto_max_age = None
 
 
+def _constelacion_de(coordenada):
+    """Abreviatura IAU de la constelación que contiene esa posición (límites oficiales de astropy, sin red).
+    Con una sola posición devuelve un texto; con varias, un arreglo."""
+    from astropy.coordinates import get_constellation
+    r = get_constellation(coordenada, short_name=True)
+    return str(r) if np.ndim(r) == 0 else np.asarray(r)
+
+
+def _constelaciones(marco, rumbo: float | None, altura: float | None, ancho: float, alto: float) -> list[dict]:
+    """Las constelaciones sobre el horizonte y cuánto ocupan del cielo y de la foto.
+
+    Se toma la malla de cuadros de 2° del cielo visible, se pasa cada cuadro a coordenadas ecuatoriales y astropy dice
+    en qué constelación está (con los límites oficiales de la IAU). Sumando el área de los cuadros de cada una sale
+    `cobertura` (parte del cielo visible que ocupa) y, si se conoce hacia dónde apuntaba la cámara,
+    `cobertura_foto` (parte de la foto que ocupa). Una constelación grande o inclinada, como Piscis, se encuentra aunque
+    el punto donde el atlas dibuja su nombre quede fuera de la foto."""
+    from astropy import units as u
+    from astropy.coordinates import SkyCoord
+
+    atlas = _atlas()
+    az, alt, peso = _malla()
+    abrev = _constelacion_de(SkyCoord(az=az * u.deg, alt=alt * u.deg, frame=marco).icrs)
+    en_foto = en_campo(az, alt, rumbo, altura, ancho, alto) if rumbo is not None else None
+    peso_foto = float(peso[en_foto].sum()) if en_foto is not None else 0.0
+    salida = []
+    for ab in np.unique(abrev):
+        mascara = abrev == ab
+        v = (_vector(az[mascara], alt[mascara]) * peso[mascara, None]).sum(axis=0)  # centro de la parte visible
+        centro_alt = math.degrees(math.asin(max(-1.0, min(1.0, v[2] / np.linalg.norm(v)))))
+        centro_az = math.degrees(math.atan2(v[0], v[1])) % 360
+        foto = float(peso[mascara & en_foto].sum()) / peso_foto if en_foto is not None and peso_foto else None
+        info = atlas.get(str(ab), {})
+        salida.append(dict(nombre=info.get("nombre") or str(ab), abrev=str(ab), destacada=bool(info.get("destacada")),
+                           alt=round(centro_alt, 1), az=round(centro_az, 1), direccion=_direccion(centro_az),
+                           cobertura=round(float(peso[mascara].sum()) / float(peso.sum()), 3),
+                           en_tu_direccion=None if foto is None else bool(foto >= MIN_FOTO),
+                           cobertura_foto=None if foto is None else round(foto, 3)))
+    salida.sort(key=lambda c: -c["cobertura"])
+    return salida
+
+
+def _planetas(t, ubicacion, marco, sol_alt: float, rumbo: float | None, altura: float | None, ancho: float,
+              alto: float) -> list[dict]:
+    """Los siete planetas con su posición. astropy los calcula sin conexión con su efeméride interna (`builtin`).
+    `se_ve` pide que el Sol esté al menos 6° bajo el horizonte, el planeta a 5° o más y a más de 10° del Sol;
+    `como_verlo` dice si alcanza a simple vista o necesita binoculares o telescopio."""
+    from astropy.coordinates import get_body, get_sun
+
+    sol = get_sun(t)
+    salida = []
+    for clave, nombre, como in PLANETAS:
+        cuerpo = get_body(clave, t, ubicacion)
+        hz = cuerpo.transform_to(marco)
+        alt, az = float(hz.alt.deg), float(hz.az.deg)
+        elong = float(cuerpo.separation(sol).deg)
+        ab = _constelacion_de(cuerpo)
+        salida.append(dict(
+            nombre=nombre, constelacion=_atlas().get(ab, {}).get("nombre") or ab, alt=round(alt, 1), az=round(az, 1),
+            direccion=_direccion(az), sobre_horizonte=alt > 0, elongacion_sol=round(elong, 1), como_verlo=como,
+            se_ve=bool(alt >= ALTURA_MINIMA_VER and sol_alt <= SOL_BAJO_PARA_VER and elong > 10),
+            en_tu_direccion=None if rumbo is None else bool(en_campo(az, alt, rumbo, altura, ancho, alto))))
+    salida.sort(key=lambda x: (not x["se_ve"], not x["sobre_horizonte"], -x["alt"]))
+    return salida
+
+
 def calcular_cielo(fecha: datetime, lat: float, lon: float, alt_m: float = 0, rumbo: float | None = None,
-                   campo_deg: float | None = None, objetos: list[dict] | None = None) -> dict:
+                   campo_deg: float | None = None, objetos: list[dict] | None = None,
+                   altura: float | None = None, aspecto: tuple[int, int] | None = None) -> dict:
     """Paso 2 · ¿qué hay arriba? Astronomía de posición, sin conexión.
 
     Cada objeto del cielo tiene coordenadas fijas en la esfera celeste (ascensión recta y declinación, como una
     longitud y latitud del cielo). Sabiendo el instante y el lugar, astropy las convierte a coordenadas locales:
     altura sobre el horizonte (0° horizonte, 90° justo arriba) y azimut (0° norte, 90° este). Lo que tiene altura
     positiva estaba sobre el horizonte. El Sol decide la fase: de día (Sol arriba), crepúsculo (Sol entre 0° y 18°
-    bajo el horizonte) o noche astronómica (más de 18° abajo). La Luna, su altura y qué tanto está iluminada.
+    bajo el horizonte) o noche astronómica (más de 18° abajo). Además de la Luna (altura y parte iluminada) se
+    calculan los siete planetas y se ubican las constelaciones por su área real (`_constelaciones`).
 
-    Las constelaciones se ubican por el punto donde el atlas d3-celestial pone su nombre. Los objetos de SothiX
-    llegan en `objetos` (dicts con ra, dec, tipo y nombre) para que este módulo no dependa de la base de datos.
-    Si se conoce el rumbo de la cámara (brújula), se marca «en_tu_direccion» lo que cae dentro del campo de la foto:
-    azimut a menos de campo/2 del rumbo."""
+    Los objetos de SothiX llegan en `objetos` (dicts con ra, dec, tipo y nombre) para que este módulo no dependa de la
+    base de datos. Si se conoce el rumbo de la cámara (brújula) y su `altura` (giroscopio), se marca
+    `en_tu_direccion` lo que cae dentro de la foto: `campo_deg` es el ángulo del lado largo, `aspecto` (ancho, alto en
+    píxeles) dice cuál es el corto y `en_campo` hace la proyección. Sin `altura` solo se compara el azimut."""
     from astropy import units as u
-    from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_sun
+    from astropy.coordinates import AltAz, EarthLocation, get_body, get_sun, solar_system_ephemeris
     from astropy.coordinates.errors import NonRotationTransformationWarning
     from astropy.time import Time
 
@@ -286,28 +417,24 @@ def calcular_cielo(fecha: datetime, lat: float, lon: float, alt_m: float = 0, ru
         # noche() mide la separación Sol-Luna entre marcos geocéntricos; astropy avisa de algo que no afecta aquí.
         warnings.simplefilter("ignore", NonRotationTransformationWarning)
         base = noche(lat, lon, alt_m or 0, puntos, momento=fecha)
-    _astropy_sin_red()
-    t = Time(fecha)
-    marco = AltAz(obstime=t, location=EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=(alt_m or 0) * u.m))
-    sol = get_sun(t).transform_to(marco)
-    campo = campo_deg or CAMPO_POR_OMISION
+        _astropy_sin_red()
+        solar_system_ephemeris.set("builtin")  # efeméride incluida en astropy: nada se descarga
+        t = Time(fecha)
+        ubicacion = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=(alt_m or 0) * u.m)
+        marco = AltAz(obstime=t, location=ubicacion)
+        sol = get_sun(t).transform_to(marco)
+        campo = campo_deg or CAMPO_POR_OMISION
+        ancho, alto = campo_de_foto(campo, aspecto)
+        sol_alt = float(base["sol_alt"])
+        constelaciones = _constelaciones(marco, rumbo, altura, ancho, alto)
+        planetas = _planetas(t, ubicacion, marco, sol_alt, rumbo, altura, ancho, alto)
+        luna_cuerpo = get_body("moon", t, ubicacion)
+        luna_ab = _constelacion_de(luna_cuerpo)
 
     def en_direccion(az: float, alt: float) -> bool | None:
         if rumbo is None:
             return None
-        return bool(alt > 0 and _diferencia_angular(az, rumbo) <= campo / 2)
-
-    constelaciones = []
-    cs = _constelaciones()
-    if cs:
-        hz = SkyCoord([c["ra"] for c in cs] * u.deg, [c["dec"] for c in cs] * u.deg).transform_to(marco)
-        for c, alt, az in zip(cs, hz.alt.deg, hz.az.deg, strict=True):
-            if alt > 0:
-                constelaciones.append(dict(nombre=c["nombre"], abrev=c["abrev"], destacada=c["destacada"],
-                                           alt=round(float(alt), 1), az=round(float(az), 1),
-                                           direccion=_direccion(float(az)),
-                                           en_tu_direccion=en_direccion(float(az), float(alt))))
-        constelaciones.sort(key=lambda c: -c["alt"])
+        return bool(en_campo(az, alt, rumbo, altura, ancho, alto))
 
     arriba = [c for c in base["candidatos"] if c["sobre_horizonte"]]
     for o in arriba:
@@ -318,19 +445,33 @@ def calcular_cielo(fecha: datetime, lat: float, lon: float, alt_m: float = 0, ru
     for o in arriba:
         por_tipo[o.get("tipo") or "otro"] = por_tipo.get(o.get("tipo") or "otro", 0) + 1
 
-    luna = dict(base["luna"], direccion=_direccion(base["luna"]["az"]), sobre_horizonte=base["luna"]["alt"] > 0)
+    luna = dict(base["luna"], direccion=_direccion(base["luna"]["az"]), sobre_horizonte=base["luna"]["alt"] > 0,
+                constelacion=_atlas().get(luna_ab, {}).get("nombre") or luna_ab,
+                en_tu_direccion=en_direccion(base["luna"]["az"], base["luna"]["alt"]))
+    sol_az = float(sol.az.deg)
     fase = base["fase"]
     fase_clave = "dia" if fase == "de día" else "crepusculo" if fase == "crepúsculo" else "noche"
+    en_tu_foto = None
+    if rumbo is not None:
+        en_foto_objetos = [o["nombre"] for o in arriba if o["en_tu_direccion"]]  # ya vienen por importancia
+        en_tu_foto = dict(
+            constelaciones=[c["nombre"] for c in sorted(constelaciones, key=lambda c: -(c["cobertura_foto"] or 0))
+                            if c["en_tu_direccion"]],
+            planetas=[p["nombre"] for p in planetas if p["en_tu_direccion"]],
+            luna=bool(luna["en_tu_direccion"]), sol=en_direccion(sol_az, sol_alt),
+            objetos=en_foto_objetos[:5], n_objetos=len(en_foto_objetos))
     return dict(
         momento_utc=base["momento"], momento_local=fecha.isoformat(), lugar=dict(lat=lat, lon=lon, alt_m=alt_m or 0),
         fase=fase, fase_clave=fase_clave,
-        sol=dict(alt=base["sol_alt"], az=round(float(sol.az.deg), 1), direccion=_direccion(float(sol.az.deg))),
-        luna=luna, cenit=base["cenit"],
-        rumbo=rumbo, campo_deg=campo if rumbo is not None else None,
-        constelaciones=constelaciones,
+        sol=dict(alt=sol_alt, az=round(sol_az, 1), direccion=_direccion(sol_az), en_tu_direccion=en_direccion(sol_az, sol_alt)),
+        luna=luna, planetas=planetas, cenit=base["cenit"],
+        rumbo=rumbo, altura=altura, campo_deg=campo if rumbo is not None else None,
+        campo_ancho_deg=round(ancho, 1) if rumbo is not None else None,
+        campo_alto_deg=round(alto, 1) if rumbo is not None else None,
+        constelaciones=constelaciones, en_tu_foto=en_tu_foto,
         constelaciones_en_tu_direccion=[c["nombre"] for c in constelaciones if c["en_tu_direccion"]],
         objetos=arriba[:40], objetos_resumen=dict(sobre_horizonte=len(arriba), total=len(puntos), por_tipo=por_tipo),
-        aviso_constelaciones=None if cs else "No encontré el atlas de constelaciones (frontend/public/datos/cielo_base.json).",
+        aviso_constelaciones=None if _atlas() else "No encontré el atlas de constelaciones (frontend/public/datos/cielo_base.json).",
     )
 
 
@@ -545,6 +686,8 @@ def indice_oscuridad(n_estrellas: int, brillo_fondo: float, fase: str, aspecto: 
 LIMITES = [
     "No identifica cada estrella de la foto: cuenta los puntos de luz y muestra qué hay en esa zona del cielo a esa hora.",
     "Los cuásares y agujeros negros de SothiX están ahí aunque tu cámara no los vea: son demasiado débiles para un celular.",
+    "Lo que está «en tu foto» sale de la brújula, la inclinación del celular y el lente, no de reconocer la Luna ni los "
+    "planetas en la imagen: la brújula puede fallar 10–20° cerca de metal.",
     "El índice de oscuridad es una estimación con lógica difusa, no una medición calibrada: depende de la cámara, la "
     "exposición, las nubes y la Luna.",
 ]
@@ -552,14 +695,16 @@ LIMITES = [
 
 def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float | None = None,
              lon: float | None = None, objetos: list[dict] | None = None, alt_m: float | None = None,
-             zona: str | None = None, rumbo: float | None = None) -> dict:
+             zona: str | None = None, rumbo: float | None = None, altura: float | None = None) -> dict:
     """Orquesta los tres pasos. Lo que llega del formulario (fecha, lat, lon, rumbo) tiene prioridad sobre el EXIF
     porque la persona lo escribió a propósito o lo midió su celular al tomar la foto (`rumbo`: brújula y giroscopio,
-    grados desde el norte; ver frontend/src/sensores.ts). Si después de juntar ambos falta la fecha o el lugar, lanza FaltanDatos
+    grados desde el norte, y `altura`, qué tan arriba apuntaba: 0° horizonte, 90° cenit; ver frontend/src/sensores.ts).
+    Si después de juntar ambos falta la fecha o el lugar, lanza FaltanDatos
     con la lista `faltan` (la interfaz los pide). Una fecha sin zona se toma como hora local (`zona`).
     Antes de todo, el filtro «¿es cielo?» (es_cielo.py): si la imagen no parece el cielo lanza NoEsCielo y no se pide
     fecha ni lugar."""
-    veredicto = es_cielo.revisar(preparar(contenido)[1])
+    imagen, rgb, _ = preparar(contenido)
+    veredicto = es_cielo.revisar(rgb)
     if not veredicto.es_cielo:
         raise NoEsCielo(veredicto.razones, veredicto.medidas)
     md = leer_metadatos(contenido)
@@ -573,6 +718,7 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
         md.alt_m = alt_m
     if rumbo is not None:
         md.rumbo, md.rumbo_origen = round(float(rumbo) % 360, 1), "celular"
+        md.altura = None if altura is None else round(max(-90.0, min(90.0, float(altura))), 1)
     faltan = [k for k, v in (("fecha", md.fecha), ("lugar", md.lat)) if v is None]
     if faltan:
         raise FaltanDatos(faltan, md)
@@ -581,7 +727,8 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
     md.origen = "exif" if len(usados_exif) == 2 else "formulario" if not usados_exif else "mixto"
 
     cielo = calcular_cielo(md.fecha, md.lat, md.lon, md.alt_m or 0, rumbo=md.rumbo,
-                           campo_deg=md.campo_deg() if md.rumbo is not None else None, objetos=objetos)
+                           campo_deg=md.campo_deg() if md.rumbo is not None else None, objetos=objetos,
+                           altura=md.altura, aspecto=imagen.size)
     foto = mirar_foto(contenido)
     oscuridad = indice_oscuridad(foto["n_estrellas"], foto["brillo_fondo"], cielo["fase_clave"], foto["aspecto"])
     notas = []
@@ -590,8 +737,7 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
                      f"aclara el cielo y oculta estrellas débiles.")
     if oscuridad["nota"]:
         notas.append(oscuridad["nota"])
-    arriba = [c["nombre"] for c in cielo["constelaciones"] if c["destacada"]][:4] or \
-             [c["nombre"] for c in cielo["constelaciones"]][:4]
+    arriba = [c["nombre"] for c in cielo["constelaciones"]][:4]
     resumen = f"{cielo['fase'].capitalize()}, {foto['n_estrellas']} estrellas detectadas"
     if oscuridad["aplica"]:
         resumen += f", cielo {oscuridad['categoria']}"
@@ -599,5 +745,14 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
     if arriba:
         resumen += (" Sobre ti, aunque la luz del Sol no deja verlas: " if cielo["fase_clave"] == "dia" else " Sobre ti: ")
         resumen += ", ".join(arriba) + ("…" if len(cielo["constelaciones"]) > len(arriba) else ".")
+    visibles = [p["nombre"] for p in cielo["planetas"] if p["se_ve"] and p["como_verlo"] == "a simple vista"]
+    if visibles:
+        resumen += " Planetas a simple vista: " + ", ".join(visibles) + "."
+    foto_cielo = cielo["en_tu_foto"]
+    if foto_cielo:
+        en_foto = foto_cielo["constelaciones"][:3] + foto_cielo["planetas"] + (["la Luna"] if foto_cielo["luna"] else []) \
+            + (["el Sol"] if foto_cielo["sol"] else [])
+        if en_foto:
+            resumen += " En tu foto: " + ", ".join(en_foto) + "."
     return dict(metadatos=md.como_dict(), cielo=cielo, foto=foto, oscuridad=oscuridad, notas=notas,
                 resumen=resumen, limites=LIMITES)

@@ -337,7 +337,7 @@
 - id: RF-31
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol y la Luna, y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
+  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol, la Luna y los siete planetas, y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
   verificacion: "Una foto con EXIF conocido devuelve la fase del cielo esperada sin preguntar nada; una foto sin metadatos responde 422 con la lista de datos que faltan."
   historia: {id: HU-42, texto: "Como estudiante quiero subir una foto del cielo tomada con mi celular y saber qué había arriba de mí.", criterios: ["Con EXIF completo no pide nada.", "Sin EXIF pide fecha y lugar.", "Funciona sin internet."]}
   caso_uso: CU-14
@@ -382,12 +382,12 @@
 - id: RF-36
   tipo: funcional
   prioridad: Media
-  texto: "Al tomar la foto con la cámara del celular, el sistema debe usar la orientación (brújula y giroscopio) y la ubicación (GPS) del dispositivo para saber hacia dónde apuntaba la cámara y marcar las constelaciones y objetos que caían en esa dirección; el rumbo del celular manda sobre el de la foto."
-  verificacion: "Con rumbo=180 el resultado indica rumbo 180 de origen «celular» y solo marca en la dirección de la foto lo que está a menos de medio campo de visión del sur; un rumbo fuera de 0–360 responde 422."
-  historia: {id: HU-47, texto: "Como estudiante quiero apuntar mi celular al cielo, tomar la foto y saber qué hay justo en esa dirección.", criterios: ["Se pide permiso al tocar el botón.", "Se ve el rumbo en vivo antes de tomar la foto.", "Sin sensores sigue funcionando con el EXIF o el formulario."]}
+  texto: "Al tomar la foto con la cámara del celular, el sistema debe usar la orientación (brújula y giroscopio: rumbo e inclinación) y la ubicación (GPS) del dispositivo para saber hacia dónde apuntaba la cámara y marcar las constelaciones, los planetas, la Luna y los objetos que caían dentro de la foto; el rumbo del celular manda sobre el de la foto."
+  verificacion: "Con rumbo 165 y altura 60, el 10 de diciembre de 2026 a las 19:00 en la Ciudad de México, Piscis y Saturno caen en la foto y hacia el norte a 30° no; el resultado indica la altura enviada, y una altura fuera de −90 a 90 o un rumbo fuera de 0 a 360 responde 422."
+  historia: {id: HU-47, texto: "Como estudiante quiero apuntar mi celular al cielo, tomar la foto y saber qué hay justo en esa dirección.", criterios: ["Se pide permiso al tocar el botón.", "Se ve el rumbo y la inclinación en vivo antes de tomar la foto.", "Dice qué constelaciones, planetas y Luna caen en la foto.", "Sin sensores sigue funcionando con el EXIF o el formulario."]}
   caso_uso: CU-14
   componente: frontend/src/sensores.ts
-  prueba: tests/test_tu_cielo.py::test_rumbo_del_celular
+  prueba: tests/test_tu_cielo.py::test_altura_del_celular_en_la_ruta
 - id: RF-37
   tipo: funcional
   prioridad: Alta

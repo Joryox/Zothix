@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   111,
-   109,
+   117,
+   115,
    0,
    2
   ],
   [
    "Frontend (Vitest)",
-   18,
-   18,
+   19,
+   19,
    0,
    0
   ]
@@ -528,6 +528,36 @@
   ],
   [
    "tu_cielo",
+   "test_los_siete_planetas_y_la_luna_con_su_constelacion",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_piscis_y_saturno_caen_en_la_foto_si_se_apunta_al_sur_arriba",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_la_inclinacion_de_la_camara_cambia_lo_que_cae_en_la_foto",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_proyeccion_de_la_camara",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_constelaciones_por_area_incluyen_las_grandes",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_altura_del_celular_en_la_ruta",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
    "test_captura_de_pantalla_no_es_cielo",
    "Pasó"
   ],
@@ -654,6 +684,11 @@
   [
    "interfaz",
    "pide_fecha_y_lugar_cuando_la_foto_no_los_trae",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "muestra_lo_que_cae_en_la_foto_con_planetas_y_luna",
    "Pasó"
   ],
   [

@@ -5,6 +5,7 @@
 - **Interfaz enfocada**: se quitan cuatro páginas (reto «¿Humano o IA?», glosario, galería de agujeros negros y mapa del cielo) y sus rutas de la API (`/reto`, `/galeria`, `/cielo/estado`). Se unen el plan en Supernovas («Plan de esta noche») y los modelos en «Cómo funciona» (`/como-funciona`; `/como-piensa` redirige). Modo presentación de seis pasos.
 - **Se quita «Pregúntale»**: pantalla, rutas (`/preguntar`, `/conversaciones`), agente conversacional y tabla `chat_turn` (migración reversible `0008`). El sistema queda con siete pantallas y 19 tablas del motor.
 - **«Mira tu cielo» muestra solo el resultado**: una línea de resumen y tres bloques (Momento, Arriba, Tu cielo).
+- **«Mira tu cielo» más preciso**: los siete planetas y la Luna con su dirección, altura y constelación; las constelaciones se ubican por su área real (cuadros de 2° con los límites oficiales de astropy), ya no por un solo punto; el celular envía también la inclinación (`altura`) y lo que cae «en tu foto» sale de proyectar el cuadro de la cámara. Las del zodiaco con su nombre común (Piscis, Tauro, Escorpio).
 - **Filtro «¿es cielo?»** (RF-37): visión clásica (cielo arriba y rectas perfectas) calibrada con fotos reales; si la imagen no es del cielo, 422 `no_es_cielo` sin pedir fecha ni guardar nada.
 - **`make celular`**: enlace https temporal (túnel de Cloudflare) con QR; `make web-celular` también muestra QR. PWA instalable.
 - Arreglo: `POST /candidatos/regenerar` ya no choca con la ficha (ruta `{int:cid}`).
