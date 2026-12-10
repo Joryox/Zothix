@@ -18,7 +18,7 @@ from sothix.models.esquema import esquema_db
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
 DEST = RAIZ / "Entrega_SothiX"
-EXCLUIR_ZIP = ("CLAUDE.md", ".env", "entregables/", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html")
+EXCLUIR_ZIP = ("CLAUDE.md", ".env", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html")
 
 
 def copiar(origen: Path, destino: Path):
@@ -110,12 +110,12 @@ def zip_codigo(salida: Path):
 
 
 def armar():
-    if DEST.exists():
-        shutil.rmtree(DEST)
-    pdf = RAIZ / "entregables" / "Documentacion_SothiX.pdf"
+    pdf = DEST / "Documentacion_SothiX.pdf"  # make docs lo escribe aquí; se conserva y se rehace lo demás
     if not pdf.exists():
         raise SystemExit("Primero genera el PDF: make docs")
-    copiar(pdf, DEST / "Documentacion_SothiX.pdf")
+    for x in DEST.iterdir():
+        if x != pdf:
+            shutil.rmtree(x) if x.is_dir() else x.unlink()
     d = GEN / "diagramas"
     for n in ("c4_contexto", "c4_contenedores", "c4_componentes", "despliegue", "clases", "secuencia_flujo", "secuencia_revision", "secuencia_vivo", "secuencia_pregunta", "secuencia_tu_cielo", "actividad", "estados_candidato", "modelo_conceptual", "mapa_navegacion"):
         for ext in ("png", "svg"):

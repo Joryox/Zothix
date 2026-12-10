@@ -430,45 +430,17 @@ def construir(salida: Path) -> dict:
         return "".join(f'<li><a href="#{idp}{n_}">{pref} {n_}. {html.escape(t)}</a></li>' for n_, t in items)
     toc = "".join(f'<li class="n{n1}"><a href="#t{k}">{html.escape(t)}</a></li>' for n1, k, t in indice if n1 <= 2)
     portada = env.get_template("portada.html").render(
-        **ctx, logo_tecnm=imagen_svg(RAIZ / "docs/insumos/logos/logo_tecnm.svg", "5.4cm"),
-        logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "4.6cm"))
+        **ctx, logo_tecnm=imagen_inline(RAIZ / "docs/insumos/logos/logo_tecnm.png", "5.2cm"),
+        logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "4.4cm"))
     html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>SothiX · Documentación de software</title>
 <style>{css()}</style></head><body>{portada}
-<section class="prelim"><h1 class="sin">Control del documento</h1>{est_control(ctx)}
-<h1 class="sin">Contenido</h1><ol class="toc">{toc}</ol>
-<h1 class="sin">Figuras</h1><ol class="toc">{lista(est.fig, "Figura", "fig")}</ol>
-<h1 class="sin">Tablas</h1><ol class="toc">{lista(est.tab, "Tabla", "tab")}</ol></section>
+<section class="prelim"><h1 class="sin">Contenido</h1><ol class="toc">{toc}</ol></section>
 <main>{cuerpo_html}</main></body></html>"""
     salida.parent.mkdir(parents=True, exist_ok=True)
     (GEN / "documento.html").write_text(html_final)
     doc = HTML(string=html_final, base_url=str(RAIZ)).render()
     doc.write_pdf(str(salida))
     return dict(paginas=len(doc.pages), ilustraciones=len(est.fig), tablas=len(est.tab))
-
-
-def est_control(ctx) -> str:
-    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "5.0"), ("Fecha", "10 de diciembre de 2026"),
-            ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
-            ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
-    hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
-            ("2.0", "2026-11-18", "Interfaz en lenguaje claro, «Cómo piensa SothiX», mapa del cielo, reto, revisión humana con "
-                                  "sesión, selección de modelos por validación y documentación con formato profesional."),
-            ("3.0", "2026-11-18", "Correcciones (recorrido sin control del scroll, mapa con imágenes reales sin WebGL, ventanas accesibles), "
-                                  "centro de control en vivo, explorador del cielo, galería de agujeros negros, «Pregúntale a SothiX», "
-                                  "sonido de la curva, modo presentación y fuentes públicas evaluadas."),
-            ("3.1", "2026-11-18", "Conexión con las alertas públicas de Rubin vía ALeRCE (seis filtros, flujos en nJy, recortes "
-                                  "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin."),
-            ("4.0", "2026-12-10", "Capa web con Django y Django Ninja sobre la misma base Oracle y admin de Django; «Mira tu cielo» "
-                                  "(ciencia ciudadana con fotos del usuario: visión por computadora, lógica difusa y astronomía sin "
-                                  "conexión); autosuficiencia sin internet; Luna corregida; desarrollo guiado por especificaciones."),
-            ("5.0", "2026-12-10", "Backend por capas (routers, schemas, utils, core, models, services, setup); interfaz enfocada en "
-                                  "ocho páginas (se retiran el reto, el glosario, la galería y el mapa; el plan pasa a Supernovas y los "
-                                  "modelos a «Cómo funciona»); «Mira tu cielo» muestra solo el resultado y primero comprueba que la "
-                                  "foto sea de cielo; acceso desde el celular con make celular.")]
-    t1 = "".join(f"<tr><th style='width:22%'>{a}</th><td>{b}</td></tr>" for a, b in info)
-    t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
-    return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
-            f"<table class='hist'><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>{t2}</tbody></table>")
 
 
 def css() -> str:
@@ -478,11 +450,12 @@ def css() -> str:
         for w in (400, 600, 700) for st in ("normal", "italic"))
     return faces + """
 @page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
-  @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
-  @top-right { content: "Versión 5.0"; font: 8pt "Inter"; color: #6b7280; }
+  @top-left { content: ""; width: 3.2cm; background: url("file://RAIZ_/docs/insumos/logos/logo_tesh.png") left center / contain no-repeat; }
+  @top-center { content: "SothiX · Documentación técnica del sistema"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: ""; width: 3.6cm; background: url("file://RAIZ_/docs/insumos/logos/logo_tecnm.png") right center / contain no-repeat; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
   @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
-@page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+@page :first { @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
 html { font: 10pt/1.42 "Inter", "DejaVu Sans", sans-serif; color: #111827; }
 body { text-align: left; hyphens: auto; }
 h1 { font-size: 19pt; font-weight: 700; page-break-before: always; margin: 0 0 .5em; color: #0b2a4a; letter-spacing: -.01em;
@@ -550,9 +523,9 @@ ul.dd .meta { color: #6b7280; }
 ul.api li { margin: .3em 0 .5em; line-height: 1.55; }
 ul.cols { columns: 2; column-gap: 1cm; }
 ul.cols li { break-inside: avoid; margin: .15em 0; }
-"""
+""".replace("RAIZ_", str(RAIZ))
 
 
 if __name__ == "__main__":
-    out = RAIZ / "entregables" / "Documentacion_SothiX.pdf"
+    out = RAIZ / "Entrega_SothiX" / "Documentacion_SothiX.pdf"
     print(construir(out))

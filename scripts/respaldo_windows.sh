@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 W=/media/jorge/FC729176729135FC/Respaldo_SothiX
 V="${1:-v3}"
 mkdir -p "$W"
-cp -a entregables/Documentacion_SothiX.pdf "$W/Documentacion_SothiX_$V.pdf"
+cp -a Entrega_SothiX/Documentacion_SothiX.pdf "$W/Documentacion_SothiX_$V.pdf"
 cp -a guia_personal/Guia_Personal_SothiX.pdf "$W/Guia_Personal_SothiX_$V.pdf"
 rm -rf "$W/Entrega_SothiX_$V" && cp -a Entrega_SothiX "$W/Entrega_SothiX_$V"
 git archive --format=zip -o "$W/SothiX_${V}_codigo.zip" HEAD
