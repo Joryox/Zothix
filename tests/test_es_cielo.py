@@ -1,4 +1,4 @@
-"""Filtro «¿es cielo?» (sothix.es_cielo): fotos reales de tests/fotos, ejemplos de la demo e imágenes sintéticas.
+"""Filtro «¿es cielo?» (sothix.services.ia.es_cielo): fotos reales de tests/fotos, ejemplos de la demo e imágenes sintéticas.
 
 Pruebas puras: no usan base de datos ni red. Ver tests/fotos/CALIBRACION.md.
 """
@@ -14,7 +14,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 import ejemplos_tu_cielo as ej  # noqa: E402
 
-from sothix import es_cielo as ec  # noqa: E402
+from sothix.services.ia import es_cielo as ec  # noqa: E402
 
 FOTOS = Path(__file__).with_name("fotos")
 EJEMPLOS = RAIZ / "frontend" / "public" / "ejemplos"

@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from scipy import ndimage
 
 from sothix.core.config import RAIZ
+from sothix.services.ia import es_cielo
 from sothix.services.ia.agente.motor import trapecio
 from sothix.setup import ruta
 
@@ -53,6 +54,14 @@ GPS_LAT_REF, GPS_LAT, GPS_LON_REF, GPS_LON, GPS_ALT_REF, GPS_ALT, GPS_RUMBO = 1,
 
 class FotoInvalida(ValueError):
     """La foto no se puede leer: formato no soportado (HEIC, por ejemplo), dañada o demasiado grande."""
+
+
+class NoEsCielo(ValueError):
+    """La imagen no parece una foto del cielo (filtro clásico de es_cielo.py). `razones` dice por qué."""
+
+    def __init__(self, razones: list[str], medidas: dict[str, float]):
+        super().__init__("Esto no parece el cielo.")
+        self.razones, self.medidas = razones, medidas
 
 
 class FaltanDatos(ValueError):
@@ -342,6 +351,18 @@ def _fondo_por_bloques(gris: np.ndarray, bloque: int = 32) -> np.ndarray:
     return ndimage.gaussian_filter(fondo, sigma=bloque / 2)
 
 
+def preparar(contenido: bytes) -> tuple[Image.Image, np.ndarray, tuple[int, int]]:
+    """Abre la foto, la endereza según el EXIF y la reduce a 1024 px de lado largo. Devuelve la imagen, sus píxeles
+    RGB entre 0 y 1 y el tamaño original. La usan el filtro «¿es cielo?» y la búsqueda de estrellas."""
+    img = _abrir(contenido)
+    tamano_original = img.size
+    if img.format == "JPEG":
+        img.draft("RGB", (LADO_ANALISIS, LADO_ANALISIS))  # el decodificador JPEG puede reducir mientras lee: rápido
+    img = ImageOps.exif_transpose(img).convert("RGB")
+    img.thumbnail((LADO_ANALISIS, LADO_ANALISIS), Image.Resampling.BILINEAR)
+    return img, np.asarray(img, dtype=np.float32) / 255.0, tamano_original
+
+
 def mirar_foto(contenido: bytes) -> dict:
     """Paso 3 · visión por computadora: encuentra las estrellas y mide el brillo del fondo del cielo.
 
@@ -356,13 +377,7 @@ def mirar_foto(contenido: bytes) -> dict:
        iluminadas). 6. Se devuelve una miniatura con un círculo en cada estrella encontrada.
     `aspecto` resume la foto: «cielo claro» (fondo brillante y azul: de día), «nublado o con luz» (fondo brillante,
     color cálido de alumbrado o casi sin estrellas) o «cielo oscuro»."""
-    img = _abrir(contenido)
-    tamano_original = img.size
-    if img.format == "JPEG":
-        img.draft("RGB", (LADO_ANALISIS, LADO_ANALISIS))  # el decodificador JPEG puede reducir mientras lee: rápido
-    img = ImageOps.exif_transpose(img).convert("RGB")
-    img.thumbnail((LADO_ANALISIS, LADO_ANALISIS), Image.Resampling.BILINEAR)
-    rgb = np.asarray(img, dtype=np.float32) / 255.0
+    img, rgb, tamano_original = preparar(contenido)
     gris = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
 
     fondo = _fondo_por_bloques(gris)
@@ -541,7 +556,12 @@ def analizar(contenido: bytes, fecha: datetime | str | None = None, lat: float |
     """Orquesta los tres pasos. Lo que llega del formulario (fecha, lat, lon, rumbo) tiene prioridad sobre el EXIF
     porque la persona lo escribió a propósito o lo midió su celular al tomar la foto (`rumbo`: brújula y giroscopio,
     grados desde el norte; ver frontend/src/sensores.ts). Si después de juntar ambos falta la fecha o el lugar, lanza FaltanDatos
-    con la lista `faltan` (la interfaz los pide). Una fecha sin zona se toma como hora local (`zona`)."""
+    con la lista `faltan` (la interfaz los pide). Una fecha sin zona se toma como hora local (`zona`).
+    Antes de todo, el filtro «¿es cielo?» (es_cielo.py): si la imagen no parece el cielo lanza NoEsCielo y no se pide
+    fecha ni lugar."""
+    veredicto = es_cielo.revisar(preparar(contenido)[1])
+    if not veredicto.es_cielo:
+        raise NoEsCielo(veredicto.razones, veredicto.medidas)
     md = leer_metadatos(contenido)
     de_exif = {"fecha": md.fecha is not None, "lugar": md.lat is not None}
     if fecha is not None:

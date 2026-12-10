@@ -240,3 +240,14 @@ def test_rumbo_del_celular(cliente):
 def _archivo(contenido: bytes, nombre: str = "cielo.jpg", tipo: str = "image/jpeg"):
     from django.core.files.uploadedfile import SimpleUploadedFile
     return SimpleUploadedFile(nombre, contenido, content_type=tipo)
+
+
+def test_captura_de_pantalla_no_es_cielo(cliente):
+    """Una captura de la propia app ya no da «374 estrellas»: 422 no_es_cielo, sin pedir fecha ni lugar."""
+    from pathlib import Path
+    captura = (Path(__file__).parent / "fotos" / "no_cielo" / "captura_tucielo_oscuro.png").read_bytes()
+    r = cliente.post("/tu-cielo", data={"fecha": "2026-12-07T23:00", "lugar": "tesh"},
+                     FILES={"foto": _archivo(captura, "captura.png", "image/png")}, headers={"X-SothiX": "1"})
+    assert r.status_code == 422
+    j = r.json()
+    assert j["no_es_cielo"] is True and j["razones"] and "faltan" not in j

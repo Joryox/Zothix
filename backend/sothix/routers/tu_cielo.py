@@ -123,6 +123,9 @@ def analizar_foto(request, foto: UploadedFile = File(...), fecha: str | None = F
                               rumbo=rumbo)
     except tu_cielo.FotoInvalida as e:
         raise HttpError(415, str(e)) from e
+    except tu_cielo.NoEsCielo as e:
+        return JsonResponse({"no_es_cielo": True, "detail": "Esto no parece el cielo: apunta tu cámara hacia arriba.",
+                             "razones": e.razones, "medidas": e.medidas}, status=422)
     except tu_cielo.FaltanDatos as e:
         nombres = {"fecha": "la fecha y la hora", "lugar": "el lugar"}
         return JsonResponse({"detail": "La foto no trae " + " ni ".join(nombres[f] for f in e.faltan)
