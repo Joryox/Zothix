@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Detalle, Observatorio, PuntoCielo } from "../api";
 import { LeyendaCielo, useImagenCielo } from "../components/EstadoLocal";
-import { Materia } from "../components/ui";
 import { useVivo } from "../components/Vivo";
 import { useApi } from "../hooks";
 
@@ -200,7 +199,7 @@ export default function Explorador() {
         onPointerUp={(e) => { const a = arrastre.current; toques.current.delete(e.pointerId); pellizco.current = null; if (a && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 5) { const r = (e.target as HTMLElement).getBoundingClientRect(); tocarEn(e.clientX - r.left, e.clientY - r.top); } arrastre.current = null; }}
         onKeyDown={(e) => { const k: Record<string, () => void> = { ArrowLeft: () => mover(-40, 0), ArrowRight: () => mover(40, 0), ArrowUp: () => mover(0, 40), ArrowDown: () => mover(0, -40), "+": () => zoom(1 / 1.3), "=": () => zoom(1 / 1.3), "-": () => zoom(1.3) }; if (k[e.key]) { e.preventDefault(); k[e.key](); } }} />
       <div className="explorador-barra glass">
-        <strong>Explorador del cielo</strong>
+        <h1>Explorador</h1>
         <button className="btn" onClick={() => zoom(1 / 1.4)} aria-label="Acercar">+</button>
         <button className="btn" onClick={() => zoom(1.4)} aria-label="Alejar">−</button>
         <button className="btn" onClick={() => setConstel(!constel)} aria-pressed={constel}>Constelaciones</button>
@@ -212,36 +211,34 @@ export default function Explorador() {
       </div>
       <aside className="explorador-lado glass" aria-label="Información">
         <h2>El cielo de esta noche</h2>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="fila-botones">
           {obs.datos?.map((o) => <button key={o.id} className="btn" onClick={() => cargarNoche(`observatorio_id=${o.id}`)}>{o.nombre.includes("Pedro") ? "San Pedro Mártir" : "Cananea"}</button>)}
           <button className="btn" onClick={miUbicacion}>Mi ubicación</button>
           {noche && <button className="btn" onClick={() => setNoche(null)}>Todo el cielo</button>}
         </div>
         {msgNoche && <p className="pista" role="status">{msgNoche}</p>}
         {noche && (
-          <div className="pista" style={{ marginTop: 8 }}>
-            <p><strong>{noche.nombre}</strong> · {new Date(noche.momento).toLocaleString("es-MX")} · {noche.fase} (Sol a {noche.sol_alt}°).</p>
-            <p>Luna: {noche.luna.alt > 0 ? `sobre el horizonte a ${noche.luna.alt}°` : "bajo el horizonte"}, {Math.round(noche.luna.iluminacion * 100)} % iluminada.</p>
-            <p>{noche.sobre_horizonte} candidatos sobre el horizonte; <strong>{noche.observables} observables ahora</strong> (a más de {noche.criterio.altitud_min}° y lejos de la Luna, con noche cerrada). La línea amarilla es el horizonte.</p>
+          <div className="pista">
+            <p><strong>{noche.nombre}</strong> · {noche.fase} · Luna {noche.luna.alt > 0 ? `a ${noche.luna.alt}°` : "bajo el horizonte"} ({Math.round(noche.luna.iluminacion * 100)} %)</p>
+            <p>{noche.sobre_horizonte} candidatos arriba; <strong>{noche.observables} observables ahora</strong> (más de {noche.criterio.altitud_min}° de altura, lejos de la Luna). La línea amarilla es el horizonte.</p>
             <ol className="lista-obs">{noche.candidatos.filter((c) => c.observable).slice(0, 8).map((c) => <li key={c.id}><button className="fila-boton" onClick={() => elegir(c)}>{c.oid} · {c.clase} · {c.alt}°</button></li>)}</ol>
           </div>
         )}
         {sel && (
-          <div style={{ marginTop: 12 }}>
-            <h2 className="mono" style={{ fontSize: "1.1rem" }}>{sel.oid}</h2>
+          <div>
+            <h2 className="mono">{sel.oid}</h2>
             {detalle.datos ? (
               <>
-                <p><span className="chip">{detalle.datos.clase.es}</span> {detalle.datos.clase.que_es}</p>
-                <p>{detalle.datos.resumen}</p>
-                {cielo.img ? <img src={cielo.img.url} alt={cielo.img.fuente === "recorte" ? "Recorte de ciencia guardado del telescopio" : "Cielo real alrededor del candidato (DSS2)"} style={{ width: "100%", borderRadius: 10 }} />
+                <p><strong>{detalle.datos.clase.es}</strong> · {detalle.datos.resumen}</p>
+                {cielo.img ? <img src={cielo.img.url} alt={cielo.img.fuente === "recorte" ? "Recorte de ciencia guardado del telescopio" : "Cielo real alrededor del candidato (DSS2)"} className="figura" />
                   : <p className="pista">{cielo.error ? "Imagen del cielo no disponible ahora (la fuente no respondió)." : "Cargando el cielo…"}</p>}
-                <p className="pista"><LeyendaCielo fuente={cielo.img?.fuente} enlinea="Cielo real (6′ de lado): DSS2 vía SkyView." /> Acércate más para verlo sobre la esfera. <Materia m="IA" /></p>
-                <Link className="btn primary" to={`/candidato/${sel.id}`} style={{ textDecoration: "none" }}>Ficha completa</Link>
+                <p className="pista"><LeyendaCielo fuente={cielo.img?.fuente} enlinea="Cielo real (6′ de lado): DSS2 vía SkyView." /> Acércate más para verlo sobre la esfera.</p>
+                <Link className="btn primary" to={`/candidato/${sel.id}`}>Ficha completa</Link>
               </>
             ) : <p className="pista">Cargando…</p>}
           </div>
         )}
-        {!sel && !noche && <p className="pista">Arrastra para moverte, usa la rueda o pellizca para acercarte y toca un candidato para verlo: círculos azules = ZTF, rombos verdes = Rubin. Estrellas y constelaciones: d3-celestial (BSD-3). Posiciones de los candidatos: ALeRCE (ZTF y Rubin).</p>}
+        {!sel && !noche && <p className="pista">Arrastra, acerca con la rueda o pellizcando y toca un candidato: círculos = ZTF, rombos = Rubin. Estrellas: d3-celestial (BSD-3); candidatos: ALeRCE.</p>}
       </aside>
     </div>
   );

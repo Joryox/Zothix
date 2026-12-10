@@ -19,7 +19,7 @@ export async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-/** Error de la API con su código y su cuerpo (por ejemplo, el 422 de «Mira tu cielo» trae `faltan`). */
+/** Error de la API con su código y su cuerpo (por ejemplo, el 422 de «Mira tu cielo» trae `faltan` o `no_es_cielo`). */
 export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string, public datos: unknown) { super(mensaje); }
 }
@@ -78,4 +78,3 @@ export interface Vocab {
   nombre_objeto: string; metricas: Record<string, string>;
   glosario: { t: string; d: string }[]; clases: Record<string, { es: string; que_es: string }>;
 }
-export interface RetoItem { oid: string; etiqueta: "real" | "falso"; p_red: number; red_dice: "real" | "falso" }

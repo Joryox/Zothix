@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { enviar } from "../api";
-import { Materia, Tecnico } from "../components/ui";
+import { Titulo } from "../components/ui";
 
 interface Resp { conversacion: string; respuesta: string; intencion: string; confianza: number; fuentes: { tipo: string; detalle: string }[];
-  elementos: { id: number; oid: string; clase: string; prioridad: number; hora?: string }[]; traza: string[]; sugerencias: string[] }
+  elementos: { id: number; oid: string; clase: string; prioridad: number; hora?: string }[]; sugerencias: string[] }
 interface Turno { pregunta: string; r?: Resp; error?: string }
 const INICIALES = ["¿Qué miro esta noche desde Cananea?", "Enséñame los más urgentes", "¿Por qué es raro el primero de la lista?", "Explícame qué es una supernova", "¿Dónde está la inteligencia artificial?", "¿Qué tan buena es la red neuronal?"];
 
@@ -30,8 +30,7 @@ export default function Preguntale() {
   };
   return (
     <>
-      <div className="cabecera"><h1 style={{ margin: 0 }}>Pregúntale a SothiX</h1><Materia m="IA" /></div>
-      <p className="muted" style={{ maxWidth: 760 }}>Responde solo con lo que hay en su base de datos y en sus modelos, cita de dónde sale cada dato y dice «no lo sé» cuando no sabe. No usa ningún modelo de lenguaje ni servicio externo: clasifica tu pregunta con Bayes ingenuo y reglas, y cada respuesta guarda por qué la dio.</p>
+      <Titulo titulo="Pregúntale a SothiX">Responde con sus propios datos, cita de dónde salen y dice «no lo sé». Sin ChatGPT.</Titulo>
       <section className="glass card chat" aria-label="Conversación">
         {turnos.length === 0 && <p className="pista">Escribe una pregunta o elige una sugerencia.</p>}
         {turnos.map((t, i) => (
@@ -41,13 +40,10 @@ export default function Preguntale() {
             {t.r && (
               <div className="burbuja sothix" aria-live="polite">
                 <span className="sr-only">SothiX: </span>
-                <p style={{ margin: 0 }}>{t.r.respuesta}</p>
+                <p>{t.r.respuesta}</p>
                 {t.r.elementos.length > 0 && <ul>{t.r.elementos.map((e) => <li key={e.id}>{e.hora ? `${e.hora} · ` : ""}<Link to={`/candidato/${e.id}`} className="mono">{e.oid}</Link> · {e.clase}</li>)}</ul>}
                 {t.r.fuentes.length > 0 && <p className="pista">De dónde sale: {t.r.fuentes.map((f) => `${f.tipo} (${f.detalle})`).join(" · ")}</p>}
-                <Tecnico titulo="Ver por qué respondió así">
-                  <p className="pista">Intención: {t.r.intencion} · confianza {(t.r.confianza * 100).toFixed(0)} %</p>
-                  <ol className="trace">{t.r.traza.map((x, k) => <li key={k}>{x}</li>)}</ol>
-                </Tecnico>
+                <p className="pista">Entendió «{t.r.intencion}» con {(t.r.confianza * 100).toFixed(0)} % de confianza (Bayes ingenuo y reglas).</p>
               </div>
             )}
             {!t.r && !t.error && <p className="pista">SothiX está pensando…</p>}
@@ -55,12 +51,12 @@ export default function Preguntale() {
         ))}
         <div ref={fin} />
       </section>
-      <div className="sugerencias">{INICIALES.map((s) => <button key={s} className="chip boton-chip" onClick={() => preguntar(s)}>{s}</button>)}</div>
-      <form className="caja-pregunta" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
+      <form className="glass caja-pregunta" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
         <label className="sr-only" htmlFor="pregunta">Tu pregunta</label>
         <input id="pregunta" type="text" maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu pregunta…" autoComplete="off" />
         <button className="btn primary" disabled={esperando || !texto.trim()}>Preguntar</button>
       </form>
+      <div className="sugerencias">{INICIALES.map((s) => <button key={s} className="btn chico" onClick={() => preguntar(s)}>{s}</button>)}</div>
     </>
   );
 }

@@ -19,6 +19,11 @@ const RECORRIDO = {
       : n === 4 ? { anomalia: 0.5 } : n === 5 ? { frases: [], reglas: [], difusa: {}, posterior: 0.2 } : n === 6 ? { prioridad: 0.5, posicion: 1, total: 3 } : {} })),
 };
 
+const MODELOS = [
+  { id: 1, codigo: "vision_cnn", nombre: "Red neuronal", que_hace: "", materia: "VCML", tarea: "vision", linea_base: false, principal: true, metricas: { auc_roc: 0.99 } },
+  { id: 2, codigo: "vision_regla_rb", nombre: "Puntaje del telescopio", que_hace: "", materia: "VCML", tarea: "vision", linea_base: true, principal: false, metricas: { auc_roc: 0.96 } },
+];
+
 describe("versión 3", () => {
   it("la_ventana_se_cierra_con_esc_y_atrapa_el_foco", async () => {
     const cerrar = vi.fn();
@@ -31,14 +36,19 @@ describe("versión 3", () => {
   });
 
   it("el_recorrido_se_navega_con_teclado_y_salta_al_resultado", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: async () => (url.includes("/recorrido") ? RECORRIDO : []) })));
+    // «Cómo funciona» pide el recorrido, la lista de alertas y, para «Los modelos», /modelos.
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true,
+      json: async () => (url.includes("/recorrido") ? RECORRIDO : url.includes("/modelos") ? MODELOS : []) })));
     const { container } = render(<MemoryRouter><ComoPiensa /></MemoryRouter>);
     await waitFor(() => expect(screen.getByText("Texto 1")).toBeTruthy());
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });  // las flechas ya no escuchan toda la ventana…
+    expect(screen.getByText("Texto 1")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("group", { name: "Recorrido paso a paso" }), { key: "ArrowRight" });  // …solo el recorrido
     await waitFor(() => expect(screen.getByText("Texto 2")).toBeTruthy());
     fireEvent.click(screen.getByText("Saltar al resultado"));
     await waitFor(() => expect(screen.getByText("Resultado", { selector: "h2" })).toBeTruthy());
-    expect(await sinViolaciones(container)).toEqual([]);
+    expect(screen.getByText("AUC 0.990")).toBeTruthy();  // la tabla corta de «Los modelos»
+    expect(await sinViolaciones(container)).toEqual([]);  // axe revisa la página completa
   });
 });
 

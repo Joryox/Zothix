@@ -25,7 +25,7 @@ export function SonidoCurva({ datos, segundos = 8 }: { datos: P[]; segundos?: nu
     setTimeout(parar, (segundos + 0.6) * 1000);
   };
   return (
-    <div className="pista" style={{ marginTop: 8 }}>
+    <div className="pista fila-botones">
       <button className="btn" onClick={sonando ? parar : tocar} aria-pressed={sonando}>{sonando ? "■ Detener sonido" : "♪ Escuchar la curva"}</button>{" "}
       Cada medición es una nota: más aguda = más brillante; el tiempo se comprime a {segundos} segundos.
     </div>

@@ -1,63 +1,54 @@
-/* Tokens de diseño. Inspiración: instrumentos espaciales y vidrio esmerilado; sin marcas de terceros. */
+/* Tokens de diseño: una sola paleta oscura, un solo acento (el azul del logo) y vidrio esmerilado.
+   El tema claro existe para quien lo prefiera; las pruebas comprueban contraste AA (4.5:1) en los dos. */
 :root, :root[data-theme="dark"] {
-  --bg: #06080b;
-  --bg-glow-1: rgba(58, 130, 190, 0.20);
-  --bg-glow-2: rgba(120, 140, 170, 0.10);
-  --surface: rgba(255, 255, 255, 0.055);
-  --surface-strong: rgba(255, 255, 255, 0.10);
-  --border: rgba(255, 255, 255, 0.16);
-  --text: #f2f5f8;
-  --text-muted: #a3afbc;
-  --accent: #5bb4f5;
-  --accent-ink: #04101a;
-  --ok: #6fd3a0;
-  --warn: #f0c36a;
-  --bad: #f08a8a;
-  --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-  --blur: 22px;
-  --bar: rgba(9, 11, 15, 0.88);
-  --ia: #a9b8ff;
-  --vcml: #7fd3c3;
-  --calor-0: rgba(91, 180, 245, 0.08);
-  --calor-1: rgba(91, 180, 245, 0.95);
+  --bg: #05070a;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-strong: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.11);
+  --text: #edf1f5;
+  --text-muted: #9ba7b4;
+  --accent: #6cb8f0;
+  --accent-ink: #03101b;
+  --ok: #73d0a2;
+  --warn: #e9c46a;
+  --bad: #f08c8c;
+  --bar: rgba(7, 9, 13, 0.72);
+  --estrella: rgba(255, 255, 255, 0.85);
+  --vcml: #73d0a2;
   --banda-u: #c39bff;
   --banda-z: #e7a6d8;
   --banda-y: #d9b38c;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #e9edf2;
-  --bg-glow-1: rgba(70, 140, 200, 0.22);
-  --bg-glow-2: rgba(255, 255, 255, 0.9);
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-strong: rgba(255, 255, 255, 0.85);
-  --border: rgba(20, 30, 45, 0.18);
-  --text: #0c1117;
-  --text-muted: #46525f;
+  --bg: #eef1f5;
+  --surface: rgba(255, 255, 255, 0.6);
+  --surface-strong: rgba(255, 255, 255, 0.88);
+  --border: rgba(15, 25, 40, 0.13);
+  --text: #0d131a;
+  --text-muted: #4a5663;
   --accent: #0a5c9e;
   --accent-ink: #ffffff;
   --ok: #17724a;
   --warn: #8a5a00;
   --bad: #a52a2a;
-  --shadow: 0 18px 50px rgba(30, 45, 70, 0.18);
-  --blur: 24px;
-  --bar: rgba(250, 251, 253, 0.92);
-  --ia: #3446a8;
+  --bar: rgba(248, 250, 252, 0.8);
+  --estrella: transparent;
   --vcml: #0c6656;
-  --calor-0: rgba(10, 92, 158, 0.06);
-  --calor-1: rgba(10, 92, 158, 0.9);
   --banda-u: #6a3fb5;
   --banda-z: #8d2f74;
   --banda-y: #7a5426;
   color-scheme: light;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) { color-scheme: light; }
-}
+/* --vcml: rombos de Rubin en el explorador. --banda-*: filtros de la curva de luz (u, z, y). */
 :root {
-  --radius: 20px;
-  --radius-sm: 12px;
-  --gap: clamp(14px, 2.2vw, 24px);
+  --s1: 8px;     /* los cuatro únicos espacios */
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 40px;
+  --radius: 16px;     /* tarjetas */
+  --radius-sm: 10px;  /* lo de adentro: imágenes, campos, avisos (botones y chips: píldora) */
+  --blur: 18px;
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
