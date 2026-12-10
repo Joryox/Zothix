@@ -19,7 +19,6 @@ const TuCielo = lazy(() => import("./pages/TuCielo"));
 const Panel = lazy(() => import("./pages/Panel"));
 const Candidato = lazy(() => import("./pages/Candidato"));
 const Explorador = lazy(() => import("./pages/Explorador"));
-const Preguntale = lazy(() => import("./pages/Preguntale"));
 const ComoPiensa = lazy(() => import("./pages/ComoPiensa"));
 const Vivo = lazy(() => import("./pages/Vivo"));
 
@@ -69,7 +68,6 @@ function Barra({ ayuda }: { ayuda: () => void }) {
       <nav className="nav" aria-label="Principal">
         <NavLink to="/tu-cielo">Mira tu cielo</NavLink>
         <NavLink to="/panel">Supernovas</NavLink>
-        <NavLink to="/preguntale">Pregúntale</NavLink>
       </nav>
       <NavLink to="/vivo" className={`indicador-vivo ${vivo.conectado ? "on" : ""}`} title="Centro de control en vivo"
         aria-label={vivo.conectado ? `En vivo: ${vivo.porMinuto} eventos en el último minuto` : "Sin conexión en vivo"}>
@@ -97,7 +95,6 @@ function Rutas() {
             <Route path="/panel" element={<Panel />} />
             <Route path="/candidato/:id" element={<Candidato />} />
             <Route path="/explorador" element={<Explorador />} />
-            <Route path="/preguntale" element={<Preguntale />} />
             <Route path="/como-funciona" element={<ComoPiensa />} />
             <Route path="/vivo" element={<Vivo />} />
             <Route path="/como-piensa" element={<Navigate to="/como-funciona" replace />} />  {/* dirección vieja */}

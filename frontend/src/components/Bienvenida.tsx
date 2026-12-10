@@ -4,7 +4,7 @@ import { Modal } from "./Modal";
 const PASOS = [
   { t: "Toma una foto del cielo", d: "En «Mira tu cielo» toma o sube una foto (de día o de noche), o prueba un ejemplo." },
   { t: "SothiX te responde", d: "Te dice qué hay arriba y qué tan oscuro está tu cielo. Todo se calcula en esta computadora, sin internet, y la foto nunca se guarda." },
-  { t: "¿Quieres ver más?", d: "«Supernovas» ordena alertas reales de telescopios con IA y «Pregúntale» responde con sus datos. Cómo funciona, el explorador y el centro en vivo están en «Más»." },
+  { t: "¿Quieres ver más?", d: "«Supernovas» ordena alertas reales de telescopios con IA. Cómo funciona, el explorador y el centro en vivo están en «Más»." },
 ];
 const CLAVE = "sothix-bienvenida-vista";
 

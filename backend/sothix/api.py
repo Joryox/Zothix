@@ -25,7 +25,6 @@ from sothix.routers import (
     modelos,
     panel,
     plan,
-    preguntale,
     recorrido,
     salud,
     tu_cielo,
@@ -56,6 +55,5 @@ app.add_router("/v1", modelos.router)
 app.add_router("/v1", recorrido.router)
 app.add_router("/v1", cielo.router)
 app.add_router("/v1", vivo.router)
-app.add_router("/v1", preguntale.router)
 app.add_router("/v1", salud.router)
 app.add_router("/v1", tu_cielo.router)

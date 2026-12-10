@@ -16,10 +16,6 @@ export default function Inicio() {
           <strong>Supernovas por revisar →</strong>
           <span className="muted">Alertas reales de ZTF y Rubin, ordenadas por IA.</span>
         </Link>
-        <Link className="glass card puerta" to="/preguntale">
-          <strong>Pregúntale a SothiX →</strong>
-          <span className="muted">Responde con sus propios datos, sin ChatGPT.</span>
-        </Link>
       </nav>
     </>
   );

@@ -77,12 +77,6 @@ class SystemEventAdmin(SoloLectura):
     show_full_result_count = False
 
 
-@admin.register(m.ChatTurn)
-class ChatTurnAdmin(SoloLectura):
-    list_display = ("created_at", "question", "intent", "confidence")
-    list_filter = ("intent",)
-
-
 admin.site.register(m.Observatory, SoloLectura)
 admin.site.register(m.Survey, SoloLectura)
 

@@ -6,7 +6,6 @@ from sothix.models.tablas import (
     Base,
     BrokerClassification,
     Candidate,
-    ChatTurn,
     ClassLabel,
     DatasetSplit,
     Detection,
@@ -23,6 +22,6 @@ from sothix.models.tablas import (
     UserSession,
 )
 
-__all__ = ["AppUser", "AstroObject", "Band", "Base", "BrokerClassification", "Candidate", "ChatTurn", "ClassLabel",
+__all__ = ["AppUser", "AstroObject", "Band", "Base", "BrokerClassification", "Candidate", "ClassLabel",
            "DatasetSplit", "Detection", "HumanReview", "IngestRun", "MLModel", "ObservationPlan", "Observatory",
            "PlanItem", "Prediction", "Stamp", "Survey", "SystemEvent", "UserSession"]

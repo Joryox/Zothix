@@ -84,7 +84,7 @@ def test_admin_django_responde():
         c.force_login(u)
         assert c.get("/api/admin/").status_code == 200
         for modelo in (m.AstroObject, m.Candidate, m.Prediction, m.MLModel, m.Detection, m.HumanReview,
-                       m.SystemEvent, m.ChatTurn, m.Observatory, m.Survey, m.ObservacionCielo):
+                       m.SystemEvent, m.Observatory, m.Survey, m.ObservacionCielo):
             url = f"/api/admin/sothix_web/{modelo._meta.model_name}/"
             assert c.get(url).status_code == 200, url
         cand = m.Candidate.objects.order_by("-priority").first()

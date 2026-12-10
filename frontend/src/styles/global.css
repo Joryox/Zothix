@@ -198,16 +198,6 @@ td.mono { white-space: nowrap; }
 .explorador-barra .btn, .explorador-barra select { min-height: 32px; padding: 0 var(--s2); font-size: .85rem; }
 .lista-obs { margin: 0; }
 
-/* ---- Pregúntale ---- */
-.chat { display: grid; gap: var(--s2); max-height: 60vh; overflow-y: auto; }
-.turno { display: grid; gap: var(--s1); }
-.burbuja { max-width: 85%; padding: var(--s1) var(--s2); border-radius: var(--radius); }
-.burbuja.yo { justify-self: end; background: var(--accent); color: var(--accent-ink); }
-.burbuja.sothix { display: grid; gap: var(--s1); background: var(--surface-strong); border: 1px solid var(--border); }
-.sugerencias { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.caja-pregunta { position: sticky; bottom: var(--s2); display: flex; gap: var(--s1); padding: var(--s1); border-radius: 999px; background: var(--bar); }
-.caja-pregunta input { border-radius: 999px; }
-
 /* ---- En vivo ---- */
 .estado-vivo { white-space: nowrap; }
 .estado-vivo.on { color: var(--ok); }

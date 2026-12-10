@@ -187,15 +187,3 @@ class SystemEvent(_SoloLectura):
         verbose_name_plural = "bitácora del sistema"
 
 
-class ChatTurn(_SoloLectura):
-    id = models.BigIntegerField(primary_key=True)
-    conversation_id = models.CharField("conversación", max_length=36)
-    created_at = models.DateTimeField("cuándo")
-    question = models.CharField("pregunta", max_length=1000)
-    intent = models.CharField("intención", max_length=30, null=True)
-    confidence = models.FloatField("confianza", null=True)
-
-    class Meta(_SoloLectura.Meta):
-        db_table = "chat_turn"
-        verbose_name = "pregunta a SothiX"
-        verbose_name_plural = "preguntas a SothiX"
