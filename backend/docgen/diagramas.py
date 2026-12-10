@@ -33,7 +33,7 @@ def c4_contenedores():
     nav = caja(ax, 1, 42, 18, 14, "Interfaz web", "contenedor", sub="React + TypeScript (→ JS) + CSS", tam=6.2)
     api = caja(ax, 31, 42, 23, 14, "Capa web Django (sothix_web)", "contenedor", sub="Django 5.2 + Ninja, uvicorn (ASGI)", tam=6.2)
     ml = caja(ax, 31, 4, 23, 14, "Motor de IA (sothix)", "contenedor", sub="Python puro: PyTorch, scikit-learn, astropy", tam=6.2)
-    ing = caja(ax, 60, 4, 18, 14, "Ingesta (CLI)", "contenedor", sub="services/ingest.py, rubin.py")
+    ing = caja(ax, 60, 4, 18, 14, "Ingesta (CLI)", "contenedor", sub="ingest.py y rubin.py")
     db = caja(ax, 60, 42, 22, 14, "Base de datos Oracle", "datos", sub="contenedor Docker")
     al = caja(ax, 82, 4, 16, 14, "ALeRCE (opcional)", "externo", tam=6)
     flecha(ax, u, nav, "navegador"); flecha(ax, u, api, "admin (/api/admin/)")
