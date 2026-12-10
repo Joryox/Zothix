@@ -111,4 +111,22 @@ describe("mira tu cielo", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("La foto pesa más de 5 MB."));
     expect(screen.queryByText(/Esto no parece el cielo/)).toBeNull();
   });
+
+  it("no_se_rompe_si_la_api_es_de_una_version_anterior", async () => {
+    // Una API sin reiniciar no manda planetas, en_tu_foto ni la constelación de la Luna: la página debe seguir de pie.
+    const cieloViejo: Partial<typeof RESULTADO.cielo> = { ...RESULTADO.cielo };
+    delete cieloViejo.planetas; delete cieloViejo.en_tu_foto;
+    const viejo = { ...RESULTADO, cielo: { ...cieloViejo, luna: { alt: -77, az: 235, iluminacion: 0.01, direccion: "suroeste", sobre_horizonte: false } } };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("/tu-cielo/lugares")) return { ok: true, json: async () => LUGARES };
+      if (url.includes("/tu-cielo/observaciones")) return { ok: true, json: async () => ({ total: 0, por_categoria: {} }) };
+      return { ok: true, json: async () => viejo };
+    }));
+    const { container } = render(<MemoryRouter><TuCielo /></MemoryRouter>);
+    const entrada = container.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(entrada, { target: { files: [new File(["x"], "cielo.jpg", { type: "image/jpeg" })] } });
+    fireEvent.click(screen.getByText("Analizar mi cielo"));
+    await waitFor(() => expect(screen.getByText(RESULTADO.resumen)).toBeTruthy());
+    expect(screen.getByText("Ningún planeta sobre el horizonte.")).toBeTruthy();
+  });
 });

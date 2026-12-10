@@ -9,8 +9,8 @@
   ],
   [
    "Frontend (Vitest)",
-   19,
-   19,
+   20,
+   20,
    0,
    0
   ]
@@ -694,6 +694,11 @@
   [
    "interfaz",
    "dice_cuando_la_foto_no_es_el_cielo",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "no_se_rompe_si_la_api_es_de_una_version_anterior",
    "Pasó"
   ]
  ]

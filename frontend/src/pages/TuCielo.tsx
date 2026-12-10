@@ -17,8 +17,8 @@ interface ResultadoCielo {
   guardada: { ok: boolean; lat?: number; lon?: number; motivo?: string } | null;
   metadatos: { fecha: string; rumbo: number | null; altura: number | null; rumbo_origen: "exif" | "celular" | null };
   cielo: { fase: string; fase_clave: "dia" | "crepusculo" | "noche";
-    luna: { alt: number; iluminacion: number; direccion: string; sobre_horizonte: boolean; constelacion: string; en_tu_direccion: boolean | null };
-    planetas: Planeta[]; en_tu_foto: EnTuFoto | null;
+    luna: { alt: number; iluminacion: number; direccion: string; sobre_horizonte: boolean; constelacion?: string; en_tu_direccion?: boolean | null };
+    planetas?: Planeta[]; en_tu_foto?: EnTuFoto | null;  // opcionales: una API anterior a 5.0 no los manda
     constelaciones: Arriba[]; objetos: Arriba[]; aviso_constelaciones: string | null };
   foto: { n_estrellas: number; imagen_marcada: string };
   oscuridad: { aplica: boolean; indice: number | null; categoria: string | null; mensaje: string; coincide: boolean; nota: string | null };
@@ -179,9 +179,10 @@ export default function TuCielo() {
 function Resultado({ r }: { r: ResultadoCielo }) {
   const { metadatos: md, cielo: c, foto: f, oscuridad: o } = r;
   const extensas = c.constelaciones.slice(0, 5);  // la API las ordena por la parte del cielo que ocupan
-  const sobre = c.planetas.filter((p) => p.sobre_horizonte);
-  const bajo = c.planetas.filter((p) => !p.sobre_horizonte).map((p) => p.nombre);
-  const foto = c.en_tu_foto;
+  const planetas = c.planetas ?? [];
+  const sobre = planetas.filter((p) => p.sobre_horizonte);
+  const bajo = planetas.filter((p) => !p.sobre_horizonte).map((p) => p.nombre);
+  const foto = c.en_tu_foto ?? null;
   const enFoto = foto ? [...foto.constelaciones.slice(0, 6), ...foto.planetas, ...(foto.luna ? ["la Luna"] : []),
     ...(foto.sol ? ["el Sol"] : []), ...(foto.n_objetos ? [`${foto.n_objetos} ${foto.n_objetos === 1 ? "objeto" : "objetos"} de SothiX`] : [])] : [];
   const sobrantes = foto ? Math.max(0, foto.constelaciones.length - 6) : 0;
@@ -196,7 +197,7 @@ function Resultado({ r }: { r: ResultadoCielo }) {
           <h2>Momento</h2>
           <p className="grande">{c.fase}</p>
           <p className="pista">{fechaLocal(md.fecha)}</p>
-          <p>Luna: {c.luna.sobre_horizonte ? `a ${fmt(c.luna.alt, 0)}° hacia el ${c.luna.direccion}, en ${c.luna.constelacion}` : "bajo el horizonte"} · {Math.round(c.luna.iluminacion * 100)} % iluminada</p>
+          <p>Luna: {c.luna.sobre_horizonte ? `a ${fmt(c.luna.alt, 0)}° hacia el ${c.luna.direccion}${c.luna.constelacion ? `, en ${c.luna.constelacion}` : ""}` : "bajo el horizonte"} · {Math.round(c.luna.iluminacion * 100)} % iluminada</p>
         </article>
 
         <article className="glass card">
