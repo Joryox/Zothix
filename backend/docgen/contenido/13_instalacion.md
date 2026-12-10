@@ -19,7 +19,8 @@ make rubin          # alertas públicas de Rubin y su red reentrenada (usa la re
 make candidatos     # agente y plan de la noche
 make usuario-demo   # cuenta para marcar candidatos
 make demo           # API (Django) en :8000 e interfaz en :5173
-make web-celular    # opcional: HTTPS en la red local; el celular abre la dirección «Network» y acepta el certificado
+make web-celular    # opcional: HTTPS en la red local con QR; el celular acepta el certificado
+make celular        # opcional: enlace https temporal (túnel de Cloudflare) con QR; Ctrl+C lo apaga
 ```
 
 `make migrate` corre dos pasos sobre la misma base: `alembic upgrade head` crea las tablas del motor de IA y `python manage.py migrate` (desde `backend/`) crea las tablas propias de Django: las del admin y `lab_observacion`. Para entrar al admin hay que crear una cuenta de administrador una sola vez; la contraseña la elige quien la crea y no se guarda en el repositorio:
@@ -43,16 +44,18 @@ Los comandos del día a día son:
 
 El repositorio se organiza así:
 
-- `backend/sothix`: el motor (ingesta, datos, visión, curvas de luz, agente, «Mira tu cielo», sesión, vocabulario) y las rutas de la API.
+- `backend/sothix/api.py`, `routers/`, `schemas/` y `utils/`: la API de Django Ninja (lo único que habla HTTP).
+- `backend/sothix/services/` y `services/ia/`: el motor sin Django (ingesta, pipeline, en vivo, cielo; visión, curvas, agente y «Mira tu cielo»).
+- `backend/sothix/core/`, `models/` y `setup/`: configuración, base, seguridad y bitácora; tablas de SQLAlchemy; catálogos YAML y carga inicial.
 - `backend/sothix_web` y `backend/manage.py`: el proyecto Django (configuración, rutas, ASGI, middleware, modelos y admin).
 - `backend/alembic`: migraciones de las tablas del motor.
 - `backend/docgen`: generador de diagramas, de este documento, de la guía y de la entrega.
 - `frontend/src`: interfaz en React.
-- `modelos`: métricas y figuras del entrenamiento.
+- `modelos`: modelos entrenados (`artefactos/`, fuera de git) y sus métricas y figuras (`resultados/`).
 - `tests`: pruebas del backend.
-- `docs` y `specs`: fuentes de la documentación y especificaciones de cada frente de trabajo.
+- `docs`: fuentes de la documentación y archivos generados.
 - `infra`: configuración de Docker para desarrollo y producción.
-- `scripts`: operación de Oracle, demostración y apagado.
+- `scripts`: operación de Oracle, demostración, apagado y el túnel de `make celular`.
 
 ## Despliegue
 

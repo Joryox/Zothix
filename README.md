@@ -12,29 +12,34 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 
 | Parte | Tecnología | Dónde |
 |---|---|---|
-| Ingesta de datos reales | Python, httpx, ALeRCE | `backend/sothix/ingest.py` |
-| Base de datos | **Oracle** en Docker, SQLAlchemy 2, Alembic | `backend/sothix/models.py`, `backend/alembic/` |
-| Visión por computadora | PyTorch (CNN) + Grad-CAM | `backend/sothix/vision.py` |
-| Machine learning | scikit-learn (bosque aleatorio, Isolation Forest) | `backend/sothix/curvas.py` |
-| Agente de IA | reglas, Bayes, lógica difusa, búsqueda | `backend/sothix/agente/` |
-| Capa web y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py` |
-| «Mira tu cielo» | Pillow (EXIF), brújula/giroscopio/GPS del celular, astropy sin red, visión propia, lógica difusa | `backend/sothix/tu_cielo.py`, `frontend/src/pages/TuCielo.tsx`, `frontend/src/sensores.ts` |
-| Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/fuentes.py`, `salud.py`, `cielo.py`, `vivo.py` |
-| Interfaz | React, TypeScript, Vite (portada con una sola acción, «Mira tu cielo»; en «Más»: panel, ficha explicada, «Cómo piensa SothiX», mapa del cielo, reto, glosario) | `frontend/` |
-| Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/vocabulario.yaml` |
-| Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/seguridad.py` |
+| Ingesta de datos reales | Python, httpx, ALeRCE | `backend/sothix/services/ingest.py`, `services/rubin.py` |
+| Base de datos | **Oracle** en Docker, SQLAlchemy 2, Alembic | `backend/sothix/models/tablas.py`, `backend/alembic/` |
+| Visión por computadora | PyTorch (CNN) + Grad-CAM | `backend/sothix/services/ia/vision.py` |
+| Machine learning | scikit-learn (bosque aleatorio, Isolation Forest) | `backend/sothix/services/ia/curvas.py` |
+| Agente de IA | reglas, Bayes, lógica difusa, búsqueda | `backend/sothix/services/ia/agente/` |
+| Capa web y API | **Django** + Django Ninja, admin de Django | `backend/sothix_web/`, `backend/sothix/api.py`, `backend/sothix/routers/` |
+| «Mira tu cielo» | Pillow (EXIF), brújula/giroscopio/GPS del celular, astropy sin red, visión propia, filtro «¿es cielo?», lógica difusa | `backend/sothix/services/ia/tu_cielo.py`, `services/ia/es_cielo.py`, `frontend/src/pages/TuCielo.tsx`, `frontend/src/sensores.ts` |
+| Autosuficiencia | detección de fuentes caídas, respaldo con recortes locales, réplica de alertas | `backend/sothix/core/fuentes.py`, `services/salud.py`, `services/cielo.py`, `services/vivo.py` |
+| Interfaz | React, TypeScript, Vite, PWA. Ocho páginas: `/` portada, `/tu-cielo`, `/panel` (con el plan de esta noche), `/candidato/:id`, `/preguntale`, `/como-funciona`, `/explorador`, `/vivo` | `frontend/` |
+| Vocabulario claro | YAML único para API, interfaz y documento | `backend/sothix/setup/vocabulario.yaml` |
+| Sesión y revisión humana | scrypt, cookie httpOnly, límite de intentos | `backend/sothix/core/seguridad.py`, `utils/auth.py` |
 | Documentación | Markdown + WeasyPrint | `backend/docgen/`, `docs/` |
 
 ## Estructura
 
 ```
-backend/        código Python (sothix/), proyecto Django (sothix_web/, manage.py), migraciones (alembic/), documentos (docgen/)
-frontend/       interfaz web
-modelos/        resultados de entrenamiento (figuras y métricas)
+backend/
+  sothix/       api.py + routers/ + schemas/ + utils/   la API (lo único que habla HTTP)
+                services/  y  services/ia/              el motor sin Django: ingesta, pipeline, en vivo; visión, curvas, agente, «Mira tu cielo»
+                core/  models/  setup/                  configuración y base; tablas (SQLAlchemy); catálogos YAML
+  sothix_web/   proyecto Django (settings, urls, asgi, middleware, admin, lab_observacion) y manage.py
+  alembic/      migraciones del motor        docgen/  documentación generada
+frontend/       interfaz web (React)
+modelos/        modelos entrenados (artefactos/, fuera de git) y sus métricas y figuras (resultados/)
 tests/          pruebas del backend (las del frontend: frontend/src/__tests__)
 docs/           fuentes de la documentación y material generado
 infra/          Docker Compose de desarrollo y de producción
-scripts/        operación: usuarios Oracle, demostración, apagado
+scripts/        operación: usuarios Oracle, demostración, apagado y túnel de make celular
 ```
 
 ## Puesta en marcha
@@ -56,7 +61,8 @@ make entrenar     # entrena visión y curvas de luz
 make candidatos   # el agente prioriza y arma el plan de la noche
 make usuario-demo # cuenta para marcar candidatos (contraseña en .env)
 make demo         # API en :8000 e interfaz en :5173
-make web-celular  # opcional: interfaz por HTTPS en tu red para usar «Mira tu cielo» desde el celular
+make web-celular  # opcional: interfaz por HTTPS en tu red local (con QR) para usar «Mira tu cielo» desde el celular
+make celular      # opcional: enlace https temporal (túnel de Cloudflare) con QR; solo sale /api/v1; Ctrl+C lo apaga
 ```
 
 - Interfaz: http://127.0.0.1:5173 (portada; el panel está en `/panel`) · API: http://127.0.0.1:8000/api/docs · Admin: http://127.0.0.1:8000/api/admin/

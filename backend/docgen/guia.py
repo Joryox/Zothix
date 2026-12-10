@@ -41,14 +41,15 @@ def buscar_llm() -> tuple[int, int]:
 
 
 def donde(archivo: str, patron: str) -> str:
-    """«archivo:línea» de la primera coincidencia: así la guía siempre apunta a la línea real del código."""
+    """«archivo:línea» de la primera coincidencia: así la guía siempre apunta a la línea real del código.
+    Si el archivo no existe o el patrón no aparece, falla: la guía nunca debe señalar un lugar que no existe."""
     ruta = RAIZ / archivo
-    if not ruta.exists():
-        return archivo
+    if not ruta.is_file():
+        raise ValueError(f"donde(): no existe el archivo {archivo!r} (¿se movió? corrige la guía)")
     for n, ln in enumerate(ruta.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
         if re.search(patron, ln):
             return f"{archivo}:{n}"
-    return archivo
+    raise ValueError(f"donde(): el patrón {patron!r} no aparece en {archivo} (corrige la guía)")
 
 
 def navegacion() -> dict:

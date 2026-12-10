@@ -6,15 +6,17 @@
 
 ## Flujos principales
 
-{{ figura('secuencia_flujo', 'Secuencia: de la alerta al plan de la noche', ancho='80%') }}
+Los participantes de cada secuencia son las carpetas y archivos reales del backend. `make coherencia` lee las etiquetas de estos diagramas y comprueba que cada `GET` o `POST` exista en la API.
 
-{{ figura('secuencia_revision', 'Secuencia: revisión de un candidato', ancho='72%') }}
+{{ figura('secuencia_flujo', 'Secuencia: de la alerta al plan de la noche', ancho='80%', alto='9.6cm') }}
 
-{{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='80%') }}
+{{ figura('secuencia_revision', 'Secuencia: revisión de un candidato, con el inicio de sesión', ancho='80%', alto='11cm') }}
 
-{{ figura('secuencia_pregunta', 'Secuencia: «Pregúntale a SothiX»', ancho='76%') }}
+{{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='80%', alto='10cm') }}
 
-{{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='76%') }}
+{{ figura('secuencia_pregunta', 'Secuencia: «Pregúntale a SothiX»', ancho='80%', alto='9.4cm') }}
+
+{{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='82%', alto='11cm') }}
 
 ## Actividad y estados
 

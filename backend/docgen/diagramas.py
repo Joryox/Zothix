@@ -33,7 +33,7 @@ def c4_contenedores():
     nav = caja(ax, 1, 42, 18, 14, "Interfaz web", "contenedor", sub="React + TypeScript (→ JS) + CSS", tam=6.2)
     api = caja(ax, 31, 42, 23, 14, "Capa web Django (sothix_web)", "contenedor", sub="Django 5.2 + Ninja, uvicorn (ASGI)", tam=6.2)
     ml = caja(ax, 31, 4, 23, 14, "Motor de IA (sothix)", "contenedor", sub="Python puro: PyTorch, scikit-learn, astropy", tam=6.2)
-    ing = caja(ax, 60, 4, 18, 14, "Ingesta (CLI)", "contenedor", sub="ingest.py, rubin.py")
+    ing = caja(ax, 60, 4, 18, 14, "Ingesta (CLI)", "contenedor", sub="services/ingest.py, rubin.py")
     db = caja(ax, 60, 42, 22, 14, "Base de datos Oracle", "datos", sub="contenedor Docker")
     al = caja(ax, 82, 4, 16, 14, "ALeRCE (opcional)", "externo", tam=6)
     flecha(ax, u, nav, "navegador"); flecha(ax, u, api, "admin (/api/admin/)")
@@ -44,28 +44,38 @@ def c4_contenedores():
     guardar(fig, "c4_contenedores")
 
 
+def _franja(ax, y, h, texto):
+    """Fondo de una capa del backend con su nombre a la izquierda."""
+    ax.add_patch(__import__("matplotlib").patches.Rectangle((0, y), 100, h, fc="#f9fafb", ec="#d1d5db", lw=0.6))
+    ax.text(1, y + h - 1.6, texto, fontsize=5.4, fontweight="bold", color="#374151", va="top")
+
+
 def c4_componentes():
-    fig, ax = lienzo(6, 4.8, "C4 nivel 3 · Componentes del backend")
-    dj = caja(ax, 3, 88, 22, 10, "Django: settings, urls, middleware, admin (sothix_web/)", "contenedor", tam=5.4)
-    viv = caja(ax, 29, 88, 20, 10, "En vivo: bitácora y SSE (vivo.py, eventos.py)", "acento", tam=5.4)
-    cie = caja(ax, 53, 88, 19, 10, "Cielo: imágenes y astronomía (cielo.py)", "componente", tam=5.4)
-    sal = caja(ax, 76, 88, 20, 10, "Fuentes y estado sin red (fuentes.py, salud.py)", "componente", tam=5.4)
-    r = caja(ax, 3, 70, 22, 12, "Rutas Django Ninja (api.py, api_tu_cielo.py)", "componente", tam=6)
-    p = caja(ax, 36, 70, 24, 12, "Pipeline (pipeline.py)", "componente")
-    m = caja(ax, 70, 70, 26, 12, "Motor de reglas, Bayes y difusa (agente/motor.py)", "acento")
-    seg = caja(ax, 3, 52, 22, 10, "Sesión y revisión (seguridad.py)", "componente", tam=6)
-    tc = caja(ax, 36, 50, 24, 12, "Mira tu cielo: EXIF, visión y difusa (tu_cielo.py)", "acento", tam=6)
-    pl = caja(ax, 70, 50, 26, 12, "Planificador de observación (agente/planificador.py)", "acento")
-    v = caja(ax, 3, 30, 22, 12, "Visión: CNN y Grad-CAM (vision.py)", "componente")
-    c = caja(ax, 36, 30, 24, 12, "Curvas y anomalías (curvas.py)", "componente")
-    i = caja(ax, 3, 10, 22, 12, "Ingesta (ingest.py, rubin.py)", "componente")
-    d = caja(ax, 36, 10, 24, 12, "Acceso a datos (datos.py, models.py, db.py)", "datos")
-    voc = caja(ax, 70, 30, 26, 10, "Vocabulario claro (vocabulario.yaml)", "componente", tam=5.8)
-    con = caja(ax, 70, 6, 26, 12, "Agente conversacional (agente/conversacion.py)", "acento", tam=5.8)
-    curvas = {(id(r), id(d)): -0.25, (id(viv), id(i)): 0.2, (id(tc), id(cie)): -0.2, (id(viv), id(sal)): -0.3}
-    for a_, b_ in ((dj, r), (r, p), (p, m), (p, pl), (p, v), (p, c), (v, d), (c, d), (i, d), (r, d), (r, seg), (m, voc),
-                   (r, viv), (viv, i), (r, cie), (r, con), (con, d), (r, tc), (tc, cie), (cie, sal), (viv, sal)):
-        flecha(ax, a_, b_, curva=curvas.get((id(a_), id(b_)), 0.0))
+    """Componentes del backend por capas: solo api.py, routers/, schemas/ y utils/ hablan HTTP; services/ es el motor."""
+    fig, ax = lienzo(6, 5.0, "C4 nivel 3 · Componentes del backend (carpetas de backend/)")
+    _franja(ax, 80, 20, "Capa web: Django y Django Ninja (hablan HTTP)")
+    _franja(ax, 54, 25, "Motor: sothix/services/ (sin Django ni Ninja)")
+    _franja(ax, 27, 26, "Inteligencia: sothix/services/ia/ (la usan routers/ y services/)")
+    _franja(ax, 0, 26, "Base común: core/, models/ y setup/ (las usan services/ y services/ia/; core/db.py habla con Oracle)")
+    dj = caja(ax, 2, 82, 22, 11, "sothix_web/: settings, urls, asgi, middleware, admin, lab_observacion", "contenedor", tam=5.0)
+    api = caja(ax, 28, 82, 18, 11, "api.py: SothixAPI monta 12 routers", "contenedor", tam=5.4)
+    rt = caja(ax, 50, 82, 24, 11, "routers/: un archivo por tema (cuentas, candidatos, vivo, tu_cielo…)", "componente", tam=5.0)
+    ut = caja(ax, 78, 82, 20, 11, "schemas/ (entradas) y utils/ (auth, hilos, json)", "componente", tam=5.0)
+    ing = caja(ax, 2, 57, 22, 13, "ingest.py, rubin.py: alertas de ALeRCE", "componente", tam=5.4)
+    viv = caja(ax, 27, 57, 22, 13, "vivo.py: ingesta en vivo y SSE", "acento", tam=5.4)
+    pip = caja(ax, 52, 57, 20, 13, "pipeline.py: candidatos y plan de la noche", "componente", tam=5.4)
+    cie = caja(ax, 75, 57, 23, 13, "cielo.py, salud.py, vocabulario.py", "componente", tam=5.4)
+    vis = caja(ax, 2, 30, 22, 13, "vision.py, vision_rubin.py: CNN y Grad-CAM", "componente", tam=5.2)
+    cur = caja(ax, 27, 30, 22, 13, "curvas.py, datos.py: curvas, rarezas y particiones", "componente", tam=5.0)
+    age = caja(ax, 52, 30, 20, 13, "agente/: motor, planificador, conversacion, respuestas", "acento", tam=5.0)
+    caja(ax, 75, 30, 23, 13, "tu_cielo.py y es_cielo.py: «Mira tu cielo»", "acento", tam=5.2)
+    caja(ax, 2, 4, 26, 14, "core/: config, db, seguridad, fuentes, eventos", "datos", tam=5.2)
+    caja(ax, 31, 4, 20, 14, "models/: tablas (SQLAlchemy) y esquema", "datos", tam=5.2)
+    caja(ax, 54, 4, 20, 14, "setup/: seed y catálogos YAML", "datos", tam=5.2)
+    caja(ax, 78, 4, 20, 14, "Oracle (esquema SOTHIX)", "externo", tam=5.6)
+    for a_, b_ in ((dj, api), (api, rt), (rt, ut), (rt, pip), (rt, viv), (rt, cie), (viv, ing), (viv, pip), (pip, age),
+                   (pip, cur), (viv, vis)):
+        flecha(ax, a_, b_)
     guardar(fig, "c4_componentes")
 
 
@@ -88,68 +98,75 @@ def despliegue():
 
 
 def casos_uso():
-    fig, ax = lienzo(6, 6.8, "Casos de uso")
+    fig, ax = lienzo(6, 5.8, "Casos de uso")
     ax.add_patch(__import__("matplotlib").patches.Rectangle((30, 1), 66, 95, fc="white", ec="#374151", lw=1))
     ax.text(63, 93.5, "Sistema SothiX", ha="center", fontsize=7, fontweight="bold")
     rev = caja(ax, 2, 62, 22, 9, "Revisor humano", "persona")
-    ses = caja(ax, 2, 42, 22, 8, "Revisor con sesión", "persona")
-    vis = caja(ax, 2, 22, 22, 9, "Visitante, estudiante o club de astronomía", "persona", tam=6)
+    ses = caja(ax, 2, 36, 22, 8, "Revisor con sesión", "persona")
+    vis = caja(ax, 2, 20, 22, 9, "Visitante, estudiante o club de astronomía", "persona", tam=6)
     ope = caja(ax, 2, 4, 22, 9, "Operador o profesor", "persona")
-    casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de observación", rev),
-             ("CU-04 Consultar modelos y métricas", rev), ("CU-07 Recorrer «Cómo piensa SothiX»", rev), ("CU-08 Explorar el mapa del cielo", rev),
+    casos = [("CU-01 Ver el panel de la noche", rev), ("CU-02 Revisar un candidato", rev), ("CU-03 Consultar el plan de esta noche", rev),
+             ("CU-04 Consultar los modelos y sus métricas", rev), ("CU-07 Recorrer «Cómo funciona»", rev),
              ("CU-10 Centro de control en vivo", rev), ("CU-11 Explorador y cielo de esta noche", rev), ("CU-05 Marcar revisado o descartado", ses),
-             ("CU-09 Jugar el reto «¿Humano o IA?»", vis), ("CU-12 Galería de agujeros negros", vis), ("CU-13 Pregúntale a SothiX", vis),
-             ("CU-14 Mira tu cielo (foto del celular)", vis), ("CU-06 Ingerir muestra de ALeRCE", ope), ("CU-15 Consultar la base en el admin", ope)]
+             ("CU-13 Pregúntale a SothiX", vis), ("CU-14 Mira tu cielo (foto del celular)", vis), ("CU-06 Ingerir muestra de ALeRCE", ope),
+             ("CU-15 Consultar la base en el admin", ope)]
     for k, (t, actor) in enumerate(casos):
-        c = caja(ax, 40, 89 - k * 6.05, 48, 4.4, t, "acento" if actor is rev else "contenedor", tam=6.0)
-        flecha(ax, actor, c, estilo="-")
+        c = caja(ax, 40, 88 - k * 7.4, 48, 5.0, t, "acento" if actor is rev else "contenedor", tam=6.0)
+        ax.plot([actor[0] + actor[2], c[0]], [actor[1] + actor[3] / 2, c[1] + c[3] / 2], color="#374151", lw=0.8)
     guardar(fig, "casos_uso")
 
 
-def sec_flujo():
-    secuencia("secuencia_flujo", "Secuencia: de la alerta al plan de la noche",
-              ["Operador", "Ingesta", "ALeRCE", "Oracle", "Modelos", "Agente", "Planificador"],
-              [(0, 1, "make ingest"), (1, 2, "objetos, curvas, recortes"), (2, 1, "datos públicos"),
-               (1, 3, "guarda objetos y recortes"), (0, 4, "make entrenar"), (4, 3, "lee datos; guarda métricas"),
-               (0, 5, "make candidatos"), (5, 3, "predicciones"), (5, 5, "reglas + Bayes + difusa"),
-               (5, 6, "candidatos y utilidades"), (6, 6, "búsqueda con restricciones"), (6, 3, "guarda el plan")])
+# Diagramas de secuencia: (archivo, título, participantes, mensajes). Cada «GET /…» o «POST /…» de una etiqueta es una
+# ruta real bajo /api/v1 (routers/*.py): docgen/coherencia.py lo comprueba contra el OpenAPI de sothix.api.
+SECUENCIAS = {
+    "secuencia_flujo": ("Secuencia: de la alerta al plan de la noche",
+        ["Operador", "services/ingest.py", "ALeRCE", "Oracle", "services/ia/ (visión y curvas)", "services/pipeline.py"],
+        [(0, 1, "make ingest (python -m sothix.cli ingest)"), (1, 2, "objetos, detecciones y recortes"), (2, 1, "datos públicos"),
+         (1, 3, "guardar(): astro_object, detection, stamp"), (0, 4, "make entrenar"), (4, 3, "lee datos; guarda ml_model y prediction"),
+         (0, 5, "make candidatos (python -m sothix.cli candidatos)"), (5, 3, "lee predicciones y curvas"),
+         (5, 5, "generar_candidatos(): agente (reglas, Bayes, difusa)"), (5, 3, "guarda candidate"),
+         (5, 5, "crear_plan(): planificador (voraz y ramificación)"), (5, 3, "guarda observation_plan y plan_item")]),
+    "secuencia_revision": ("Secuencia: revisión de un candidato",
+        ["Revisor", "Interfaz", "routers/cuentas.py", "routers/candidatos.py", "Oracle"],
+        [(0, 1, "abre Supernovas"), (1, 3, "GET /candidatos"), (3, 4, "candidate + astro_object por prioridad"), (3, 1, "JSON"),
+         (0, 1, "elige un candidato"), (1, 3, "GET /candidatos/{id}"), (3, 4, "curva, predicciones, broker y human_review"),
+         (3, 1, "ficha (las imágenes: GET /objetos/{oid}/recorte/{tipo}.png)"), (0, 1, "inicia sesión"),
+         (1, 2, "POST /auth/entrar (X-SothiX)"), (2, 4, "app_user: verifica scrypt; guarda user_session (hash del token)"),
+         (2, 1, "cookie httpOnly SameSite=Strict"), (0, 1, "«Marcar como revisado» o «Descartar»"),
+         (1, 3, "POST /candidatos/{id}/revision (X-SothiX + cookie)"), (3, 4, "valida user_session; INSERT human_review"),
+         (3, 4, "UPDATE candidate.status"), (3, 1, "estado y quién lo marcó")]),
+    "secuencia_vivo": ("Secuencia: ingesta en vivo y actualización de la interfaz",
+        ["Persona", "Interfaz", "routers/vivo.py", "services/vivo.py", "ALeRCE", "Oracle"],
+        [(0, 1, "«Ingerir de ZTF» o «de Rubin»"), (1, 2, "POST /vivo/ingerir (X-SothiX)"), (2, 3, "lanzar(n, survey)"),
+         (3, 3, "candado + una ingesta por minuto (si no: 429)"), (3, 4, "¿responde? objetos recientes y paquete"),
+         (4, 3, "detecciones, recortes y clases"), (3, 5, "guardar() + evento objeto_nuevo (system_event)"),
+         (3, 5, "predicciones de los modelos + evento inferencia"), (3, 5, "agente: candidate + evento candidato_nuevo"),
+         (1, 2, "GET /vivo/eventos (SSE)"), (2, 3, "flujo_async()"), (3, 5, "lee system_event cada 1 s"),
+         (3, 1, "eventos en vivo"), (1, 0, "bitácora; panel y explorador se actualizan")]),
+    "secuencia_pregunta": ("Secuencia: «Pregúntale a SothiX»",
+        ["Persona", "Interfaz", "routers/preguntale.py", "agente/respuestas.py", "agente/conversacion.py", "Oracle"],
+        [(0, 1, "escribe la pregunta"), (1, 2, "POST /preguntar (X-SothiX)"), (2, 3, "responder(s, pregunta, conversacion)"),
+         (3, 5, "último objeto mencionado (chat_turn)"), (3, 4, "interpretar(pregunta, previo)"),
+         (4, 4, "normaliza + Bayes ingenuo + reglas"), (4, 3, "intención, confianza y entidades"),
+         (3, 5, "consulta candidatos, plan o modelos"), (3, 5, "guarda chat_turn: respuesta, fuentes y traza"),
+         (3, 1, "respuesta + fuentes + traza"), (1, 0, "«De dónde sale» y «por qué»")]),
+    "secuencia_tu_cielo": ("Secuencia: «Mira tu cielo»",
+        ["Persona", "Interfaz", "routers/tu_cielo.py", "services/ia/tu_cielo.py", "services/ia/es_cielo.py", "Oracle"],
+        [(0, 1, "toma o sube la foto; consentimiento sí o no"),
+         (1, 1, "con la cámara: rumbo (matriz de rotación), GPS y hora"), (1, 2, "POST /tu-cielo (multipart, X-SothiX)"),
+         (2, 2, "valida tamaño (5 MB), tipo, lugar y rumbo"), (2, 3, "analizar(foto, fecha, lugar, rumbo)"),
+         (3, 3, "preparar(): endereza y reduce a 1024 px"), (3, 4, "¿es cielo? revisar(rgb)"),
+         (4, 3, "Veredicto: cielo_arriba y rectas"), (3, 2, "si no: NoEsCielo → 422 no_es_cielo (no pide fecha ni guarda)"),
+         (3, 3, "1. EXIF o celular: fecha, lugar, rumbo"), (3, 2, "si faltan: 422 con «faltan»"),
+         (3, 3, "2. astropy: Sol, Luna, constelaciones"), (3, 3, "3. estrellas, fondo e índice difuso"),
+         (3, 2, "resultado"), (2, 5, "solo con consentimiento: lab_observacion (sin foto)"),
+         (2, 1, "JSON + imagen marcada (no se guarda)"), (1, 0, "solo el resultado: 3 bloques")]),
+}
 
 
-def sec_revision():
-    secuencia("secuencia_revision", "Secuencia: revisión de un candidato",
-              ["Revisor", "Interfaz", "API", "Oracle"],
-              [(0, 1, "abre el panel"), (1, 2, "GET /candidatos"), (2, 3, "SELECT priorizados"), (3, 2, "filas"),
-               (2, 1, "JSON"), (0, 1, "elige un candidato"), (1, 2, "GET /candidatos/{id}"),
-               (2, 3, "curva, modelos, razonamiento"), (1, 2, "GET recorte .png"), (1, 0, "imágenes, curva y traza")])
-
-
-def sec_vivo():
-    secuencia("secuencia_vivo", "Secuencia: ingesta en vivo y actualización de la interfaz",
-              ["Persona", "Interfaz", "API", "ALeRCE", "Modelos y agente", "Oracle"],
-              [(0, 1, "«Ingerir más ahora»"), (1, 2, "POST /vivo/ingerir"), (2, 2, "candado + 1 por minuto"),
-               (2, 3, "objetos recientes (con pausa)"), (3, 2, "detecciones, recortes, clases"), (2, 5, "guarda + evento"),
-               (2, 4, "red neuronal, curvas, agente"), (4, 5, "predicción y candidato + evento"),
-               (1, 2, "GET /vivo/eventos (SSE)"), (2, 5, "lee bitácora cada 1 s"), (2, 1, "eventos en vivo"), (1, 0, "contador y punto nuevo")])
-
-
-def sec_pregunta():
-    secuencia("secuencia_pregunta", "Secuencia: «Pregúntale a SothiX»",
-              ["Persona", "Interfaz", "API", "Agente conversacional", "Oracle"],
-              [(0, 1, "escribe la pregunta"), (1, 2, "POST /preguntar"), (2, 3, "interpretar"), (3, 3, "normaliza + Bayes ingenuo"),
-               (3, 3, "reglas: objeto, contexto, observatorio"), (3, 4, "consulta candidatos, plan o modelos"), (4, 3, "datos"),
-               (3, 4, "guarda pregunta, respuesta, fuentes y traza"), (2, 1, "respuesta + fuentes + traza"), (1, 0, "«De dónde sale» y «por qué»")])
-
-
-def sec_tu_cielo():
-    secuencia("secuencia_tu_cielo", "Secuencia: «Mira tu cielo»",
-              ["Persona", "Interfaz", "API (Django Ninja)", "tu_cielo.py", "Oracle"],
-              [(0, 1, "toma o sube la foto; consentimiento sí o no"),
-               (1, 1, "con la cámara: rumbo (matriz de rotación), GPS y hora"), (1, 2, "POST /tu-cielo (multipart)"),
-               (2, 2, "valida cabecera, tamaño y tipo"), (2, 3, "analizar(foto)"),
-               (3, 3, "1. EXIF o celular: fecha, lugar, rumbo"), (3, 3, "2. astropy: Sol, Luna, constelaciones"),
-               (3, 3, "3. estrellas, fondo e índice difuso"), (3, 2, "resultado (o 422: faltan fecha o lugar)"),
-               (2, 4, "solo con consentimiento: guarda sin foto"), (2, 1, "JSON + imagen marcada (no se guarda)"),
-               (1, 0, "tres tarjetas con la explicación")])
+def secuencias():
+    for nombre, (titulo, participantes, mensajes) in SECUENCIAS.items():
+        secuencia(nombre, titulo, participantes, mensajes, w=6.6)
 
 
 def actividad():
@@ -275,38 +292,34 @@ def plt_fig(W, H):
 
 
 def navegacion():
-    """Portada con una sola acción; la barra tiene 3 entradas y el resto vive en el menú «Más» (tres grupos)."""
-    fig, ax = lienzo(6, 3.4, "Mapa de navegación")
+    """Portada con una sola acción; la barra tiene 3 entradas y el menú «Más» lleva Cómo funciona, Explorador y En vivo."""
+    fig, ax = lienzo(6, 3.0, "Mapa de navegación")
     p = caja(ax, 38, 80, 24, 13, "Portada (/)", "acento")
     caja(ax, 2, 80, 28, 13, "Bienvenida y sesión (ventanas)", "neutro", tam=5.4)
     caja(ax, 70, 80, 28, 13, "Barra: 3 entradas y el menú «Más»", "neutro", tam=5.4)
-    flecha(ax, p, caja(ax, 2, 54, 28, 14, "Mira tu cielo (/tu-cielo)", "acento", tam=5.6))
-    sup = caja(ax, 36, 54, 28, 14, "Supernovas (/panel)", "componente", tam=5.6)
+    flecha(ax, p, caja(ax, 2, 52, 28, 14, "Mira tu cielo (/tu-cielo)", "acento", tam=5.6))
+    sup = caja(ax, 36, 52, 28, 14, "Supernovas (/panel)", "componente", tam=5.6, sub="incluye «Plan de esta noche»")
     flecha(ax, p, sup)
-    flecha(ax, p, caja(ax, 70, 54, 28, 14, "Pregúntale (/preguntale)", "componente", tam=5.6))
-    flecha(ax, sup, caja(ax, 36, 36, 28, 11, "Ficha (/candidato/:id)", "componente", tam=5.4))
-    grupos = [("Cómo funciona", "Cómo piensa · Modelos · Mapa", 2), ("Explorar", "Explorador · En vivo · Plan · Agujeros negros", 35),
-              ("Jugar y aprender", "Reto · Glosario · Modo presentación", 68)]
-    caja(ax, 2, 23, 96, 6, "Menú «Más»: las demás páginas, en tres grupos", "neutro", tam=5.6)
-    for titulo, paginas, x in grupos:
-        caja(ax, x, 2, 30, 17, titulo, "componente", tam=5.6, sub=paginas)
+    flecha(ax, p, caja(ax, 70, 52, 28, 14, "Pregúntale (/preguntale)", "componente", tam=5.6))
+    flecha(ax, sup, caja(ax, 36, 30, 28, 11, "Ficha (/candidato/:id)", "componente", tam=5.4))
+    caja(ax, 2, 19, 96, 6, "Menú «Más»", "neutro", tam=5.6)
+    for titulo, ruta, x, sub in (("Cómo funciona", "/como-funciona", 2, "incluye «Los modelos»"), ("Explorador", "/explorador", 35, None),
+                                 ("En vivo", "/vivo", 68, None)):
+        caja(ax, x, 2, 30, 13, f"{titulo} ({ruta})", "componente", tam=5.6, sub=sub)
     guardar(fig, "mapa_navegacion")
 
 
 def wireframes():
     for nombre, titulo, bloques in [
-        ("wireframe_panel", "Wireframe · Panel de la noche",
-         [(2, 84, 96, 8, "Barra: logo · navegación · modo claro/oscuro"), (2, 56, 96, 24, "Encabezado con cielo estrellado"),
-          (2, 40, 22, 12, "KPI"), (27, 40, 22, 12, "KPI"), (52, 40, 22, 12, "KPI"), (77, 40, 21, 12, "KPI"),
-          (2, 28, 96, 8, "01 Candidato · chips · prioridad"), (2, 17, 96, 8, "02 Candidato"), (2, 6, 96, 8, "03 Candidato")]),
+        ("wireframe_panel", "Wireframe · Supernovas (panel)",
+         [(2, 86, 96, 8, "Barra: logo · 3 entradas · «Más» · modo claro/oscuro"), (2, 66, 96, 16, "Encabezado y cómo leer la lista"),
+          (2, 52, 22, 10, "KPI"), (27, 52, 22, 10, "KPI"), (52, 52, 22, 10, "KPI"), (77, 52, 21, 10, "KPI"),
+          (2, 40, 96, 8, "01 Candidato · chips · prioridad"), (2, 30, 96, 8, "02 Candidato"),
+          (2, 4, 96, 22, "Plan de esta noche: observatorio · hora · altura · Luna")]),
         ("wireframe_detalle", "Wireframe · Detalle del candidato",
          [(2, 84, 96, 8, "Barra de navegación"), (2, 56, 46, 24, "Recortes: ciencia · plantilla · diferencia"),
           (52, 56, 46, 24, "Curva de luz"), (2, 24, 46, 28, "Por qué este orden (traza)"),
-          (52, 24, 46, 28, "Modelos y broker"), (2, 8, 96, 10, "Aviso: candidato para revisión humana")]),
-        ("wireframe_plan", "Wireframe · Plan de observación",
-         [(2, 84, 96, 8, "Barra de navegación"), (2, 68, 60, 10, "Selector de observatorio · Recalcular"),
-          (2, 52, 96, 10, "08:10–08:30  ZTF…  altura · Luna"), (2, 38, 96, 10, "08:30–08:50  ZTF…"),
-          (2, 24, 96, 10, "08:50–09:10  ZTF…")])]:
+          (52, 24, 46, 28, "Modelos y broker"), (2, 8, 96, 10, "Aviso: candidato para revisión humana")])]:
         fig, ax = lienzo(3.0, 3.4, titulo)
         for x, y, w, h, t in bloques:
             ax.add_patch(__import__("matplotlib").patches.Rectangle((x, y * 0.95), w, h * 0.95, fc="#f3f4f6", ec="#6b7280", lw=0.8))
@@ -315,7 +328,7 @@ def wireframes():
 
 
 def todos():
-    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, sec_flujo, sec_revision, sec_vivo, sec_pregunta, sec_tu_cielo, actividad,
+    for f in (c4_contexto, c4_contenedores, c4_componentes, despliegue, casos_uso, secuencias, actividad,
               estados, clases, dominio, er, navegacion, wireframes):
         f()
     return sorted(p.stem for p in (GEN / "diagramas").glob("*.png"))

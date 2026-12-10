@@ -2,12 +2,12 @@
 
 ## Principios
 
-- **Una sola acción al entrar.** La portada tiene un solo botón grande, «📷 Mira tu cielo»; la barra superior solo tiene tres entradas (Mira tu cielo, Supernovas y Pregúntale) y las demás páginas están en el menú «Más», agrupadas en *Cómo funciona*, *Explorar* y *Jugar y aprender*.
+- **Una sola acción al entrar.** La portada tiene un solo botón grande, «📷 Mira tu cielo»; la barra superior solo tiene tres entradas (Mira tu cielo, Supernovas y Pregúntale) y el menú «Más» lleva a las otras tres: Cómo funciona, Explorador y En vivo.
 - **Lenguaje claro primero, detalle técnico después.** Cada número va acompañado de una frase («Casi seguro que es real», «Muy inusual», «300 observaciones») y las fórmulas quedan en un apartado plegable «Ver detalle técnico».
 - **Una sola fuente de palabras.** Las clases en español, los nombres de los modelos y las escalas viven en un vocabulario único que usan la API, la interfaz y este documento.
 - **Se ve dónde está cada materia.** Una etiqueta discreta marca cada sección como *Inteligencia artificial* o *Visión y ML*.
 - **Accesible.** Contraste AA en modo claro y oscuro, navegación con teclado, textos alternativos, ventanas emergentes que se cierran con Esc y atrapan el foco, y respeto por «reducir movimiento». Una prueba automática con axe revisa las ventanas y el recorrido.
-- **Nada toma el control del scroll.** El recorrido «Cómo piensa SothiX» se navega con botones, flechas o deslizando, tiene indicador de pasos y «Saltar al resultado», y una vista con todos los pasos que se recorre con la rueda. Las animaciones son desvanecidos cortos; se quitaron las inclinaciones 3D y el desenfoque, y en celular el vidrio es más ligero.
+- **Nada toma el control del scroll.** El recorrido de «Cómo funciona» se navega con botones, flechas o deslizando, tiene indicador de pasos y «Saltar al resultado», y una vista con todos los pasos que se recorre con la rueda. Las animaciones son desvanecidos cortos; se quitaron las inclinaciones 3D y el desenfoque, y en celular el vidrio es más ligero.
 
 Las cifras se traducen a palabras con escalas fijas:
 
@@ -19,25 +19,19 @@ Las cifras se traducen a palabras con escalas fijas:
 
 {{ figura('mapa_navegacion', 'Mapa de navegación', ancho='88%') }}
 
-El sistema tiene estas páginas:
+El sistema tiene ocho páginas:
 
 {{ lista_def([
- ['Portada', 'Una frase y un solo botón, «📷 Mira tu cielo»; debajo, dos accesos: «Supernovas por revisar» y «Pregúntale».'],
- ['Supernovas (panel)', 'En /panel: indicadores y lista ordenada de candidatos, con una explicación de cómo leerla.'],
- ['Ficha del candidato', 'Las tres imágenes explicadas, dónde miró la red, la curva de luz, el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
- ['Cómo piensa SothiX', 'Recorrido animado de una alerta real, paso a paso.'],
- ['Explorador del cielo', 'Esfera celeste interactiva con constelaciones, estrellas y candidatos, y una ficha lateral con imagen real del cielo.'],
- ['Mapa del cielo', 'Candidatos sobre todo el cielo, con vista rápida de cada uno.'],
- ['Plan', 'Horario de la noche explicado en palabras y en una línea de tiempo.'],
- ['Modelos', 'Métricas explicadas y comparación con las líneas base.'],
- ['Reto', '«¿Humano o IA?»: clasificar recortes y comparar con la red.'],
- ['Pregúntale a SothiX', 'Conversación en lenguaje natural; cada respuesta muestra de dónde sale.'],
- ['Agujeros negros', 'Galería de imágenes reales con su crédito, licencia y su relación con los núcleos galácticos activos.'],
- ['Glosario', 'Palabras y tipos de objetos, con buscador.'],
- ['En vivo', 'Centro de control: actividad del sistema en tiempo real e ingesta de objetos nuevos; sin conexión, reproduce alertas guardadas marcadas «sin conexión».'],
- ['Mira tu cielo', 'Subir o arrastrar una foto del cielo o, en el celular, tomarla con la cámara: entonces la página lee la brújula, el giroscopio y el GPS (hacia dónde apuntaba la cámara, a qué altura y desde dónde) y los envía con la foto; consentimiento explícito y resultados en tres tarjetas: «¿Dónde y cuándo?», «¿Qué hay arriba?» y «¿Qué tan oscuro está tu cielo?».'],
- ['Extras', 'Sonificación de la curva de luz y modo presentación.'],
- ['Bienvenida y sesión', 'Guía inicial opcional e inicio de sesión para marcar candidatos.']], 'paginas') }}
+ ['Portada (/)', 'Una frase y un solo botón, «Mira tu cielo»; debajo, dos accesos: Supernovas y Pregúntale.'],
+ ['Mira tu cielo (/tu-cielo)', 'Elegir o arrastrar una foto, probar un ejemplo o, en el celular, «Tomar foto con la cámara»: entonces la página lee la brújula, el giroscopio y el GPS y los envía con la foto. Consentimiento explícito. Muestra solo el resultado: una línea de resumen y tres bloques, «Momento», «Arriba» y «Tu cielo». Si la imagen no parece el cielo, lo dice y explica por qué.'],
+ ['Supernovas (/panel)', 'Indicadores, lista ordenada de candidatos con su explicación y la sección «Plan de esta noche» con el observatorio a elegir.'],
+ ['Ficha del candidato (/candidato/:id)', 'Las tres imágenes explicadas, dónde miró la red, la curva de luz (también como sonido), el razonamiento en frases, lo que dice cada modelo y la revisión humana.'],
+ ['Pregúntale (/preguntale)', 'Conversación en lenguaje natural; cada respuesta muestra de dónde sale.'],
+ ['Cómo funciona (/como-funciona)', 'Recorrido de una alerta real, paso a paso, y la sección «Los modelos» con sus métricas y Grad-CAM. La dirección vieja /como-piensa lleva aquí.'],
+ ['Explorador (/explorador)', 'Esfera celeste interactiva con constelaciones, estrellas y candidatos, ficha lateral con imagen real del cielo y «el cielo de esta noche».'],
+ ['En vivo (/vivo)', 'Centro de control: actividad del sistema en tiempo real e ingesta de objetos nuevos; sin conexión, reproduce alertas guardadas marcadas «sin conexión».']], 'paginas') }}
+
+Además, cada término técnico abre su definición al tocarlo, la guía de bienvenida y el inicio de sesión son ventanas, y el modo presentación guía seis pasos en cinco minutos. La interfaz se puede instalar en el celular como aplicación web (PWA, sin service worker).
 
 Cuando no hay conexión, un aviso permanente dice «Funcionando con datos locales» y la fecha de la última ingesta, y las imágenes del cielo que salen del recorte guardado del telescopio lo indican con una leyenda.
 
@@ -49,9 +43,9 @@ Cuando no hay conexión, un aviso permanente dice «Funcionando con datos locale
 
 ## Capturas del sistema
 
-Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular. Las capturas de todas las páginas (también mapa, plan, modelos, reto, glosario, en vivo, Pregúntale y la galería) están en la carpeta 3_Wireframes_y_mockups de la entrega.
+Capturas con datos reales; de izquierda a derecha: escritorio en modo oscuro, escritorio en modo claro y celular. Las capturas de las ocho páginas están en la carpeta 3_Wireframes_y_mockups de la entrega.
 
-{% for clave, titulo in [('inicio', 'Portada'), ('tucielo', 'Mira tu cielo'), ('panel', 'Supernovas (panel)'), ('detalle', 'Ficha del candidato'), ('explorador', 'Explorador del cielo')] %}
+{% for clave, titulo in [('inicio', 'Portada'), ('tucielo', 'Mira tu cielo'), ('panel', 'Supernovas (panel)'), ('detalle', 'Ficha del candidato')] %}
 {% if clave in compuestas %}
 {{ figura_ruta(compuestas[clave], titulo) }}
 

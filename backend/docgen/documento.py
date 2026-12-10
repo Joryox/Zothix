@@ -315,7 +315,8 @@ def compuestas() -> dict:
     salida = GEN / "capturas_compuestas"
     salida.mkdir(parents=True, exist_ok=True)
     out = {}
-    for clave in ("inicio", "tucielo", "panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria", "preguntale"):
+    from docgen.coherencia import PAGINAS
+    for clave in PAGINAS:
         r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
         if not all(p.exists() for p in r):
             continue
@@ -446,7 +447,7 @@ def construir(salida: Path) -> dict:
 
 
 def est_control(ctx) -> str:
-    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "4.0"), ("Fecha", "10 de diciembre de 2026"),
+    info = [("Documento", "SothiX · Documentación de software"), ("Versión", "5.0"), ("Fecha", "10 de diciembre de 2026"),
             ("Autor", "Ramos Alvarado Jorge Raúl (22090591)"), ("Estado", "Entregado"),
             ("Materias", "Inteligencia artificial; Visión por computadora y machine learning")]
     hist = [("1.0", "2026-11-18", "Primera entrega: sistema completo y documentación."),
@@ -459,7 +460,11 @@ def est_control(ctx) -> str:
                                   "de 31 × 31), medición del cambio de dominio y reentrenamiento de la red para Rubin."),
             ("4.0", "2026-12-10", "Capa web con Django y Django Ninja sobre la misma base Oracle y admin de Django; «Mira tu cielo» "
                                   "(ciencia ciudadana con fotos del usuario: visión por computadora, lógica difusa y astronomía sin "
-                                  "conexión); autosuficiencia sin internet; Luna corregida; desarrollo guiado por especificaciones.")]
+                                  "conexión); autosuficiencia sin internet; Luna corregida; desarrollo guiado por especificaciones."),
+            ("5.0", "2026-12-10", "Backend por capas (routers, schemas, utils, core, models, services, setup); interfaz enfocada en "
+                                  "ocho páginas (se retiran el reto, el glosario, la galería y el mapa; el plan pasa a Supernovas y los "
+                                  "modelos a «Cómo funciona»); «Mira tu cielo» muestra solo el resultado y primero comprueba que la "
+                                  "foto sea de cielo; acceso desde el celular con make celular.")]
     t1 = "".join(f"<tr><th style='width:22%'>{a}</th><td>{b}</td></tr>" for a, b in info)
     t2 = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hist)
     return (f"<table>{t1}</table><h2 class='sin'>Historial de versiones</h2>"
@@ -474,7 +479,7 @@ def css() -> str:
     return faces + """
 @page { size: letter; margin: 2.4cm 2.1cm 2.2cm 2.1cm;
   @top-left { content: "SothiX · Documentación de software"; font: 8pt "Inter"; color: #6b7280; }
-  @top-right { content: "Versión 4.0"; font: 8pt "Inter"; color: #6b7280; }
+  @top-right { content: "Versión 5.0"; font: 8pt "Inter"; color: #6b7280; }
   @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Inter"; color: #6b7280; }
   @bottom-left { content: "TESH · Ingeniería en Sistemas Computacionales"; font: 8pt "Inter"; color: #9ca3af; } }
 @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }

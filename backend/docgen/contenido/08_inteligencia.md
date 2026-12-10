@@ -4,14 +4,17 @@
 ## Qué corresponde a cada materia
 
 {{ tabla('Componentes por materia', ['Componente', 'Materia', 'Técnica', 'Código'], [
- ['Detector de detecciones reales', 'Visión y ML', 'Red neuronal convolucional + Grad-CAM', 'backend/sothix/vision.py'],
- ['Clasificador de curvas de luz', 'Visión y ML', 'Bosque aleatorio y regresión logística sobre 18 variables', 'backend/sothix/curvas.py'],
- ['Detector de rarezas', 'Visión y ML', 'Isolation Forest', 'backend/sothix/curvas.py'],
- ['Agente de prioridad', 'Inteligencia artificial', 'Reglas de producción, red semántica, Bayes, lógica difusa', 'backend/sothix/agente/motor.py'],
- ['Planificador de la noche', 'Inteligencia artificial', 'Satisfacción de restricciones con ramificación y acotamiento', 'backend/sothix/agente/planificador.py'],
- ['Agente conversacional «Pregúntale a SothiX»', 'Inteligencia artificial', 'Bayes ingenuo para la intención, reglas de producción y base de conocimiento', 'backend/sothix/agente/conversacion.py'],
- ['«Mira tu cielo»: estrellas y fondo de la foto', 'Visión y ML', 'Visión clásica: resta del fondo, umbral robusto y máximos locales', 'backend/sothix/tu_cielo.py'],
- ['«Mira tu cielo»: índice de cielo oscuro', 'Inteligencia artificial', 'Lógica difusa con trapecios y cálculo astronómico', 'backend/sothix/tu_cielo.py']]) }}
+ ['Detector de detecciones reales', 'Visión y ML', 'Red neuronal convolucional + Grad-CAM', 'services/ia/vision.py'],
+ ['Clasificador de curvas de luz', 'Visión y ML', 'Bosque aleatorio y regresión logística sobre 18 variables', 'services/ia/curvas.py'],
+ ['Detector de rarezas', 'Visión y ML', 'Isolation Forest', 'services/ia/curvas.py'],
+ ['Agente de prioridad', 'Inteligencia artificial', 'Reglas de producción, red semántica, Bayes, lógica difusa', 'services/ia/agente/motor.py'],
+ ['Planificador de la noche', 'Inteligencia artificial', 'Satisfacción de restricciones con ramificación y acotamiento', 'services/ia/agente/planificador.py'],
+ ['Agente conversacional «Pregúntale a SothiX»', 'Inteligencia artificial', 'Bayes ingenuo para la intención, reglas de producción y base de conocimiento', 'services/ia/agente/conversacion.py'],
+ ['«Mira tu cielo»: ¿es cielo?', 'Visión y ML', 'Visión clásica: lisura (mediana y Sobel), color de cielo y rectas perfectas', 'services/ia/es_cielo.py'],
+ ['«Mira tu cielo»: estrellas y fondo de la foto', 'Visión y ML', 'Visión clásica: fondo por bloques, umbral de 5σ con la MAD y filtros de forma', 'services/ia/tu_cielo.py'],
+ ['«Mira tu cielo»: índice de cielo oscuro', 'Inteligencia artificial', 'Lógica difusa con trapecios y cálculo astronómico', 'services/ia/tu_cielo.py']]) }}
+
+Las rutas son relativas a `backend/sothix/`.
 
 ## Materia 1 · Inteligencia artificial
 
@@ -91,20 +94,20 @@ Responde preguntas en lenguaje natural **sin modelo de lenguaje**: nada sale de 
 
 Los datos son {{ d.objetos_ztf }} objetos reales de ZTF y {{ rubin.objetos }} de Rubin ({{ d.detecciones }} mediciones y {{ d.recortes }} imágenes en total), descargados de ALeRCE {{ cita('forster2021') }}. No existe un conjunto público de verdad absoluta que cubra todo lo necesario, así que las etiquetas se construyeron con reglas explícitas:
 
-- **Real o falso (visión).** «Falso» es un objeto reciente con una sola detección y puntaje real/falso del telescopio menor a 0.25. «Real» es un objeto que persiste (3 o más detecciones) o que ALeRCE clasifica como asteroide con probabilidad de 0.9 o más. Los casos ambiguos se excluyen.
+- **Real o falso (visión).** «Falso» es un objeto con una sola detección cuyo puntaje real/falso del telescopio es menor a 0.25. «Real» es un objeto que persiste (3 o más detecciones) o que el clasificador de recortes de ALeRCE llama asteroide con probabilidad de 0.9 o más. Los casos ambiguos se excluyen.
 - **Tipo de objeto (curvas).** La clase más probable del clasificador de curvas de ALeRCE {{ cita('sanchez2021') }} con probabilidad de al menos 0.5. El modelo de SothiX aprende a reproducirla con variables más simples.
 
 {{ advertencia('Las etiquetas son reglas, no verdad absoluta. Los resultados miden qué tan bien se reproducen esas reglas en casos nuevos, no la precisión científica real.', 'Lectura correcta de las métricas') }}
 
 ### Preparación y evaluación
 
-Las imágenes de 63 × 63 píxeles (foto nueva, foto de referencia y diferencia) se normalizan restando la mediana y dividiendo entre el percentil 99, y durante el entrenamiento se voltean y giran. Para las curvas se calculan 18 variables: número de mediciones, duración, brillo medio, desviación, amplitud, asimetría, curtosis, desviación absoluta mediana, pendiente, razón de von Neumann, fracción de subidas, posición del máximo, variabilidad frente al ruido, periodo y potencia de Lomb-Scargle, color g−r, número de filtros y error mediano. Los datos se parten **70 % entrenamiento, 15 % validación y 15 % prueba**, por objeto y con semilla fija. **El modelo principal de cada tarea se elige con validación**; la prueba solo se usa para reportar.
+Las imágenes de 63 × 63 píxeles (foto nueva, foto de referencia y diferencia) se normalizan restando la mediana y dividiendo entre el percentil 99, y durante el entrenamiento se voltean y giran. Para las curvas se calculan 18 variables: número de mediciones, duración, brillo medio, desviación, amplitud, asimetría, curtosis, desviación absoluta mediana, pendiente, razón de von Neumann, fracción de subidas, posición del máximo, variabilidad frente al ruido, periodo y potencia de Lomb-Scargle, color g−r, número de filtros y error mediano. Los datos se parten **70 % entrenamiento, 15 % validación y 15 % prueba**, por objeto, estratificados y con semilla fija (7). **El modelo principal de cada tarea se elige con validación**; la prueba solo se usa para reportar.
 
 ### Visión: ¿real o defecto?
 
 {{ tabla('Modelos de visión', ['Modelo', 'Papel', 'AUC validación', 'Exactitud prueba', 'F1 prueba', 'AUC prueba'], filas_modelos('vision')) }}
 
-La red tiene cuatro bloques de convolución y una salida; entra con tres canales y se entrena con AdamW, conservando la época con mejor AUC de validación. Se eligió **{{ nombre_modelo(v.principal) }}** por su AUC de validación ({{ '%.3f' % v.validacion[v.principal] }}). En prueba ({{ v.cnn.n }} objetos) acertó en {{ v.cnn.matriz[0][0] + v.cnn.matriz[1][1] }} y se equivocó en {{ v.cnn.matriz[0][1] + v.cnn.matriz[1][0] }}: {{ v.cnn.matriz[0][1] }} falsos que creyó reales y {{ v.cnn.matriz[1][0] }} reales que creyó falsos.
+La red (`Red` en `services/ia/vision.py`) recibe los tres recortes como tres canales y tiene cuatro bloques de convolución 3 × 3 con normalización por lotes y ReLU (16, 32, 64 y 64 filtros; los tres primeros reducen a la mitad con *max pooling* 2 × 2), un promedio global, Dropout de 0.3 y una sola neurona de salida. Se entrena {{ v.historial | length }} épocas en lotes de 32 con AdamW (tasa 0.002, decaimiento de pesos 0.001) y entropía cruzada binaria ponderada por la proporción de clases, y se conserva la época con mejor AUC de validación. Las dos líneas base son la regla «puntaje del telescopio ≥ 0.5» y una regresión logística sobre el centro de 21 × 21 de la imagen de diferencia. Se eligió **{{ nombre_modelo(v.principal) }}** por su AUC de validación ({{ '%.3f' % v.validacion[v.principal] }}). En prueba ({{ v.cnn.n }} objetos) acertó en {{ v.cnn.matriz[0][0] + v.cnn.matriz[1][1] }} y se equivocó en {{ v.cnn.matriz[0][1] + v.cnn.matriz[1][0] }}: {{ v.cnn.matriz[0][1] }} falsos que creyó reales y {{ v.cnn.matriz[1][0] }} reales que creyó falsos.
 
 {{ nota('El puntaje del telescopio sirve de referencia, no compite: se usó para definir qué es «falso», por lo que su resultado está favorecido.') }}
 
@@ -157,17 +160,33 @@ Un **Isolation Forest** aísla con pocos cortes los puntos poco comunes. Como no
 
 ## «Mira tu cielo»: las dos materias con la foto del usuario
 
-Es la entrada que el usuario da a la IA y a la visión por computadora: **una foto del cielo tomada con su celular** (JPEG, PNG o WebP de hasta 5 MB) y, si la foto no los trae, la fecha, la hora y un lugar de una lista local. Todo se calcula en la computadora, sin internet, en tres pasos que la interfaz muestra como tres tarjetas.
+Es la entrada que el usuario da a la IA y a la visión por computadora: **una foto del cielo tomada con su celular** (JPEG, PNG o WebP de hasta 5 MB) y, si la foto no los trae, la fecha, la hora y un lugar de una lista local. Todo se calcula en la computadora, sin internet, en `analizar()` de `services/ia/tu_cielo.py`: primero el filtro «¿es cielo?» y después tres pasos. La interfaz muestra solo el resultado: una línea de resumen y tres bloques («Momento», «Arriba» y «Tu cielo»).
 
-**1. ¿Dónde y cuándo?** Se leen los metadatos EXIF que guarda el celular: fecha y hora con su zona horaria (si falta la zona, se supone la de la Ciudad de México), latitud, longitud y altitud del GPS, el rumbo de la brújula y la distancia focal equivalente, de la que se estima el campo de visión. Si falta la fecha o el lugar, como en las fotos reenviadas por WhatsApp, que pierden sus metadatos, la API responde 422 con la lista de lo que falta y la interfaz lo pide. La lista de lugares es local (`lugares.yaml`): ciudades de México, el TESH en Huixquilucan y los observatorios de San Pedro Mártir y Guillermo Haro. Como casi ninguna foto trae el rumbo, con el botón de cámara el navegador lo mide: los tres ángulos de la brújula y el giroscopio forman la matriz de rotación R = Rz(α)·Rx(β)·Ry(γ), que da el rumbo y la altura de la cámara de atrás (`rumboCamara`, `frontend/src/sensores.ts`); se envían con el GPS y la hora y mandan sobre el EXIF.
+### Antes de todo: ¿la foto es del cielo?
 
-**2. ¿Qué hay arriba?** Con astropy {{ cita('astropy2022') }} y los datos de rotación terrestre que trae el paquete, se calcula la altura del Sol y, con ella, la fase: de día (Sol sobre el horizonte), crepúsculo (entre 0° y −18°) o noche astronómica (más de 18° bajo el horizonte). También la altura, la dirección y la fracción iluminada de la Luna, las constelaciones sobre el horizonte y los objetos de SothiX que estaban arriba: candidatos y agujeros negros de la galería. Si se conoce el rumbo (de la foto o del celular), se marcan los que caen dentro del campo de la cámara («en tu dirección»).
+Una captura de pantalla de la propia aplicación daba «374 estrellas»: el detector encuentra puntos brillantes en cualquier imagen. Por eso `analizar()` llama primero a `preparar()` (endereza la foto y la reduce a 1024 px) y a `revisar(rgb)` de `services/ia/es_cielo.py`, un filtro de visión clásica sin red neuronal que mide dos cosas fáciles de explicar:
 
-**3. ¿Qué tan oscuro está tu cielo?** La visión por computadora es propia y clásica, sin red neuronal: se estima el fondo del cielo y se resta, se calcula un umbral robusto (que unas cuantas estrellas brillantes o un farol no mueven) y se buscan los máximos locales que lo superan; cada uno es una estrella detectada, con su posición y su brillo. También se mide el brillo del fondo, de 0 a 1. Después, la **lógica difusa** convierte el número de estrellas y el brillo del fondo en grados de pertenencia con funciones trapezoidales (la misma función `trapecio` del agente), los combina en un **índice de cielo oscuro** de 0 a 1 y lo traduce a una categoría: urbano, suburbano, rural o muy oscuro. Por último, contrasta lo que ve la foto con la fase calculada: un fondo claro con el Sol arriba concuerda; un fondo claro en plena noche astronómica indica luz artificial, Luna o nubes, y así se dice.
+1. **Cielo arriba** (debe ser al menos 0.60). En una miniatura de 256 px, la fracción de la mitad superior que es lisa (la mediana borra estrellas y cables; el filtro de Sobel mide el cambio de brillo), de color de cielo (oscuro, gris, azulado, o anaranjado tenue de alumbrado o vivo de atardecer) y unida al borde de arriba. Un cuarto, una calle, un plato o una cara llenan esa mitad de objetos y texturas.
+2. **Rectas perfectas** (deben ser a lo más 0.01). Entre los bordes fuertes, la fracción que es exactamente horizontal o vertical en tramos de 15 px o más. En una captura el borde de un botón es una fila de píxeles idénticos; en una foto real el ruido de la cámara lo impide.
+
+Si no pasa las dos, se lanza `NoEsCielo` y la API responde 422 con `no_es_cielo`, las razones y las medidas: no se cuentan estrellas, no se pide fecha ni lugar y no se guarda nada. Tarda unos 70 a 125 ms con la foto de 1024 px.
+
+{{ tabla('Calibración del filtro con 36 fotos: 21 cielos reales de Wikimedia Commons, 11 fotos que no son cielo y 4 capturas de la app (detalle en tests/fotos/CALIBRACION.md)', ['', 'Dice «es cielo»', 'Dice «no es cielo»'], [['Es cielo (21)', '21', '0'], ['No es cielo (15)', '2 (retrato_estudio y monitores_escritorio)', '13 (las 4 capturas y 9 de 11 fotos)']]) }}
+
+Todas las fotos reales dan 0 en «rectas», y las 42 capturas de `docs/generado/capturas` dan entre 0.038 y 0.235: más de tres veces el umbral. En «cielo arriba» el margen es corto: el cielo más bajo da 0.63 (Luna entre nubes) y el no cielo más alto que se rechaza, 0.57 (un gato sobre un sofá azul oscuro).
+
+{{ advertencia('Si la mitad de arriba es lisa y de color de cielo, el filtro no distingue: un fondo de estudio oscuro (retrato_estudio) o una pared lisa sobre unos monitores (monitores_escritorio) pasan como cielo; las dos fallas quedan como pruebas marcadas xfail. Tampoco detecta la foto que un celular le toma a una pantalla que muestra la app, porque esa foto no tiene bordes de píxeles idénticos.', 'Límites del filtro') }}
+
+**1. ¿Dónde y cuándo?** Se leen los metadatos EXIF que guarda el celular: fecha y hora con su zona horaria (si falta la zona, se supone la de la Ciudad de México), latitud, longitud y altitud del GPS, el rumbo de la brújula y la distancia focal equivalente, de la que se estima el campo de visión. Si falta la fecha o el lugar, como en las fotos reenviadas por WhatsApp, que pierden sus metadatos, la API responde 422 con la lista de lo que falta y la interfaz lo pide. La lista de lugares es local (`setup/lugares.yaml`): ciudades de México, el TESH en Huixquilucan y los observatorios de San Pedro Mártir y Guillermo Haro. Como casi ninguna foto trae el rumbo, con el botón de cámara el navegador lo mide: los tres ángulos de la brújula y el giroscopio forman la matriz de rotación R = Rz(α)·Rx(β)·Ry(γ), que da el rumbo y la altura de la cámara de atrás (`rumboCamara`, `frontend/src/sensores.ts`); se envían con el GPS y la hora y mandan sobre el EXIF.
+
+**2. ¿Qué hay arriba?** Con astropy {{ cita('astropy2022') }} y los datos de rotación terrestre que trae el paquete, se calcula la altura del Sol y, con ella, la fase: de día (Sol sobre el horizonte), crepúsculo (entre 0° y −18°) o noche astronómica (más de 18° bajo el horizonte). También la altura, la dirección y la fracción iluminada de la Luna, las constelaciones sobre el horizonte y los objetos de SothiX que estaban arriba: los candidatos no descartados y los agujeros negros M87* y Sagitario A* (`setup/agujeros_negros.yaml`). Si se conoce el rumbo (de la foto o del celular), se marcan los que caen dentro del campo de la cámara («en tu dirección»).
+
+**3. ¿Qué tan oscuro está tu cielo?** La visión por computadora es propia y clásica, sin red neuronal (`mirar_foto`): la foto, ya reducida a 1024 px de lado largo, pasa a gris; el fondo se estima por bloques de 32 × 32 px (mediana de cada bloque, filtro de mediana 3 × 3 entre bloques, interpolación y suavizado) y se resta. El ruido se mide con la MAD (σ ≈ 1.4826 · MAD, que unas cuantas estrellas brillantes no inflan) y cuenta todo píxel que supera 5σ. Esos píxeles se agrupan en manchas y en cada una se buscan máximos locales (filtro de máximo de 5 × 5). Una estrella es una mancha pequeña, no alargada y con a lo más dos picos: se descartan las grandes (Luna, focos, ventanas), las alargadas (cables, edificios, aviones) y las de muchos picos (nubes iluminadas). Cada estrella guarda su posición, su brillo y su relación señal-ruido. También se mide el brillo del fondo, de 0 a 1. Después, la **lógica difusa** convierte el número de estrellas y el brillo del fondo en grados de pertenencia con funciones trapezoidales (la misma función `trapecio` del agente), los combina en un **índice de cielo oscuro** de 0 a 1 y lo traduce a una categoría: urbano, suburbano, rural o muy oscuro. Por último, contrasta lo que ve la foto con la fase calculada: un fondo claro con el Sol arriba concuerda; un fondo claro en plena noche astronómica indica luz artificial, Luna o nubes, y así se dice.
 
 La respuesta incluye la foto reducida con las estrellas detectadas marcadas en círculos y la explicación de cada grado difuso. La foto vive solo en memoria durante la petición y nunca se guarda (sección 12).
 
 {{ tabla('Técnicas de «Mira tu cielo» y su lugar en las materias', ['Paso', 'Técnica', 'Materia y tema'], [
+ ['¿Es cielo?', 'Lisura con mediana y Sobel, color de cielo, zona unida al borde y rectas perfectas', 'Visión y ML: procesamiento clásico de imágenes'],
  ['Metadatos', 'Lectura de EXIF y estimación del campo de visión', 'Visión y ML: adquisición y formato de imágenes'],
  ['Orientación de la cámara', 'Matriz de rotación con los ángulos de la brújula y el giroscopio', 'Visión y ML: geometría de la cámara'],
  ['Astronomía', 'Coordenadas horizontales del Sol, la Luna, las constelaciones y los objetos con astropy', 'IA: conocimiento del dominio para el agente'],
@@ -177,12 +196,12 @@ La respuesta incluye la foto reducida con las estrellas detectadas marcadas en c
 
 {{ advertencia('«Mira tu cielo» no identifica cada estrella de la foto: para eso habría que resolver la placa con catálogos e índices grandes, como hace Astrometry.net ' ~ cita('lang2010') ~ '. Lo que muestra es qué hay en esa zona del cielo según la fecha, el lugar y el rumbo; los cuásares y agujeros negros están en esa dirección aunque la cámara de un celular no pueda verlos. El índice de cielo oscuro es relativo: depende de la exposición automática de cada celular y no sustituye a un fotómetro calibrado.', 'Límites, dichos en pantalla') }}
 
-## Cómo piensa SothiX: una alerta real, paso a paso
+## Cómo funciona: una alerta real, paso a paso
 
-La página «Cómo piensa SothiX» muestra el recorrido de una alerta real por todo el sistema. Este es el recorrido del candidato mejor clasificado al generar el documento{% if recorrido %} (clasificado como {{ recorrido.clase.es | lower }}){% endif %}:
+La página «Cómo funciona» muestra el recorrido de una alerta real por todo el sistema. Este es el recorrido del candidato mejor clasificado al generar el documento{% if recorrido %} (clasificado como {{ recorrido.clase.es | lower }}){% endif %}:
 
 {% if recorrido %}
 {{ tabla('Recorrido de una alerta real', ['Paso', 'Materia', 'Qué pasa'], filas_recorrido(), clase='ids') }}
 {% endif %}
 
-{% if 'piensa' in compuestas %}{{ figura_ruta(compuestas['piensa'], '«Cómo piensa SothiX» en modo oscuro, modo claro y celular') }}{% endif %}
+{% if 'como-funciona' in compuestas %}{{ figura_ruta(compuestas['como-funciona'], '«Cómo funciona» en modo oscuro, modo claro y celular') }}{% endif %}

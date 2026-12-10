@@ -64,6 +64,8 @@ Abre: **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API)
 
 **Desde el celular** (brújula, giroscopio y GPS en «Mira tu cielo»): con la API encendida, en lugar de `make web` usa `make web-celular`, abre en el celular (misma red) la dirección *Network* que imprime Vite (`https://…:5173`) y acepta el aviso del certificado propio. La API sigue escuchando solo en tu computadora.
 
+**Desde cualquier celular, aunque no esté en tu red:** con `make api` encendida, `make celular` compila la interfaz, la sirve en 127.0.0.1:4173 y abre un túnel temporal de Cloudflare: imprime una dirección `https://….trycloudflare.com` y un QR. Solo sale la interfaz y `/api/v1` (el admin no). Cualquiera con el enlace entra mientras esté encendido; Ctrl+C lo apaga.
+
 Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracle-up && make demo`.
 
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).

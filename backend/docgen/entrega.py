@@ -117,13 +117,13 @@ def armar():
         raise SystemExit("Primero genera el PDF: make docs")
     copiar(pdf, DEST / "Documentacion_SothiX.pdf")
     d = GEN / "diagramas"
-    for n in ("c4_contexto", "c4_contenedores", "c4_componentes", "despliegue", "clases", "secuencia_flujo", "secuencia_revision", "actividad", "estados_candidato", "modelo_conceptual", "mapa_navegacion"):
+    for n in ("c4_contexto", "c4_contenedores", "c4_componentes", "despliegue", "clases", "secuencia_flujo", "secuencia_revision", "secuencia_vivo", "secuencia_pregunta", "secuencia_tu_cielo", "actividad", "estados_candidato", "modelo_conceptual", "mapa_navegacion"):
         for ext in ("png", "svg"):
             copiar(d / f"{n}.{ext}", DEST / "1_Diagramas_UML_y_C4" / f"{n}.{ext}")
     for ext in ("png", "svg"):
         copiar(d / f"casos_uso.{ext}", DEST / "2_Casos_de_uso_e_historias" / f"casos_uso.{ext}")
     casos_y_historias(DEST / "2_Casos_de_uso_e_historias" / "historias_y_casos_de_uso.md")
-    for n in ("wireframe_panel", "wireframe_detalle", "wireframe_plan"):
+    for n in ("wireframe_panel", "wireframe_detalle"):
         for ext in ("png", "svg"):
             copiar(d / f"{n}.{ext}", DEST / "3_Wireframes_y_mockups" / f"{n}.{ext}")
     for p in sorted((GEN / "capturas").glob("*.png")) if (GEN / "capturas").exists() else []:

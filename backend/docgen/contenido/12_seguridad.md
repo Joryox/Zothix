@@ -22,6 +22,10 @@ Las medidas principales tienen una prueba automática que las protege.
 
 {{ advertencia('En producción, la cookie debe marcarse como Secure (solo HTTPS), la cuenta de demostración debe eliminarse o cambiar de contraseña y DJANGO_DEBUG debe quedar en 0.') }}
 
+## El túnel de `make celular`
+
+`make celular` compila la interfaz, la sirve con `vite preview` en `127.0.0.1:4173` y la publica por un túnel temporal de Cloudflare con una dirección `https://….trycloudflare.com` y un código QR en la terminal. **Expone** la interfaz y la API pública `/api/v1`. **No expone** el admin de Django (`/api/admin`), Oracle ni la API directa: el túnel solo llega al servidor de vista previa, que reenvía `/api/v1`. **Límite:** cualquiera que tenga el enlace puede usar SothiX mientras el túnel esté encendido; escribir sigue exigiendo la cabecera propia y, para marcar candidatos, una sesión. Ctrl+C lo apaga y el enlace deja de existir.
+
 ## Autosuficiencia: ¿y si se cae algo?
 
 Lo externo solo sirve para **actualizar**. Si falla, SothiX sigue con lo que ya tiene en Oracle, lo dice en pantalla y no se queda esperando: antes de usar una fuente comprueba si responde (con un tiempo máximo de unos segundos) y recuerda las fallas recientes. Se puede demostrar apagando el wifi.

@@ -13,8 +13,33 @@ from sothix.core.db import session
 from sothix.models.esquema import diferencias, esquema_db
 from sothix.services import vocabulario as V
 
+from docgen.diagramas import SECUENCIAS
+
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
+PAGINAS = ("inicio", "tucielo", "panel", "detalle", "como-funciona", "explorador", "preguntale", "vivo")
+
+
+def _norma(ruta: str) -> str:
+    """/api/v1/candidatos/{cid} y /candidatos/{id} quedan iguales: los parámetros se comparan sin su nombre."""
+    return re.sub(r"\{[^}]*\}", "{}", ruta)
+
+
+def rutas_de_secuencias() -> list[tuple[str, str, str]]:
+    """(diagrama, método, ruta) de cada «GET /…» o «POST /…» escrito en las etiquetas de los diagramas de secuencia."""
+    out = []
+    for nombre, (_t, _p, mensajes) in SECUENCIAS.items():
+        for _a, _b, txt in mensajes:
+            for met, ruta in re.findall(r"\b(GET|POST|PUT|PATCH|DELETE) (/[^\s()]+)", txt):
+                out.append((nombre, met, ruta))
+    return out
+
+
+def revisar_secuencias() -> list[str]:
+    """Cada ruta de un diagrama de secuencia debe existir en la API real (OpenAPI de sothix.api, bajo /api/v1)."""
+    reales = {(m.upper(), _norma(r)) for r, ops in app.openapi()["paths"].items() for m in ops}
+    return [f"Diagrama {d}: la ruta «{m} {r}» no existe en la API (se buscó {m} /api/v1{r})"
+            for d, m, r in rutas_de_secuencias() if (m, _norma("/api/v1" + r)) not in reales]
 
 
 def revisar() -> list[str]:
@@ -47,7 +72,8 @@ def revisar() -> list[str]:
     for t in esq:
         if f"Tabla {t}:" not in html:
             fallas.append(f"Tabla de la base ausente en el diccionario del documento: {t}")
-    for p in ("inicio", "tucielo", "panel", "detalle", "piensa", "mapa", "plan", "modelos", "reto", "glosario", "vivo", "explorador", "galeria", "preguntale"):
+    fallas += revisar_secuencias()
+    for p in PAGINAS:
         for m in ("oscuro", "claro", "movil"):
             if not (GEN / "capturas" / f"{p}_{m}.png").exists():
                 fallas.append(f"Falta la captura {p}_{m}")

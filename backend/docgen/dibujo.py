@@ -77,7 +77,7 @@ def secuencia(nombre, titulo, participantes, mensajes, w=6.0):
     xs = [i + 0.5 for i in range(n)]
     for x, p in zip(xs, participantes, strict=True):
         ax.add_patch(FancyBboxPatch((x - 0.42, 0.1), 0.84, 0.55, boxstyle="round,pad=0.02", fc="#dbe8f7", ec="#2b6cb0"))
-        ax.text(x, 0.375, "\n".join(textwrap.wrap(p, 14)), ha="center", va="center", fontsize=5.8)
+        ax.text(x, 0.375, "\n".join(textwrap.wrap(p.replace("/", "/ "), 16)).replace("/ ", "/"), ha="center", va="center", fontsize=5.8)
         ax.plot([x, x], [0.1, -len(mensajes) - 0.8], color="#9ca3af", lw=0.7, ls=(0, (3, 3)))
     for k, (a, b, txt) in enumerate(mensajes):
         y = -k - 0.6
