@@ -1,6 +1,6 @@
 # SothiX · comandos principales
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
-.PHONY: help env oracle-up install db-init migrate admin db-lector ingest entrenar rubin sql candidatos usuario-demo api web web-celular demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo docker-app docker-app-down
+.PHONY: help env oracle-up install db-init migrate admin db-lector ingest entrenar rubin sql candidatos usuario-demo api web web-celular celular demo test lint docs entrega guia coherencia regenerar precargar-cielo respaldo docker-app docker-app-down
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 env: ## Crea .env con contraseñas aleatorias
@@ -43,6 +43,8 @@ web: ## Interfaz en http://127.0.0.1:5173
 	cd frontend && npm run dev
 web-celular: ## Interfaz por HTTPS en tu red local para el celular (brújula, giroscopio y GPS); abre la dirección «Network»
 	cd frontend && npm run dev:celular
+celular: ## SothiX en tu celular por un enlace https temporal (túnel de Cloudflare) con QR
+	scripts/celular.sh
 demo: ## Todo listo para presentar (API en segundo plano + interfaz)
 	scripts/demo.sh
 test: ## Pruebas de backend y frontend

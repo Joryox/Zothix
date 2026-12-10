@@ -88,7 +88,7 @@
   verificacion: "Cambiar el observatorio recarga el plan."
   historia: {id: HU-10, texto: "Como astrónomo quiero ver el plan en una línea de tiempo.", criterios: ["Se ven horas, altura y Luna."]}
   caso_uso: CU-03
-  componente: frontend/src/pages/Plan.tsx
+  componente: frontend/src/pages/Panel.tsx
   prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
 - id: RF-11
   tipo: funcional
@@ -97,7 +97,7 @@
   verificacion: "La tabla coincide con la tabla ml_model."
   historia: {id: HU-11, texto: "Como profesor quiero ver cómo se compara cada modelo contra su base.", criterios: ["Métricas de prueba visibles."]}
   caso_uso: CU-04
-  componente: frontend/src/pages/Modelos.tsx
+  componente: frontend/src/pages/ComoPiensa.tsx
   prueba: tests/test_db_y_api.py::test_api_salud_y_documentacion
 - id: RF-12
   tipo: funcional

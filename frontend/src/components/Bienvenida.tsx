@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Modal } from "./Modal";
 
 const PASOS = [
-  { t: "Toma una foto del cielo", d: "Entra a «Mira tu cielo» y toma o sube una foto del cielo (de día o de noche). Si no tienes una, prueba con los ejemplos." },
-  { t: "SothiX te responde", d: "Cuenta las estrellas de tu foto, mide qué tan claro está el fondo y te dice qué tan oscuro es tu cielo, qué constelaciones y objetos había arriba y por qué llegó a esa conclusión. Todo se calcula en esta computadora, sin internet, y la foto nunca se guarda." },
-  { t: "¿Quieres ver más?", d: "«Supernovas» muestra alertas reales de los telescopios ZTF y Rubin ordenadas por un agente de inteligencia artificial, y «Pregúntale» responde preguntas con sus propios datos. Todo lo demás (cómo piensa, modelos, mapa, en vivo, reto, glosario) está en el menú «Más»." },
+  { t: "Toma una foto del cielo", d: "En «Mira tu cielo» toma o sube una foto (de día o de noche), o prueba un ejemplo." },
+  { t: "SothiX te responde", d: "Te dice qué hay arriba y qué tan oscuro está tu cielo. Todo se calcula en esta computadora, sin internet, y la foto nunca se guarda." },
+  { t: "¿Quieres ver más?", d: "«Supernovas» ordena alertas reales de telescopios con IA y «Pregúntale» responde con sus datos. Cómo funciona, el explorador y el centro en vivo están en «Más»." },
 ];
 const CLAVE = "sothix-bienvenida-vista";
 

@@ -14,7 +14,7 @@ export function CurvaLuz({ datos }: { datos: P[] }) {
   const y = (v: number) => m.t + ((v - lo) / (hi - lo || 1)) * (H - m.t - m.b);
   const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
   return (
-    <figure style={{ margin: 0 }}>
+    <figure>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Curva de luz: magnitud contra tiempo" style={{ width: "100%", height: "auto" }}>
         {ticks.map((v) => (
           <g key={v}>
@@ -31,7 +31,7 @@ export function CurvaLuz({ datos }: { datos: P[] }) {
         <text x={W / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">días desde la primera detección (MJD {t0.toFixed(1)})</text>
         <text x="12" y={H / 2} fontSize="11" fill="var(--text-muted)" transform={`rotate(-90 12 ${H / 2})`} textAnchor="middle">magnitud</text>
       </svg>
-      <figcaption className="muted" style={{ fontSize: ".8rem" }}>
+      <figcaption className="pista">
         {ORDEN.filter((b) => d.some((p) => p.banda === b)).map((b) => (
           <span key={b} style={{ marginRight: 12 }}><span style={{ color: COLORES[b] }}>●</span> banda {b}</span>
         ))}

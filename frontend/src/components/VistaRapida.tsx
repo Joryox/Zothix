@@ -5,21 +5,21 @@ import { LeyendaCielo, useImagenCielo } from "./EstadoLocal";
 import { Modal } from "./Modal";
 import { Materia } from "./ui";
 
-/** Vista rápida de un candidato (desde el panel o el mapa) con una imagen real del cielo alrededor. */
+/** Vista rápida de un candidato (desde «Supernovas») con una imagen real del cielo alrededor. */
 export function VistaRapida({ id, cerrar }: { id: number | null; cerrar: () => void }) {
   const { datos: d, error } = useApi<Detalle>(id ? `/candidatos/${id}` : null);
   // Se pide como blob para leer X-Fuente: sin conexión con SkyView llega el recorte guardado del telescopio.
   const cielo = useImagenCielo(d ? d.ra : null, d ? d.dec : null);
   return (
     <Modal abierto={id !== null} cerrar={cerrar} titulo={d ? d.oid : "Candidato"} ancho={720}
-      pie={d && <Link className="btn primary" to={`/candidato/${d.id}`} onClick={cerrar} style={{ textDecoration: "none" }}>Abrir la ficha completa</Link>}>
+      pie={d && <Link className="btn primary" to={`/candidato/${d.id}`} onClick={cerrar}>Abrir la ficha completa</Link>}>
       {error && <p className="aviso">No se pudo cargar el candidato.</p>}
       {!d && !error && <p className="muted">Cargando…</p>}
       {d && (
         <>
-          <p>{d.survey && <span className="chip survey">{d.survey}</span>} <span className="chip" title={d.clase.que_es}>{d.clase.es}</span> {d.clase.que_es}</p>
-          <p style={{ fontSize: "1.02rem" }}>{d.resumen}</p>
-          <div className="vista-imgs">
+          <p className="muted"><span title={d.clase.que_es}>{d.clase.es}</span>{d.survey ? ` · ${d.survey}` : ""}</p>
+          <p>{d.resumen}</p>
+          <div className="stamps">
             <figure><img src={`/api/v1/objetos/${d.oid}/recorte/difference.png`} alt={`Lo que cambió (imagen de diferencia de ${d.survey ?? "ZTF"})`} /><figcaption className="pista">Lo que cambió ({d.survey ?? "ZTF"}) <Materia m="VCML" /></figcaption></figure>
             <figure><img src={`/api/v1/objetos/${d.oid}/gradcam.png`} alt="Dónde miró la red neuronal" /><figcaption className="pista">Dónde miró la red</figcaption></figure>
             <figure>

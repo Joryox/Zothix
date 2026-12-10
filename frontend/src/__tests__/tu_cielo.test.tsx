@@ -49,7 +49,37 @@ describe("mira tu cielo", () => {
     fireEvent.change(screen.getByLabelText(/Lugar más cercano/), { target: { value: "tesh" } });
     fireEvent.click(screen.getByText("Analizar mi cielo"));
     await waitFor(() => expect(screen.getByText(RESULTADO.resumen)).toBeTruthy());
-    expect(screen.getByText("¿Qué tan oscuro está tu cielo?")).toBeTruthy();
+    expect(screen.getByText("Tu cielo")).toBeTruthy();
     expect(screen.getByText(/están ahí aunque tu cámara no los vea/)).toBeTruthy();
+  });
+
+  it("dice_cuando_la_foto_no_es_el_cielo", async () => {
+    // Tres 422 distintos: «no es el cielo» (no_es_cielo), «faltan datos» (faltan, en la prueba de arriba) y validación (solo detail).
+    const respuestas = [
+      { no_es_cielo: true, detail: "Esto no parece el cielo…", razones: ["Casi no hay zonas oscuras.", "Tiene muchos bordes rectos."] },
+      { detail: "La foto pesa más de 5 MB." },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("/tu-cielo/lugares")) return { ok: true, json: async () => LUGARES };
+      if (url.includes("/tu-cielo/observaciones")) return { ok: true, json: async () => ({ total: 0, por_categoria: {} }) };
+      const cuerpo = respuestas.shift();
+      return { ok: false, status: 422, json: async () => cuerpo };
+    }));
+    const { container } = render(<MemoryRouter><TuCielo /></MemoryRouter>);
+    const entrada = container.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(entrada, { target: { files: [new File(["x"], "techo.jpg", { type: "image/jpeg" })] } });
+    fireEvent.click(screen.getByText("Analizar mi cielo"));
+    const tarjeta = await screen.findByRole("alert");
+    expect(tarjeta.textContent).toContain("Esto no parece el cielo: apunta tu cámara hacia arriba");
+    expect(tarjeta.textContent).toContain("Casi no hay zonas oscuras.");
+    expect(screen.queryByLabelText(/Fecha y hora/)).toBeNull();  // no se confunde con «faltan»
+    // «Probar otra foto» elige otra y quita la tarjeta.
+    const otra = screen.getByText("Probar otra foto").querySelector("input") as HTMLInputElement;
+    fireEvent.change(otra, { target: { files: [new File(["y"], "cielo.jpg", { type: "image/jpeg" })] } });
+    expect(screen.queryByText(/Esto no parece el cielo/)).toBeNull();
+    // Un 422 de validación (solo detail) se muestra como aviso, sin la tarjeta.
+    fireEvent.click(screen.getByText("Analizar mi cielo"));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("La foto pesa más de 5 MB."));
+    expect(screen.queryByText(/Esto no parece el cielo/)).toBeNull();
   });
 });

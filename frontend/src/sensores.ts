@@ -46,7 +46,7 @@ export function useSensores(): Sensores {
   const activar = useCallback(async () => {
     if (activos) return;
     if (!window.isSecureContext) {
-      setError("El navegador solo da la brújula y el GPS en una conexión segura (https). Abre SothiX con «make web-celular».");
+      setError("El navegador solo da la brújula y el GPS en una conexión segura (https). Abre SothiX con «make celular».");
       return;
     }
     setActivos(true); setError(null);

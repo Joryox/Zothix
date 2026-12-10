@@ -1,3 +1,16 @@
-{ "name": "SothiX", "short_name": "SothiX", "start_url": "/", "display": "standalone",
-  "background_color": "#07090c", "theme_color": "#07090c",
-  "icons": [{ "src": "/isotipo-oscuro.png", "sizes": "209x209", "type": "image/png", "purpose": "any" }] }
+{
+  "name": "SothiX · Space Object Detection",
+  "short_name": "SothiX",
+  "description": "Toma una foto del cielo: SothiX te dice qué hay arriba y qué tan oscuro está.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
