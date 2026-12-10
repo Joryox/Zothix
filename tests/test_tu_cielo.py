@@ -265,6 +265,25 @@ def test_los_siete_planetas_y_la_luna_con_su_constelacion():
     assert not any(p["se_ve"] for p in dia["planetas"])
 
 
+def test_datos_de_saturno_como_en_stellarium():
+    """Cada planeta trae brillo, distancia, tamaño, parte iluminada y horario (sale, culmina, se oculta)."""
+    c = tc.calcular_cielo(datetime(2026, 12, 10, 12, 22, tzinfo=timezone(timedelta(hours=-6))), 19.36, -99.35, 2700)
+    saturno = next(p for p in c["planetas"] if p["nombre"] == "Saturno")
+    assert 0.0 <= saturno["magnitud"] <= 1.6                        # se ve como una estrella brillante, de magnitud ~+1
+    assert 8.5 <= saturno["distancia_ua"] <= 10.0 and 70 <= saturno["distancia_luz_min"] <= 85
+    assert 16 <= saturno["diametro_arcseg"] <= 20 and saturno["iluminacion"] == 1.0
+    assert -12 <= saturno["inclinacion_anillos"] <= 0                # anillos casi de canto, vistos por el sur
+    assert not saturno["sobre_horizonte"] and saturno["alt"] < -15   # a mediodía todavía no sale
+    assert saturno["sale"] == "13:48" and saturno["culmina"].startswith("19:5")
+    assert saturno["se_oculta"].endswith("(mañana)") and 70 < saturno["culmina_alt"] < 72
+    # Los brillos de los demás, dentro de lo conocido para diciembre de 2026.
+    mag = {p["nombre"]: p["magnitud"] for p in c["planetas"]}
+    assert -5.0 < mag["Venus"] < -3.5 and -3.2 < mag["Júpiter"] < -1.8 and 5.0 < mag["Urano"] < 6.2 and 7.4 < mag["Neptuno"] < 8.4
+    assert {p["nombre"] for p in c["planetas"] if p["iluminacion"] < 1} >= {"Venus", "Mercurio", "Marte"}
+    luna = c["luna"]
+    assert luna["sale"] and luna["culmina"] and luna["se_oculta"]
+
+
 def test_piscis_y_saturno_caen_en_la_foto_si_se_apunta_al_sur_arriba():
     """El caso de la persona: apuntando al sur, 60° sobre el horizonte, Piscis y Saturno están en la foto."""
     c = _hoy(rumbo=165, altura=60)

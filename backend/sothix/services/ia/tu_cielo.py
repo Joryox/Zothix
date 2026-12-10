@@ -56,6 +56,12 @@ PLANETAS = [
     ("saturn", "Saturno", "a simple vista"), ("uranus", "Urano", "con binoculares"),
     ("neptune", "Neptuno", "con telescopio"),
 ]
+# Radio ecuatorial (km) de cada planeta, para su tamaño aparente, y la constante para pasar UA a km.
+RADIO_KM = {"mercury": 2439.7, "venus": 6051.8, "mars": 3396.2, "jupiter": 71492.0, "saturn": 60268.0,
+            "uranus": 25559.0, "neptune": 24764.0}
+UA_KM = 149_597_870.7
+POLO_SATURNO = (40.589, 83.537)  # ascensión recta y declinación (J2000) del polo norte de Saturno: orienta sus anillos
+REFRACCION = -0.6                # un astro «sale» cuando su altura geométrica llega a −0.6° (la atmósfera lo levanta)
 # El atlas escribe «Toro» y «Peces»; en español corriente las doce del zodiaco se llaman así.
 NOMBRES_COMUNES = {"Psc": "Piscis", "Tau": "Tauro", "Ari": "Aries", "Sco": "Escorpio", "Vir": "Virgo",
                    "Gem": "Géminis", "Cnc": "Cáncer", "Lib": "Libra"}
@@ -365,8 +371,92 @@ def _constelaciones(marco, rumbo: float | None, altura: float | None, ancho: flo
     return salida
 
 
+def _magnitud(clave: str, r_sol: float, delta: float, fase_deg: float, inclinacion_anillos: float | None) -> float:
+    """Brillo aparente (magnitud; más pequeño = más brillante) con las fórmulas del Astronomical Almanac:
+    un valor base de cada planeta + 5·log10(r·Δ), con r = distancia al Sol y Δ = distancia a la Tierra en UA, y un
+    término por el ángulo de fase i. Saturno suma el efecto de sus anillos según cuánto se abren (B). Es una
+    aproximación: acierta a unas décimas de magnitud, suficiente para decir «brilla como una estrella de 1.2»."""
+    i = fase_deg
+    base = 5 * math.log10(r_sol * delta)
+    if clave == "mercury":
+        return -0.42 + base + 0.0380 * i - 0.000273 * i**2 + 0.000002 * i**3
+    if clave == "venus":
+        return -4.40 + base + 0.0009 * i + 0.000239 * i**2 - 0.00000065 * i**3
+    if clave == "mars":
+        return -1.52 + base + 0.016 * i
+    if clave == "jupiter":
+        return -9.40 + base + 0.005 * i
+    if clave == "saturn":
+        b = math.radians(inclinacion_anillos or 0.0)
+        return -8.88 + base + 0.044 * i - 2.60 * abs(math.sin(b)) + 1.25 * math.sin(b) ** 2
+    return {"uranus": -7.19, "neptune": -6.87}[clave] + base
+
+
+def _fisica(clave: str, cuerpo, sol) -> dict:
+    """Datos de un planeta que da astropy: a qué distancia está (UA y minutos luz), qué tan grande se ve (segundos de
+    arco), qué parte de su disco ilumina el Sol y su brillo aparente. Con el triángulo Sol–Tierra–planeta:
+    r² = R² + Δ² − 2·R·Δ·cos(elongación) da la distancia del planeta al Sol y el ángulo de fase i."""
+    from astropy import units as u
+
+    delta = float(cuerpo.distance.to(u.AU).value)
+    r_tierra = float(sol.distance.to(u.AU).value)
+    elong = float(cuerpo.separation(sol).rad)
+    r_sol = math.sqrt(max(1e-9, r_tierra**2 + delta**2 - 2 * r_tierra * delta * math.cos(elong)))
+    cos_fase = max(-1.0, min(1.0, (r_sol**2 + delta**2 - r_tierra**2) / (2 * r_sol * delta)))
+    fase = math.degrees(math.acos(cos_fase))
+    inclinacion = None
+    if clave == "saturn":  # B: de qué lado y cuánto se ven abiertos los anillos desde la Tierra
+        ra, dec = math.radians(float(cuerpo.ra.deg)), math.radians(float(cuerpo.dec.deg))
+        pa, pd = math.radians(POLO_SATURNO[0]), math.radians(POLO_SATURNO[1])
+        hacia_saturno = _vector_ecuatorial(ra, dec)
+        polo = _vector_ecuatorial(pa, pd)
+        inclinacion = math.degrees(math.asin(max(-1.0, min(1.0, -float(hacia_saturno @ polo)))))
+    return dict(
+        ra_h=round(float(cuerpo.ra.hour), 3), dec_deg=round(float(cuerpo.dec.deg), 2),
+        distancia_ua=round(delta, 3), distancia_luz_min=round(delta * UA_KM / 299_792.458 / 60, 1),
+        diametro_arcseg=round(2 * math.degrees(math.atan(RADIO_KM[clave] / (delta * UA_KM))) * 3600, 1),
+        iluminacion=round((1 + math.cos(math.radians(fase))) / 2, 2),
+        magnitud=round(_magnitud(clave, r_sol, delta, fase, inclinacion), 1),
+        inclinacion_anillos=None if inclinacion is None else round(inclinacion, 1))
+
+
+def _vector_ecuatorial(ra: float, dec: float) -> np.ndarray:
+    """(ascensión recta, declinación) en radianes → vector unitario en el marco ecuatorial."""
+    return np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
+
+
+def _proximos_eventos(clave: str, ubicacion, fecha: datetime, paso_min: int = 10) -> dict:
+    """Cuándo sale, culmina (se pone más alto) y se oculta un astro en las 24 horas siguientes al momento de la foto.
+    Se calcula su altura cada `paso_min` minutos y se busca dónde cruza el horizonte (−0.6° por la refracción),
+    interpolando entre dos muestras; la culminación es el primer máximo de altura. Si en ese lapso no ocurre queda en
+    None. Las horas son del reloj del lugar y, si caen al día siguiente, dicen «(mañana)»."""
+    from astropy import units as u
+    from astropy.coordinates import AltAz, get_body
+    from astropy.time import Time
+
+    minutos = np.arange(0, 24 * 60 + paso_min, paso_min)
+    tiempos = Time(fecha) + minutos * u.min
+    alt = get_body(clave, tiempos, ubicacion).transform_to(AltAz(obstime=tiempos, location=ubicacion)).alt.deg
+
+    def hora(m: float) -> str:
+        momento = fecha + timedelta(minutes=float(m))
+        return momento.strftime("%H:%M") + (" (mañana)" if momento.date() != fecha.date() else "")
+
+    sale = se_oculta = culmina = None
+    culmina_alt = None
+    for k in range(len(alt) - 1):
+        cruce = float(minutos[k] + paso_min * (REFRACCION - alt[k]) / (alt[k + 1] - alt[k])) if alt[k + 1] != alt[k] else 0
+        if sale is None and alt[k] < REFRACCION <= alt[k + 1]:
+            sale = hora(cruce)
+        if se_oculta is None and alt[k] >= REFRACCION > alt[k + 1]:
+            se_oculta = hora(cruce)
+        if culmina is None and 0 < k < len(alt) - 1 and alt[k] >= alt[k - 1] and alt[k] > alt[k + 1] and alt[k] > REFRACCION:
+            culmina, culmina_alt = hora(minutos[k]), round(float(alt[k]), 1)
+    return dict(sale=sale, culmina=culmina, culmina_alt=culmina_alt, se_oculta=se_oculta)
+
+
 def _planetas(t, ubicacion, marco, sol_alt: float, rumbo: float | None, altura: float | None, ancho: float,
-              alto: float) -> list[dict]:
+              alto: float, fecha: datetime) -> list[dict]:
     """Los siete planetas con su posición. astropy los calcula sin conexión con su efeméride interna (`builtin`).
     `se_ve` pide que el Sol esté al menos 6° bajo el horizonte, el planeta a 5° o más y a más de 10° del Sol;
     `como_verlo` dice si alcanza a simple vista o necesita binoculares o telescopio."""
@@ -382,10 +472,13 @@ def _planetas(t, ubicacion, marco, sol_alt: float, rumbo: float | None, altura: 
         ab = _constelacion_de(cuerpo)
         salida.append(dict(
             nombre=nombre, constelacion=_atlas().get(ab, {}).get("nombre") or ab, alt=round(alt, 1), az=round(az, 1),
+            **_fisica(clave, cuerpo, sol), **_proximos_eventos(clave, ubicacion, fecha),
             direccion=_direccion(az), sobre_horizonte=alt > 0, elongacion_sol=round(elong, 1), como_verlo=como,
             se_ve=bool(alt >= ALTURA_MINIMA_VER and sol_alt <= SOL_BAJO_PARA_VER and elong > 10),
             en_tu_direccion=None if rumbo is None else bool(en_campo(az, alt, rumbo, altura, ancho, alto))))
-    salida.sort(key=lambda x: (not x["se_ve"], not x["sobre_horizonte"], -x["alt"]))
+    # Primero los que se ven a simple vista ahora, luego los que piden binoculares o telescopio, luego los demás.
+    salida.sort(key=lambda x: (not (x["se_ve"] and x["como_verlo"] == "a simple vista"), not x["se_ve"],
+                               not x["sobre_horizonte"], -x["alt"]))
     return salida
 
 
@@ -427,9 +520,10 @@ def calcular_cielo(fecha: datetime, lat: float, lon: float, alt_m: float = 0, ru
         ancho, alto = campo_de_foto(campo, aspecto)
         sol_alt = float(base["sol_alt"])
         constelaciones = _constelaciones(marco, rumbo, altura, ancho, alto)
-        planetas = _planetas(t, ubicacion, marco, sol_alt, rumbo, altura, ancho, alto)
+        planetas = _planetas(t, ubicacion, marco, sol_alt, rumbo, altura, ancho, alto, fecha)
         luna_cuerpo = get_body("moon", t, ubicacion)
         luna_ab = _constelacion_de(luna_cuerpo)
+        luna_dia = _proximos_eventos("moon", ubicacion, fecha)
 
     def en_direccion(az: float, alt: float) -> bool | None:
         if rumbo is None:
@@ -446,7 +540,7 @@ def calcular_cielo(fecha: datetime, lat: float, lon: float, alt_m: float = 0, ru
         por_tipo[o.get("tipo") or "otro"] = por_tipo.get(o.get("tipo") or "otro", 0) + 1
 
     luna = dict(base["luna"], direccion=_direccion(base["luna"]["az"]), sobre_horizonte=base["luna"]["alt"] > 0,
-                constelacion=_atlas().get(luna_ab, {}).get("nombre") or luna_ab,
+                constelacion=_atlas().get(luna_ab, {}).get("nombre") or luna_ab, **luna_dia,
                 en_tu_direccion=en_direccion(base["luna"]["az"], base["luna"]["alt"]))
     sol_az = float(sol.az.deg)
     fase = base["fase"]

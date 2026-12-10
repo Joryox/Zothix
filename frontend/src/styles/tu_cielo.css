@@ -15,6 +15,11 @@
 .resumen-cielo { font-size: 1.1rem; }
 .resultado .grande::first-letter { text-transform: uppercase; }
 .objetos { display: grid; gap: var(--s1); }
+.planetas { list-style: none; padding: 0; margin: 0; }
+.planetas summary { cursor: pointer; }
+.datos-planeta { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--s2); margin: var(--s1) 0 var(--s1) var(--s2); font-size: .92rem; }
+.datos-planeta dt { color: var(--muted, inherit); opacity: .75; }
+.datos-planeta dd { margin: 0; }
 .foto-marcada { display: block; width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #000; }
 .limites { text-align: center; }
 .no-cielo { border-color: var(--warn); }

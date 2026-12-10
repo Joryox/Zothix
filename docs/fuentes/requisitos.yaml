@@ -337,7 +337,7 @@
 - id: RF-31
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol, la Luna y los siete planetas, y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
+  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol, la Luna y los siete planetas (con su brillo, distancia, tamaño y a qué hora salen, culminan y se ocultan), y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
   verificacion: "Una foto con EXIF conocido devuelve la fase del cielo esperada sin preguntar nada; una foto sin metadatos responde 422 con la lista de datos que faltan."
   historia: {id: HU-42, texto: "Como estudiante quiero subir una foto del cielo tomada con mi celular y saber qué había arriba de mí.", criterios: ["Con EXIF completo no pide nada.", "Sin EXIF pide fecha y lugar.", "Funciona sin internet."]}
   caso_uso: CU-14

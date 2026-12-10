@@ -12,8 +12,8 @@ const RESULTADO = {
   metadatos: { fecha: "2026-12-07T23:00:00-06:00", lat: 19.36, lon: -99.35, alt_m: 2700, rumbo: null, altura: null, focal_35mm: 26, camara: null, origen: "formulario", campo_deg: 69.4 },
   cielo: { fase: "noche astronómica", fase_clave: "noche", momento_local: "2026-12-07T23:00:00-06:00",
     sol: { alt: -69, az: 257, direccion: "oeste" }, luna: { alt: -77, az: 235, iluminacion: 0.01, direccion: "suroeste", sobre_horizonte: false, constelacion: "Sagitario", en_tu_direccion: null },
-    planetas: [{ nombre: "Saturno", constelacion: "Ballena", alt: 68, az: 145, direccion: "sureste", sobre_horizonte: true, se_ve: true, como_verlo: "a simple vista", en_tu_direccion: null },
-      { nombre: "Venus", constelacion: "Virgo", alt: -53, az: 278, direccion: "oeste", sobre_horizonte: false, se_ve: false, como_verlo: "a simple vista", en_tu_direccion: null }],
+    planetas: [{ nombre: "Saturno", constelacion: "Ballena", alt: 68, az: 145, direccion: "sureste", sobre_horizonte: true, se_ve: true, como_verlo: "a simple vista", en_tu_direccion: null, magnitud: 0.8, distancia_ua: 9.04, distancia_luz_min: 75.2, diametro_arcseg: 18.4, iluminacion: 1, ra_h: 0.2, dec_deg: -2.5, elongacion_sol: 108.9, inclinacion_anillos: -6.1, sale: "13:48", culmina: "19:52", culmina_alt: 71.4, se_oculta: "01:54 (mañana)" },
+      { nombre: "Venus", constelacion: "Virgo", alt: -53, az: 278, direccion: "oeste", sobre_horizonte: false, se_ve: false, como_verlo: "a simple vista", en_tu_direccion: null, magnitud: 0.8, distancia_ua: 9.04, distancia_luz_min: 75.2, diametro_arcseg: 18.4, iluminacion: 1, ra_h: 0.2, dec_deg: -2.5, elongacion_sol: 108.9, inclinacion_anillos: null, sale: "03:43 (mañana)", culmina: "19:52", culmina_alt: 71.4, se_oculta: "01:54 (mañana)" }],
     en_tu_foto: null,
     rumbo: null, campo_deg: null, constelaciones_en_tu_direccion: [], aviso_constelaciones: null,
     constelaciones: [{ nombre: "Orión", abrev: "Ori", destacada: true, alt: 50, az: 120, direccion: "sureste", en_tu_direccion: null }],
@@ -56,8 +56,14 @@ describe("mira tu cielo", () => {
     expect(screen.getByText(/están ahí aunque tu cámara no los vea/)).toBeTruthy();
     // Los planetas sobre el horizonte con su constelación; los que están abajo, en una sola línea.
     expect(screen.getByText("Saturno")).toBeTruthy();
-    expect(screen.getByText(/68° sureste · en Ballena · a simple vista/)).toBeTruthy();
-    expect(screen.getByText(/Bajo el horizonte: Venus/)).toBeTruthy();
+    expect(screen.getByText(/68° sureste · brillo 0.8 · a simple vista/)).toBeTruthy();
+    expect(screen.getByText(/bajo el horizonte, sale 03:43 \(mañana\)/)).toBeTruthy();
+    // Los datos de Saturno, como en Stellarium: horario, brillo, distancia, tamaño y anillos.
+    expect(screen.getByText(/sale 13:48 · culmina 19:52 \(71°\) · se oculta 01:54 \(mañana\)/)).toBeTruthy();
+    expect(screen.getAllByText(/magnitud 0.8 \(a simple vista\)/).length).toBe(2);  // uno por planeta
+    expect(screen.getAllByText(/9.04 UA · 1 h 15 min luz/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/18.4″ de diámetro/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/vistos a 6.1° \(por el sur\)/)).toBeTruthy();
   });
 
   it("muestra_lo_que_cae_en_la_foto_con_planetas_y_luna", async () => {
@@ -79,7 +85,7 @@ describe("mira tu cielo", () => {
     await waitFor(() => expect(screen.getByText(/En tu foto, hacia el sur, 60° sobre el horizonte/)).toBeTruthy());
     expect(screen.getByText(/Ballena · Piscis · Acuario · Saturno · la Luna · 12 objetos de SothiX/)).toBeTruthy();
     expect(screen.getByText(/a 34° hacia el sureste, en Sagitario/)).toBeTruthy();
-    expect(screen.getByText(/· en tu foto/)).toBeTruthy();
+    expect(screen.getByText(/68° sureste · brillo 0.8 · a simple vista · en tu foto/)).toBeTruthy();
   });
 
   it("dice_cuando_la_foto_no_es_el_cielo", async () => {
@@ -127,6 +133,6 @@ describe("mira tu cielo", () => {
     fireEvent.change(entrada, { target: { files: [new File(["x"], "cielo.jpg", { type: "image/jpeg" })] } });
     fireEvent.click(screen.getByText("Analizar mi cielo"));
     await waitFor(() => expect(screen.getByText(RESULTADO.resumen)).toBeTruthy());
-    expect(screen.getByText("Ningún planeta sobre el horizonte.")).toBeTruthy();
+    expect(screen.getByText("Sin datos de planetas.")).toBeTruthy();
   });
 });

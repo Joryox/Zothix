@@ -2,8 +2,8 @@
  "resumen": [
   [
    "Backend (pytest)",
-   117,
-   115,
+   118,
+   116,
    0,
    2
   ],
@@ -529,6 +529,11 @@
   [
    "tu_cielo",
    "test_los_siete_planetas_y_la_luna_con_su_constelacion",
+   "Pasó"
+  ],
+  [
+   "tu_cielo",
+   "test_datos_de_saturno_como_en_stellarium",
    "Pasó"
   ],
   [

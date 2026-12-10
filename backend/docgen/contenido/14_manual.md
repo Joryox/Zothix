@@ -23,8 +23,8 @@ Este manual es para cualquier persona, sin conocimientos técnicos. SothiX te di
 5. Si aparece **«Esto no parece el cielo: apunta tu cámara hacia arriba»**, la foto no es del cielo; el sistema explica por qué. Toma otra foto con más cielo en la parte de arriba.
 6. Si aparece **«Datos que faltan»**, la foto no trae la fecha o el lugar (pasa con las fotos que llegan por WhatsApp). Escribe la fecha y la hora en que la tomaste, elige el lugar más cercano de la lista y vuelve a tocar «Analizar mi cielo».
 7. Lee el resultado:
-   - **Momento:** la fecha y la hora, si era de día, crepúsculo o noche, y la Luna: dónde estaba, en qué constelación y qué tanto estaba iluminada.
-   - **Arriba:** las constelaciones que más cielo ocupan, los planetas sobre el horizonte (dirección, altura, constelación y si se ven a simple vista) y los objetos que SothiX sigue. Si tomaste la foto con la cámara del celular, la línea **«En tu foto»** dice qué constelaciones, planetas y Luna caían dentro de tu foto.
+   - **Momento:** la fecha y la hora, si era de día, crepúsculo o noche, y la Luna: dónde estaba, en qué constelación, qué tanto estaba iluminada y a qué hora sale y se oculta.
+   - **Arriba:** las constelaciones que más cielo ocupan, los siete planetas, cada uno con su dirección y altura, su brillo y si se ve a simple vista (si está bajo el horizonte dice a qué hora sale) y los objetos que SothiX sigue. Al tocar un planeta salen sus datos: constelación, horario (cuándo sale, culmina y se oculta), brillo, distancia, tamaño, parte iluminada y posición en el cielo. Si tomaste la foto con la cámara del celular, la línea **«En tu foto»** dice qué constelaciones, planetas y Luna caían dentro de tu foto.
    - **Tu cielo:** cuántas estrellas encontró (marcadas con círculos en tu foto) y qué tan oscuro es tu cielo: urbano, suburbano, rural o muy oscuro.
 8. Recuerda que es una estimación: depende de tu celular y no reemplaza a un medidor profesional.
 
