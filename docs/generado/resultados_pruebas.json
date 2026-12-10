@@ -593,6 +593,51 @@
   ],
   [
    "interfaz",
+   "la_ventana_se_cierra_con_esc_y_atrapa_el_foco",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_recorrido_se_navega_con_teclado_y_salta_al_resultado",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_centro_de_control_muestra_datos_reales_o_dice_que_no_hay",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "proyecta_la_esfera_y_el_horizonte_correctamente",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "muestra_la_respuesta_con_sus_fuentes",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_modo_presentacion_guia_paso_a_paso",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_sonido_esta_apagado_por_defecto",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "la_curva_de_luz_distingue_los_seis_filtros_de_rubin",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "el_centro_en_vivo_ofrece_ingerir_de_rubin",
+   "Pasó"
+  ],
+  [
+   "interfaz",
    "avisa_cuando_funciona_con_datos_locales",
    "Pasó"
   ],
@@ -639,51 +684,6 @@
   [
    "interfaz",
    "dice_cuando_la_foto_no_es_el_cielo",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "la_ventana_se_cierra_con_esc_y_atrapa_el_foco",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "el_recorrido_se_navega_con_teclado_y_salta_al_resultado",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "el_centro_de_control_muestra_datos_reales_o_dice_que_no_hay",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "proyecta_la_esfera_y_el_horizonte_correctamente",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "muestra_la_respuesta_con_sus_fuentes",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "el_modo_presentacion_guia_paso_a_paso",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "el_sonido_esta_apagado_por_defecto",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "la_curva_de_luz_distingue_los_seis_filtros_de_rubin",
-   "Pasó"
-  ],
-  [
-   "interfaz",
-   "el_centro_en_vivo_ofrece_ingerir_de_rubin",
    "Pasó"
   ]
  ]

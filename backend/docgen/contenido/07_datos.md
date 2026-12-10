@@ -1,18 +1,24 @@
 # Datos y base de datos
 
-La base es **Oracle AI Database Free** (versión 23.26, familia 26ai) en el contenedor Docker `oracle23c`. SothiX usa su propio esquema, `SOTHIX`, en la base conectable `FREEPDB1`, sin tocar los demás esquemas del contenedor. Hay {{ esquema | length }} tablas de SothiX: {{ esquema | reject('in', ['lab_observacion']) | list | length }} del motor de IA, creadas con migraciones de Alembic, y `lab_observacion` (observaciones ciudadanas de «Mira tu cielo»), creada con las migraciones de Django. Las tablas internas de Django para el admin (`auth_*`, `django_*`) no son parte del modelo de datos y no se muestran. El diagrama entidad-relación y el diccionario se leen de la base real.
+La base es **Oracle AI Database 26ai Free** (23.26) en el contenedor Docker `oracle23c`. El sistema usa su propio esquema, `SOTHIX`, en la base conectable `FREEPDB1`, sin tocar los demás esquemas del contenedor. Hay {{ esquema | length }} tablas del sistema: {{ esquema | reject('in', ['lab_observacion']) | list | length }} del motor de IA, creadas con migraciones de Alembic, y `lab_observacion` (observaciones ciudadanas de «Mira tu cielo»), creada con las migraciones de Django. Las tablas internas de Django para el administrador (`auth_*`, `django_*`) no son parte del modelo de datos y no se muestran. El diagrama entidad-relación y el diccionario de datos se leen de la base real cada vez que se genera este documento (`backend/sothix/models/esquema.py`).
 
 ## Modelo conceptual
+
+El modelo conceptual muestra las cosas que el sistema guarda y cómo se relacionan, sin detalles técnicos.
 
 {{ figura('modelo_conceptual', 'Modelo conceptual', ancho='86%') }}
 
 ## Modelo entidad-relación
 
+El **diagrama entidad-relación** muestra cada tabla con sus columnas. Una **llave primaria** (PK) identifica cada fila; una **llave foránea** (FK) apunta a la fila de otra tabla.
+
 {{ figura('er', 'Diagrama entidad-relación generado desde Oracle (PK: llave primaria; FK: llave foránea)', ancho='100%', alto='19.5cm') }}
 
-{{ nota('Una prueba automática compara este diagrama con la base real y falla si difieren, así que no puede quedar desactualizado sin que se note.') }}
+{{ nota('<code>make coherencia</code> compara este diagrama con la base real y falla si difieren, y la prueba <code>test_modelos_y_base_coinciden</code> (tests/test_db_y_api.py) compara las tablas del código con las de Oracle.') }}
 
 ## Normalización
+
+**Normalizar** es repartir los datos en tablas para que cada dato se guarde una sola vez.
 
 - **Primera forma normal (cada celda, un solo valor).** `detection` guarda una medición por fila; los filtros no se repiten como columnas `mag_g`, `mag_r`, `mag_i`, sino que son filas con `band_id`.
 - **Segunda forma normal (todo depende de la llave completa).** `dataset_split` tiene llave compuesta (`object_id`, `task`) y su columna `split` depende de ambas: un objeto puede estar en entrenamiento para una tarea y en prueba para otra. Las demás tablas usan llave simple.
@@ -40,4 +46,4 @@ Las llaves foráneas y las columnas que más se consultan tienen índice ({{ esq
 
 ## Acceso
 
-El usuario `SOTHIX_LECTOR` solo puede leer y no ve las tablas de cuentas y sesiones (ni las de SothiX ni las del admin de Django). Desde el navegador, el admin de Django (`/api/admin/`) muestra las tablas en modo de solo lectura a quien tenga una cuenta de administrador. Conexión: tipo Oracle, host `127.0.0.1`, puerto `1521`, servicio `FREEPDB1`. Los comandos de ejemplo están en el anexo E y las contraseñas, en el archivo `.env`.
+El usuario `SOTHIX_LECTOR` solo puede leer y no ve las tablas de cuentas y sesiones (permisos en `scripts/db_lector.sh`). Desde el navegador, el administrador de Django (`/api/admin/`) muestra las tablas en modo de solo lectura a quien tenga una cuenta de administrador (`backend/sothix_web/admin.py`). Conexión: host `127.0.0.1`, puerto `1521`, servicio `FREEPDB1`. Las contraseñas están en el archivo `.env`, que no se sube al repositorio. `make sql` abre una consola de solo lectura.

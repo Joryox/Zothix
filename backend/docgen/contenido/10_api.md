@@ -1,11 +1,22 @@
 # API
 
-La API REST está hecha con **Django Ninja** {{ cita('django_ninja') }} dentro del proyecto Django `sothix_web`: cada ruta es una función de Python con tipos, Ninja valida las entradas con esos tipos (Pydantic) y publica el contrato OpenAPI. La versión 4 conservó las rutas y el JSON de la versión 3; la 5.0 las reparte en un archivo por tema (`backend/sothix/routers/`) y retira las de las páginas quitadas. Con el sistema encendido, la documentación interactiva está en `http://127.0.0.1:8000/api/docs`. La lista siguiente se genera leyendo ese contrato.
+La **API** es la lista de direcciones que el servidor atiende; la interfaz la usa para pedir y enviar datos, y responde en formato JSON. Está hecha con **Django Ninja** dentro del proyecto Django `sothix_web`: cada ruta es una función de Python con tipos, Ninja revisa que los datos recibidos tengan la forma correcta y publica la descripción completa de la API en formato OpenAPI. La API se crea en `backend/sothix/api.py` y sus rutas están en `backend/sothix/routers/`, un archivo por tema. Con el sistema encendido, la documentación interactiva está en `http://127.0.0.1:8000/api/docs`.
 
-Los servicios se agrupan por área. Cada ruta lleva el prefijo del servidor (`http://127.0.0.1:8000`) y su detalle, con parámetros y ejemplos, está en la documentación interactiva.
+## Lista de rutas
+
+La lista siguiente se genera leyendo la descripción OpenAPI de la propia API, así que no puede quedar desactualizada. Todas las rutas empiezan con `http://127.0.0.1:8000`; su detalle, con parámetros y ejemplos, está en la documentación interactiva.
 
 {{ api_grupos() }}
 
-**Nuevas en la versión 4.** `POST /api/v1/tu-cielo` recibe la foto (*multipart*: `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `rumbo`, de 0 a 360°, es hacia dónde apuntaba la cámara según la brújula del celular; `guardar` es el consentimiento); si la imagen no parece el cielo responde 422 con `{"no_es_cielo": true, "detail": …, "razones": […], "medidas": {…}}`, sin pedir fecha ni guardar nada; si faltan la fecha o el lugar responde 422 con la lista `faltan`. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El admin de Django, de solo lectura, está en `/api/admin/`.
+## Rutas que reciben datos
 
-Mirar es libre. Las escrituras (`POST`) exigen la cabecera `X-SothiX: 1` y, para marcar candidatos, una sesión. Errores: 422 validación, 404 inexistente, 401 sin sesión, 429 demasiados intentos. Nada se reporta a servicios externos.
+- `POST /api/v1/tu-cielo` recibe la foto en un formulario (*multipart*): `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `rumbo` (de 0 a 360°) es hacia dónde apuntaba la cámara según la brújula del celular, y `guardar` es el consentimiento. Si la imagen no parece el cielo responde 422 con `no_es_cielo`, las razones y las medidas, sin pedir fecha ni guardar nada; si faltan la fecha o el lugar responde 422 con la lista `faltan`.
+- `POST /api/v1/preguntar` recibe la pregunta (hasta 500 caracteres) y, si sigue una conversación, su identificador.
+- `POST /api/v1/candidatos/{cid}/revision` recibe el nuevo estado de un candidato (pendiente, revisado o descartado) y un comentario opcional; exige sesión.
+- `POST /api/v1/candidatos/regenerar` vuelve a ejecutar el agente sobre los objetos guardados; exige sesión.
+- `POST /api/v1/vivo/ingerir` dispara una ingesta pequeña (hasta 10 objetos, una vez por minuto).
+- `POST /api/v1/auth/entrar` y `POST /api/v1/auth/salir` abren y cierran la sesión.
+
+## Reglas comunes
+
+Mirar es libre. Las rutas que escriben (`POST`) exigen la cabecera propia `X-SothiX: 1` y, para marcar candidatos, una sesión (`backend/sothix/utils/auth.py`). Códigos de error: 422 datos inválidos, 404 no existe, 401 sin sesión, 429 demasiados intentos. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El administrador de Django, de solo lectura, está en `/api/admin/` y no forma parte de la API. Nada se reporta a servicios externos.

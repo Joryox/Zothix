@@ -13,7 +13,6 @@ from weasyprint import HTML
 from docgen.documento import GEN, RAIZ, contexto, pct
 from sothix.services import vocabulario as V
 
-
 SECRETO = re.compile(r"PASSWORD|SECRET|TOKEN|KEY|PWD", re.I)
 
 

@@ -1,64 +1,66 @@
-# Instalación, despliegue y operación
+# Instalación y operación
 
-## Requisitos
+## Requisitos del equipo
 
-Linux, Docker, Python 3.13 con uv, Node 20 o superior y el contenedor Oracle `oracle23c` (imagen `container-registry.oracle.com/database/free`).
+Linux, Docker, Python 3.13 con el gestor de paquetes uv, Node 20 o superior y el contenedor Oracle `oracle23c` (imagen `container-registry.oracle.com/database/free`). No hace falta tarjeta gráfica. Todos los comandos se ejecutan desde la carpeta raíz del proyecto y están definidos en el archivo `Makefile`; `make help` los lista.
 
-## Instalación
+## Instalación, paso a paso
 
-```
-make env            # crea .env con contraseñas y la clave de Django aleatorias
-make install        # dependencias de Python y Node
-make oracle-up
-make db-init        # usuarios SOTHIX y SOTHIX_LECTOR
-make migrate        # tablas: Alembic (motor de IA) y python manage.py migrate (Django)
-make db-lector      # permisos de lectura
-make ingest         # muestra real de ALeRCE (tarda)
-make entrenar       # modelos
-make rubin          # alertas públicas de Rubin y su red reentrenada (usa la red de ZTF ya entrenada)
-make candidatos     # agente y plan de la noche
-make usuario-demo   # cuenta para marcar candidatos
-make demo           # API (Django) en :8000 e interfaz en :5173
-make web-celular    # opcional: HTTPS en la red local con QR; el celular acepta el certificado
-make celular        # opcional: enlace https temporal (túnel de Cloudflare) con QR; Ctrl+C lo apaga
-```
+1. **Crear el archivo de secretos.** `make env` crea `.env` con contraseñas y una clave de Django generadas al azar (`scripts/gen_env.sh`). Este archivo nunca se sube al repositorio.
+2. **Instalar dependencias.** `make install` instala las bibliotecas de Python (`backend/`) y de Node (`frontend/`).
+3. **Encender Oracle en Docker.** `make oracle-up` crea o enciende el contenedor `oracle23c` y espera a que la base esté lista (`scripts/oracle_up.sh`). La primera vez descarga varios GB.
+4. **Crear los usuarios de la base.** `make db-init` crea los usuarios `SOTHIX` y `SOTHIX_LECTOR` (`scripts/db_init.sh`).
+5. **Crear las tablas.** `make migrate` corre dos pasos sobre la misma base: `alembic upgrade head` crea las tablas del motor y `python manage.py migrate` crea las de Django (administrador y `lab_observacion`).
+6. **Dar permisos de lectura.** `make db-lector` permite al usuario `SOTHIX_LECTOR` leer las tablas, menos las de cuentas.
+7. **Cargar datos.** `make ingest` descarga una muestra real de ALeRCE (tarda) y `make rubin` descarga alertas de Rubin y entrena su red.
+8. **Entrenar y priorizar.** `make entrenar` entrena los modelos y `make candidatos` ejecuta el agente y arma el plan de la noche.
+9. **Crear cuentas.** `make usuario-demo` crea la cuenta para marcar candidatos y `make admin` crea la cuenta del administrador de Django; la contraseña la elige quien la crea y no se guarda en el repositorio.
 
-`make migrate` corre dos pasos sobre la misma base: `alembic upgrade head` crea las tablas del motor de IA y `python manage.py migrate` (desde `backend/`) crea las tablas propias de Django: las del admin y `lab_observacion`. Para entrar al admin hay que crear una cuenta de administrador una sola vez; la contraseña la elige quien la crea y no se guarda en el repositorio:
+## Encender el sistema
+
+El servidor y la interfaz se encienden en dos terminales:
 
 ```
-cd backend && uv run --no-sync python manage.py createsuperuser
+make api     # servidor Django (uvicorn sothix_web.asgi:application) en http://127.0.0.1:8000
+make web     # interfaz (Vite) en http://127.0.0.1:5173
 ```
 
-## Operación
+Con las dos encendidas, el sistema se abre en `http://127.0.0.1:5173`. La documentación de la API está en `http://127.0.0.1:8000/api/docs` y el administrador de Django en `http://127.0.0.1:8000/api/admin/`. `make demo` hace lo mismo en una sola terminal (el servidor queda en segundo plano) y `scripts/apagar.sh` apaga todo.
 
-Los comandos del día a día son:
+## Abrir el sistema en el celular
 
-- `make demo` enciende la API y la interfaz; `scripts/apagar.sh` las apaga. La API es la aplicación ASGI de Django servida con uvicorn (`sothix_web.asgi:application`).
-- `make test` y `make lint` ejecutan las pruebas y revisan el estilo.
+```
+make celular       # enlace https temporal (túnel de Cloudflare) con código QR; Ctrl+C lo apaga
+make web-celular   # alternativa en la misma red wifi: HTTPS con certificado propio y código QR
+```
+
+`make celular` necesita que `make api` esté encendido. Imprime en la terminal una dirección `https://….trycloudflare.com` y su código QR: se escanea con la cámara del celular y el sistema se abre por HTTPS, que es lo que el navegador del celular exige para dar la brújula, el giroscopio y el GPS a «Mira tu cielo». El enlace funciona mientras el comando siga encendido (capítulo 12).
+
+## Operación diaria
+
+- `make test` ejecuta las pruebas del servidor y de la interfaz; `make lint` revisa el estilo.
 - `make ingest` descarga una muestra nueva; se puede repetir sin duplicar datos.
 - `make entrenar candidatos` reentrena los modelos y vuelve a priorizar.
-- `make docs`, `make entrega` y `make guia` regeneran el documento, la carpeta de entrega y la guía personal; `make coherencia` comprueba que base, código, diagramas y documento coinciden.
-- `make sql` abre una consola SQL de solo lectura y `http://127.0.0.1:8000/api/admin/` muestra las tablas en el navegador.
+- `make precargar-cielo` baja una vez la imagen del cielo de cada candidato para que funcione sin internet.
+- `make respaldo` respalda el esquema `SOTHIX` con Data Pump, la herramienta de copias de Oracle.
+- `make sql` abre una consola SQL de solo lectura.
+- `make docs` regenera los diagramas y este documento; `make coherencia` comprueba que base, código, diagramas y documento coincidan; `make entrega` arma la carpeta de entrega.
 
-## Estructura del repositorio
+## Estructura del proyecto
 
-El repositorio se organiza así:
+- `backend/sothix/`: el servidor por capas (capítulo 5): `api.py`, `routers/`, `schemas/`, `utils/`, `services/`, `services/ia/`, `core/`, `models/` y `setup/`.
+- `backend/sothix_web/` y `backend/manage.py`: el proyecto Django (configuración, rutas, ASGI, middleware, modelos y administrador).
+- `backend/alembic/`: migraciones de las tablas del motor.
+- `backend/docgen/`: generador de los diagramas, de este documento y de la carpeta de entrega.
+- `frontend/src/`: la interfaz en React.
+- `modelos/`: modelos entrenados (`artefactos/`, fuera de git) y sus métricas y figuras (`resultados/`).
+- `tests/`: pruebas del servidor.
+- `docs/`: fuentes de la documentación (`docs/fuentes/`) y archivos generados (`docs/generado/`).
+- `infra/`: archivos de Docker.
+- `scripts/`: operación de Oracle, demostración, apagado y el túnel de `make celular`.
 
-- `backend/sothix/api.py`, `routers/`, `schemas/` y `utils/`: la API de Django Ninja (lo único que habla HTTP).
-- `backend/sothix/services/` y `services/ia/`: el motor sin Django (ingesta, pipeline, en vivo, cielo; visión, curvas, agente y «Mira tu cielo»).
-- `backend/sothix/core/`, `models/` y `setup/`: configuración, base, seguridad y bitácora; tablas de SQLAlchemy; catálogos YAML y carga inicial.
-- `backend/sothix_web` y `backend/manage.py`: el proyecto Django (configuración, rutas, ASGI, middleware, modelos y admin).
-- `backend/alembic`: migraciones de las tablas del motor.
-- `backend/docgen`: generador de diagramas, de este documento, de la guía y de la entrega.
-- `frontend/src`: interfaz en React.
-- `modelos`: modelos entrenados (`artefactos/`, fuera de git) y sus métricas y figuras (`resultados/`).
-- `tests`: pruebas del backend.
-- `docs`: fuentes de la documentación y archivos generados.
-- `infra`: configuración de Docker para desarrollo y producción.
-- `scripts`: operación de Oracle, demostración, apagado y el túnel de `make celular`.
+## Publicación en un servidor
 
-## Despliegue
+El sistema no está publicado en internet. `infra/docker-compose.prod.yml` define Oracle, el servidor Django y la interfaz compilada en contenedores. Para publicarlo faltaría: dominio, un servidor con Docker, certificado HTTPS con un proxy inverso, un `.env` con contraseñas y clave de Django nuevas, la cookie con la marca Secure, Oracle sin puerto expuesto y tareas programadas de ingesta y reentrenamiento.
 
-`infra/docker-compose.prod.yml` define Oracle, la API y el sitio estático. Para publicarlo faltaría: dominio, servidor con Docker, certificado HTTPS con un proxy inverso, `.env` de producción con contraseñas y clave de Django nuevas, cookie con la marca Secure, Oracle sin puerto expuesto y tareas programadas de ingesta y reentrenamiento.
-
-Las versiones principales de las herramientas son: {% for k, v in versiones.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last else '.' }}{% endfor %}
+Versiones principales instaladas: {% for k, v in versiones.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last else '.' }}{% endfor %}

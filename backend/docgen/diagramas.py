@@ -12,35 +12,50 @@ GEN = Path(__file__).resolve().parents[2] / "docs" / "generado"
 
 def c4_contexto():
     fig, ax = lienzo(6, 3.8, "C4 nivel 1 · Contexto del sistema")
-    u = caja(ax, 1, 58, 20, 16, "Revisor humano (astrónomo o estudiante)", "persona", tam=6.2)
-    e = caja(ax, 1, 22, 20, 16, "Estudiante o club de astronomía", "persona", tam=6.2)
-    s = caja(ax, 40, 36, 24, 26, "SothiX: prioriza alertas y lee el cielo de tus fotos", "sistema")
-    a = caja(ax, 79, 62, 20, 16, "ALeRCE: alertas de ZTF y Rubin (solo para actualizar)", "externo", tam=6)
-    z = caja(ax, 79, 24, 20, 16, "Observatorios de México (solo coordenadas guardadas)", "externo", tam=6)
-    sv = caja(ax, 40, 4, 24, 14, "SkyView (NASA) y CDS: imágenes del cielo (con caché)", "externo", tam=5.8)
-    flecha(ax, u, s, "revisa candidatos y plan", ancho=14); flecha(ax, e, s, "sube una foto del cielo", ancho=14)
-    flecha(ax, a, s, "alertas, curvas y recortes (HTTPS)", ancho=14)
-    flecha(ax, s, z, "calcula visibilidad", ancho=14)
-    flecha(ax, sv, s, "imágenes DSS2", ancho=14)
-    ax.text(50, 92, "Nada se envía a catálogos oficiales (TNS, MPC). Sin internet, SothiX sigue con lo guardado en Oracle.",
+    u = caja(ax, 1, 64, 22, 14, "Revisor (estudiante o astrónomo)", "persona", tam=6.2)
+    e = caja(ax, 1, 38, 22, 14, "Estudiante o club de astronomía", "persona", tam=6.2)
+    o = caja(ax, 1, 12, 22, 14, "Profesor u operador técnico", "persona", tam=6.2)
+    s = caja(ax, 38, 32, 26, 30, "SothiX: sistema cliente-servidor (navegador, servidor Django y Oracle)", "sistema", tam=6.4)
+    a = caja(ax, 78, 64, 21, 14, "ALeRCE: alertas de ZTF y Rubin", "externo", tam=6)
+    sv = caja(ax, 78, 38, 21, 14, "SkyView (NASA): imágenes del cielo", "externo", tam=6)
+    cf = caja(ax, 78, 12, 21, 14, "Cloudflare: túnel temporal para el celular", "externo", tam=6)
+    flecha(ax, u, s, "revisa candidatos y el plan", ancho=14)
+    flecha(ax, e, s, "sube una foto del cielo", ancho=14)
+    flecha(ax, o, s, "enciende, carga datos y revisa la base", ancho=14)
+    flecha(ax, s, a, "pide alertas, curvas e imágenes (HTTPS)", ancho=14)
+    flecha(ax, s, sv, "pide imágenes (guarda copia)", ancho=14)
+    flecha(ax, cf, s, "make celular (opcional)", ancho=14)
+    ax.text(50, 92, "Nada se envía a catálogos oficiales. Sin internet, el sistema sigue con lo guardado en Oracle.",
             ha="center", fontsize=6, style="italic")
     guardar(fig, "c4_contexto")
 
 
+def _banda(ax, x, y, w, h, texto):
+    """Recuadro que agrupa contenedores (cliente, servidor, base de datos) con su nombre arriba a la izquierda."""
+    ax.add_patch(__import__("matplotlib").patches.Rectangle((x, y), w, h, fc="#f9fafb", ec="#9ca3af", lw=0.8, ls="--"))
+    ax.text(x + 1, y + h - 1.5, texto, fontsize=5.8, fontweight="bold", color="#374151", va="top")
+
+
 def c4_contenedores():
-    fig, ax = lienzo(6, 4.2, "C4 nivel 2 · Contenedores")
-    u = caja(ax, 14, 76, 20, 9, "Persona", "persona")
-    nav = caja(ax, 1, 42, 18, 14, "Interfaz web", "contenedor", sub="React + TypeScript (→ JS) + CSS", tam=6.2)
-    api = caja(ax, 31, 42, 23, 14, "Capa web Django (sothix_web)", "contenedor", sub="Django 5.2 + Ninja, uvicorn (ASGI)", tam=6.2)
-    ml = caja(ax, 31, 4, 23, 14, "Motor de IA (sothix)", "contenedor", sub="Python puro: PyTorch, scikit-learn, astropy", tam=6.2)
-    ing = caja(ax, 60, 4, 18, 14, "Ingesta (CLI)", "contenedor", sub="ingest.py y rubin.py")
-    db = caja(ax, 60, 42, 22, 14, "Base de datos Oracle", "datos", sub="contenedor Docker")
-    al = caja(ax, 82, 4, 16, 14, "ALeRCE (opcional)", "externo", tam=6)
-    flecha(ax, u, nav, "navegador"); flecha(ax, u, api, "admin (/api/admin/)")
-    flecha(ax, nav, api, "JSON /api/v1", ancho=7); flecha(ax, api, db, "SQL")
-    flecha(ax, api, ml, "importa como librería", ancho=10); flecha(ax, ml, db, "lee y escribe", ancho=8)
-    flecha(ax, ing, db, "inserta")
-    flecha(ax, ing, al, "consulta")
+    """Cliente (navegador) ↔ servidor (Django) ↔ base de datos (Oracle en Docker), más los comandos de terminal."""
+    fig, ax = lienzo(6.2, 4.4, "C4 nivel 2 · Contenedores: cliente, servidor y base de datos")
+    u = caja(ax, 4, 88, 22, 9, "Persona", "persona")
+    _banda(ax, 1, 39, 29, 33, "CLIENTE · navegador")
+    _banda(ax, 34, 39, 32, 33, "SERVIDOR · Python")
+    _banda(ax, 70, 39, 29, 33, "BASE DE DATOS · Docker")
+    nav = caja(ax, 4, 42, 23, 20, "Interfaz de 8 pantallas (frontend/src)", "contenedor", sub="React 18 + TypeScript, Vite · :5173", tam=6)
+    api = caja(ax, 37, 42, 26, 20, "Servidor Django (sothix_web y sothix)", "contenedor",
+               sub="Django 5.2 + Django Ninja, uvicorn (ASGI) · :8000", tam=6)
+    db = caja(ax, 73, 42, 23, 20, "Oracle AI Database 26ai", "datos", sub="contenedor oracle23c, esquema SOTHIX · :1521", tam=6)
+    cli = caja(ax, 37, 3, 26, 14, "Comandos de terminal (sothix/cli.py)", "contenedor", sub="make ingest, rubin, entrenar, candidatos", tam=5.8)
+    ext = caja(ax, 4, 3, 23, 14, "ALeRCE y SkyView (internet, opcional)", "externo", tam=6)
+    flecha(ax, u, nav, "usa")
+    flecha(ax, u, api, "administrador (/api/admin/)", ancho=14)
+    flecha(ax, nav, api, "HTTP · JSON /api/v1", ancho=9)
+    flecha(ax, api, db, "SQL", ancho=8)
+    flecha(ax, api, ext, "ingesta en vivo e imágenes", ancho=17)
+    flecha(ax, cli, ext, "HTTPS", ancho=8)
+    flecha(ax, cli, db, "lee y escribe", ancho=8)
     guardar(fig, "c4_contenedores")
 
 
@@ -52,11 +67,11 @@ def _franja(ax, y, h, texto):
 
 def c4_componentes():
     """Componentes del backend por capas: solo api.py, routers/, schemas/ y utils/ hablan HTTP; services/ es el motor."""
-    fig, ax = lienzo(6, 5.0, "C4 nivel 3 · Componentes del backend (carpetas de backend/)")
-    _franja(ax, 80, 20, "Capa web: Django y Django Ninja (hablan HTTP)")
-    _franja(ax, 54, 25, "Motor: sothix/services/ (sin Django ni Ninja)")
-    _franja(ax, 27, 26, "Inteligencia: sothix/services/ia/ (la usan routers/ y services/)")
-    _franja(ax, 0, 26, "Base común: core/, models/ y setup/ (las usan services/ y services/ia/; core/db.py habla con Oracle)")
+    fig, ax = lienzo(6, 5.0, "C4 nivel 3 · Componentes del servidor (carpetas de backend/)")
+    _franja(ax, 80, 20, "Capa HTTP: Django y Django Ninja")
+    _franja(ax, 54, 25, "Motor: services/ (sin Django)")
+    _franja(ax, 27, 26, "Inteligencia: services/ia/")
+    _franja(ax, 0, 26, "Base común: core/, models/ y setup/ (core/db.py habla con Oracle)")
     dj = caja(ax, 2, 82, 22, 11, "sothix_web/: settings, urls, asgi, middleware, admin, lab_observacion", "contenedor", tam=5.0)
     api = caja(ax, 28, 82, 18, 11, "api.py: SothixAPI monta 12 routers", "contenedor", tam=5.4)
     rt = caja(ax, 50, 82, 24, 11, "routers/: un archivo por tema (cuentas, candidatos, vivo, tu_cielo…)", "componente", tam=5.0)
@@ -80,20 +95,25 @@ def c4_componentes():
 
 
 def despliegue():
-    fig, ax = lienzo(6, 3.8, "Diagrama de despliegue")
-    ax.add_patch(__import__("matplotlib").patches.Rectangle((2, 8), 70, 70, fc="#f9fafb", ec="#6b7280", lw=1))
-    ax.text(4, 75, "«device» Computadora del alumno (Debian)", fontsize=6.4, fontweight="bold")
-    n = caja(ax, 6, 52, 18, 14, "Navegador", "externo")
-    w = caja(ax, 30, 52, 18, 14, "Vite / sitio estático :5173", "contenedor", tam=6)
-    a = caja(ax, 30, 26, 18, 14, "Uvicorn + Django (ASGI) :8000", "contenedor", tam=6)
-    dk = caja(ax, 6, 26, 18, 14, "«container» oracle23c :1521", "datos", tam=6)
-    ax.text(6, 12, "Sin internet todo sigue: datos, modelos e imágenes en caché son locales.", fontsize=5.6, style="italic")
-    ax.add_patch(__import__("matplotlib").patches.Rectangle((76, 22), 22, 46, fc="#f9fafb", ec="#6b7280", lw=1))
-    ax.text(78, 65, "«node» Internet (opcional)", fontsize=6.0, fontweight="bold")
-    al = caja(ax, 79, 44, 16, 14, "ALeRCE (ZTF y Rubin)", "externo", tam=6)
-    sv = caja(ax, 79, 26, 16, 12, "SkyView y CDS", "externo", tam=6)
-    flecha(ax, n, w, "HTTP"); flecha(ax, w, a, "proxy /api"); flecha(ax, a, dk, "SQL"); flecha(ax, a, al, "HTTPS", curva=-0.2)
-    flecha(ax, a, sv, "imágenes", curva=0.1)
+    fig, ax = lienzo(6.4, 4.2, "Diagrama de despliegue")
+    R = __import__("matplotlib").patches.Rectangle
+    ax.add_patch(R((1, 6), 66, 76, fc="#f9fafb", ec="#6b7280", lw=1))
+    ax.text(3, 79, "«device» Computadora con Linux", fontsize=6.4, fontweight="bold")
+    n = caja(ax, 3, 56, 17, 13, "Navegador (cliente)", "externo", tam=6)
+    w = caja(ax, 24, 56, 17, 13, "Vite :5173 (make web)", "contenedor", tam=6)
+    a = caja(ax, 24, 24, 17, 13, "uvicorn + Django :8000 (make api)", "contenedor", tam=5.8)
+    dk = caja(ax, 3, 24, 17, 13, "«container» oracle23c :1521", "datos", tam=5.8)
+    pv = caja(ax, 50, 24, 15, 13, "vite preview :4173 (make celular)", "contenedor", tam=5.8)
+    ax.text(4, 11, "Sin internet todo sigue: datos, modelos y copia de imágenes son locales.", fontsize=5.6, style="italic")
+    ax.add_patch(R((71, 2), 28, 80, fc="#f9fafb", ec="#6b7280", lw=1))
+    ax.text(73, 79, "«node» Internet y celular (opcional)", fontsize=5.6, fontweight="bold")
+    ex = caja(ax, 74, 52, 22, 14, "ALeRCE y SkyView", "externo", tam=6)
+    cf = caja(ax, 74, 25, 22, 11, "Cloudflare (túnel temporal)", "externo", tam=5.8)
+    ce = caja(ax, 74, 4, 22, 9, "«device» Celular", "persona", tam=6)
+    flecha(ax, n, w, "HTTP"); flecha(ax, w, a, "reenvía /api"); flecha(ax, a, dk, "SQL")
+    flecha(ax, pv, a, "/api/v1", ancho=9)
+    flecha(ax, a, ex, "HTTPS: alertas e imágenes", ancho=13)
+    flecha(ax, cf, pv, "túnel", ancho=8); flecha(ax, ce, cf, "")
     guardar(fig, "despliegue")
 
 
@@ -111,7 +131,7 @@ def casos_uso():
              ("CU-13 Pregúntale a SothiX", vis), ("CU-14 Mira tu cielo (foto del celular)", vis), ("CU-06 Ingerir muestra de ALeRCE", ope),
              ("CU-15 Consultar la base en el admin", ope)]
     for k, (t, actor) in enumerate(casos):
-        c = caja(ax, 40, 88 - k * 7.4, 48, 5.0, t, "acento" if actor is rev else "contenedor", tam=6.0)
+        c = caja(ax, 40, 85.5 - k * 7.3, 48, 5.0, t, "acento" if actor is rev else "contenedor", tam=6.0)
         ax.plot([actor[0] + actor[2], c[0]], [actor[1] + actor[3] / 2, c[1] + c[3] / 2], color="#374151", lw=0.8)
     guardar(fig, "casos_uso")
 
@@ -170,15 +190,16 @@ def secuencias():
 
 
 def actividad():
-    fig, ax = lienzo(6, 3.0, "Actividad: canalización de datos")
-    pasos = ["Ingerir alertas", "Etiquetar y partir\n(train/val/test)", "Entrenar visión\ny curvas", "Evaluar contra\nmodelo base",
-             "Agente: reglas,\nBayes, difusa", "Plan con\nrestricciones", "Revisión humana"]
+    fig, ax = lienzo(6, 3.0, "Flujo de trabajo: de la alerta a la revisión humana")
+    pasos = ["Descargar alertas\n(make ingest,\nmake rubin)", "Etiquetar y partir\n70/15/15\n(datos.py)",
+             "Entrenar modelos\n(make entrenar)", "Elegir con\nvalidación y\nmedir en prueba",
+             "Agente prioriza\n(make candidatos)", "Plan de la noche\n(crear_plan)", "Revisión humana\n(ficha del\ncandidato)"]
     xs = [2 + k * 13.6 for k in range(len(pasos))]
-    cajas = [caja(ax, x, 50 if k % 2 == 0 else 14, 12.4, 26, t, "acento" if k in (4, 5) else "componente", tam=5.6)
+    cajas = [caja(ax, x, 50 if k % 2 == 0 else 14, 12.4, 26, t, "acento" if k in (4, 5) else "componente", tam=5.4)
              for k, (x, t) in enumerate(zip(xs, pasos, strict=True))]
     for a_, b_ in zip(cajas, cajas[1:], strict=False):
         flecha(ax, a_, b_)
-    ax.text(50, 88, "● inicio  →  ...  →  revisión humana ◉ fin", ha="center", fontsize=6)
+    ax.text(50, 88, "● inicio  →  siete pasos en orden  →  ◉ fin (la persona decide)", ha="center", fontsize=6)
     guardar(fig, "actividad")
 
 
@@ -188,32 +209,37 @@ def estados():
     pen = caja(ax, 38, 40, 18, 18, "pendiente", "acento")
     rev = caja(ax, 76, 66, 20, 16, "revisado", "contenedor")
     des = caja(ax, 76, 12, 20, 16, "descartado", "externo")
-    flecha(ax, ini, pen, "utilidad > 0"); flecha(ax, ini, des, "una regla lo descarta", curva=0.3)
-    flecha(ax, pen, rev, "lo valida una persona"); flecha(ax, pen, des, "lo descarta una persona")
+    flecha(ax, ini, pen, "ninguna regla lo descarta", ancho=14); flecha(ax, ini, des, "", curva=0.3)
+    ax.text(42, 33, "una regla lo descarta", ha="center", fontsize=5.6, color="#1f2937")
+    flecha(ax, pen, rev, "una persona lo valida"); flecha(ax, pen, des, "una persona lo descarta")
+    ax.text(50, 2, "Una persona con sesión también puede volver a «pendiente» un candidato revisado o descartado.",
+            ha="center", fontsize=5.6, style="italic")
     guardar(fig, "estados_candidato")
 
 
 def clases():
-    fig, ax = lienzo(6, 4.4, "Clases principales de servicio")
+    fig, ax = lienzo(6, 4.4, "Clases y módulos principales del motor")
     def uml(x, y, w, nombre, attrs, ops):
         h = 5 + 3.6 * (len(attrs) + len(ops))
         ax.add_patch(__import__("matplotlib").patches.Rectangle((x, y), w, h, fc="#eef4fb", ec="#2b6cb0"))
         ax.plot([x, x + w], [y + h - 4.2, y + h - 4.2], color="#2b6cb0", lw=0.8)
-        ax.plot([x, x + w], [y + 3.6 * len(ops) + 0.6, y + 3.6 * len(ops) + 0.6], color="#2b6cb0", lw=0.8)
-        ax.text(x + w / 2, y + h - 2.1, nombre, ha="center", va="center", fontsize=6.6, fontweight="bold")
+        if attrs and ops:
+            ax.plot([x, x + w], [y + 3.6 * len(ops) + 0.6, y + 3.6 * len(ops) + 0.6], color="#2b6cb0", lw=0.8)
+        ax.text(x + w / 2, y + h - 2.1, nombre, ha="center", va="center", fontsize=6.4 if len(nombre) < 22 else 5.8, fontweight="bold")
         for k, t in enumerate(attrs):
             ax.text(x + 1.2, y + h - 6.8 - 3.2 * k, t, fontsize=5.4, va="center")
         for k, t in enumerate(ops):
             ax.text(x + 1.2, y + 3.6 * (len(ops) - k) - 1.4, t, fontsize=5.4, va="center")
         return (x, y, w, h)
-    a = uml(2, 50, 28, "Alerce", ["client: httpx.Client"], ["get(path, params)", "stamp(oid, candid, kind)", "paquete(objeto)"])
-    b = uml(36, 54, 28, "Red (nn.Module)", ["c1..c4: bloques conv", "fc: Linear"], ["forward(x)", "gradcam(red, x)"])
-    c = uml(70, 54, 28, "Evaluacion", ["posterior: float", "utilidad: float", "traza: list[str]"], ["evaluar(hechos, base)"])
-    d = uml(2, 14, 28, "Cand", ["candidate_id", "ra, dec", "utilidad"], [])
-    e = uml(36, 10, 28, "Planificador", ["ranuras: list[Time]"], ["visibilidad()", "voraz()", "ramificar_acotar()"])
-    f = uml(70, 14, 28, "Pipeline", [], ["generar_candidatos(s)", "crear_plan(s, obs, fecha)"])
-    flecha(ax, f, c, "usa", estilo="-|>"); flecha(ax, f, e, "usa"); flecha(ax, e, d, "recibe", estilo="-|>")
-    flecha(ax, a, a if False else b, "", estilo="-") if False else None
+    uml(2, 52, 30, "Alerce (ingest.py)", ["http: httpx.Client", "base: str"],
+        ["get(path, params)", "stamp(oid, candid, kind)", "listar(classifier, clase, n)", "paquete(o)"])
+    uml(36, 56, 28, "Red (vision.py)", ["c1, c2, c3, c4: bloques conv.", "fc: Dropout + Linear"], ["forward(x)"])
+    c = uml(68, 50, 30, "Evaluacion (motor.py)", ["posterior: float", "utilidad: float", "descartado: bool", "traza, frases: list[str]"], [])
+    d = uml(1, 14, 28, "Cand (planificador.py)", ["candidate_id: int", "oid: str", "ra, dec: float", "utilidad: float"], [])
+    e = uml(35, 10, 30, "«módulo» planificador.py", [], ["ranuras_noche()", "visibilidad()", "voraz()", "ramificar_acotar()", "planear()"])
+    f = uml(71, 14, 28, "«módulo» pipeline.py", [], ["generar_candidatos(s)", "evaluar_objeto(s, o, cx)", "crear_plan(s, obs, fecha)"])
+    flecha(ax, f, c, "evaluar() la crea", estilo="-|>"); flecha(ax, f, e, ""); flecha(ax, e, d, "", estilo="-|>")
+    ax.text(50, 2, "pipeline.py llama a planear() de planificador.py, que recibe una lista de Cand.", ha="center", fontsize=5.6, style="italic")
     guardar(fig, "clases")
 
 
@@ -311,19 +337,21 @@ def navegacion():
 
 def wireframes():
     for nombre, titulo, bloques in [
-        ("wireframe_panel", "Wireframe · Supernovas (panel)",
-         [(2, 86, 96, 8, "Barra: logo · 3 entradas · «Más» · modo claro/oscuro"), (2, 66, 96, 16, "Encabezado y cómo leer la lista"),
-          (2, 52, 22, 10, "KPI"), (27, 52, 22, 10, "KPI"), (52, 52, 22, 10, "KPI"), (77, 52, 21, 10, "KPI"),
-          (2, 40, 96, 8, "01 Candidato · chips · prioridad"), (2, 30, 96, 8, "02 Candidato"),
-          (2, 4, 96, 22, "Plan de esta noche: observatorio · hora · altura · Luna")]),
-        ("wireframe_detalle", "Wireframe · Detalle del candidato",
-         [(2, 84, 96, 8, "Barra de navegación"), (2, 56, 46, 24, "Recortes: ciencia · plantilla · diferencia"),
-          (52, 56, 46, 24, "Curva de luz"), (2, 24, 46, 28, "Por qué este orden (traza)"),
-          (52, 24, 46, 28, "Modelos y broker"), (2, 8, 96, 10, "Aviso: candidato para revisión humana")])]:
+        ("wireframe_panel", "Wireframe · Supernovas",
+         [(2, 86, 96, 8, "Barra: logo · 3 entradas · en vivo · «Más»"), (2, 72, 96, 10, "Título: Supernovas por revisar"),
+          (2, 58, 22, 10, "objetos"), (27, 58, 22, 10, "mediciones"), (52, 58, 22, 10, "por revisar"), (77, 58, 21, 10, "descartados"),
+          (2, 44, 96, 10, "01 Candidato · tipo · frases · prioridad"), (2, 31, 96, 10, "02 Candidato"),
+          (2, 4, 96, 23, "Plan de esta noche: observatorio · línea de la noche · horarios")]),
+        ("wireframe_detalle", "Wireframe · Ficha del candidato",
+         [(2, 86, 96, 8, "Barra"), (2, 74, 96, 9, "← Supernovas · nombre y tipo"),
+          (2, 58, 96, 13, "En pocas palabras + «Ver detalle técnico»"), (2, 32, 46, 23, "Las fotos de la alerta + Dónde miró la red"),
+          (52, 32, 46, 23, "Curva de luz + sonido"), (2, 5, 46, 24, "Qué dice cada modelo + ALeRCE"),
+          (52, 5, 46, 24, "Revisión humana: botones y aviso")])]:
         fig, ax = lienzo(3.0, 3.4, titulo)
         for x, y, w, h, t in bloques:
             ax.add_patch(__import__("matplotlib").patches.Rectangle((x, y * 0.95), w, h * 0.95, fc="#f3f4f6", ec="#6b7280", lw=0.8))
-            ax.text(x + w / 2, y * 0.95 + h * 0.475, t, ha="center", va="center", fontsize=4.6, wrap=True)
+            ax.text(x + w / 2, y * 0.95 + h * 0.475, "\n".join(__import__("textwrap").wrap(t, max(10, int(w * 0.62)))),
+                    ha="center", va="center", fontsize=4.6)
         guardar(fig, nombre)
 
 

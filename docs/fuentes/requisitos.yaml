@@ -84,9 +84,9 @@
 - id: RF-10
   tipo: funcional
   prioridad: Media
-  texto: "La interfaz debe mostrar el plan de observación en la sección «Plan de esta noche» de Supernovas (panel), con la hora, la altura y la separación de la Luna de cada observación."
+  texto: "La interfaz debe mostrar el plan de observación en la sección «Plan de esta noche» de Supernovas (panel), con la hora y la altura de cada observación; el plan respeta la separación mínima de la Luna."
   verificacion: "El plan mostrado es el que entrega GET /api/v1/plan/{observatorio_id}."
-  historia: {id: HU-10, texto: "Como astrónomo quiero ver el plan en una línea de tiempo.", criterios: ["Se ven horas, altura y Luna."]}
+  historia: {id: HU-10, texto: "Como astrónomo quiero ver el plan en una línea de tiempo.", criterios: ["Se ven las horas y la altura.", "La línea de tiempo va de que oscurece a que amanece."]}
   caso_uso: CU-03
   componente: frontend/src/pages/Panel.tsx
   prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
@@ -193,7 +193,7 @@
   tipo: funcional
   prioridad: Alta
   texto: "La interfaz debe explicar en lenguaje claro cada número, clase y modelo, y dejar lo técnico en un apartado desplegable."
-  verificacion: "Toda clase de la base tiene nombre en español y todo modelo tiene nombre claro y materia."
+  verificacion: "Toda clase de la base tiene nombre en español y todo modelo tiene un nombre claro."
   historia: {id: HU-22, texto: "Como persona sin formación en astronomía quiero entender qué veo.", criterios: ["Clases en español.", "Números traducidos a frases.", "Detalle técnico plegable."]}
   caso_uso: CU-02
   componente: backend/sothix/setup/vocabulario.yaml
@@ -201,12 +201,12 @@
 - id: RF-15
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes (página «Cómo funciona»), indicando la materia de cada paso, sin tomar el control del scroll y con navegación por botones, teclado y deslizamiento."
-  verificacion: "El recorrido tiene siete pasos, cubre ambas materias y se navega con flechas y «Saltar al resultado»."
-  historia: {id: HU-23, texto: "Como profesor quiero ver dónde está la IA y dónde la visión y el ML.", criterios: ["Siete pasos.", "Cada paso con su materia."]}
+  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes (pantalla «Cómo funciona»), sin tomar el control del scroll y con navegación por botones, teclado y deslizamiento."
+  verificacion: "El recorrido tiene siete pasos y un resultado, y se navega con flechas y «Saltar al resultado»."
+  historia: {id: HU-23, texto: "Como profesor quiero ver por dónde pasa una alerta real dentro del sistema.", criterios: ["Siete pasos.", "Se puede saltar al resultado."]}
   caso_uso: CU-07
   componente: frontend/src/pages/ComoPiensa.tsx
-  prueba: frontend/src/__tests__/v3.test.tsx::el_recorrido_se_navega_con_teclado_y_salta_al_resultado
+  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_recorrido_se_navega_con_teclado_y_salta_al_resultado
 - id: RF-18
   tipo: funcional
   prioridad: Media
@@ -251,11 +251,11 @@
   historia: {id: HU-30, texto: "Como usuario de teclado o celular quiero ver explicaciones sin perder mi lugar.", criterios: ["Se cierra con Esc.", "El foco no se escapa.", "Funciona en celular."]}
   caso_uso: CU-02
   componente: frontend/src/components/Modal.tsx
-  prueba: frontend/src/__tests__/v3.test.tsx::la_ventana_se_cierra_con_esc_y_atrapa_el_foco
+  prueba: frontend/src/__tests__/accesibilidad.test.tsx::la_ventana_se_cierra_con_esc_y_atrapa_el_foco
 - id: RF-21
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe mostrar en vivo lo que consume y hace: peticiones a ALeRCE por minuto frente a su límite propio, esperas aplicadas, objetos y filas nuevas, inferencias por segundo y una bitácora transmitida desde el servidor."
+  texto: "El sistema debe mostrar en vivo lo que consume y hace: peticiones a ALeRCE por minuto frente a su límite propio, esperas aplicadas, objetos y filas nuevas, tiempo por inferencia y una bitácora transmitida desde el servidor."
   verificacion: "Las métricas salen de la bitácora real y de contar filas; la transmisión entrega los eventos registrados."
   historia: {id: HU-31, texto: "Como profesor quiero ver al sistema trabajar de verdad.", criterios: ["Datos reales.", "Bitácora en vivo.", "Si la fuente falla, se dice."]}
   caso_uso: CU-10
@@ -305,16 +305,16 @@
   historia: {id: HU-37, texto: "Como visitante quiero escuchar cómo cambia el brillo.", criterios: ["Apagado por defecto.", "Botón para detener."]}
   caso_uso: CU-02
   componente: frontend/src/components/Sonido.tsx
-  prueba: frontend/src/__tests__/v3.test.tsx::el_sonido_esta_apagado_por_defecto
+  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_sonido_esta_apagado_por_defecto
 - id: RF-27
   tipo: funcional
   prioridad: Baja
-  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de seis pasos y 5 minutos por las páginas clave."
+  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de seis pasos y 5 minutos por las pantallas clave."
   verificacion: "El modo guía paso a paso y se puede salir en cualquier momento."
   historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Seis pasos; empieza en «Mira tu cielo».", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
   caso_uso: CU-01
   componente: frontend/src/components/Presentacion.tsx
-  prueba: frontend/src/__tests__/v3.test.tsx::el_modo_presentacion_guia_paso_a_paso
+  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_modo_presentacion_guia_paso_a_paso
 - id: RF-28
   tipo: funcional
   prioridad: Media
@@ -333,13 +333,13 @@
   caso_uso: CU-02
   componente: backend/sothix/services/ia/vision_rubin.py
   prueba: tests/test_rubin.py::test_etiqueta_debil_de_rubin
-# Versión 4: capa web con Django, «Mira tu cielo» y autosuficiencia
+# Servidor Django, «Mira tu cielo» y funcionamiento sin conexión
 - id: RF-30
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe servir su API web con Django (Django Ninja) sobre la misma base Oracle, conservando las rutas y respuestas de la versión 3, y ofrecer el administrador de Django para consultar los datos en modo de solo lectura."
-  verificacion: "Las rutas /api/v1 responden el mismo JSON que en la versión 3, /api/docs muestra la documentación interactiva y /api/admin/ responde y lista las tablas de SothiX."
-  historia: {id: HU-41, texto: "Como profesor quiero ver la base de datos Oracle desde el navegador y comprobar que el sistema usa Django.", criterios: ["El admin pide usuario y contraseña.", "Las tablas se ven en solo lectura.", "La interfaz React no cambia."]}
+  texto: "El sistema debe servir su API con Django y Django Ninja sobre la base Oracle, bajo /api/v1, y ofrecer el administrador de Django para consultar los datos en modo de solo lectura."
+  verificacion: "Las rutas /api/v1 responden, /api/docs muestra la documentación interactiva y /api/admin/ responde y lista las tablas de SothiX."
+  historia: {id: HU-41, texto: "Como profesor quiero ver la base de datos Oracle desde el navegador y comprobar que el sistema usa Django.", criterios: ["El admin pide usuario y contraseña.", "Las tablas se ven en solo lectura.", "La interfaz React consume la API en /api/v1."]}
   caso_uso: CU-15
   componente: backend/sothix_web/settings.py
   prueba: tests/test_db_y_api.py::test_admin_django_responde
@@ -373,7 +373,7 @@
 - id: RF-34
   tipo: funcional
   prioridad: Alta
-  texto: "Sin conexión a internet, todas las páginas deben seguir funcionando con los datos guardados: la imagen del cielo cae al recorte guardado del telescopio y «En vivo» reproduce alertas guardadas marcadas como «sin conexión»."
+  texto: "Sin conexión a internet, todas las pantallas deben seguir funcionando con los datos guardados: la imagen del cielo cae al recorte guardado del telescopio y «En vivo» reproduce alertas guardadas marcadas como «sin conexión»."
   verificacion: "Con la red desactivada, la imagen del cielo de un candidato se sirve desde el recorte guardado y ninguna petición espera más de unos segundos a un servidor externo."
   historia: {id: HU-45, texto: "Como presentador quiero que el sistema funcione aunque se caiga el internet o un servicio externo.", criterios: ["Aviso de «datos locales».", "Sin esperas largas.", "La réplica no altera métricas."]}
   caso_uso: CU-10
@@ -401,8 +401,8 @@
   tipo: funcional
   prioridad: Alta
   texto: "Antes de pedir fecha o lugar, el sistema debe comprobar con visión clásica que la imagen sea una foto del cielo (cielo liso y de color de cielo unido al borde de arriba, sin rectas perfectas de captura de pantalla); si no lo es, responde 422 con «no_es_cielo» y sus razones, sin contar estrellas ni guardar nada."
-  verificacion: "Con 36 fotos de calibración (21 cielos reales de Wikimedia Commons, 11 fotos que no son cielo y 4 capturas de la app) acepta los 21 cielos y rechaza 13 de los 15 no cielos; los 2 fallos quedan marcados como xfail."
-  historia: {id: HU-48, texto: "Como estudiante quiero que SothiX me avise si mi foto no es del cielo en lugar de inventar estrellas.", criterios: ["Una captura de pantalla de la app se rechaza.", "Se dice por qué.", "No se pide fecha ni se guarda nada."]}
+  verificacion: "Con 36 fotos de calibración (21 cielos reales de Wikimedia Commons, 11 fotos que no son cielo y 4 capturas de pantalla del sistema) acepta los 21 cielos y rechaza 13 de los 15 no cielos; los 2 fallos quedan marcados como xfail."
+  historia: {id: HU-48, texto: "Como estudiante quiero que SothiX me avise si mi foto no es del cielo en lugar de inventar estrellas.", criterios: ["Una captura de pantalla del sistema se rechaza.", "Se dice por qué.", "No se pide fecha ni se guarda nada."]}
   caso_uso: CU-14
   componente: backend/sothix/services/ia/es_cielo.py
   prueba: tests/test_es_cielo.py::test_lo_que_no_es_cielo_se_rechaza

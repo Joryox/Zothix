@@ -358,7 +358,7 @@ Escribe «¿Qué miro esta noche desde Cananea?», «Enséñame los más urgente
 
 ## 8. Ejercicios por historia de usuario
 
-Cada ejercicio parte de una historia de usuario del documento (anexo C) y la recorre en **el sistema**, **el código** y **la base**. Hazlos en orden: del 1 al 4 conoces el flujo principal; del 5 al 12, el resto del sistema. Las soluciones están en la sección 9.
+Cada ejercicio parte de una historia de usuario del documento (capítulo 4) y la recorre en **el sistema**, **el código** y **la base**. Hazlos en orden: del 1 al 4 conoces el flujo principal; del 5 al 12, el resto del sistema. Las soluciones están en la sección 9.
 
 ### Ejercicio 1 · Lo más prometedor y por qué (HU-06, HU-08, HU-09)
 *«Como revisor quiero ver primero lo más prometedor y entender por qué.»*

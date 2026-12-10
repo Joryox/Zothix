@@ -2,13 +2,15 @@
 
 ## Clases principales
 
-{{ figura('clases', 'Clases principales de servicio', ancho='92%') }}
+El motor está escrito sobre todo con funciones; las pocas clases que tiene son las de este diagrama. Los dos recuadros marcados «módulo» son archivos de funciones, no clases.
 
-## Flujos principales
+{{ figura('clases', 'Clases y módulos principales del motor', ancho='92%') }}
 
-Los participantes de cada secuencia son las carpetas y archivos reales del backend. `make coherencia` lee las etiquetas de estos diagramas y comprueba que cada `GET` o `POST` exista en la API.
+## Diagramas de secuencia
 
-{{ figura('secuencia_flujo', 'Secuencia: de la alerta al plan de la noche', ancho='80%', alto='9.6cm') }}
+Un **diagrama de secuencia** muestra, de arriba abajo, qué mensajes se envían las partes del sistema para cumplir una tarea. Los participantes son las carpetas y archivos reales del servidor, y cada `GET` o `POST` escrito en una flecha es una ruta real de la API bajo `/api/v1`: `make coherencia` lee estas etiquetas y comprueba que cada ruta exista.
+
+{{ figura('secuencia_flujo', 'Secuencia: de la alerta al plan de la noche (comandos de terminal)', ancho='80%', alto='9.6cm') }}
 
 {{ figura('secuencia_revision', 'Secuencia: revisión de un candidato, con el inicio de sesión', ancho='80%', alto='11cm') }}
 
@@ -18,10 +20,14 @@ Los participantes de cada secuencia son las carpetas y archivos reales del backe
 
 {{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='82%', alto='11cm') }}
 
-## Actividad y estados
+## Diagrama de flujo
 
-{{ figura('actividad', 'Actividad: canalización de datos', ancho='80%') }}
+El **diagrama de flujo** (diagrama de actividad en UML) muestra el orden de los pasos que convierten las alertas en un plan revisado por una persona. Cada paso es un comando o una pantalla.
+
+{{ figura('actividad', 'Flujo de trabajo: de la descarga de alertas a la revisión humana', ancho='92%') }}
+
+## Estados de un candidato
 
 {{ figura('estados_candidato', 'Estados de un candidato', ancho='76%') }}
 
-Un candidato nace «pendiente» o «descartado» según el agente. Solo una persona con sesión lo pasa a «revisado» o lo descarta; esa decisión se guarda por objeto en la tabla `human_review` y manda sobre la del agente aunque este vuelva a calcular.
+Un candidato nace «pendiente» o «descartado» según lo que decida el agente (`evaluar_objeto()` en `backend/sothix/services/pipeline.py`). Solo una persona con sesión lo pasa a «revisado», lo descarta o lo regresa a «pendiente»; esa decisión se guarda en la tabla `human_review` y manda sobre la del agente aunque este vuelva a calcular.

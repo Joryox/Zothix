@@ -8,7 +8,6 @@ import importlib.metadata as md
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 
 import yaml
@@ -36,7 +35,7 @@ class Estado:
     def __init__(self):
         self.fig, self.tab = [], []
 
-    def figura(self, archivo, titulo, fuente="", nota="", ancho="100%", alto="12cm"):
+    def figura(self, archivo, titulo, ancho="100%", alto="12cm"):
         n = len(self.fig) + 1
         ruta = (DIAG / f"{archivo}.png") if (DIAG / f"{archivo}.png").exists() else Path(archivo)
         mime = "image/svg+xml" if str(ruta).endswith(".svg") else "image/png"
@@ -45,7 +44,7 @@ class Estado:
         return (f'<figure id="fig{n}"><img src="{uri}" style="width:{ancho};max-height:{alto}" alt="{html.escape(titulo)}"/>'
                 f'<figcaption><strong>Figura {n}.</strong> {html.escape(titulo)}</figcaption></figure>')
 
-    def tabla(self, titulo, encabezados, filas, fuente="", nota="", clase=""):
+    def tabla(self, titulo, encabezados, filas, clase=""):
         n = len(self.tab) + 1
         self.tab.append((n, titulo))
         th = "".join(f"<th>{html.escape(str(h))}</th>" for h in encabezados)
@@ -132,10 +131,6 @@ def contexto() -> dict:
     ctx["req"] = yaml.safe_load((RAIZ / "docs/fuentes/requisitos.yaml").read_text())
     ctx["cu"] = yaml.safe_load((RAIZ / "docs/fuentes/casos_uso.yaml").read_text())
     ctx["glosario"] = V.vocab()["glosario"]
-    ctx["temario"] = yaml.safe_load((RAIZ / "docs/fuentes/temarios.yaml").read_text())
-    refs = carga_json(GEN / "referencias_verificadas.json", [])
-    ctx["refs"] = {r["id"]: r for r in refs if r["verificada"]}
-    ctx["refs_no"] = [r["id"] for r in refs if not r["verificada"]]
     ctx["pruebas"] = carga_json(GEN / "resultados_pruebas.json")
     ctx["capturas_dir"] = str(GEN / "capturas")
     ctx["compuestas"] = compuestas()
@@ -182,8 +177,6 @@ def contexto() -> dict:
             return None
     ctx["versiones"] = {n: v for n in ("django", "django-ninja", "uvicorn", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn",
                                        "astropy", "numpy", "pillow", "matplotlib", "weasyprint", "pydantic") if (v := _ver(n))}
-    log = subprocess.run(["git", "-C", str(RAIZ), "log", "--reverse", "--format=%ad|%s", "--date=format:%Y-%m-%d %H:%M"], capture_output=True, text=True).stdout
-    ctx["commits"] = [ln.split("|", 1) for ln in log.splitlines()]
     return ctx
 
 
@@ -227,32 +220,28 @@ def _resumen_pruebas(casos) -> str:
         grupos.setdefault(g, [0, 0])
         grupos[g][0] += 1
         grupos[g][1] += 1 if str(r).lower().startswith("pas") else 0
-    nombres = {"agente": "el agente", "contraste": "el contraste de colores", "conversacion": "la conversación",
-               "datos_y_modelos": "los datos y los modelos", "db_y_api": "la base y la API", "ingest": "la ingesta",
-               "interfaz": "la interfaz", "rubin": "la integración con Rubin", "v2": "las mejoras de la versión 2",
-               "v3": "las funciones de la versión 3", "tu_cielo": "«Mira tu cielo»",
-               "autosuficiencia": "el funcionamiento sin conexión"}
-    return "".join(f"<li>{n} pruebas sobre <strong>{nombres.get(g, g.replace('_', ' '))}</strong>.</li>"
+    nombres = {"agente": ("el agente de prioridad y el planificador", "tests/test_agente.py"),
+               "contraste": ("el contraste de colores", "tests/test_contraste.py"),
+               "conversacion": ("«Pregúntale a SothiX»", "tests/test_conversacion.py"),
+               "datos_y_modelos": ("los datos y los modelos", "tests/test_datos_y_modelos.py"),
+               "db_y_api": ("la base de datos y la API", "tests/test_db_y_api.py"),
+               "ingest": ("la descarga de alertas", "tests/test_ingest.py"),
+               "interfaz": ("la interfaz", "tests/test_interfaz.py y frontend/src/__tests__/"),
+               "rubin": ("las alertas de Rubin", "tests/test_rubin.py"),
+               "tu_cielo": ("«Mira tu cielo»", "tests/test_tu_cielo.py"),
+               "es_cielo": ("el filtro «¿es cielo?»", "tests/test_es_cielo.py"),
+               "cielo": ("el cielo de esta noche y las imágenes del cielo", "tests/test_cielo.py"),
+               "vocabulario": ("el vocabulario en español", "tests/test_vocabulario.py"),
+               "cuentas": ("las cuentas y sesiones", "tests/test_cuentas.py"),
+               "vivo": ("«En vivo»", "tests/test_vivo.py"),
+               "autosuficiencia": ("el funcionamiento sin conexión", "tests/test_autosuficiencia.py")}
+    return "".join(f"<li>{n} sobre <strong>{nombres.get(g, (g.replace('_', ' '), ''))[0]}</strong> "
+                   f"(<code>{nombres.get(g, ('', g))[1]}</code>).</li>"
                    for g, (n, _ok) in sorted(grupos.items(), key=lambda kv: -kv[1][0])).join(['<ul>', '</ul>'])
 
 
 def pct(v, d=1):
     return f"{100 * v:.{d}f} %"
-
-
-def _cita(ctx):
-    def f(i):
-        if i not in ctx["refs"]:
-            return "(fuente no verificada)"
-        apa = ctx["refs"][i]["apa"]
-        autor = apa.split(" (")[0].rstrip(".")
-        primero = autor.split(",")[0]
-        if "et al" in autor or " & " in autor:
-            primero += " et al."
-        m_ = re.search(r"\((\d{4})", apa)
-        anio = m_.group(1) if m_ else "s. f."
-        return f"({primero}, {anio})"
-    return f
 
 
 def _tokens():
@@ -355,7 +344,7 @@ def construir(salida: Path) -> dict:
         filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")] for k in _tokens()["oscuro"] if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],
         filas_contraste=contraste_filas,
         capturas=lambda: sorted((GEN / "capturas").glob("*.png")) if (GEN / "capturas").exists() else [],
-        figura_ruta=lambda ruta, titulo, fuente="", nota="", ancho="100%", alto="12cm": est.figura(str(ruta), titulo, fuente, nota, ancho, alto),
+        figura_ruta=lambda ruta, titulo, ancho="100%", alto="12cm": est.figura(str(ruta), titulo, ancho, alto),
         por_clase=por_clase,
         filas_clases=lambda: [[k, x["es"], x["que_es"]] for k, x in V.vocab()["clases"].items()],
         filas_frases=lambda: [[f] for f in (ctx["ejemplo"]["razon"].get("frases") or ctx["ejemplo"]["razon"]["traza"])] if ctx["ejemplo"] else [],
@@ -380,8 +369,6 @@ def construir(salida: Path) -> dict:
                                f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
                               for p in ctx["planes"]],
         filas_traza=lambda: [[t] for t in ctx["ejemplo"]["razon"]["traza"]] if ctx["ejemplo"] else [],
-        filas_ia=lambda: [[x["u"], x["tema"], x["donde"], x["archivo"]] for x in ctx["temario"]["ia"]],
-        filas_vcml=lambda: [[x["tema"], x["donde"], x["archivo"]] for x in ctx["temario"]["vcml"]],
         filas_glosario=lambda: [[g["t"], g["d"]] for g in ctx["glosario"]],
         fila_met=lambda nombre, m: [nombre] + [f"{m[k]:.3f}" for k in ("exactitud", "precision", "recall", "f1", "auc_roc", "auc_pr")],
         raiz=str(RAIZ),
@@ -396,7 +383,7 @@ def construir(salida: Path) -> dict:
         lista_def=_lista_def, lista_html=_lista_html, api_grupos=lambda: _api_grupos(ctx["api"]),
         dic_lista=lambda tb: _dic_lista(tb, ctx), resumen_pruebas=lambda: _resumen_pruebas(ctx["pruebas"]["casos"]),
         figura=est.figura, tabla=est.tabla, pct=pct, e=html.escape,
-                       cita=_cita(ctx), logo_sothix=lambda: imagen_inline(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "6cm"))
+        logo_sothix=lambda: imagen_inline(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "6cm"))
     capitulos = sorted((Path(__file__).parent / "contenido").glob("[0-9][0-9]_*.md"))
     md_it = MarkdownIt("commonmark", {"html": True}).enable("table")
     cuerpo = []
@@ -504,7 +491,6 @@ ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left:
 .portada table { margin-top: auto; font-size: 10pt; width: 100%; }
 .portada td, .portada th { border: none; padding: 2.5pt 0; background: none !important; }
 .portada th { color: #6b7280; font-weight: 400; width: 30%; }
-.ref { padding-left: 1.2cm; text-indent: -1.2cm; font-size: 9pt; margin-bottom: .5em; }
 .dic table { font-size: 8.2pt; }
 .compacta table { font-size: 7.6pt; line-height: 1.22; }
 .compacta th, .compacta td { padding: 2.2pt 4pt; }

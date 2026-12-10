@@ -1,1 +1,1 @@
-{'paginas': 80, 'ilustraciones': 27, 'tablas': 30}
+{'paginas': 77, 'ilustraciones': 30, 'tablas': 26}
