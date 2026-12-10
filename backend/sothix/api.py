@@ -40,7 +40,7 @@ class SothixAPI(NinjaAPI):
         return self.get_openapi_schema(path_prefix="/api/")
 
 
-app = SothixAPI(title="SothiX API", version="4.0.0",
+app = SothixAPI(title="SothiX API", version="5.0.0",
                 description="Filtrado, clasificación y priorización de alertas astronómicas (ZTF y Rubin vía ALeRCE), "
                             "hecha con Django y Django Ninja. Los candidatos son para revisión humana: el sistema no "
                             "reporta a catálogos oficiales.",
