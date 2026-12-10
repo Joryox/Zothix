@@ -18,7 +18,7 @@ from sothix.esquema import esquema_db
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
 DEST = RAIZ / "Entrega_SothiX"
-EXCLUIR_ZIP = ("CLAUDE.md", "docs/estado.md", ".env", "entregables/", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html")
+EXCLUIR_ZIP = ("CLAUDE.md", ".env", "entregables/", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html")
 
 
 def copiar(origen: Path, destino: Path):

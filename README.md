@@ -32,7 +32,6 @@ backend/        código Python (sothix/), proyecto Django (sothix_web/, manage.p
 frontend/       interfaz web
 modelos/        resultados de entrenamiento (figuras y métricas)
 tests/          pruebas del backend (las del frontend: frontend/src/__tests__)
-specs/          especificaciones por frente (qué pregunta responde, requisitos, pruebas)
 docs/           fuentes de la documentación y material generado
 infra/          Docker Compose de desarrollo y de producción
 scripts/        operación: usuarios Oracle, demostración, apagado

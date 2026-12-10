@@ -84,6 +84,11 @@ git push -u origin mi-cambio     # sube tu rama
 Luego abre un *Pull Request* en GitHub para que el otro lo revise, o únelo tú a `main` cuando estén de acuerdo.
 Si git avisa de un **conflicto**, es que los dos editaron lo mismo: abran el archivo, quiten las marcas `<<<<<<<` y decidan juntos qué queda.
 
+Antes de subir un cambio:
+- `make test` y `make lint` en verde. Si cambias tablas, rutas o requisitos, corre también `make coherencia`.
+- Documenta en el mismo cambio: `backend/docgen/contenido/` (el documento), `docs/fuentes/requisitos.yaml` y, si aplica, `CHANGELOG.md`.
+- Mensajes de commit en español y en una línea: `feat(...)`, `fix(...)`, `docs(...)`.
+
 ### Reglas de seguridad (el repo es PÚBLICO)
 - **Nunca** subas `.env`, contraseñas, tokens ni PDF con credenciales. `.env` ya está ignorado: no lo fuerces con `git add -f`.
 - Antes de cada `git push`, mira qué sube con `git status` y `git diff --stat`.
