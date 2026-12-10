@@ -54,7 +54,8 @@ def main() -> None:
         print(capturas.correr()); return
     if a.guia:
         from docgen import guia
-        print("páginas de la guía:", guia.construir(RAIZ / "guia_personal" / "Guia_Personal_SothiX.pdf")); return
+        print("páginas de la guía:", guia.construir(RAIZ / "guia_personal" / "Guia_Personal_SothiX.pdf"))
+        print("páginas de los comandos:", guia.construir_comandos(RAIZ / "guia_personal" / "Comandos_SothiX.pdf")); return
     if a.entrega:
         from docgen import entrega
         entrega.armar(); return

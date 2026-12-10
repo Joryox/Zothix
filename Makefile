@@ -59,7 +59,7 @@ coherencia: ## Comprueba que base, código, diagramas y documentación coinciden
 	cd backend && PYTHONPATH=. .venv/bin/python -m docgen.coherencia
 regenerar: ## Pruebas + diagramas + PDF + guía + entrega + coherencia
 	scripts/regenerar.sh
-guia: ## Guía personal en PDF (fuera de la entrega)
+guia: ## Guía personal y hoja de comandos en PDF (guia_personal/, fuera de la entrega)
 	$(PY) python -m docgen --guia
 docker-app: ## API (Django) e interfaz (nginx) en Docker contra tu Oracle: http://127.0.0.1:8080 (solo Linux)
 	docker compose -f infra/docker-compose.app.yml up -d --build
