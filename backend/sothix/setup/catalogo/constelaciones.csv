@@ -1,0 +1,89 @@
+abreviatura,nombre,nombre_latin,ra_etiqueta,dec_etiqueta,rango
+And,Andrómeda,Andromeda,0.75,43,1
+Ant,Máquina Neumática,Antlia,156,-36,3
+Aps,Ave del Paraíso,Apus,240,-74,3
+Aql,Águila,Aquila,291,8,1
+Aqr,Acuario,Aquarius,337.5,-5,2
+Ara,Altar,Ara,258,-56,3
+Ari,Aries,Aries,42,22,1
+Aur,Cochero,Auriga,82.5,37,1
+Boo,Boyero,Boötes,223.5,35,1
+CMa,Perro Mayor,Canis Major,97.5,-26,1
+CMi,Perro Menor,Canis Minor,109.5,5,2
+CVn,Lebreles,Canes Venatici,192,43,2
+Cae,Cincel,Caelum,73.5,-42,3
+Cam,Jirafa,Camelopardalis,84,72,2
+Cap,Capricornio,Capricornus,315,-22,2
+Car,Carina,Carina,144,-66,1
+Cas,Casiopea,Cassiopeia,354,55.5,1
+Cen,Centauro,Centaurus,199.5,-40,1
+Cep,Cefeo,Cepheus,337.5,71,2
+Cet,Ballena,Cetus,28.5,-5,1
+Cha,Camaleón,Chamaeleon,189,-81,3
+Cir,Compás,Circinus,217.5,-67,3
+Cnc,Cáncer,Cancer,128.25,27,2
+Col,Paloma,Columba,85.5,-39,3
+Com,Pelo de Berenice,Coma Berenices,193.5,24,3
+CrA,Corona Austral,Corona Austrina,282,-40,3
+CrB,Corona Boreal,Corona Borealis,238.5,32,2
+Crt,Copa,Crater,174.75,-15,3
+Cru,Cruz del Sur,Crux,193.5,-62,2
+Crv,Cuervo,Corvus,186,-19.5,3
+Cyg,Cisne,Cygnus,307.5,50,1
+Del,Delfín,Delphinus,309,6,3
+Dor,Pez dorado,Dorado,76.5,-64,3
+Dra,Dragón,Draco,268.5,64,2
+Equ,Caballito,Equuleus,320.25,11.5,3
+Eri,Erídano,Eridanus,52.5,-18,1
+For,Horno,Fornax,40.5,-28,3
+Gem,Géminis,Gemini,107.25,23.5,1
+Gru,Grulla,Grus,342,-41.5,3
+Her,Hércules,Hercules,253.5,35,2
+Hor,Reloj,Horologium,51,-52,3
+Hya,Hidra,Hydra,150,-22,2
+Hyi,Hidra Macho,Hydrus,34.5,-72,3
+Ind,Indio,Indus,318,-55.5,3
+LMi,León Menor,Leo Minor,157.5,30,3
+Lac,Lagarto,Lacerta,342,47,3
+Leo,León,Leo,159,15,1
+Lep,Conejo,Lepus,88.5,-25,3
+Lib,Libra,Libra,231,-26,2
+Lup,Lobo,Lupus,228.75,-35,3
+Lyn,Lince,Lynx,121.5,49,3
+Lyr,Lira,Lyra,279,30,2
+Men,Mesa,Mensa,82.5,-80,3
+Mic,Microscopio,Microscopium,316.5,-37,3
+Mon,Unicornio,Monoceros,114.75,-6,2
+Mus,Mosca,Musca,195,-73,3
+Nor,Escuadra,Norma,243,-52,3
+Oct,Bastón,Octans,300,-80,3
+Oph,Ofiuco,Ophiuchus,258,3,2
+Ori,Orión,Orion,84,13,1
+Pav,Pavo,Pavo,297,-62,2
+Peg,Pegaso,Pegasus,334.5,16,1
+Per,Perseo,Perseus,66,45,1
+Phe,Fénix,Phoenix,16.5,-43,2
+Pic,Paleta del Pintor,Pictor,82.5,-50,3
+PsA,Pez Austral,Piscis Austrinus,333,-29,2
+Psc,Piscis,Pisces,19.5,15,2
+Pup,Popa,Puppis,111,-46,2
+Pyx,Brújula,Pyxis,132,-24,3
+Ret,Retículo,Reticulum,55.5,-61,3
+Scl,Escultor,Sculptor,1.5,-33,3
+Sco,Escorpio,Scorpius,249,-38,1
+Sct,Escudo,Scutum,282,-12.5,3
+Ser,Serpiente,Serpens,232.5,5,3
+Sex,Sextante,Sextans,157.5,-7,3
+Sge,Flecha,Sagitta,291,18,3
+Sgr,Sagitario,Sagittarius,292.5,-34,1
+Tau,Tauro,Taurus,54,15,1
+Tel,Telescopio,Telescopium,277.5,-54,3
+TrA,Triángulo Austral,Triangulum Australe,240,-67.5,2
+Tri,Triángulo,Triangulum,27,34,3
+Tuc,Tucán,Tucana,348,-64,3
+UMa,Osa Mayor,Ursa Major,165,48,1
+UMi,Osa Menor,Ursa Minor,226.5,68,2
+Vel,Vela,Vela,143.25,-46,2
+Vir,Virgo,Virgo,199.5,-4,1
+Vol,Pez Volador,Volans,111,-73,3
+Vul,Zorro,Vulpecula,295.5,21,3
