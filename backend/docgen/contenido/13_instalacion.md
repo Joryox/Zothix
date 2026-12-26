@@ -1,66 +1,48 @@
-# Instalación y operación
+# Instalación y despliegue
 
-## Requisitos del equipo
+Este capítulo dice cómo poner a funcionar SothiX en una computadora (para desarrollar) y en el servidor de AWS (para que lo use cualquiera). Los pasos detallados del servidor, con cada pantalla de AWS, están en `docs/despliegue.md`.
 
-Linux, Docker, Python 3.13 con el gestor de paquetes uv, Node 20 o superior y el contenedor Oracle `oracle23c` (imagen `container-registry.oracle.com/database/free`). No hace falta tarjeta gráfica. Todos los comandos se ejecutan desde la carpeta raíz del proyecto y están definidos en el archivo `Makefile`; `make help` los lista.
+## Requisitos
 
-## Instalación, paso a paso
+- **En una computadora:** Linux (o Windows con WSL2), Docker, Python 3.13 con uv, Node.js 20 y unos 20 GB libres (la imagen de Oracle ocupa unos 14 GB).
+- **En AWS:** una cuenta (el plan gratuito alcanza), un par de llaves SSH y un subdominio de DuckDNS.
 
-1. **Crear el archivo de secretos.** `make env` crea `.env` con contraseñas y una clave de Django generadas al azar (`scripts/gen_env.sh`). Este archivo nunca se sube al repositorio.
-2. **Instalar dependencias.** `make install` instala las bibliotecas de Python (`backend/`) y de Node (`frontend/`).
-3. **Encender Oracle en Docker.** `make oracle-up` crea o enciende el contenedor `oracle23c` y espera a que la base esté lista (`scripts/oracle_up.sh`). La primera vez descarga varios GB.
-4. **Crear los usuarios de la base.** `make db-init` crea los usuarios `SOTHIX` y `SOTHIX_LECTOR` (`scripts/db_init.sh`).
-5. **Crear las tablas.** `make migrate` corre dos pasos sobre la misma base: `alembic upgrade head` crea las tablas del motor y `python manage.py migrate` crea las de Django (administrador y `lab_observacion`).
-6. **Dar permisos de lectura.** `make db-lector` permite al usuario `SOTHIX_LECTOR` leer las tablas, menos las de cuentas.
-7. **Cargar datos.** `make ingest` descarga una muestra real de ALeRCE (tarda) y `make rubin` descarga alertas de Rubin y entrena su red.
-8. **Entrenar y priorizar.** `make entrenar` entrena los modelos y `make candidatos` ejecuta el agente y arma el plan de la noche.
-9. **Crear cuentas.** `make usuario-demo` crea la cuenta para marcar candidatos y `make admin` crea la cuenta del administrador de Django; la contraseña la elige quien la crea y no se guarda en el repositorio.
+{{ tabla("Versiones de los componentes principales al generar este documento", ["Componente", "Versión"], filas_versiones(), clase="compacta") }}
 
-## Encender el sistema
+## En una computadora
 
-El servidor y la interfaz se encienden en dos terminales:
+Todos los comandos se ejecutan desde la carpeta del proyecto. `make help` muestra la lista completa.
 
-```
-make api     # servidor Django (uvicorn sothix_web.asgi:application) en http://127.0.0.1:8000
-make web     # interfaz (Vite) en http://127.0.0.1:5173
-```
+| Paso | Comando | Qué hace |
+|---|---|---|
+| 1 | `make env` | Crea `.env` con contraseñas aleatorias (nunca se sube a git) |
+| 2 | `make oracle-up` | Crea y enciende Oracle en Docker; la primera vez descarga la imagen |
+| 3 | `make install` | Instala las dependencias de Python y de Node |
+| 4 | `make db-init` | Crea los usuarios `SOTHIX` y `SOTHIX_LECTOR` en Oracle |
+| 5 | `make migrate` | Crea las tablas con las migraciones de Django |
+| 6 | `make catalogo` | Carga las {{ num(catalogo.estrellas) }} estrellas, {{ catalogo.constelaciones }} constelaciones y {{ catalogo.lineas }} líneas |
+| 7 | `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` | Carga las fotos de entrenamiento con sus marcas |
+| 8 | `make entrenar` | Entrena y compara los modelos del paso 2 y activa el mejor |
+| 9 | `make api` y `make web` | Enciende la API (puerto 8000) y la interfaz (http://127.0.0.1:5173) |
 
-Con las dos encendidas, el sistema se abre en `http://127.0.0.1:5173`. La documentación de la API está en `http://127.0.0.1:8000/api/docs` y el administrador de Django en `http://127.0.0.1:8000/api/admin/`. `make demo` hace lo mismo en una sola terminal (el servidor queda en segundo plano) y `scripts/apagar.sh` apaga todo.
+Para comprobar: `make test` corre las pruebas, `make evaluar` mide el reconocimiento y `make docs` vuelve a generar este documento.
 
-## Abrir el sistema en el celular
+## En el servidor de AWS
 
-```
-make celular       # enlace https temporal (túnel de Cloudflare) con código QR; Ctrl+C lo apaga
-make web-celular   # alternativa en la misma red wifi: HTTPS con certificado propio y código QR
-```
+El servidor usa los mismos archivos del proyecto, en tres contenedores descritos en `deploy/docker-compose.yml`. El script `scripts/desplegar.sh` hace todo desde la computadora del equipo por SSH; lee la dirección del servidor y la llave de `deploy/servidor.env` (que tampoco se sube a git).
 
-`make celular` necesita que `make api` esté encendido. Imprime en la terminal una dirección `https://….trycloudflare.com` y su código QR: se escanea con la cámara del celular y el sistema se abre por HTTPS, que es lo que el navegador del celular exige para dar la brújula, el giroscopio y el GPS a «Mira tu cielo». El enlace funciona mientras el comando siga encendido (capítulo 12).
+1. **Crear la máquina** (una vez): cuenta de AWS con alerta de gastos de 5 USD, instancia EC2 m7i-flex.large con Ubuntu 24.04 y 30 GB, grupo de seguridad con los puertos 22 (solo la IP del equipo), 80 y 443, e IP elástica.
+2. **Apuntar el dominio** (una vez): en DuckDNS, el subdominio a la IP elástica.
+3. **Preparar el servidor** (una vez): `scripts/desplegar.sh preparar` instala Docker, crea 2 GB de memoria de intercambio, clona el proyecto, genera el `.env` del servidor y enciende los contenedores. La primera vez Oracle tarda de 20 a 30 minutos en crear la base.
+4. **Copiar los modelos:** `scripts/desplegar.sh modelos` exporta los modelos entrenados de la computadora y los importa en el servidor (no se entrena en el servidor).
+5. **Crear la cuenta de administrador:** `scripts/desplegar.sh admin`.
+6. **Comprobar:** abrir `https://<dominio>` desde un celular con datos móviles y ejecutar `python -m docgen.servidor https://<dominio>`.
 
-## Operación diaria
+**Día a día:**
 
-- `make test` ejecuta las pruebas del servidor y de la interfaz; `make lint` revisa el estilo.
-- `make ingest` descarga una muestra nueva; se puede repetir sin duplicar datos.
-- `make entrenar candidatos` reentrena los modelos y vuelve a priorizar.
-- `make precargar-cielo` baja una vez la imagen del cielo de cada candidato para que funcione sin internet.
-- `make respaldo` respalda el esquema `SOTHIX` con Data Pump, la herramienta de copias de Oracle.
-- `make sql` abre una consola SQL de solo lectura.
-- `make docs` regenera los diagramas y este documento; `make coherencia` comprueba que base, código, diagramas y documento coincidan; `make entrega` arma la carpeta de entrega.
+- `make desplegar`: sube la última versión (el servidor baja los cambios de GitHub, reconstruye los contenedores y se comprueba por HTTPS).
+- `scripts/desplegar.sh estado`: muestra los contenedores y lo último de la bitácora.
+- `make respaldo-servidor`: respaldo de Oracle copiado a `../Respaldos_Oracle`.
+- `scripts/desplegar.sh tunel`: abre un túnel SSH para revisar la base con DBeaver en `127.0.0.1:15210`.
 
-## Estructura del proyecto
-
-- `backend/sothix/`: el servidor por capas (capítulo 5): `api.py`, `routers/`, `schemas/`, `utils/`, `services/`, `services/ia/`, `core/`, `models/` y `setup/`.
-- `backend/sothix_web/` y `backend/manage.py`: el proyecto Django (configuración, rutas, ASGI, middleware, modelos y administrador).
-- `backend/alembic/`: migraciones de las tablas del motor.
-- `backend/docgen/`: generador de los diagramas, de este documento y de la carpeta de entrega.
-- `frontend/src/`: la interfaz en React.
-- `modelos/`: modelos entrenados (`artefactos/`, fuera de git) y sus métricas y figuras (`resultados/`).
-- `tests/`: pruebas del servidor.
-- `docs/`: fuentes de la documentación (`docs/fuentes/`) y archivos generados (`docs/generado/`).
-- `infra/`: archivos de Docker.
-- `scripts/`: operación de Oracle, demostración, apagado y el túnel de `make celular`.
-
-## Publicación en un servidor
-
-El sistema no está publicado en internet. `infra/docker-compose.prod.yml` define Oracle, el servidor Django y la interfaz compilada en contenedores. Para publicarlo faltaría: dominio, un servidor con Docker, certificado HTTPS con un proxy inverso, un `.env` con contraseñas y clave de Django nuevas, la cookie con la marca Secure, Oracle sin puerto expuesto y tareas programadas de ingesta y reentrenamiento.
-
-Versiones principales instaladas: {% for k, v in versiones.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last else '.' }}{% endfor %}
+**Costo y apagado.** La máquina cuesta unos 0.10 USD por hora, que se pagan con los créditos de la cuenta nueva. Después de la calificación se detiene (*Stop*) o se elimina (*Terminate*) desde la consola de AWS, y se libera la IP elástica.

@@ -1,92 +1,46 @@
 # Manual de usuario
 
-Este manual es para cualquier persona, sin conocimientos técnicos. SothiX te dice qué hay en el cielo de tus fotos y muestra cada noche los objetos del cielo que más conviene revisar y cuándo observarlos desde México. Para mirar no necesitas cuenta; solo para marcar candidatos hay que iniciar sesión.
+Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se necesita un navegador; en el celular conviene abrirlo por HTTPS (la dirección del servidor) para poder usar la cámara, la brújula y el GPS.
 
-## Antes de empezar
+## Analizar una fotografía
 
-1. Abre el navegador en la dirección que te dé la persona que encendió el sistema. En la computadora donde corre es `http://127.0.0.1:5173`; en el celular, la dirección `https://….trycloudflare.com` del código QR (sección «Usar el sistema en el celular»).
-2. La primera vez aparece una **guía de bienvenida** de tres pasos. Puedes leerla o saltarla; para verla otra vez, abre el menú «Más» y elige «Guía de bienvenida».
-3. Arriba está la **barra**: el logotipo (te regresa a la portada), dos entradas («Mira tu cielo» y «Supernovas»), el indicador de actividad en vivo y el menú **«Más»**. En «Más» están las pantallas «Cómo funciona», «Explorador» y «En vivo», el modo presentación, la guía de bienvenida, el cambio entre modo claro y oscuro, y «Entrar» o «Salir».
-4. Si ves una palabra subrayada, tócala: se abre una ventana con su explicación. Las ventanas se cierran con la tecla Esc o con el botón de cerrar.
+1. En **Inicio**, pulsar «Analizar una foto del cielo» (o abrir **Analizar** en el menú).
+2. Elegir la foto de una de tres formas:
+   - **«Elige o arrastra una foto»:** una foto guardada (JPEG, PNG o WebP, hasta 15 MB). En el iPhone, las fotos HEIC se deben cambiar antes a JPEG en *Ajustes → Cámara → Formatos → Más compatible*.
+   - **«Tomar foto con la cámara»** (en el celular): el navegador pide permiso para la cámara, la brújula y la ubicación. Con esos datos el reconocimiento es más rápido y se dibujan planetas, Luna y horizonte.
+   - **Un ejemplo:** «Orión y la Vía Láctea», «Cielo con árboles», «Junto a un lago, con la Luna» o «Una foto de día».
+3. Esperar unos segundos mientras aparece «El servidor está analizando la foto…».
+4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo).
+5. Prender o apagar las capas con sus casillas: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, planetas y Luna, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados.
+6. Abrir **«¿Cómo lo hizo?»** para ver la imagen de cada uno de los 5 pasos con esa foto.
 
-## Portada
+**Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
 
-1. La portada dice «Toma una foto del cielo». Toca el botón grande **«Mira tu cielo»** para analizar una foto.
-2. Debajo hay un acceso: «Supernovas por revisar».
+**Si dice «No pude reconocer las estrellas»:** la foto tiene muy pocas estrellas o están movidas. Conviene usar el modo noche del celular, apoyarlo para que no se mueva y apuntar a una zona con al menos 8 estrellas visibles, lejos de focos.
 
-## Mira tu cielo
+**Para mejores fotos:** de noche, lejos del alumbrado, con el celular apoyado o en un tripié, el modo noche activado y apuntando hacia arriba (que el cielo ocupe la mayor parte de la foto).
 
-1. Toca **«Elige o arrastra una foto»** y elige una foto del cielo (JPEG, PNG o WebP, hasta 5 MB; las fotos HEIC del iPhone no se aceptan). También puedes arrastrar la foto a ese recuadro o tocar uno de los **ejemplos**.
-2. En el celular, toca **«Tomar foto con la cámara»** y acepta los permisos de ubicación y movimiento: así el sistema sabe hacia dónde y qué tan arriba apuntaba la cámara.
-3. Si quieres aportar tu observación al registro ciudadano, marca la casilla **«Guardar mi observación (sin la foto)…»**. Si no la marcas, no se guarda nada.
-4. Toca **«Analizar mi cielo»** y espera unos segundos.
-5. Si aparece **«Esto no parece el cielo: apunta tu cámara hacia arriba»**, la foto no es del cielo; el sistema explica por qué. Toma otra foto con más cielo en la parte de arriba.
-6. Si aparece **«Datos que faltan»**, la foto no trae la fecha o el lugar (pasa con las fotos que llegan por WhatsApp). Escribe la fecha y la hora en que la tomaste, elige el lugar más cercano de la lista y vuelve a tocar «Analizar mi cielo».
-7. Lee el resultado:
-   - **Momento:** la fecha y la hora, si era de día, crepúsculo o noche, y la Luna: dónde estaba, en qué constelación, qué tanto estaba iluminada y a qué hora sale y se oculta.
-   - **Arriba:** las constelaciones que más cielo ocupan, los siete planetas, cada uno con su dirección y altura, su brillo y si se ve a simple vista (si está bajo el horizonte dice a qué hora sale) y los objetos que SothiX sigue. Al tocar un planeta salen sus datos: constelación, horario (cuándo sale, culmina y se oculta), brillo, distancia, tamaño, parte iluminada y posición en el cielo. Si tomaste la foto con la cámara del celular, la línea **«En tu foto»** dice qué constelaciones, planetas y Luna caían dentro de tu foto.
-   - **Tu cielo:** cuántas estrellas encontró (marcadas con círculos en tu foto) y qué tan oscuro es tu cielo: urbano, suburbano, rural o muy oscuro.
-8. Recuerda que es una estimación: depende de tu celular y no reemplaza a un medidor profesional.
+## Ver el planetario
 
-## Supernovas
+1. Abrir **Planetario**.
+2. Elegir el lugar de la lista (o permitir la ubicación) y la fecha y hora; «Ahora» vuelve al momento actual y «−1 h» o «+1 h» mueven la hora.
+3. Arrastrar para mirar a otro lado; «+» y «−» acercan y alejan; «Nombres» muestra u oculta los nombres.
+4. En el celular, «Apuntar con el celular» hace que el cielo de la pantalla se mueva al mover el celular.
 
-1. Toca **«Supernovas»** en la barra.
-2. Arriba ves cuatro cifras: objetos analizados, mediciones, candidatos por revisar y descartados.
-3. Debajo está la **lista de candidatos**, ya ordenada: el primero es el que más conviene revisar. Cada fila dice el nombre del objeto, qué tipo de objeto parece, de qué telescopio viene, si parece real, qué tan rara es su curva de luz, cuántas observaciones tiene y su prioridad (alta, media o baja).
-4. Toca una fila para abrir su **vista rápida**, o toca **«Ficha →»** para ver todo su detalle.
-5. Se muestran 10 candidatos; toca **«Ver los…»** para ver todos.
-6. Baja hasta **«Plan de esta noche»**. Elige el observatorio en la lista. La barra muestra la noche, de que oscurece a que amanece, y cada bloque es una observación de 20 minutos. Debajo, cada renglón dice la hora, el objeto, su tipo y a qué altura estará. Toca el nombre de un objeto para abrir su ficha.
+## Consultar cómo funciona
 
-## Ficha del candidato
+**Cómo funciona** explica los 5 pasos con la foto de ejemplo, muestra cómo se reparte el trabajo entre el cliente y el servidor, y presenta las métricas medidas: la tabla de los modelos del paso 2 con su matriz de confusión y la exactitud por tipo de foto, y la tasa de reconocimiento del paso 4.
 
-1. **En pocas palabras** resume por qué el candidato está en ese lugar de la lista. Toca **«Ver detalle técnico»** si quieres ver el cálculo completo del agente.
-2. **Las fotos de la alerta** muestran la foto nueva, la foto de referencia y lo que cambió entre ambas. La cuarta imagen, **«Dónde miró la red»**, marca en qué se fijó la red neuronal.
-3. **Curva de luz** muestra cómo cambió el brillo del objeto con el tiempo (arriba es más brillante). Puedes **escucharla** con el control de sonido, que empieza apagado.
-4. **Qué dice cada modelo** muestra la respuesta de cada modelo y lo que dice ALeRCE.
-5. **Revisión humana** muestra el estado del candidato. Si iniciaste sesión, puedes tocar **«Marcar como revisado»**, **«Descartar»** o **«Volver a pendiente»**; queda registrado quién y cuándo. Si no has iniciado sesión, toca **«Inicia sesión para marcarlo»**.
-6. Toca **«← Supernovas»** para volver a la lista.
+## Subir y marcar fotos de entrenamiento (equipo)
 
-## Iniciar sesión
+1. Abrir **Fotos de entrenamiento** y pulsar «Entrar» para iniciar sesión.
+2. En «Agregar una foto», subir o tomar una foto y elegir su tipo de escena. Se guarda reducida a 1 024 px y sin el GPS; el modelo activo propone qué cuadritos son cielo.
+3. Corregir las marcas: arrastrar sobre la foto cambia los cuadritos (si se empieza sobre cielo se pinta «no es cielo», y al revés). El pincel puede ser de 1 cuadrito, 3 × 3 o 5 × 5. También hay «Deshacer», «Todo es cielo», «Nada es cielo» y «Que lo proponga el modelo».
+4. Pulsar «Guardar» o «Guardar y seguir» (pasa a la siguiente foto por revisar). El filtro «Por revisar» muestra las que faltan.
+5. Cuando haya fotos nuevas revisadas, el operador ejecuta `make entrenar` para volver a entrenar los modelos.
 
-1. Abre el menú **«Más»** y toca **«Entrar»** (o, en una ficha, «Inicia sesión para marcarlo»).
-2. Escribe tu usuario y tu contraseña. Después de 5 intentos fallidos hay que esperar 15 minutos.
-3. La sesión dura 8 horas. Para cerrarla, abre «Más» y toca **«Salir»**.
+Tras 5 intentos de contraseña fallidos, la cuenta espera 15 minutos.
 
+## Revisar la base en el admin de Django (operador)
 
-## Cómo funciona
-
-1. Abre **«Más»** y toca **«Cómo funciona»**.
-2. Elige una alerta en la lista **«Alerta:»**.
-3. Avanza por los siete pasos con **«Siguiente →»** y **«← Anterior»**, con las flechas del teclado o deslizando el dedo. **«Reproducir»** avanza solo, **«Todos los pasos»** muestra todo en una sola vista y **«Saltar al resultado»** va al final.
-4. Más abajo, **«Los modelos»** muestra qué tan bien funciona cada modelo comparado con un método sencillo, y ejemplos de dónde mira la red neuronal.
-
-## Explorador
-
-1. Abre **«Más»** y toca **«Explorador»**.
-2. Arrastra la esfera para moverla y acércate con la rueda del ratón o pellizcando la pantalla. Los círculos son candidatos de ZTF y los rombos, de Rubin.
-3. Usa **«Volar hasta…»** para ir directo a un candidato. Al tocar uno se abre una ficha lateral con una imagen real del cielo a su alrededor y el botón **«Ficha completa»**.
-4. En **«El cielo de esta noche»** elige un observatorio o **«Mi ubicación»** (el navegador te pedirá permiso) para ver qué hay sobre el horizonte ahora.
-
-## En vivo
-
-1. Abre **«Más»** y toca **«En vivo»**, o toca el indicador de actividad de la barra.
-2. Las cifras de arriba muestran lo que el sistema está haciendo: consultas a ALeRCE por minuto, esperas, objetos nuevos y tiempo de análisis.
-3. Toca **«Ingerir de ZTF»** o **«Ingerir de Rubin»** para traer hasta 6 objetos nuevos. La barra muestra el avance y la **bitácora** muestra cada paso. Solo se puede hacer una vez por minuto.
-4. **«Filas en la base»** muestra cuántos registros hay en cada tabla.
-5. Si no hay conexión con ALeRCE, la pantalla lo dice y reproduce alertas guardadas, marcadas como «sin conexión».
-
-## Usar el sistema en el celular
-
-1. La persona que opera el sistema ejecuta `make celular` en la computadora.
-2. Escanea con la cámara del celular el código QR que aparece en la terminal.
-3. Se abre una dirección `https://….trycloudflare.com`. Funciona mientras el comando siga encendido; cuando se apaga, el enlace deja de existir.
-
-## Sin internet
-
-Si se cae la conexión, aparece el aviso **«Funcionando con datos locales»** con la fecha de la última ingesta. Todas las pantallas siguen funcionando con lo guardado; solo no llegan alertas nuevas.
-
-## Revisar la base de datos (profesor u operador)
-
-1. Abre `http://127.0.0.1:8000/api/admin/` en la computadora donde corre el sistema.
-2. Entra con la cuenta creada con `make admin`.
-3. Elige una tabla, por ejemplo «observaciones ciudadanas» o «candidatos». Puedes buscar y filtrar, pero no modificar.
+Abrir `/api/admin/` en el servidor e iniciar sesión con la cuenta de administrador. Ahí se pueden consultar las tablas: análisis (con sus estrellas y constelaciones reconocidas), fotos de entrenamiento, cuadritos, modelos (y cuál está activo) y el catálogo, que es de solo lectura.

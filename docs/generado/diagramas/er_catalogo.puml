@@ -1,0 +1,84 @@
+@startuml er_catalogo
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+hide circle
+top to bottom direction
+skinparam linetype polyline
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam ClassFontSize 11
+package "Catálogo" {
+entity "constelacion" as constelacion {
+  * abreviatura : nvarchar2(3) <<PK>>
+  --
+  nombre : nvarchar2(40)
+  nombre_latin : nvarchar2(40)
+  * ra_etiqueta : float(126)
+  * dec_etiqueta : float(126)
+  * rango : number(11)
+}
+entity "estrella" as estrella {
+  * hip : number(11) <<PK>>
+  --
+  nombre : nvarchar2(40)
+  designacion : nvarchar2(20)
+  * ra : float(126)
+  * dec : float(126)
+  * magnitud : float(126)
+  color_bv : float(126)
+  * constelacion : nvarchar2(3) <<FK>>
+}
+entity "linea_constelacion" as linea_constelacion {
+  * id : number(19) <<PK>>
+  --
+  * constelacion : nvarchar2(3) <<FK>>
+  * estrella_fin : number(11) <<FK>>
+  * estrella_inicio : number(11) <<FK>>
+}
+}
+entity "constelacion_reconocida" as constelacion_reconocida <<de otro grupo>> {
+  * id <<PK>>
+}
+entity "estrella_reconocida" as estrella_reconocida <<de otro grupo>> {
+  * id <<PK>>
+}
+constelacion ||-[norank]-o{ estrella
+linea_constelacion }o--|| constelacion
+linea_constelacion }o--|| estrella : estrella_fin
+linea_constelacion }o--|| estrella : estrella_inicio
+estrella ||--o{ estrella_reconocida
+constelacion ||--o{ constelacion_reconocida
+@enduml

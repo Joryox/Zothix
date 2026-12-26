@@ -1,13 +1,72 @@
 # Introducción
 
-Construimos **SothiX** porque los telescopios que vigilan el cielo cada noche, como ZTF y el Observatorio Vera C. Rubin, publican muchas más alertas de las que una persona puede revisar. Una **alerta** es el aviso de que algo cambió en el cielo: una estrella que brilla más, un punto que aparece o algo que se mueve. Muchas de esas alertas ni siquiera son objetos reales, sino defectos de la cámara. Quien quiere aprovecharlas necesita saber cuáles mirar primero, por qué, y a qué hora se pueden observar desde México.
+SothiX es un sistema que **reconoce las estrellas, las constelaciones y los planetas que aparecen en una fotografía del cielo nocturno**. El usuario toma o sube una foto desde el navegador de su celular o de su computadora; el servidor la analiza y le devuelve la misma foto con las líneas y los nombres de las constelaciones, los nombres de las estrellas, los planetas y la Luna dibujados encima, como lo hace un planetario de computadora.
 
-SothiX resuelve ese problema. Toma alertas públicas de ZTF y de Rubin a través del servicio ALeRCE, las guarda en una base de datos Oracle y las analiza con inteligencia artificial propia: una red neuronal mira las imágenes de cada alerta y dice si parece un objeto real o un defecto; otro modelo lee cómo cambia el brillo del objeto y sugiere de qué tipo es; un detector mide qué tan raro es; y un agente junta todo eso, ordena los candidatos y explica cada decisión con frases simples. Al final propone un plan de observación para la noche en dos observatorios mexicanos. Hoy la base guarda {{ d.objetos }} objetos reales ({{ d.objetos_ztf }} de ZTF y {{ rubin.objetos }} de Rubin), {{ d.detecciones }} mediciones y {{ d.recortes }} imágenes.
+## El problema
 
-También quisimos que el sistema sirviera a personas que no son astrónomas. Con la pantalla **«Mira tu cielo»**, un estudiante o un club de astronomía toma una foto del cielo con su celular y el sistema le dice qué había arriba en ese momento (Sol, Luna, constelaciones y los objetos que SothiX sigue) y qué tan oscuro es su cielo. Antes de analizarla, el sistema comprueba que la foto sea de verdad del cielo. Si la persona da su permiso, la observación se guarda sin la foto y con el lugar redondeado, para ir formando un registro de la calidad del cielo nocturno en México.
+Una fotografía del cielo tomada con un celular muestra puntos de luz, pero no dice cuáles son. Para saberlo hay que comparar la foto con un mapa del cielo, y eso tiene tres dificultades:
 
-SothiX es un **sistema cliente-servidor**. El cliente es la interfaz que se abre en el navegador, hecha con React y TypeScript. El servidor está hecho con Django y Django Ninja: recibe las peticiones de la interfaz, ejecuta la inteligencia artificial y lee y escribe en la base de datos Oracle, que corre en un contenedor Docker en la misma computadora. Todo funciona sin tarjeta gráfica y sin servicios de inteligencia artificial externos; si se cae internet, el sistema sigue trabajando con lo que ya tiene guardado y lo avisa en pantalla.
+1. **No todo es cielo.** En una foto de noche también salen techos, árboles, edificios, postes y focos. Un foco o una ventana encendida parecen estrellas.
+2. **La foto no dice hacia dónde apuntaba la cámara.** Aunque el celular tenga brújula, se equivoca de 10 a 20 grados; y una foto que se envía por mensajería pierde la fecha, el lugar y los sensores.
+3. **Las estrellas no traen nombre.** Hay que decidir qué estrella del catálogo es cada punto, sin equivocarse: es mejor decir «no pude reconocer» que dar una respuesta falsa.
 
-Lo usan tres tipos de personas: quien revisa candidatos (un estudiante o un astrónomo), que consulta la lista ordenada, la ficha de cada candidato y el plan de la noche; el estudiante o club de astronomía, que usa «Mira tu cielo»; y el profesor u operador técnico, que enciende el sistema, carga datos, entrena los modelos y revisa la base desde el administrador de Django.
+## La solución en 30 segundos
 
-Un candidato es una sugerencia para que una persona lo revise: SothiX nunca reporta descubrimientos a catálogos oficiales. Este documento explica qué hace el sistema, cómo está construido y dónde está cada parte en el código, cómo se probó y cómo se instala y se usa. El capítulo 2 presenta los objetivos, cada uno con la pantalla y el archivo donde se puede comprobar, y el anexo B relaciona cada requisito con su archivo y su prueba automática.
+El servidor resuelve el problema en **5 pasos**, los mismos en el código, en la pantalla «Cómo funciona», en los diagramas y en este documento:
+
+1. **Leer la foto:** la fecha, la hora, el lugar y hacia dónde apuntaba, si la foto o el celular los traen.
+2. **Separar el cielo** de lo que no es cielo (techos, árboles, edificios), con un modelo de aprendizaje automático entrenado con fotos marcadas a mano.
+3. **Encontrar las estrellas:** los puntos de luz que hay dentro del cielo, con su posición y su brillo.
+4. **Reconocer las estrellas:** comparar los triángulos que forman las estrellas de la foto con los triángulos de un catálogo de {{ num(catalogo.estrellas) }} estrellas, y aceptar la respuesta solo si el teorema de Bayes dice que es muchísimo más probable que una coincidencia.
+5. **Dibujar y evaluar:** poner cada constelación, estrella, planeta y la Luna en su píxel, y estimar qué tan oscuro es el cielo de la foto con lógica difusa.
+
+{{ clave("El sistema no «calcula» lo que debería verse con la hora y la brújula: <strong>mira la foto</strong> y reconoce lo que hay en ella. Por eso funciona con una foto subida sin ningún dato, y por eso las líneas caen sobre las estrellas reales de la foto.") }}
+
+## Cliente-servidor
+
+SothiX es un sistema **cliente-servidor**: el cálculo lo hace un servidor en internet y el usuario solo necesita un navegador.
+
+- **El servidor** es una computadora de Amazon Web Services (AWS) que corre Django (el programa que recibe las peticiones), la base de datos Oracle y el servidor de páginas Caddy, cada uno en su contenedor de Docker. Ahí viven el catálogo de estrellas, los modelos entrenados y los 5 pasos.
+- **El cliente** es el navegador de cualquier celular o computadora. Descarga la interfaz (React) desde el servidor, envía la fotografía y dibuja lo que el servidor le responde.
+
+El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del celular al servidor y de regreso.
+
+## Alcance
+
+**Lo que hace el sistema:**
+
+- Reconoce estrellas y constelaciones en fotografías del cielo nocturno con al menos 5 estrellas visibles, con o sin fecha, lugar y sensores.
+- Separa el cielo de techos, árboles, edificios, nubes y focos con el modelo de aprendizaje automático que mejor resultó de tres comparados.
+- Dibuja planetas, Luna, horizonte y puntos cardinales cuando sabe la fecha y el lugar.
+- Estima la calidad del cielo (urbano, suburbano, rural o muy oscuro).
+- Muestra un planetario del cielo de cualquier momento y lugar de México.
+- Permite al equipo subir y marcar fotos de entrenamiento, entrenar los modelos y comparar sus resultados.
+- Corre en un servidor de AWS con HTTPS.
+
+**Lo que no hace:**
+
+- No guarda las fotografías de los usuarios: guarda solo el resultado del análisis (tabla `analisis`). El lugar se guarda redondeado y solo con permiso.
+- No reconoce objetos que no están en el catálogo (satélites, aviones, cometas, galaxias débiles).
+- No funciona con fotos de día, capturas de pantalla, fotos sin estrellas o con el cielo totalmente nublado: en esos casos dice por qué.
+- No es un instrumento de medición astronómica: la calidad del cielo es una estimación.
+
+## Organización del documento
+
+| Capítulo | Responde |
+|---|---|
+| 2. Objetivos | ¿Qué se quería lograr y qué se logró, medido? |
+| 3. Descripción del sistema | ¿Quién lo usa y qué hace en cada caso? |
+| 4. Requisitos | ¿Qué debe hacer, con qué calidad, y dónde se comprueba? |
+| 5. Arquitectura cliente-servidor y despliegue en AWS | ¿Dónde corre cada parte? |
+| 6. Diseño | ¿Cómo está organizado el código? |
+| 7. Base de datos | ¿Qué se guarda en Oracle? |
+| 8. Visión, aprendizaje automático e inteligencia artificial | ¿Cómo funciona cada uno de los 5 pasos y cuánto acierta? |
+| 9. Interfaz | ¿Qué ve el usuario? |
+| 10. API | ¿Qué rutas ofrece el servidor? |
+| 11. Pruebas y resultados | ¿Cómo se sabe que funciona? |
+| 12. Seguridad y privacidad | ¿Qué se protege y cómo? |
+| 13. Instalación y despliegue | ¿Cómo se instala en una computadora y en AWS? |
+| 14. Manual de usuario | ¿Cómo se usa, pantalla por pantalla? |
+| 15. Conclusiones | ¿Qué se aprendió y qué falta? |
+
+Los anexos traen el glosario y la matriz de trazabilidad. Las rutas de archivo (por ejemplo `backend/sothix/services/ia/reconocimiento.py`) son relativas a la carpeta del proyecto. **Todas las cifras de este documento se leen al generarlo** de la base de datos Oracle, de las métricas medidas y de las pruebas automáticas; ninguna se escribe a mano.

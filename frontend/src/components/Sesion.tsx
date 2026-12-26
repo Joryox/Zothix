@@ -2,17 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { enviar, obtener } from "../api";
 import { Modal } from "./Modal";
 
-interface Usuario { usuario: string; nombre: string }
-interface Ctx { usuario: Usuario | null; abrir: () => void; salir: () => Promise<void> }
-const SesionCtx = createContext<Ctx>({ usuario: null, abrir: () => {}, salir: async () => {} });
+export interface Usuario { usuario: string; nombre: string; admin: boolean }
+interface Ctx { usuario: Usuario | null; cargando: boolean; abrir: () => void; salir: () => Promise<void> }
+const SesionCtx = createContext<Ctx>({ usuario: null, cargando: false, abrir: () => {}, salir: async () => {} });
 export const useSesion = () => useContext(SesionCtx);
 
-/** Mirar es libre; la sesión solo sirve para marcar candidatos como revisados o descartados. */
+/** Analizar fotos es libre; la sesión (cuentas de Django) solo hace falta para las fotos de entrenamiento. */
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
+  const [cargando, setCargando] = useState(true);
   const [abierto, setAbierto] = useState(false);
   const [u, setU] = useState(""); const [c, setC] = useState(""); const [error, setError] = useState("");
-  useEffect(() => { obtener<Usuario>("/auth/yo").then(setUsuario).catch(() => setUsuario(null)); }, []);
+  useEffect(() => {
+    obtener<Usuario>("/auth/yo").then(setUsuario).catch(() => setUsuario(null)).finally(() => setCargando(false));
+  }, []);
   const salir = useCallback(async () => { await enviar("/auth/salir").catch(() => null); setUsuario(null); }, []);
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault(); setError("");
@@ -20,11 +23,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     catch (err) { setError((err as Error).message); }
   };
   return (
-    <SesionCtx.Provider value={{ usuario, abrir: () => setAbierto(true), salir }}>
+    <SesionCtx.Provider value={{ usuario, cargando, abrir: () => setAbierto(true), salir }}>
       {children}
       <Modal abierto={abierto} cerrar={() => setAbierto(false)} titulo="Iniciar sesión">
         <form onSubmit={entrar}>
-          <p className="muted">Solo hace falta para marcar candidatos como revisados o descartados. Para mirar, no.</p>
+          <p className="muted">Solo hace falta para subir y marcar fotos de entrenamiento. Para analizar fotos, no.</p>
           <label className="campo">Usuario<input type="text" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} required /></label>
           <label className="campo">Contraseña<input type="password" autoComplete="current-password" value={c} onChange={(e) => setC(e.target.value)} required /></label>
           {error && <p className="mal" role="alert">{error}</p>}

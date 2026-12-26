@@ -1,0 +1,77 @@
+# SothiX en el servidor (AWS EC2): tres contenedores en una red privada de Docker.
+#   oracle → la base de datos (Oracle AI Database Free). Nunca sale a internet.
+#   api    → Django + Django Ninja con uvicorn: recibe la foto, corre los 5 pasos y guarda el resultado en Oracle.
+#   web    → Caddy: entrega la interfaz (React ya compilada), reenvía /api a la API y pone HTTPS (Let's Encrypt).
+# Se levanta desde la raíz del proyecto (scripts/desplegar.sh lo hace por ti):
+#   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+# En la computadora solo se usa el servicio oracle (make oracle-up), con el mismo nombre y el mismo puerto.
+# Las contraseñas viven solo en el .env del servidor, nunca en git. Si la máquina se reinicia, Docker vuelve a
+# encender los tres solos (restart: unless-stopped).
+name: sothix
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    # El mismo nombre que en la computadora: scripts/respaldo.sh, sql.sh y db_lector.sh sirven igual en el servidor.
+    container_name: oracle23c
+    restart: unless-stopped
+    environment:
+      ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?falta ORACLE_SYS_PASSWORD en .env}
+      # Solo los usa deploy/oracle/01_usuarios.sh, una vez, al crear la base.
+      SOTHIX_USUARIO: ${ORACLE_USER:?falta ORACLE_USER en .env}
+      SOTHIX_CLAVE: ${ORACLE_PASSWORD:?falta ORACLE_PASSWORD en .env}
+      LECTOR_USUARIO: ${ORACLE_READONLY_USER:?falta ORACLE_READONLY_USER en .env}
+      LECTOR_CLAVE: ${ORACLE_READONLY_PASSWORD:?falta ORACLE_READONLY_PASSWORD en .env}
+    volumes:
+      - oracle_datos:/opt/oracle/oradata          # la base sobrevive a reinicios y a nuevas versiones del sistema
+      - ./oracle:/opt/oracle/scripts/setup:ro      # crea los usuarios SOTHIX y SOTHIX_LECTOR la primera vez
+    ports:
+      - "127.0.0.1:1521:1521"   # solo dentro del servidor, para DBeaver por túnel SSH; el firewall de AWS no lo abre
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 20m   # la primera vez crea la base: de 5 a 15 minutos
+
+  api:
+    build: {context: .., dockerfile: deploy/Dockerfile.api}
+    image: sothix-api
+    container_name: sothix_api
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      ORACLE_HOST: oracle
+      ORACLE_PORT: "1521"
+      DATOS_DIR: /datos
+    volumes:
+      - fotos:/datos   # fotos de entrenamiento (las de Wikimedia y las del equipo)
+    depends_on:
+      oracle: {condition: service_healthy}
+    expose: ["8000"]
+    healthcheck:   # la imagen slim no trae curl: se usa el Python de la propia imagen
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/salud', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m   # la primera vez importa las fotos de entrenamiento antes de abrir
+
+  web:
+    build: {context: .., dockerfile: deploy/Dockerfile.web}
+    image: sothix-web
+    container_name: sothix_web
+    restart: unless-stopped
+    environment:
+      # El dominio público (por ejemplo sothix.duckdns.org), de .env. Sin él (en la computadora) sería localhost.
+      DOMINIO: ${DOMINIO:-localhost}
+    ports:
+      - "80:80"     # Let's Encrypt comprueba el dominio por aquí; después Caddy redirige todo a HTTPS
+      - "443:443"
+    volumes:
+      - caddy_datos:/data     # el certificado HTTPS: no se vuelve a pedir en cada reinicio
+      - caddy_config:/config
+
+volumes:
+  oracle_datos:
+  fotos:
+  caddy_datos:
+  caddy_config:

@@ -1,20 +1,111 @@
-survey: {_: "Telescopio o proyecto de observación del que proceden los datos.", id: "Identificador del survey.", name: "Nombre (ZTF).", broker: "Servicio que distribuye las alertas (ALeRCE).", license: "Condiciones de uso y licencia de los datos.", url: "Dirección de la API consultada."}
-band: {_: "Filtro fotométrico de un survey (la g de ZTF y la g de Rubin son filtros distintos).", id: "Código del filtro: 1-3 = g, r, i de ZTF; 11-16 = g, r, i, z, y, u de Rubin.", survey_id: "Survey al que pertenece el filtro.", name: "Nombre del filtro (único dentro de su survey).", wavelength_nm: "Longitud de onda efectiva aproximada en nanómetros (Rubin: tabla de LSSTCam)."}
-class_label: {_: "Clase astronómica de una taxonomía de clasificación.", id: "Identificador de la clase.", taxonomy: "Familia de clasificador (stamp_classifier, lc_classifier).", name: "Nombre de la clase."}
-astro_object: {_: "Fuente astronómica que agrupa varias detecciones.", id: "Identificador interno.", oid: "Identificador del objeto en ZTF.", survey_id: "Survey de origen.", ra_deg: "Ascensión recta media en grados.", dec_deg: "Declinación media en grados.", first_mjd: "Fecha juliana modificada de la primera detección.", last_mjd: "Fecha juliana modificada de la última detección.", n_det: "Número de detecciones.", ingested_at: "Momento en que se guardó."}
-detection: {_: "Medición individual (una alerta) de un objeto.", id: "Identificador interno.", object_id: "Objeto al que pertenece.", candid: "Identificador de la alerta (candid de ZTF o measurement_id de Rubin).", band_id: "Filtro de la medición.", mjd: "Fecha juliana modificada de la medición.", mag: "Magnitud aparente de la diferencia (menor = más brillante); en Rubin se calcula del flujo en nJy.", mag_err: "Incertidumbre de la magnitud.", broker_rb: "Puntaje real/falso que da el survey (rb en ZTF, reliability en Rubin).", is_diff_positive: "Verdadero si la diferencia con la plantilla es positiva (más brillante)."}
-stamp: {_: "Recorte de 63 × 63 píxeles de una detección.", id: "Identificador interno.", detection_id: "Detección a la que pertenece.", kind: "Tipo: science, template o difference.", fits_gz: "Imagen FITS comprimida."}
-broker_classification: {_: "Clase que un clasificador del broker asigna a un objeto (no es verdad de campo).", id: "Identificador interno.", object_id: "Objeto clasificado.", classifier: "Nombre y versión del clasificador.", class_id: "Clase asignada.", probability: "Probabilidad que reporta el broker.", ranking: "Posición de la clase (1 = la más probable)."}
-dataset_split: {_: "Partición entrenamiento, validación o prueba de cada objeto por tarea.", object_id: "Objeto.", task: "Tarea (vision, curvas, anomalias).", split: "Partición (train, val, test).", label: "Etiqueta usada en esa tarea."}
-ml_model: {_: "Modelo entrenado con sus métricas medidas.", id: "Identificador interno.", name: "Nombre del modelo.", version: "Versión.", task: "Tarea que resuelve.", is_baseline: "Verdadero si es una línea base.", trained_at: "Momento del entrenamiento.", metrics: "Métricas medidas sobre prueba (JSON).", params: "Parámetros y semilla (JSON)."}
-prediction: {_: "Salida de un modelo para un objeto.", id: "Identificador interno.", object_id: "Objeto.", model_id: "Modelo que predice.", label: "Clase predicha (si aplica).", score: "Probabilidad o puntuación.", explanation: "Explicación opcional (JSON)."}
-candidate: {_: "Objeto raro preparado para revisión humana.", id: "Identificador interno.", object_id: "Objeto candidato.", priority: "Utilidad calculada por el agente.", anomaly_score: "Puntuación de anomalía (-1 si no hay curva suficiente).", p_real: "Probabilidad de ser real según la red.", reasoning: "Traza del razonamiento del agente (JSON).", status: "pendiente, revisado o descartado.", created_at: "Momento de creación."}
-observatory: {_: "Lugar de observación en México.", id: "Identificador interno.", name: "Nombre.", lat_deg: "Latitud en grados.", lon_deg: "Longitud en grados (oeste negativa).", elevation_m: "Altitud en metros.", timezone: "Zona horaria.", source_url: "Fuente de las coordenadas."}
-observation_plan: {_: "Plan de observación de una noche en un observatorio.", id: "Identificador interno.", observatory_id: "Observatorio.", night: "Fecha de inicio de la noche.", params: "Restricciones y resultados de la búsqueda (JSON).", created_at: "Momento de creación."}
-plan_item: {_: "Candidato asignado a una ventana de tiempo del plan.", id: "Identificador interno.", plan_id: "Plan.", candidate_id: "Candidato.", start_utc: "Inicio en UTC.", end_utc: "Fin en UTC.", altitude_deg: "Altura sobre el horizonte en grados.", moon_sep_deg: "Separación de la Luna en grados."}
-ingest_run: {_: "Bitácora de cada ejecución de la ingesta.", id: "Identificador interno.", started_at: "Inicio.", finished_at: "Fin.", params: "Parámetros de la ejecución (JSON).", n_objects: "Objetos nuevos.", note: "Nota opcional."}
-app_user: {_: "Persona que puede marcar candidatos (mirar no requiere cuenta).", id: "Identificador interno.", username: "Nombre de usuario.", display_name: "Nombre que se muestra.", password_hash: "Contraseña cifrada con scrypt y sal aleatoria (nunca en claro).", created_at: "Momento de creación."}
-user_session: {_: "Sesión iniciada; solo se guarda el hash del token.", id: "Identificador interno.", user_id: "Usuario.", token_hash: "SHA-256 del token de la cookie.", created_at: "Inicio.", expires_at: "Caducidad (8 horas)."}
-human_review: {_: "Decisión de una persona sobre un objeto; manda sobre la del agente.", id: "Identificador interno.", object_id: "Objeto revisado.", user_id: "Quién lo decidió.", status: "pendiente, revisado o descartado.", note: "Comentario opcional.", created_at: "Momento de la decisión."}
-system_event: {_: "Bitácora real de lo que hace el sistema; de aquí sale el centro de control en vivo.", id: "Identificador interno (crece con cada evento).", created_at: "Momento del evento (UTC).", kind: "Tipo: peticion, espera, objeto_nuevo, inferencia, candidato_nuevo, ingesta_inicio, ingesta_fin, error.", message: "Descripción breve en español.", data: "Detalles medidos (JSON): ruta, estado HTTP, milisegundos, segundos de espera, oid, puntajes."}
-lab_observacion: {_: "Observación ciudadana de «Mira tu cielo», guardada solo con consentimiento; la crea y versiona Django, no Alembic. Nunca guarda la foto.", id: "Identificador interno (lo asigna Django).", creada: "Momento en que se registró la observación.", fecha_foto: "Fecha y hora en que se tomó la foto (de sus metadatos EXIF o del formulario), con zona horaria.", lat: "Latitud redondeada a dos decimales (unos 1 km) para no exponer dónde vive la persona.", lon: "Longitud redondeada a dos decimales (oeste negativa).", origen: "De dónde salieron la fecha y el lugar: exif o formulario.", fase: "Fase del cielo calculada sin conexión: de día, crepúsculo o noche astronómica.", sol_alt: "Altura del Sol sobre el horizonte en grados (negativa = bajo el horizonte).", luna_alt: "Altura de la Luna sobre el horizonte en grados.", luna_iluminada: "Fracción iluminada de la Luna, de 0 (nueva) a 1 (llena).", estrellas: "Número de estrellas que detectó la visión por computadora en la foto.", brillo_fondo: "Brillo del fondo del cielo medido en la foto, de 0 (negro) a 1 (blanco).", indice_oscuridad: "Índice de cielo oscuro de 0 a 1 que calcula la lógica difusa (1 = más oscuro).", categoria: "Calidad del cielo según el índice: urbano, suburbano, rural o muy oscuro.", coincide: "Verdadero si lo que se ve en la foto concuerda con la fase calculada (por ejemplo, cielo claro y Sol arriba).", constelaciones: "Constelaciones que estaban sobre el horizonte en ese momento (JSON)."}
+# Diccionario de datos: qué guarda cada tabla («_») y cada columna. docgen revisa que no falte ninguna columna real.
+constelacion:
+  _: "Las 88 constelaciones oficiales de la Unión Astronómica Internacional (IAU)."
+  abreviatura: "Abreviatura oficial de tres letras (por ejemplo Ori para Orión). Es la llave primaria."
+  nombre: "Nombre en español."
+  nombre_latin: "Nombre oficial en latín."
+  ra_etiqueta: "Ascensión recta, en grados, del punto donde se escribe el nombre."
+  dec_etiqueta: "Declinación, en grados, del punto donde se escribe el nombre."
+  rango: "Importancia para rotular cuando no caben todos los nombres (1 = la más conocida)."
+estrella:
+  _: "Las 5 044 estrellas del catálogo, hasta magnitud 6 (las que se ven a simple vista)."
+  hip: "Número del catálogo Hipparcos. Es la llave primaria."
+  nombre: "Nombre propio en español, si tiene (Sirio, Betelgeuse, Rigel...)."
+  designacion: "Designación de Bayer: letra griega y constelación (por ejemplo α Ori)."
+  ra: "Ascensión recta en grados: la «longitud» de la estrella en el cielo."
+  dec: "Declinación en grados: la «latitud» de la estrella en el cielo."
+  magnitud: "Brillo aparente. Más pequeña = más brillante (Sirio −1.46; el límite a simple vista es unos 6)."
+  color_bv: "Índice de color B−V: negativo = azulada, cerca de 0.6 = amarilla como el Sol, mayor de 1.5 = rojiza."
+  constelacion: "Constelación a la que pertenece."
+linea_constelacion:
+  _: "Las 741 líneas que dibujan la figura de cada constelación: cada una une dos estrellas."
+  id: "Identificador de la línea."
+  constelacion: "Constelación que dibuja la línea."
+  estrella_inicio: "Estrella donde empieza la línea."
+  estrella_fin: "Estrella donde termina la línea."
+analisis:
+  _: "El resultado de analizar una fotografía. La fotografía nunca se guarda."
+  id: "Identificador del análisis."
+  creado: "Momento en que se hizo el análisis."
+  usuario: "Cuenta que lo pidió, si había sesión iniciada."
+  fecha_foto: "Fecha y hora en que se tomó la foto (del EXIF, del celular o del formulario)."
+  lat: "Latitud del lugar, redondeada a 0.1° (unos 11 km). Solo si el usuario lo permite."
+  lon: "Longitud del lugar, redondeada a 0.1°. Solo si el usuario lo permite."
+  origen: "De dónde salieron la fecha y el lugar: exif, formulario, sensores, mixto o ninguno."
+  rumbo: "Hacia dónde apuntaba la cámara según la brújula (0° = norte, 90° = este)."
+  altura: "Inclinación de la cámara sobre el horizonte (0° = horizonte, 90° = arriba)."
+  giro: "Cuánto estaba girado el celular sobre su propio eje (0° = el borde de arriba de la foto apunta hacia el cielo)."
+  ancho: "Ancho, en píxeles, de la foto analizada (reducida a 1024 px de lado mayor)."
+  alto: "Alto, en píxeles, de la foto analizada."
+  fraccion_cielo: "Parte de la foto que el paso 2 marcó como cielo (de 0 a 1)."
+  modelo: "Modelo del paso 2 que separó el cielo."
+  estrellas_detectadas: "Puntos de luz que encontró el paso 3."
+  estrellas_reconocidas: "De esos, cuántos reconoció el paso 4 como estrellas del catálogo."
+  reconocida: "Verdadero si el paso 4 reconoció las estrellas con seguridad."
+  modo: "Cómo se reconoció: con brújula, a ciegas, estimada con la brújula (sin reconocer) o sin reconocer."
+  centro_ra: "Ascensión recta del centro de la foto, en grados."
+  centro_dec: "Declinación del centro de la foto, en grados."
+  angulo_norte: "Hacia dónde queda el norte del cielo en la foto, en grados."
+  campo_ancho: "Cuántos grados del cielo cubre la foto a lo ancho."
+  campo_alto: "Cuántos grados del cielo cubre la foto a lo alto."
+  error_px: "Distancia media, en píxeles, entre cada estrella de la foto y donde la pone el catálogo."
+  confianza_log10: "Cuántas veces es más probable la respuesta que la casualidad, en potencias de 10 (Bayes)."
+  indice_calidad: "Índice de cielo oscuro de la lógica difusa: 0 = cielo de ciudad, 1 = sin luz artificial."
+  calidad: "Calidad del cielo en palabras: urbano, suburbano, rural o muy oscuro."
+  segundos: "Lo que tardó el servidor en hacer los 5 pasos."
+estrella_reconocida:
+  _: "Cada estrella que el paso 4 reconoció en un análisis, con su lugar en la foto."
+  id: "Identificador."
+  analisis: "Análisis al que pertenece."
+  estrella: "Estrella del catálogo que se reconoció."
+  x: "Posición horizontal en la foto, en píxeles (0 = borde izquierdo)."
+  y: "Posición vertical en la foto, en píxeles (0 = borde de arriba)."
+  error_px: "Distancia, en píxeles, entre el punto de la foto y la posición calculada de la estrella."
+constelacion_reconocida:
+  _: "Cada constelación que aparece en un análisis y cuántas de sus estrellas se reconocieron."
+  id: "Identificador."
+  analisis: "Análisis al que pertenece."
+  constelacion: "Constelación que aparece."
+  estrellas: "Cuántas estrellas de esa constelación se reconocieron en la foto."
+foto_entrenamiento:
+  _: "Las fotos del conjunto de datos con las que aprende el paso 2. El archivo vive en datos/entrenamiento/, sin GPS."
+  id: "Identificador de la foto."
+  archivo: "Nombre del archivo dentro de datos/entrenamiento/ (único)."
+  fuente: "De dónde viene: propia (tomada por el equipo) o wikimedia (Wikimedia Commons, licencia libre)."
+  autor: "Autor de la foto, para darle crédito."
+  licencia: "Licencia de la foto (por ejemplo CC BY-SA 4.0)."
+  url_origen: "Página de donde se tomó la foto."
+  escena: "Qué hay además del cielo: despejado, techo, arboles, edificios, nubes u otra."
+  conjunto: "entrenamiento (el modelo aprende con ella) o prueba (solo se usa para medir)."
+  ancho: "Ancho de la foto guardada, en píxeles."
+  alto: "Alto de la foto guardada, en píxeles."
+  fecha_foto: "Fecha y hora en que se tomó, si se conoce."
+  rumbo: "Brújula del celular al tomarla, si se tomó desde el sistema."
+  altura: "Inclinación del celular al tomarla."
+  giro: "Giro del celular al tomarla."
+  subida: "Momento en que entró al conjunto de datos."
+  subida_por: "Cuenta que la subió."
+  revisada_por: "Cuenta que revisó sus marcas a mano."
+  revisada: "Momento en que se revisaron sus marcas. Solo las fotos revisadas sirven para entrenar."
+bloque_etiquetado:
+  _: "Cada cuadrito de 32 × 32 píxeles de una foto de entrenamiento con su clase: es cielo o no es cielo."
+  id: "Identificador."
+  foto: "Foto a la que pertenece el cuadrito."
+  fila: "Fila del cuadrito (0 = arriba)."
+  columna: "Columna del cuadrito (0 = izquierda)."
+  clase: "1 = cielo (también con nubes); 0 = no es cielo (techo, árbol, edificio, suelo...)."
+modelo:
+  _: "Cada modelo entrenado para separar el cielo (paso 2), con sus métricas en las fotos de prueba."
+  id: "Identificador del modelo."
+  tipo: "regla, regresion_logistica, bosque_aleatorio o red_convolucional."
+  version: "Número de entrenamiento de ese tipo (1, 2, 3...)."
+  creado: "Momento del entrenamiento."
+  exactitud: "Parte de los cuadritos de prueba bien clasificados."
+  iou: "Intersección sobre unión del cielo: qué tanto coincide el cielo marcado por el modelo con el de verdad."
+  precision: "De los cuadritos que el modelo llamó cielo, qué parte lo era."
+  sensibilidad: "De los cuadritos que eran cielo, qué parte encontró el modelo."
+  fotos_entrenamiento: "Fotos con las que aprendió."
+  fotos_prueba: "Fotos con las que se midió (nunca las vio al aprender)."
+  metricas: "Todas las métricas en JSON: matriz de confusión, resultados por escena y tiempos."
+  parametros: "El modelo entrenado, en bytes (los pesos de la red o los árboles del bosque). La regla no tiene."
+  activo: "Verdadero en el único modelo que usa el sistema."

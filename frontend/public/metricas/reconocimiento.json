@@ -1,0 +1,1357 @@
+{
+ "fecha": "2026-12-25",
+ "semilla": 7,
+ "modelo_segmentacion": "red_convolucional",
+ "error_maximo_grados": 1.0,
+ "simulados": {
+  "casos": 300,
+  "reconocidos": 273,
+  "tasa": 0.91,
+  "equivocados": 0,
+  "tasa_10": 1.0,
+  "casos_10": 262,
+  "error_px_medio": 0.472,
+  "segundos_medio": 0.938,
+  "segundos_max": 4.669,
+  "por_estrellas": [
+   {
+    "desde": 0,
+    "hasta": 4,
+    "casos": 13,
+    "tasa": 0.0
+   },
+   {
+    "desde": 5,
+    "hasta": 9,
+    "casos": 25,
+    "tasa": 0.44
+   },
+   {
+    "desde": 10,
+    "hasta": 19,
+    "casos": 56,
+    "tasa": 1.0
+   },
+   {
+    "desde": 20,
+    "hasta": 39,
+    "casos": 62,
+    "tasa": 1.0
+   },
+   {
+    "desde": 40,
+    "hasta": null,
+    "casos": 144,
+    "tasa": 1.0
+   }
+  ]
+ },
+ "con_brujula": {
+  "casos": 300,
+  "reconocidos": 280,
+  "tasa": 0.9333,
+  "equivocados": 0,
+  "tasa_10": 1.0,
+  "casos_10": 262,
+  "error_px_medio": 0.479,
+  "segundos_medio": 0.446,
+  "segundos_max": 2.075
+ },
+ "con_techos": {
+  "casos": 150,
+  "reconocidos": 144,
+  "tasa": 0.96,
+  "equivocados": 0,
+  "tasa_10": 0.9862,
+  "casos_10": 145,
+  "error_px_medio": 0.495,
+  "segundos_medio": 0.894,
+  "segundos_max": 4.096,
+  "iou_cielo": 0.974
+ },
+ "reales": {
+  "fotos": 114,
+  "reconocidas": 53,
+  "con_constelacion_esperada": 31,
+  "constelacion_correcta": 18,
+  "lista": [
+   {
+    "archivo": "atardecer.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.04,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "atardecer_cumulonimbo.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.03,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "dia_azul.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.03,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "dia_nubes.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.05,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "luna_arbol.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.04,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "luna_ciudad.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 2.29,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "luna_nubes.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.03,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_arbol_josue.jpg",
+    "reconocida": true,
+    "estrellas": 22,
+    "constelaciones": [
+     "Cefeo",
+     "Casiopea"
+    ],
+    "segundos": 1.94,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_arboles.jpg",
+    "reconocida": true,
+    "estrellas": 21,
+    "constelaciones": [
+     "Cisne",
+     "Dragón",
+     "Hércules",
+     "Cefeo"
+    ],
+    "segundos": 0.67,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_arboles_resplandor.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Hércules",
+     "Dragón",
+     "Lira"
+    ],
+    "segundos": 0.61,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_casa.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 2.99,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_edificios.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.69,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_estrellada.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.03,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_osa_mayor.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Osa Mayor",
+     "Boyero",
+     "Lebreles"
+    ],
+    "segundos": 0.46,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "noche_rosa.jpg",
+    "reconocida": true,
+    "estrellas": 17,
+    "constelaciones": [
+     "Cisne",
+     "Pegaso",
+     "Andrómeda",
+     "Lagarto"
+    ],
+    "segundos": 0.4,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "nublado_gris.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.04,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "tormenta.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.07,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "urbano_resplandor.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 1.95,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "urbano_resplandor_cactus.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.79,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "via_lactea.jpg",
+    "reconocida": true,
+    "estrellas": 26,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Perro Mayor",
+     "Géminis"
+    ],
+    "segundos": 1.96,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "via_lactea_niebla.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.07,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm000.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.01,
+    "esperada": "Sco",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm002.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.92,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm017.jpg",
+    "reconocida": true,
+    "estrellas": 26,
+    "constelaciones": [
+     "Cochero",
+     "León",
+     "Géminis",
+     "Osa Mayor"
+    ],
+    "segundos": 1.54,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm020.jpg",
+    "reconocida": true,
+    "estrellas": 18,
+    "constelaciones": [
+     "Andrómeda",
+     "Pegaso",
+     "Perseo",
+     "Aries"
+    ],
+    "segundos": 5.25,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm021.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.73,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm022.jpg",
+    "reconocida": true,
+    "estrellas": 24,
+    "constelaciones": [
+     "Perseo",
+     "Andrómeda",
+     "Triángulo",
+     "Jirafa"
+    ],
+    "segundos": 0.51,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm023.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.09,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm028.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.12,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm029.jpg",
+    "reconocida": true,
+    "estrellas": 21,
+    "constelaciones": [
+     "Tauro",
+     "Conejo",
+     "Orión",
+     "Cochero"
+    ],
+    "segundos": 0.48,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm031.jpg",
+    "reconocida": true,
+    "estrellas": 19,
+    "constelaciones": [
+     "Orión"
+    ],
+    "segundos": 4.03,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm034.jpg",
+    "reconocida": true,
+    "estrellas": 26,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Perro Menor"
+    ],
+    "segundos": 0.54,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm035.jpg",
+    "reconocida": true,
+    "estrellas": 19,
+    "constelaciones": [
+     "Orión",
+     "Conejo"
+    ],
+    "segundos": 1.59,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm036.jpg",
+    "reconocida": true,
+    "estrellas": 30,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Erídano"
+    ],
+    "segundos": 2.81,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm037.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.09,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm039.jpg",
+    "reconocida": true,
+    "estrellas": 29,
+    "constelaciones": [
+     "Perro Mayor",
+     "Orión",
+     "Conejo",
+     "Erídano"
+    ],
+    "segundos": 0.47,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm040.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.75,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm041.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.12,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm043.jpg",
+    "reconocida": true,
+    "estrellas": 29,
+    "constelaciones": [
+     "Orión",
+     "Conejo",
+     "Tauro",
+     "Unicornio"
+    ],
+    "segundos": 1.69,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm045.jpg",
+    "reconocida": true,
+    "estrellas": 17,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Perro Mayor",
+     "Erídano"
+    ],
+    "segundos": 0.77,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm046.jpg",
+    "reconocida": true,
+    "estrellas": 11,
+    "constelaciones": [
+     "Orión",
+     "Unicornio",
+     "Tauro"
+    ],
+    "segundos": 4.1,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm047.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.55,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm048.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.09,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm049.jpg",
+    "reconocida": true,
+    "estrellas": 12,
+    "constelaciones": [
+     "Orión",
+     "Tauro"
+    ],
+    "segundos": 3.85,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm050.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Orión",
+     "Conejo",
+     "Paloma",
+     "Carina"
+    ],
+    "segundos": 1.38,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm054.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.07,
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm057.jpg",
+    "reconocida": true,
+    "estrellas": 11,
+    "constelaciones": [
+     "Orión",
+     "Perro Menor",
+     "Perro Mayor",
+     "Tauro"
+    ],
+    "segundos": 4.5,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm058.jpg",
+    "reconocida": true,
+    "estrellas": 30,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Perro Mayor",
+     "Conejo"
+    ],
+    "segundos": 0.46,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm061.jpg",
+    "reconocida": true,
+    "estrellas": 29,
+    "constelaciones": [
+     "Orión",
+     "Conejo",
+     "Tauro",
+     "Unicornio"
+    ],
+    "segundos": 1.17,
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm065.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Osa Menor",
+     "Lebreles"
+    ],
+    "segundos": 0.82,
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm066.jpg",
+    "reconocida": true,
+    "estrellas": 16,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Osa Menor"
+    ],
+    "segundos": 1.71,
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm067.jpg",
+    "reconocida": true,
+    "estrellas": 16,
+    "constelaciones": [
+     "Hércules",
+     "Dragón",
+     "Osa Mayor",
+     "Serpiente"
+    ],
+    "segundos": 4.23,
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm071.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.09,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm074.jpg",
+    "reconocida": true,
+    "estrellas": 22,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Osa Menor",
+     "Boyero"
+    ],
+    "segundos": 1.48,
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm075.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.66,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm079.jpg",
+    "reconocida": true,
+    "estrellas": 18,
+    "constelaciones": [
+     "Osa Mayor",
+     "Osa Menor",
+     "Dragón"
+    ],
+    "segundos": 1.13,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm080.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.1,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm081.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.23,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm082.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.08,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm084.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.08,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm085.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.08,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm086.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.9,
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm087.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Osa Mayor",
+     "Cefeo",
+     "Dragón",
+     "Osa Menor"
+    ],
+    "segundos": 2.67,
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wikimedia/wm088.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.08,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm089.jpg",
+    "reconocida": true,
+    "estrellas": 21,
+    "constelaciones": [
+     "Cruz del Sur",
+     "Centauro",
+     "Mosca",
+     "Camaleón"
+    ],
+    "segundos": 0.94,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm092.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.3,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm094.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.34,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm097.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.72,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm099.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.08,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm102.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.45,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm103.jpg",
+    "reconocida": true,
+    "estrellas": 16,
+    "constelaciones": [
+     "Casiopea",
+     "Andrómeda",
+     "Cefeo",
+     "Jirafa"
+    ],
+    "segundos": 2.35,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm104.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.08,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm105.jpg",
+    "reconocida": true,
+    "estrellas": 15,
+    "constelaciones": [
+     "Cisne",
+     "Pegaso",
+     "Lagarto",
+     "Andrómeda"
+    ],
+    "segundos": 0.54,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm107.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 2.11,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm108.jpg",
+    "reconocida": true,
+    "estrellas": 19,
+    "constelaciones": [
+     "Ofiuco",
+     "Libra",
+     "Virgo",
+     "Escorpio"
+    ],
+    "segundos": 1.36,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm109.jpg",
+    "reconocida": true,
+    "estrellas": 22,
+    "constelaciones": [
+     "Andrómeda",
+     "Casiopea",
+     "Pegaso",
+     "Cefeo"
+    ],
+    "segundos": 0.38,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm110.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Carina",
+     "Centauro",
+     "Cruz del Sur",
+     "Vela"
+    ],
+    "segundos": 0.73,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm111.jpg",
+    "reconocida": true,
+    "estrellas": 25,
+    "constelaciones": [
+     "Acuario",
+     "Escorpio",
+     "Sagitario",
+     "Ofiuco"
+    ],
+    "segundos": 1.16,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm112.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.2,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm114.jpg",
+    "reconocida": true,
+    "estrellas": 26,
+    "constelaciones": [
+     "Cisne",
+     "Pegaso",
+     "Andrómeda",
+     "Lagarto"
+    ],
+    "segundos": 1.73,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm115.jpg",
+    "reconocida": true,
+    "estrellas": 25,
+    "constelaciones": [
+     "Cisne",
+     "Cefeo",
+     "Dragón",
+     "Delfín"
+    ],
+    "segundos": 1.86,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm116.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.78,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm117.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.81,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm118.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.9,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm121.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.1,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm125.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.07,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm145.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.35,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm147.jpg",
+    "reconocida": true,
+    "estrellas": 14,
+    "constelaciones": [
+     "Andrómeda",
+     "Perseo",
+     "Triángulo",
+     "Pegaso"
+    ],
+    "segundos": 1.39,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm148.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 2.58,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm150.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.12,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm151.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Cisne",
+     "Lagarto",
+     "Águila",
+     "Pegaso"
+    ],
+    "segundos": 0.65,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm154.jpg",
+    "reconocida": true,
+    "estrellas": 28,
+    "constelaciones": [
+     "Osa Mayor",
+     "Boyero",
+     "Hércules",
+     "Lebreles"
+    ],
+    "segundos": 0.56,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm157.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.97,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm159.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 5.03,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm160.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.13,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm161.jpg",
+    "reconocida": true,
+    "estrellas": 15,
+    "constelaciones": [
+     "Flecha",
+     "Escorpio",
+     "Águila",
+     "Ofiuco"
+    ],
+    "segundos": 1.6,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm162.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 3.8,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm164.jpg",
+    "reconocida": true,
+    "estrellas": 14,
+    "constelaciones": [
+     "Águila",
+     "Ofiuco",
+     "Capricornio",
+     "Sagitario"
+    ],
+    "segundos": 1.13,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm167.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.69,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm168.jpg",
+    "reconocida": true,
+    "estrellas": 24,
+    "constelaciones": [
+     "Cisne",
+     "Lira",
+     "Serpiente",
+     "Hércules"
+    ],
+    "segundos": 0.72,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm169.jpg",
+    "reconocida": true,
+    "estrellas": 15,
+    "constelaciones": [
+     "Escorpio",
+     "Ofiuco",
+     "Libra",
+     "Sagitario"
+    ],
+    "segundos": 0.66,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm170.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 6.9,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm171.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 4.64,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm173.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 5.11,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm175.jpg",
+    "reconocida": true,
+    "estrellas": 16,
+    "constelaciones": [
+     "Lira",
+     "Delfín",
+     "Cisne",
+     "Zorro"
+    ],
+    "segundos": 2.87,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm177.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 1.09,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm178.jpg",
+    "reconocida": true,
+    "estrellas": 22,
+    "constelaciones": [
+     "Escorpio",
+     "Centauro",
+     "Triángulo Austral",
+     "Lobo"
+    ],
+    "segundos": 3.02,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm181.jpg",
+    "reconocida": true,
+    "estrellas": 25,
+    "constelaciones": [
+     "Dragón",
+     "Capricornio",
+     "Sagitario",
+     "Cefeo"
+    ],
+    "segundos": 1.09,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm182.jpg",
+    "reconocida": false,
+    "estrellas": 0,
+    "constelaciones": [],
+    "segundos": 0.06,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm183.jpg",
+    "reconocida": true,
+    "estrellas": 20,
+    "constelaciones": [
+     "Acuario",
+     "Lira",
+     "Hércules",
+     "Pegaso"
+    ],
+    "segundos": 1.41,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm184.jpg",
+    "reconocida": true,
+    "estrellas": 22,
+    "constelaciones": [
+     "Cisne",
+     "Lira",
+     "Águila"
+    ],
+    "segundos": 0.44,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm189.jpg",
+    "reconocida": true,
+    "estrellas": 24,
+    "constelaciones": [
+     "Ofiuco",
+     "Serpiente",
+     "Águila",
+     "Escorpio"
+    ],
+    "segundos": 2.9,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm193.jpg",
+    "reconocida": true,
+    "estrellas": 20,
+    "constelaciones": [
+     "Capricornio",
+     "Ofiuco",
+     "Águila",
+     "Microscopio"
+    ],
+    "segundos": 1.21,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wikimedia/wm194.jpg",
+    "reconocida": true,
+    "estrellas": 21,
+    "constelaciones": [
+     "Ofiuco",
+     "Hércules",
+     "Delfín",
+     "Zorro"
+    ],
+    "segundos": 0.73,
+    "esperada": null,
+    "correcta": null
+   }
+  ]
+ },
+ "minutos": 13.7
+}

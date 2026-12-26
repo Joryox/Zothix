@@ -14,10 +14,6 @@
   --bad: #f08c8c;
   --bar: rgba(7, 9, 13, 0.72);
   --estrella: rgba(255, 255, 255, 0.85);
-  --vcml: #73d0a2;
-  --banda-u: #c39bff;
-  --banda-z: #e7a6d8;
-  --banda-y: #d9b38c;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -34,13 +30,8 @@
   --bad: #a52a2a;
   --bar: rgba(248, 250, 252, 0.8);
   --estrella: transparent;
-  --vcml: #0c6656;
-  --banda-u: #6a3fb5;
-  --banda-z: #8d2f74;
-  --banda-y: #7a5426;
   color-scheme: light;
 }
-/* --vcml: rombos de Rubin en el explorador. --banda-*: filtros de la curva de luz (u, z, y). */
 :root {
   --s1: 8px;     /* los cuatro únicos espacios */
   --s2: 16px;

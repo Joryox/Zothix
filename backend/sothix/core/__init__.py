@@ -1,1 +1,1 @@
-"""Base del motor: configuración (.env), conexión a Oracle, contraseñas y sesiones, fuentes externas y bitácora."""
+"""Base: configuración leída de .env (config) y límite de intentos al iniciar sesión (seguridad)."""

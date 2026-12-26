@@ -1,14 +1,20 @@
-# Lo que nunca entra a una imagen de Docker (secretos, dependencias locales y material generado)
+# Lo que nunca entra a una imagen de Docker: secretos, dependencias locales y material generado
 .env
+deploy/servidor.env
+*.pem
 .git
 .claude
 .run
 **/.venv
 **/node_modules
 **/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
 guia_personal
 entregables
 Entrega_SothiX
-docs/generado
 datos
+modelos
 frontend/dist
+backend/static_build

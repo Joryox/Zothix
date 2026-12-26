@@ -20,6 +20,7 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>if (location.search.includes("captura")) document.write('<img src="/espera" width="1" height="1" alt="" style="position:absolute;opacity:0">');</script>
+    <!-- Solo para las capturas del documento (?captura=1): una imagen lenta retiene el evento «load» unos segundos (?espera=ms). -->
+    <script>if (location.search.includes("captura")) { var ms = parseInt(new URLSearchParams(location.search).get("espera"), 10) || 5000; document.write('<img src="/espera?ms=' + ms + '" width="1" height="1" alt="" style="position:absolute;opacity:0">'); }</script>
   </body>
 </html>

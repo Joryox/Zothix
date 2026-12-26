@@ -58,13 +58,18 @@ class Camara:
         return d / np.linalg.norm(d, axis=1, keepdims=True)
 
     def pixeles(self, d) -> tuple[np.ndarray, np.ndarray]:
-        """Direcciones (N, 3) en el marco de la cámara → píxeles (N, 2) y si están delante de la cámara."""
+        """Direcciones (N, 3) en el marco de la cámara → píxeles (N, 2) y si se pueden dibujar: delante de la cámara
+        y, con distorsión de barril (k1 < 0), antes de r² = 1/(3·|k1|). Más allá de ese radio la fórmula
+        r·(1 + k1·r²) deja de crecer y «dobla» hacia el centro puntos que están muy fuera de la foto."""
         d = np.atleast_2d(np.asarray(d, dtype=float))
         delante = d[:, 2] > 1e-9
         z = np.where(delante, d[:, 2], 1.0)
         x, y = d[:, 0] / z, d[:, 1] / z
         if self.k1:
-            escala = 1 + self.k1 * (x * x + y * y)
+            r2 = x * x + y * y
+            if self.k1 < 0:
+                delante = delante & (r2 < 1 / (3 * -self.k1))
+            escala = 1 + self.k1 * r2
             x, y = x * escala, y * escala
         cx, cy = self.centro
         return np.stack([cx + self.f * x, cy + self.f * y], axis=1), delante

@@ -1,0 +1,41 @@
+# Caddy, el servidor web de SothiX. Tres trabajos:
+#   1. HTTPS automático: pide y renueva el certificado de Let's Encrypt para el dominio (DOMINIO en .env).
+#      Con HTTPS el celular permite usar la cámara, la brújula y el GPS desde cualquier lugar.
+#   2. Reenvía /api/... a Django (contenedor api, puerto 8000, dentro de la red privada de Docker).
+#   3. Entrega la interfaz: los archivos que compiló Vite; cualquier otra ruta (/analizar, /planetario...) recibe
+#      index.html y React decide qué pantalla mostrar.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	handle /api/* {
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		# Los archivos de /assets llevan una huella en el nombre: si cambian, cambia el nombre. Se guardan un año.
+		# Todo lo demás (index.html, ejemplos, métricas) se revisa en cada visita, para ver siempre la última versión.
+		@recursos path /assets/*
+		header @recursos Cache-Control "public, max-age=31536000, immutable"
+		@resto not path /assets/*
+		header @resto Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

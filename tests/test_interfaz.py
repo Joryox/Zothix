@@ -11,7 +11,6 @@ def test_respeta_reducir_movimiento():
     assert "prefers-reduced-motion: reduce" in css and "animation-duration: .001ms" in css
     app = (R / "frontend/src/App.tsx").read_text()
     assert "reducedMotion=" in app and '"user"' in app  # por defecto sigue la preferencia del sistema
-    assert "prefers-reduced-motion" in (R / "frontend/src/components/Cielo.tsx").read_text()
 
 
 def test_es_responsiva():
@@ -20,10 +19,24 @@ def test_es_responsiva():
     assert re.search(r"@media \(max-width: \d+px\)", css) and "minmax(" in css
 
 
-def test_no_hay_codigo_de_reporte_externo():
-    for f in (R / "backend/sothix").rglob("*.py"):
+def test_son_5_pantallas_y_ninguna_de_la_version_5():
+    """Inicio, Analizar, Planetario, Cómo funciona y Fotos de entrenamiento (más el admin de Django)."""
+    paginas = sorted(f.stem for f in (R / "frontend/src/pages").glob("*.tsx"))
+    assert paginas == ["Analizar", "ComoFunciona", "Entrenamiento", "Inicio", "Planetario"]
+    app = (R / "frontend/src/App.tsx").read_text()
+    for ruta in ("/analizar", "/planetario", "/como-funciona", "/entrenamiento"):
+        assert f'path="{ruta}"' in app
+    for f in (R / "frontend/src").rglob("*.ts*"):
         txt = f.read_text().lower()
-        assert "wis-tns" not in txt and "minorplanetcenter" not in txt, f
+        assert "supernova" not in txt and "alerce" not in txt and "rubin" not in txt, f
+
+
+def test_el_servidor_calcula_y_el_navegador_solo_dibuja():
+    """La interfaz no reconoce estrellas: solo envía la foto a /analisis y dibuja la respuesta."""
+    for f in (R / "frontend/src").rglob("*.ts*"):
+        txt = f.read_text()
+        assert "KDTree" not in txt and "kabsch" not in txt.lower() and "detectar(" not in txt, f
+    assert 'enviarArchivos<Resultado>("/analisis"' in (R / "frontend/src/pages/Analizar.tsx").read_text()
 
 
 def test_secretos_fuera_de_git():

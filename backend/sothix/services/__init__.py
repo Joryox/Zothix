@@ -1,1 +1,1 @@
-"""El motor (Python puro, sin Django ni Ninja): ingesta, cielo, en vivo, salud, vocabulario y plan de la noche."""
+"""Servicios del sistema. Toda la inteligencia vive en sothix/services/ia (Python puro, sin Django)."""

@@ -10,11 +10,11 @@ cfg = get_settings()
 BASE_DIR = Path(__file__).resolve().parent.parent  # backend/
 
 DEBUG = cfg.django_debug
-# Sin clave en .env (instalación vieja): una aleatoria por arranque; solo cierra las sesiones del admin.
+# Sin clave en .env: una aleatoria por arranque (solo cierra las sesiones abiertas).
 SECRET_KEY = cfg.django_secret_key or secrets.token_urlsafe(50)
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver", "api", "0.0.0.0"]  # noqa: S104 (dentro de Docker)
-CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "http://localhost", "http://127.0.0.1",
-                        "http://127.0.0.1:8080", "http://localhost:8080"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver", "api"] + ([cfg.dominio] if cfg.dominio else [])
+CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:8080",
+                        "http://localhost:8080"] + ([f"https://{cfg.dominio}"] if cfg.dominio else [])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -35,7 +35,6 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "sothix_web.middleware.SesionBaseDatos",
 ]
 
 ROOT_URLCONF = "sothix_web.urls"
@@ -52,8 +51,7 @@ TEMPLATES = [{
     ]},
 }]
 
-# Oracle en Docker: la MISMA base y el MISMO esquema que usa el motor de IA.
-# Con HOST y PORT vacíos, NAME se toma como cadena Easy Connect (host:puerto/servicio).
+# Oracle (en Docker). Con HOST y PORT vacíos, NAME se toma como cadena Easy Connect (servidor:puerto/servicio).
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.oracle",
     "NAME": f"{cfg.oracle_host}:{cfg.oracle_port}/{cfg.oracle_service}",
@@ -64,20 +62,27 @@ DATABASES = {"default": {
     "CONN_MAX_AGE": 0,
 }}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# Contraseñas con scrypt (resistente a ataques con tarjetas gráficas); PBKDF2 queda para leer las anteriores.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.ScryptPasswordHasher",
+                    "django.contrib.auth.hashers.PBKDF2PasswordHasher"]
 
 LANGUAGE_CODE = "es-mx"
 TIME_ZONE = "America/Mexico_City"
 USE_I18N = True
 USE_TZ = True
 
-# El admin vive bajo /api para pasar por el mismo proxy (Vite en desarrollo, nginx en Docker).
+# El admin vive bajo /api para pasar por el mismo proxy que la interfaz (Vite en desarrollo, Caddy en el servidor).
 STATIC_URL = "/api/static/"
 STATIC_ROOT = BASE_DIR / "static_build"
 
-# Fotos de «Mira tu cielo»: hasta 6 MB, en memoria, nunca se escriben a disco ni a la base.
-DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
-FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+# Fotos de hasta 15 MB, en memoria: la foto que se analiza nunca se escribe en disco.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 8 * 3600
 X_FRAME_OPTIONS = "DENY"
+if cfg.dominio:  # en el servidor, con HTTPS: las cookies solo viajan cifradas
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Caddy atiende el HTTPS y reenvía

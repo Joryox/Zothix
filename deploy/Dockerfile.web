@@ -1,0 +1,15 @@
+# La interfaz de SothiX: React compilada con Vite y servida por Caddy, que además reenvía /api a Django y pone HTTPS.
+# Se arma desde la raíz del proyecto (docker-compose.yml pone el contexto en ..).
+
+# 1) Compilar: TypeScript → JavaScript y CSS listos para el navegador (carpeta dist/).
+FROM node:20-slim AS compilar
+WORKDIR /w
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend ./
+RUN npm run build
+
+# 2) Servir: solo Caddy y los archivos compilados (sin Node ni el código fuente).
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=compilar /w/dist /srv

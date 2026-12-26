@@ -1,5 +1,5 @@
 """Rutas de Django. Todo vive bajo /api para pasar por el mismo proxy que la interfaz
-(Vite en desarrollo, nginx en Docker)."""
+(Vite en desarrollo; Caddy en el servidor)."""
 from django.contrib import admin
 from django.contrib.staticfiles.views import serve
 from django.urls import path, re_path

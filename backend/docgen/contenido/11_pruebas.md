@@ -1,44 +1,50 @@
-# Pruebas
+# Pruebas y resultados
 
-## Plan de pruebas
+Este capítulo responde «¿cómo se sabe que funciona?». Hay dos tipos de comprobación: las **pruebas automáticas**, que revisan que cada parte haga lo que dice, y las **mediciones**, que dicen qué tan bien lo hace.
 
-Una **prueba automática** es un pequeño programa que usa una parte del sistema y comprueba que el resultado sea el esperado. Se prueba en tres niveles:
+## Pruebas automáticas
 
-- **Unitarias:** una función sola, por ejemplo las reglas del agente, el teorema de Bayes, el planificador, las contraseñas o el filtro «¿es cielo?».
-- **De integración:** varias partes juntas, con la base Oracle real, la API, la sesión y la descarga de alertas con un servicio simulado.
-- **De interfaz:** los componentes de React y los requisitos de accesibilidad.
+Se ejecutan con `make test`: pytest para el servidor (con la base Oracle real) y Vitest para la interfaz. Cada requisito tiene al menos una prueba (anexo B).
 
-El servidor se prueba con **pytest** (carpeta `tests/`) y la interfaz con **Vitest** (carpeta `frontend/src/__tests__/`). Las pruebas de «Mira tu cielo» generan fotos con estrellas y metadatos conocidos; las del filtro «¿es cielo?» usan las 36 fotos de `tests/fotos/`; las de funcionamiento sin conexión simulan que no hay red. Además, ruff y ESLint revisan el estilo del código y TypeScript revisa los tipos. Todo se ejecuta con `make test`.
-
-## Resultado de la ejecución
-
-{{ tabla('Resultado de la última ejecución de las pruebas', ['Conjunto', 'Pruebas', 'Pasaron', 'Fallaron', 'Fallas esperadas (xfail)'], pruebas.resumen) }}
-
-Las dos **fallas esperadas** (*xfail*) son las dos fotos que el filtro «¿es cielo?» no logra rechazar (capítulo 8). Se dejan escritas como pruebas para que el límite quede a la vista: si algún día el filtro mejora, la prueba avisa.
-
-## Qué cubren
-
-Las pruebas automáticas se reparten así:
+{% if pruebas.resumen %}
+{{ tabla("Resultado de las pruebas automáticas al generar este documento", ["Parte", "Pruebas", "Pasan", "Fallan", "Omitidas"], pruebas.resumen, clase="compacta") }}
 
 {{ resumen_pruebas() }}
+{% endif %}
 
-## Las pruebas que más protegen
+Algunas pruebas importantes:
 
-- `test_modelos_y_base_coinciden` (`tests/test_db_y_api.py`): las tablas escritas en el código son las mismas que hay en Oracle.
-- `test_el_principal_se_elige_con_validacion` (`tests/test_vocabulario.py`): el modelo principal de cada tarea se eligió con validación y no con prueba.
-- `test_toda_clase_de_la_base_tiene_nombre_en_espanol` (`tests/test_vocabulario.py`): ninguna clase llega a la pantalla sin traducir.
-- `test_contraste_claro` (`tests/test_contraste.py`): todos los colores de texto cumplen el contraste mínimo.
-- `test_guarda_observacion_sin_foto` (`tests/test_tu_cielo.py`): «Mira tu cielo» guarda la observación sin la foto y con el lugar redondeado.
-- `test_lector_no_puede_escribir` (`tests/test_db_y_api.py`): el usuario de solo lectura de Oracle no puede modificar datos.
+- **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto de día y un documento se rechazan con su motivo; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
+- **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas y con brújula; puntos puestos al azar **no** se reconocen y con pocas estrellas dice que no (el sistema no inventa).
+- **Los modelos** (`tests/test_segmentacion.py`): aprenden con fotos de ejemplo, se guardan en Oracle como bytes y se recuperan iguales.
+- **El servidor de AWS** (`tests/test_despliegue.py`): solo Caddy publica puertos, la API no corre como administrador, los secretos solo viven en `.env` y el orden de arranque es el correcto.
+- **Los modelos viajan al servidor tal cual** (`tests/test_api.py`): exportar e importar un modelo conserva sus bytes y sus métricas.
 
-## Comprobación de este documento
+## Mediciones
 
-Al generar este documento se leen de Oracle el esquema y las cifras, se toman las métricas de los resultados guardados y se comprueba que cada archivo y cada prueba de la matriz de trazabilidad existan. Después, `make coherencia` (`backend/docgen/coherencia.py`) revisa que:
+Las cifras del capítulo 8 salen de dos comandos que cualquiera puede repetir:
 
-- la base real coincida con las tablas del código y con el diagrama entidad-relación;
-- cada columna tenga su descripción en el diccionario de datos;
-- cada requisito apunte a un archivo y a una prueba que existen;
-- cada ruta de la API y cada tabla de la base aparezcan en este documento;
-- cada ruta escrita en los diagramas de secuencia exista en la API;
-- cada archivo citado en el texto exista en el proyecto;
-- estén las capturas de las siete pantallas y el documento tenga entre 50 y 80 páginas.
+- `make entrenar` (`python manage.py entrenar_segmentacion`): entrena los modelos del paso 2 y los mide con las fotografías de prueba. Escribe `docs/generado/segmentacion.json`.
+- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados y con las fotografías reales. Escribe `docs/generado/reconocimiento.json`.
+- `python -m docgen.servidor https://<dominio>`: mide el servidor en línea desde fuera. Escribe `docs/generado/servidor.json`.
+
+## Los objetivos, medidos
+
+{{ tabla("Objetivos específicos: meta y resultado medido", ["Id", "Objetivo", "Meta", "Medido", "Resultado"], filas_obj(), clase="obj compacta") }}
+
+{% if servidor.get("fotos") %}
+{% for f in servidor.fotos %}- `{{ f.foto }}`: respuesta {{ f.estado }} en {{ "%.1f"|format(f.segundos_total) }} s ({{ f.segundos_servidor }} s dentro del servidor), {{ "reconocida" if f.reconocida else "no reconocida" }}.
+{% endfor %}
+{% endif %}
+
+## Coherencia del documento con el sistema
+
+`make coherencia` (`backend/docgen/coherencia.py`) revisa que este documento diga la verdad sobre el sistema:
+
+- Las tablas de Oracle coinciden con los modelos de Django, y el diagrama entidad-relación tiene las mismas tablas y relaciones que Oracle.
+- Cada columna de Oracle tiene su descripción en el diccionario de datos.
+- Cada ruta de la API aparece en el documento, y cada ruta que nombran los diagramas de secuencia existe.
+- Cada archivo que cita el documento existe, y cada requisito tiene su archivo y su prueba.
+- Hay exactamente un objetivo general y cuatro específicos, y cada requisito apunta a uno de ellos.
+- Hay captura de las 5 pantallas.
+- No aparecen las frases confusas de la lista `PROHIBIDAS` (por ejemplo, decir que cada persona tiene «un cielo» propio, o usar «web» como sustantivo).

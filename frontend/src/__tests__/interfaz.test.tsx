@@ -1,58 +1,182 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import axe from "axe-core";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Bienvenida } from "../components/Bienvenida";
-import { CurvaLuz } from "../components/CurvaLuz";
-import { Materia, Tecnico } from "../components/ui";
-import Panel from "../pages/Panel";
+import { Etiquetador } from "../components/Etiquetador";
+import { Modal } from "../components/Modal";
+import { ProveedorSesion } from "../components/Sesion";
+import { Visor } from "../components/Visor";
+import Analizar from "../pages/Analizar";
+import ComoFunciona from "../pages/ComoFunciona";
+import Entrenamiento from "../pages/Entrenamiento";
+import Inicio from "../pages/Inicio";
+import { RESULTADO, fetchFalso } from "./datos";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe("interfaz", () => {
-  it("dibuja_la_curva_de_luz", () => {
-    const datos = [0, 1, 2, 3].map((i) => ({ mjd: 61000 + i, mag: 18 + i * 0.1, err: 0.05, banda: "g" }));
-    const { container } = render(<CurvaLuz datos={datos} />);
-    expect(container.querySelectorAll("circle").length).toBe(4);
-    expect(screen.getByRole("img").getAttribute("aria-label")).toContain("Curva de luz");
+async function sinViolaciones(el: Element) {
+  const r = await axe.run(el, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+  return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.html.slice(0, 80)).join(" | ")})`);
+}
+
+// jsdom no trae PointerEvent: sin él, los eventos de puntero llegan sin coordenadas.
+if (!("PointerEvent" in window)) {
+  class EventoPuntero extends MouseEvent {
+    pointerId: number;
+    constructor(tipo: string, init: PointerEventInit = {}) { super(tipo, init); this.pointerId = init.pointerId ?? 0; }
+  }
+  (window as unknown as { PointerEvent: typeof EventoPuntero }).PointerEvent = EventoPuntero;
+}
+
+const LUGARES = [{ id: "tesh", nombre: "TESH (Huixquilucan)", estado: "Estado de México", lat: 19.36, lon: -99.35, elev: 2700, zona: "America/Mexico_City" }];
+
+describe("visor", () => {
+  it("dibuja_las_capas_y_se_prenden_y_apagan", () => {
+    const { container } = render(<Visor r={RESULTADO} />);
+    expect(container.querySelectorAll(".capa-lineas polyline").length).toBe(2);
+    expect(screen.getByText("Orión")).toBeTruthy();
+    expect(screen.getByText("Betelgeuse")).toBeTruthy();
+    expect(screen.getByText("Júpiter")).toBeTruthy();
+    expect(container.querySelector(".capa-horizonte")).toBeTruthy();
+    // Apagar «Constelaciones» quita las líneas; «Lo que no es cielo» empieza apagado y al prenderlo sale 1 cuadrito.
+    fireEvent.click(screen.getByLabelText("Constelaciones"));
+    expect(container.querySelectorAll(".capa-lineas polyline").length).toBe(0);
+    expect(container.querySelectorAll(".capa-no-cielo rect").length).toBe(0);
+    fireEvent.click(screen.getByLabelText("Lo que no es cielo"));
+    expect(container.querySelectorAll(".capa-no-cielo rect").length).toBe(1);
   });
 
-  it("muestra_los_candidatos_del_panel", async () => {
-    // El panel pide el resumen, los candidatos y, para «Plan de esta noche», los observatorios y el plan del primero.
-    const RESUMEN = { objetos: 10, detecciones: 50, candidatos_pendientes: 2, descartados: 3, revisados: 0 };
-    const CANDIDATOS = [{ id: 1, oid: "ZTF26aaaaaaa", ra: 1, dec: 2, observaciones: 5, prioridad: 0.8, prioridad_frase: "Alta", p_real: 0.97,
-      p_real_frase: "Casi seguro que es real", anomalia: 0.9, anomalia_frase: "Muy inusual", banderas: ["raro"],
-      clase: { codigo: "SNIa", es: "Supernova tipo Ia", que_es: "Explosión de una enana blanca." }, resumen: "", estado: "pendiente" }];
-    const OBSERVATORIOS = [{ id: 1, nombre: "San Pedro Mártir", zona: "America/Tijuana" }];
-    const PLAN = { noche: "2026-12-10", observatorio: "San Pedro Mártir", zona: "America/Tijuana", explicacion: "", parametros: {},
-      inicio_noche: "2026-12-11T02:00:00Z", fin_noche: "2026-12-11T12:00:00Z",
-      items: [{ candidato_id: 1, oid: "ZTF26aaaaaaa", inicio_utc: "2026-12-11T02:00:00Z", fin_utc: "2026-12-11T02:20:00Z",
-        inicio_local: "18:00", fin_local: "18:20", altitud_deg: 40, sep_luna_deg: 90, prioridad: 0.8, clase: "Supernova tipo Ia" }] };
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
-      ok: true,
-      json: async () => url.includes("/resumen") ? RESUMEN : url.includes("/observatorios") ? OBSERVATORIOS
-        : url.includes("/plan/1") ? PLAN : CANDIDATOS,
+  it("la_posicion_estimada_con_la_brujula_se_marca_como_tal", () => {
+    render(<Visor r={{ ...RESULTADO, reconocida: false, modo: "estimada con la brújula", estrellas: [] }} />);
+    expect(screen.getByText(/Posición estimada con la brújula/)).toBeTruthy();
+  });
+});
+
+describe("analizar", () => {
+  it("envia_la_foto_y_muestra_el_resultado_con_los_5_pasos", async () => {
+    let enviado: FormData | null = null;
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/lugares": LUGARES,
+      "/api/v1/analisis": (init?: RequestInit) => { enviado = init?.body as FormData; return { estado: 200, cuerpo: RESULTADO }; },
     })));
-    render(<MemoryRouter><Panel /></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText("ZTF26aaaaaaa")).toBeTruthy());
-    expect(screen.getByText("Supernova tipo Ia")).toBeTruthy();
-    expect(screen.getByText(/Casi seguro que es real/)).toBeTruthy();
-    await waitFor(() => expect(screen.getByText("18:00–18:20")).toBeTruthy());  // el horario del plan de esta noche
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    Element.prototype.scrollIntoView = () => undefined;
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    const archivo = new File([new Uint8Array([255, 216, 255])], "cielo.jpg", { type: "image/jpeg" });
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [archivo] } });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Reconocí 3 estrellas de Orión"));
+    expect(enviado).not.toBeNull();
+    expect((enviado as unknown as FormData).get("foto")).toBeTruthy();
+    expect((enviado as unknown as FormData).get("compartir_lugar")).toBe("false");   // el lugar se guarda solo con permiso
+    expect(screen.getByText("¿Cómo lo hizo?")).toBeTruthy();
+    for (const t of ["Leer la foto", "Separar el cielo", "Encontrar las estrellas", "Reconocer las estrellas", "Dibujar y evaluar"]) {
+      expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText(/se exige 10\^9 a ciegas/)).toBeTruthy();       // paso 4: la regla de Bayes
+    expect(screen.getByText(/fuerza 0[.,]70/)).toBeTruthy();                      // paso 5: la regla difusa que disparó
+    expect(screen.getByText(/análisis n.º 41 guardado/)).toBeTruthy();
+    expect(await sinViolaciones(container)).toEqual([]);
   });
 
-  it("la_bienvenida_se_puede_saltar", () => {
+  it("muestra_el_mensaje_del_servidor_si_la_foto_no_sirve", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/lugares": LUGARES,
+      "/api/v1/analisis": () => ({ estado: 415, cuerpo: { detail: "Tipo de archivo no soportado: sube una foto JPEG, PNG o WebP." } }),
+    })));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "a.gif", { type: "image/gif" })] } });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Tipo de archivo no soportado"));
+  });
+});
+
+describe("páginas", () => {
+  it("inicio_tiene_una_sola_accion_principal_y_los_5_pasos", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/analisis": { total: 12, reconocidos: 9, analisis: [] } })));
+    const { container } = render(<MemoryRouter><Inicio /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Analizar una foto del cielo" })).toBeTruthy();
+    expect(container.querySelectorAll(".pasos-inicio li").length).toBe(5);
+    await waitFor(() => expect(screen.getByText(/12 fotos analizadas/)).toBeTruthy());
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("como_funciona_muestra_los_modelos_y_las_metricas_medidas", async () => {
+    const MET = { exactitud: 0.93, precision: 0.95, sensibilidad: 0.94, f1: 0.945, iou: 0.9, matriz: [[100, 7], [6, 300]], por_escena: { techo: { fotos: 2, exactitud: 0.91, iou: 0.88 } } };
+    const MODELOS = [
+      { id: 3, tipo: "bosque_aleatorio", nombre: "Bosque aleatorio", version: 1, creado: "2026-12-26T10:00:00", exactitud: 0.93, iou: 0.9, precision: 0.95, sensibilidad: 0.94, fotos_entrenamiento: 30, fotos_prueba: 10, metricas: MET, activo: true },
+      { id: 1, tipo: "regla", nombre: "Regla escrita a mano", version: 1, creado: "2026-12-26T10:00:00", exactitud: 0.8, iou: 0.7, precision: 0.75, sensibilidad: 0.99, fotos_entrenamiento: 30, fotos_prueba: 10, metricas: MET, activo: false },
+    ];
+    const g = { casos: 100, reconocidos: 98, tasa: 0.98, equivocados: 0, tasa_10: 1, casos_10: 80, error_px_medio: 0.6, segundos_medio: 1.1, segundos_max: 3 };
+    const REC = { fecha: "2026-12-26", semilla: 7, simulados: { ...g, por_estrellas: [{ desde: 5, hasta: 9, casos: 20, tasa: 0.9 }] }, con_brujula: g, con_techos: { ...g, iou_cielo: 0.9 }, reales: { fotos: 15, reconocidas: 6, con_constelacion_esperada: 4, constelacion_correcta: 3, lista: [] } };
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/modelos": MODELOS, "/metricas/reconocimiento.json": REC,
+      "/api/v1/salud/detalle": { estrellas: 5044, constelaciones: 88, analisis: 3, fotos_entrenamiento: 40, cuadritos: 30720, modelo: { id: 3, nombre: "Bosque aleatorio", exactitud: 0.93, version: 1 } },
+    })));
+    const { container } = render(<MemoryRouter><ComoFunciona /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText("el que se usa")).toBeTruthy());
+    expect(screen.getByText("93 %")).toBeTruthy();
+    expect(screen.getByText("Regla escrita a mano")).toBeTruthy();
+    expect(screen.getByText(/Matriz de confusión/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Cielos simulados, a ciegas")).toBeTruthy());
+    expect(screen.getByText(/el sistema la encontró en 3/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/5.044 estrellas|5,044 estrellas|5 044 estrellas/)).toBeTruthy());
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("las_fotos_de_entrenamiento_piden_sesion", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/auth/yo": () => ({ estado: 401, cuerpo: { detail: "Inicia sesión para continuar" } }) })));
+    render(<MemoryRouter><ProveedorSesion><Entrenamiento /></ProveedorSesion></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText(/hay que iniciar sesión/)).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
+  });
+
+  it("con_sesion_lista_las_fotos_del_conjunto", async () => {
+    const FOTO = { id: 5, archivo: "wikimedia/x.jpg", fuente: "wikimedia", autor: "A", licencia: "CC0", url_origen: "", escena: "techo", conjunto: "prueba", ancho: 64, alto: 64, revisada: null, bloques: 4, imagen: "/api/v1/entrenamiento/fotos/5/imagen", rumbo: null, altura: null, giro: null, fecha_foto: null };
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/auth/yo": { usuario: "demo", nombre: "Demo", admin: false },
+      "/api/v1/entrenamiento/fotos": { resumen: { total: 1, revisadas: 0, prueba: 1, escenas: { techo: 1 } }, fotos: [FOTO] },
+    })));
+    const { container } = render(<MemoryRouter><ProveedorSesion><Entrenamiento /></ProveedorSesion></MemoryRouter>);
+    await waitFor(() => expect(container.querySelectorAll(".galeria li").length).toBe(1));
+    expect(screen.getByText(/Con techos · prueba/)).toBeTruthy();
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+});
+
+describe("etiquetador", () => {
+  it("pintar_con_el_dedo_cambia_los_cuadritos_y_se_guarda", async () => {
+    const FICHA = { id: 5, archivo: "x.jpg", fuente: "propia", autor: "Demo", licencia: "Propia", url_origen: "", escena: "techo", conjunto: "entrenamiento", ancho: 64, alto: 64, revisada: null, bloques: 4, imagen: "/x", rumbo: null, altura: null, giro: null, fecha_foto: null, filas: 2, columnas: 2, bloque: 32, cielo: [[1, 1], [1, 1]] };
+    let guardado: unknown = null;
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/entrenamiento/fotos/5/bloques": (init?: RequestInit) => { guardado = JSON.parse(String(init?.body)); return { estado: 200, cuerpo: { ok: true, cielo: 3, total: 4 } }; },
+      "/api/v1/entrenamiento/fotos/5": FICHA,
+    })));
+    const siguiente = vi.fn();
+    const { container } = render(<MemoryRouter><Routes><Route path="*" element={<Etiquetador id={5} siguiente={siguiente} borrada={() => undefined} />} /></Routes></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText(/4 de 4 cuadritos son cielo/)).toBeTruthy());
+    const svg = container.querySelector(".lienzo-etiquetas svg") as SVGSVGElement;
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 64, height: 64, right: 64, bottom: 64, x: 0, y: 0, toJSON: () => ({}) });
+    (svg as unknown as { setPointerCapture: () => void }).setPointerCapture = () => undefined;
+    // Empezar sobre cielo (abajo a la izquierda) pinta «no es cielo».
+    fireEvent.pointerDown(svg, { clientX: 10, clientY: 50, pointerId: 1 });
+    fireEvent.pointerUp(svg, { pointerId: 1 });
+    await waitFor(() => expect(screen.getByText(/3 de 4 cuadritos son cielo/)).toBeTruthy());
+    expect(container.querySelectorAll("rect.nc").length).toBe(1);
+    fireEvent.click(screen.getByText("Deshacer"));
+    await waitFor(() => expect(container.querySelectorAll("rect.nc").length).toBe(0));
+    fireEvent.pointerDown(svg, { clientX: 10, clientY: 50, pointerId: 2 });
+    fireEvent.click(screen.getByText("Guardar y seguir"));
+    await waitFor(() => expect(siguiente).toHaveBeenCalled());
+    expect(guardado).toEqual({ cielo: [[1, 1], [0, 1]], escena: "techo" });
+  });
+
+  it("la_ventana_se_cierra_con_esc_y_atrapa_el_foco", async () => {
     const cerrar = vi.fn();
-    render(<Bienvenida abierta cerrar={cerrar} />);
-    expect(screen.getByText("Toma una foto del cielo")).toBeTruthy();
-    fireEvent.click(screen.getByText("Siguiente"));
-    expect(screen.getByText("SothiX te responde")).toBeTruthy();
-    fireEvent.click(screen.getByText("Saltar"));
+    render(<Modal abierto cerrar={cerrar} titulo="Prueba"><button>uno</button><button>dos</button></Modal>);
+    const dialogo = screen.getByRole("dialog");
+    expect(dialogo.getAttribute("aria-modal")).toBe("true");
+    expect(await sinViolaciones(dialogo)).toEqual([]);
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(cerrar).toHaveBeenCalled();
-  });
-
-  it("marca_la_materia_y_pliega_lo_tecnico", () => {
-    render(<div><Materia m="IA" /><Materia m="VCML" /><Tecnico><p>fórmula</p></Tecnico></div>);
-    expect(screen.getByText("Inteligencia artificial")).toBeTruthy();
-    expect(screen.getByText("Visión y ML")).toBeTruthy();
-    expect(screen.getByText("Ver detalle técnico").closest("details")?.hasAttribute("open")).toBe(false);
   });
 });

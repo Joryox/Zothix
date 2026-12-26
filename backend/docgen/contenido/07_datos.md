@@ -1,49 +1,55 @@
-# Datos y base de datos
+# Base de datos
 
-La base es **Oracle AI Database 26ai Free** (23.26) en el contenedor Docker `oracle23c`. El sistema usa su propio esquema, `SOTHIX`, en la base conectable `FREEPDB1`, sin tocar los demás esquemas del contenedor. Hay {{ esquema | length }} tablas del sistema: {{ esquema | reject('in', ['lab_observacion']) | list | length }} del motor de IA, creadas con migraciones de Alembic, y `lab_observacion` (observaciones ciudadanas de «Mira tu cielo»), creada con las migraciones de Django. Las tablas internas de Django para el administrador (`auth_*`, `django_*`) no son parte del modelo de datos y no se muestran. El diagrama entidad-relación y el diccionario de datos se leen de la base real cada vez que se genera este documento (`backend/sothix/models/esquema.py`).
+La base de datos Oracle guarda lo que el sistema sabe (el catálogo del cielo), lo que aprende (las fotos marcadas y los modelos entrenados) y lo que hace (los resultados de cada análisis). **Nunca guarda las fotografías de los usuarios.**
 
-## Modelo conceptual
+## Las 9 tablas, en 3 grupos
 
-El modelo conceptual muestra las cosas que el sistema guarda y cómo se relacionan, sin detalles técnicos.
+Las tablas se crean con las migraciones de Django desde `backend/sothix_web/models.py`; no hay otro ORM ni SQL escrito a mano. Además de estas 9, Django usa sus propias tablas (`auth_user` para las cuentas, `django_session` para las sesiones, `django_migrations`…).
 
-{{ figura('modelo_conceptual', 'Modelo conceptual', ancho='86%') }}
+{{ tabla("Tablas del sistema y número de filas en Oracle al generar este documento", ["Grupo", "Tabla", "Qué guarda", "Filas"], filas_tablas(), clase="compacta") }}
 
-## Modelo entidad-relación
+- **Catálogo:** {{ num(catalogo.estrellas) }} estrellas (todas las que se ven a simple vista en un cielo oscuro, hasta magnitud 6), las {{ catalogo.constelaciones }} constelaciones oficiales y las {{ catalogo.lineas }} líneas de sus figuras. Vienen del atlas abierto d3-celestial (licencia BSD-3) y se cargan con `python manage.py cargar_catalogo`. El admin no permite modificarlas.
+- **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella.
+- **Aprendizaje:** las fotos de entrenamiento (solo el nombre del archivo, su autor y su licencia; la imagen está en disco), sus cuadritos marcados como cielo o no cielo, y los modelos entrenados con sus métricas y sus parámetros en bytes.
 
-El **diagrama entidad-relación** muestra cada tabla con sus columnas. Una **llave primaria** (PK) identifica cada fila; una **llave foránea** (FK) apunta a la fila de otra tabla.
+## Diagrama entidad-relación
 
-{{ figura('er', 'Diagrama entidad-relación generado desde Oracle (PK: llave primaria; FK: llave foránea)', ancho='100%', alto='19.5cm') }}
+El diagrama se genera del **esquema real de Oracle** (no de un dibujo hecho a mano): `backend/docgen/esquema.py` lee el diccionario de datos de Oracle (`user_tab_columns`, `user_constraints`, `user_indexes`) y `backend/docgen/diagramas.py` lo dibuja con notación de pata de gallo, acomodando las tablas por niveles para que ninguna línea se cruce. Primero va el diagrama general (solo las llaves) y luego uno por grupo con todas las columnas.
 
-{{ nota('<code>make coherencia</code> compara este diagrama con la base real y falla si difieren, y la prueba <code>test_modelos_y_base_coinciden</code> (tests/test_db_y_api.py) compara las tablas del código con las de Oracle.') }}
+{{ figura("er", "Diagrama entidad-relación general: las 9 tablas y auth_user, con sus llaves") }}
 
-## Normalización
+Cómo se lee la pata de gallo: `||` es «exactamente uno», `o|` es «cero o uno», `|{` es «uno o muchos» y `o{` es «cero o muchos». Por ejemplo, una constelación tiene muchas estrellas, y un análisis tiene cero o muchas estrellas reconocidas.
 
-**Normalizar** es repartir los datos en tablas para que cada dato se guarde una sola vez.
+{{ figura("er_catalogo", "Grupo Catálogo: constelaciones, estrellas y líneas de las figuras") }}
 
-- **Primera forma normal (cada celda, un solo valor).** `detection` guarda una medición por fila; los filtros no se repiten como columnas `mag_g`, `mag_r`, `mag_i`, sino que son filas con `band_id`.
-- **Segunda forma normal (todo depende de la llave completa).** `dataset_split` tiene llave compuesta (`object_id`, `task`) y su columna `split` depende de ambas: un objeto puede estar en entrenamiento para una tarea y en prueba para otra. Las demás tablas usan llave simple.
-- **Tercera forma normal (nada depende de algo que no sea la llave).** El nombre del filtro vive en `band`, el de la clase en `class_label` y las coordenadas del observatorio en `observatory`; las demás tablas solo guardan su identificador.
+{{ figura("er_analisis", "Grupo Análisis: el resultado de cada fotografía, sin la foto") }}
 
-Se desnormalizó a propósito en cuatro casos, siempre con una razón:
-
-- **Totales y fechas del objeto** (número de detecciones y primera y última fecha). Se pueden derivar de las mediciones, pero el panel los consulta siempre.
-- **Probabilidad de ser real y puntaje de rareza del candidato.** Son una fotografía de lo que sabía el agente al decidir y sirven de auditoría.
-- **Documentos JSON** (métricas, parámetros, razonamiento y constelaciones de una observación). Su estructura varía y no se filtran por columna.
-- **Imagen comprimida** de cada recorte, guardada como objeto opaco (BLOB).
+{{ figura("er_aprendizaje", "Grupo Aprendizaje: fotos de entrenamiento, cuadritos marcados y modelos") }}
 
 ## Diccionario de datos
 
-Cada tabla se describe con su propósito y sus columnas (tipo, llaves y si admite valores vacíos). El detalle se lee de la base real al generar este documento.
+Para cada tabla: sus columnas con el tipo de Oracle, sus llaves y qué guarda cada una. Los tipos y las llaves se leen de Oracle al generar el documento; las descripciones están en `docs/fuentes/descripciones_columnas.yaml`.
 
-{% for tb, v in esquema.items() %}
+{% for grupo, tablas in grupos.items() %}
+## Grupo {{ grupo }}
+
+{% for tb in tablas %}
 {{ dic_lista(tb) }}
-
+{% endfor %}
 {% endfor %}
 
-## Índices y restricciones
+## Índices
 
-Las llaves foráneas y las columnas que más se consultan tienen índice ({{ esquema.values() | map(attribute='indices') | map('length') | sum }} en total), y los identificadores externos, como el del objeto en el telescopio, son únicos para que repetir una ingesta no duplique datos. Además, {{ esquema.values() | map(attribute='checks') | map('length') | sum }} restricciones de verificación (CHECK) protegen los valores permitidos: las coordenadas en sus rangos, el estado de un candidato (pendiente, revisado o descartado) y la partición de un objeto (entrenamiento, validación o prueba).
+Un índice es una lista ordenada que Oracle usa para encontrar filas rápido, como el índice de un libro. Oracle crea uno por cada llave primaria y cada restricción única; Django agrega uno por cada llave foránea y los que piden los modelos.
 
-## Acceso
+{{ tabla("Índices de las tablas del sistema", ["Tabla", "Índice", "Columnas", "Tipo"], filas_ind(), clase="compacta") }}
 
-El usuario `SOTHIX_LECTOR` solo puede leer y no ve las tablas de cuentas y sesiones (permisos en `scripts/db_lector.sh`). Desde el navegador, el administrador de Django (`/api/admin/`) muestra las tablas en modo de solo lectura a quien tenga una cuenta de administrador (`backend/sothix_web/admin.py`). Conexión: host `127.0.0.1`, puerto `1521`, servicio `FREEPDB1`. Las contraseñas están en el archivo `.env`, que no se sube al repositorio. `make sql` abre una consola de solo lectura.
+## Lo que no se guarda
+
+- **La fotografía del usuario.** Se lee en memoria, se analiza y se descarta. La tabla `analisis` guarda solo números: dónde apuntaba la cámara, cuántas estrellas se encontraron y reconocieron, el error y la calidad del cielo.
+- **El lugar exacto.** Se guarda solo si el usuario marca «Guardar el lugar aproximado», y redondeado a 0.1° (unos 11 km).
+- **Las contraseñas.** Django guarda solo una huella (hash) con el algoritmo scrypt.
+
+## Coincidencia entre el código y la base
+
+`backend/docgen/esquema.py` compara cada modelo de Django con la tabla real de Oracle: que existan las mismas columnas y que coincida si aceptan nulos. Al generar este documento {% if diferencias %}encontró estas diferencias: {{ diferencias|join("; ") }}.{% else %}**no encontró ninguna diferencia**.{% endif %} El comando `make coherencia` repite esta comprobación.

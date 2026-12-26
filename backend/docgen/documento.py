@@ -1,4 +1,7 @@
-"""Arma Documentacion_SothiX.pdf: contenido en Markdown + Jinja, cifras leídas de Oracle, pruebas y métricas."""
+"""Arma Documentacion_SothiX.pdf: el contenido está en docgen/contenido (Markdown con Jinja) y todas las cifras se leen
+de donde viven: el esquema y los conteos de Oracle, las métricas medidas (docs/generado/*.json), los requisitos, casos
+de uso, objetivos y glosario (docs/fuentes/*.yaml), la API de Django Ninja y los resultados de las pruebas. Nada se
+escribe a mano dos veces: si el código cambia, el documento cambia."""
 from __future__ import annotations
 
 import base64
@@ -6,174 +9,210 @@ import datetime as dt
 import html
 import importlib.metadata as md
 import json
-import os
 import re
 from pathlib import Path
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markdown_it import MarkdownIt
-from sqlalchemy import text
 from weasyprint import HTML
 
-from sothix.core.db import session
-from sothix.models.esquema import esquema_db
-from sothix.services import vocabulario as V
+from docgen.esquema import GRUPOS, diferencias, esquema_db  # también prepara Django
 
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
 DIAG = GEN / "diagramas"
-FUENTES_TNR = Path(os.environ.get("DOC_FONT_DIR", "/media/jorge/FC729176729135FC/Windows/Fonts"))
+FUENTES = RAIZ / "docs" / "fuentes"
+FECHA_ENTREGA = dt.date(2027, 1, 26)
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+         "noviembre", "diciembre"]
+MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
 def carga_json(p: Path, defecto=None):
-    return json.loads(p.read_text()) if p.exists() else (defecto if defecto is not None else {})
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else (defecto if defecto is not None else {})
+
+
+def carga_yaml(nombre: str):
+    return yaml.safe_load((FUENTES / nombre).read_text(encoding="utf-8"))
+
+
+def _uri(ruta: Path) -> str:
+    return f"data:{MIME[ruta.suffix.lower()]};base64," + base64.b64encode(ruta.read_bytes()).decode()
 
 
 class Estado:
-    """Contadores de ilustraciones y tablas (para los rótulos y los índices)."""
+    """Contadores de figuras y tablas (para los rótulos y las referencias)."""
     def __init__(self):
         self.fig, self.tab = [], []
 
-    def figura(self, archivo, titulo, ancho="100%", alto="12cm"):
+    def figura(self, archivo, titulo, ancho="auto", alto="21cm"):
+        """`archivo` es el nombre de un diagrama de docs/generado/diagramas (se usa su PNG) o una ruta a una imagen.
+        Con ancho «auto» un diagrama se imprime a escala fija (760 px = el ancho del texto, unos 17 cm): así la letra de
+        todos los diagramas sale del mismo tamaño y ninguno se agranda de más."""
+        ruta = DIAG / f"{archivo}.png"
+        ruta = ruta if ruta.exists() else Path(archivo)
+        if not ruta.exists():
+            raise SystemExit(f"Falta la imagen de la figura «{titulo}»: {ruta}")
+        if ancho == "auto":
+            from PIL import Image
+            with Image.open(ruta) as im:
+                ancho = f"{min(17.0, im.width * 17.0 / 760):.1f}cm"
         n = len(self.fig) + 1
-        ruta = (DIAG / f"{archivo}.png") if (DIAG / f"{archivo}.png").exists() else Path(archivo)
-        mime = "image/svg+xml" if str(ruta).endswith(".svg") else "image/png"
-        uri = f"data:{mime};base64," + base64.b64encode(ruta.read_bytes()).decode()
         self.fig.append((n, titulo))
-        return (f'<figure id="fig{n}"><img src="{uri}" style="width:{ancho};max-height:{alto}" alt="{html.escape(titulo)}"/>'
-                f'<figcaption><strong>Figura {n}.</strong> {html.escape(titulo)}</figcaption></figure>')
+        return (f'<figure id="fig{n}"><img src="{_uri(ruta)}" style="width:{ancho};max-height:{alto}" '
+                f'alt="{html.escape(titulo)}"/><figcaption><strong>Figura {n}.</strong> {html.escape(titulo)}'
+                f'</figcaption></figure>')
 
     def tabla(self, titulo, encabezados, filas, clase=""):
         n = len(self.tab) + 1
         self.tab.append((n, titulo))
         th = "".join(f"<th>{html.escape(str(h))}</th>" for h in encabezados)
         tr = "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in f) + "</tr>" for f in filas)
-        return (f'<div class="tabla {clase}" id="tab{n}"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
-                f'<p class="pie"><strong>Tabla {n}.</strong> {html.escape(titulo)}</p></div>')
+        return (f'<div class="tabla {clase}" id="tab{n}"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody>'
+                f'</table><p class="pie"><strong>Tabla {n}.</strong> {html.escape(titulo)}</p></div>')
 
+    def siguiente_figura(self) -> int:
+        return len(self.fig) + 1
 
-def imagen_svg(p: Path, ancho="5cm") -> str:
-    if not p.exists():
-        return ""
-    return f'<img src="data:image/svg+xml;base64,{base64.b64encode(p.read_bytes()).decode()}" style="width:{ancho}"/>'
+    def siguiente_tabla(self) -> int:
+        return len(self.tab) + 1
 
 
 def imagen_inline(p: Path, ancho="6cm") -> str:
-    if not p.exists():
-        return ""
-    return f'<img src="data:image/png;base64,{base64.b64encode(p.read_bytes()).decode()}" style="width:{ancho}"/>'
+    return f'<img src="{_uri(p)}" style="width:{ancho}"/>' if p.exists() else ""
+
+
+def pct(v, d=1):
+    return "—" if v is None else f"{100 * v:.{d}f} %"
+
+
+def num(v, d=0):
+    """Número con separador de miles (espacio fino, como pide la norma para el español) y punto decimal."""
+    if v is None:
+        return "—"
+    texto = f"{v:,.{d}f}".replace(",", "\u2009")
+    return texto
+
+
+def fecha_larga(d: dt.date) -> str:
+    return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
+
+
+def _version(paquete: str):
+    try:
+        return md.version(paquete)
+    except md.PackageNotFoundError:
+        return None
+
+
+def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
+    """Lo medido para cada objetivo específico y si cumple la meta (None = aún no se mide)."""
+    out = {}
+    if seg.get("modelos"):
+        m = seg["modelos"][seg["activo"]]
+        nombre = {"regla": "la regla", "regresion_logistica": "la regresión logística",
+                  "bosque_aleatorio": "el bosque aleatorio", "red_convolucional": "la red convolucional"}[seg["activo"]]
+        out["E1"] = (f"{pct(m['exactitud'])} con {nombre} en {seg['fotos_prueba']} fotografías de prueba "
+                     f"({num(m['cuadritos'])} cuadritos); IoU {m['iou']:.3f}", m["exactitud"] >= 0.90)
+    else:
+        out["E1"] = ("Pendiente: falta make entrenar", None)
+    s, b = rec.get("simulados"), rec.get("con_brujula")
+    if s and s["casos"] >= 100:
+        out["E2"] = (f"{pct(s['tasa_10'])} de {s['casos_10']} cielos con 10 o más estrellas "
+                     f"({pct(s['tasa'])} de los {s['casos']}, contando los de 5 a 9); "
+                     f"{s['equivocados'] + (b['equivocados'] if b else 0)} equivocados aceptados",
+                     s["tasa_10"] >= 0.95 and s["equivocados"] == 0 and (not b or b["equivocados"] == 0))
+        error = s["error_px_medio"] / 1024
+        out["E3"] = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados", error < 0.01)
+    else:
+        out["E2"] = out["E3"] = ("Pendiente: falta make evaluar (300 cielos)", None)
+    if servidor.get("fotos"):
+        out["E4"] = (f"En línea por HTTPS (certificado de {servidor['certificado']['emisor']}); el análisis más lento "
+                     f"tardó {servidor['segundos_max']:.1f} s; el puerto 1521 "
+                     f"{'responde' if servidor['puertos']['1521'] else 'no responde'} desde internet",
+                     servidor["cumple"])
+    else:
+        out["E4"] = ("Pendiente: se mide en el servidor con python -m docgen.servidor", None)
+    return out
+
+
+def trazabilidad(req: list[dict]) -> list[list]:
+    filas, faltan = [], []
+    for r in req:
+        comp_ok = (RAIZ / r["componente"]).exists()
+        arch, _, nombre = r["prueba"].partition("::")
+        prueba_ok = (RAIZ / arch).exists() and nombre in (RAIZ / arch).read_text(encoding="utf-8")
+        if not (comp_ok and prueba_ok):
+            faltan.append(r["id"])
+        filas.append([r["id"], r["objetivo"], f"Paso {r['paso']}" if r.get("paso") else "—", r["caso_uso"],
+                      r["componente"].replace("backend/sothix/", "").replace("backend/", ""),
+                      r["prueba"].replace("tests/", "").replace("frontend/src/__tests__/", ""),
+                      "Sí" if comp_ok and prueba_ok else "NO"])
+    if faltan:
+        raise SystemExit(f"Trazabilidad rota (componente o prueba inexistente): {faltan}")
+    return filas
+
+
+def rutas_api() -> list[list[str]]:
+    from sothix.api import app
+    filas = []
+    for ruta, ops in app.openapi()["paths"].items():
+        for metodo, op in ops.items():
+            filas.append([metodo.upper(), ruta, op.get("summary", ""), ", ".join(op.get("tags", []))])
+    return filas
 
 
 def contexto() -> dict:
     ctx: dict = {}
-    ctx["m"] = dict(vision=carga_json(RAIZ / "modelos/resultados/vision_metricas.json"),
-                    curvas=carga_json(RAIZ / "modelos/resultados/curvas_metricas.json"),
-                    rubin=carga_json(RAIZ / "modelos/resultados/vision_rubin_metricas.json"))
-    with session() as s:
-        q = lambda sql: s.execute(text(sql)).scalar()  # noqa: E731
-        ctx["rubin"] = dict(
-            objetos=q("select count(*) from astro_object where survey_id=2"),
-            detecciones=q("select count(*) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
-            recortes=q("select count(*) from stamp t join detection d on d.id=t.detection_id "
-                       "join astro_object o on o.id=d.object_id where o.survey_id=2"),
-            minutos_ingesta=q("select round(sum((cast(finished_at as date) - cast(started_at as date)) * 1440)) "
-                              "from ingest_run where note like 'Rubin%' and finished_at is not null"),
-            dec_max=q("select round(max(dec_deg), 1) from astro_object where survey_id=2"),
-            # La detección que dispara la alerta (la única de un objeto nuevo, o la última) frente al historial
-            unica_n=q("select count(*) from astro_object where survey_id=2 and n_det=1"),
-            unica_min=q("select round(min(d.broker_rb), 3) from detection d join astro_object o on o.id=d.object_id "
-                        "where o.survey_id=2 and o.n_det=1"),
-            ultima_n=q("select count(*) from (select d.broker_rb rb, row_number() over (partition by d.object_id "
-                       "order by d.mjd desc) k from detection d join astro_object o on o.id=d.object_id "
-                       "where o.survey_id=2) where k=1"),
-            ultima_bajo=q("select count(*) from (select d.broker_rb rb, row_number() over (partition by d.object_id "
-                          "order by d.mjd desc) k from detection d join astro_object o on o.id=d.object_id "
-                          "where o.survey_id=2) where k=1 and rb < 0.5"),
-            todas_n=q("select count(*) from detection d join astro_object o on o.id=d.object_id where o.survey_id=2"),
-            todas_bajo=q("select count(*) from detection d join astro_object o on o.id=d.object_id "
-                         "where o.survey_id=2 and d.broker_rb < 0.5"),
-            al_norte_de_menos30=q("select count(*) from astro_object where survey_id=2 and dec_deg > -30"))
-        ctx["d"] = dict(objetos=q("select count(*) from astro_object"), detecciones=q("select count(*) from detection"),
-                        objetos_ztf=q("select count(*) from astro_object where survey_id=1"),
-                        recortes=q("select count(*) from stamp"), candidatos=q("select count(*) from candidate where status='pendiente'"),
-                        descartados=q("select count(*) from candidate where status='descartado'"),
-                        clases_broker=q("select count(*) from class_label"), modelos=q("select count(*) from ml_model"),
-                        plan_items=q("select count(*) from plan_item"))
-        ctx["planes"] = [dict(r._mapping) for r in s.execute(text(
-            "select o.name as obs, to_char(p.night,'YYYY-MM-DD') as noche, p.params as params, "
-            "(select count(*) from plan_item i where i.plan_id=p.id) as n from observation_plan p join observatory o on o.id=p.observatory_id"))]
+    ctx["seg"] = carga_json(GEN / "segmentacion.json")
+    ctx["rec"] = carga_json(GEN / "reconocimiento.json")
+    ctx["pasos"] = carga_json(GEN / "pasos" / "pasos.json")
+    ctx["servidor"] = carga_json(GEN / "servidor.json")
+    ctx["pruebas"] = carga_json(GEN / "resultados_pruebas.json", {"resumen": [], "casos": []})
     ctx["esquema"] = esquema_db()
-    from sothix.routers.recorrido import recorrido as _recorrido
-    with session() as s3:
-        try:
-            ctx["recorrido"] = _recorrido(None, s3)
-        except Exception:  # noqa: BLE001
-            ctx["recorrido"] = None
-    ctx["modelos_bd"] = []
-    with session() as s4:
-        for nm, task, base_, met, par in s4.execute(text("select name, task, is_baseline, metrics, params from ml_model order by id")):
-            met = met if isinstance(met, dict) else json.loads(met)
-            par = par if isinstance(par, dict) else json.loads(par)
-            ctx["modelos_bd"].append(dict(codigo=nm, nombre=V.modelo(nm)["nombre"], tarea=task, base=bool(base_),
-                                          principal=bool(par.get("principal")), m=met))
-    from sothix.services.ia.agente.motor import RUTA as BASE_CONOCIMIENTO
-    ctx["kb"] = yaml.safe_load(BASE_CONOCIMIENTO.read_text())
-    with session() as s2:
-        r = s2.execute(text("select c.id, o.oid, c.priority, c.p_real, c.anomaly_score, c.reasoning from candidate c join astro_object o on o.id=c.object_id "
-                            "where c.status='pendiente' order by c.priority desc fetch first 1 rows only")).first()
-        ctx["ejemplo"] = None if r is None else dict(id=r[0], oid=r[1], prioridad=r[2], p_real=r[3], anomalia=r[4],
-                                                      razon=r[5] if isinstance(r[5], dict) else json.loads(r[5]))
-    ctx["desc"] = yaml.safe_load((RAIZ / "docs/fuentes/descripciones_columnas.yaml").read_text())
-    ctx["req"] = yaml.safe_load((RAIZ / "docs/fuentes/requisitos.yaml").read_text())
-    ctx["cu"] = yaml.safe_load((RAIZ / "docs/fuentes/casos_uso.yaml").read_text())
-    ctx["glosario"] = V.vocab()["glosario"]
-    ctx["pruebas"] = carga_json(GEN / "resultados_pruebas.json")
-    ctx["capturas_dir"] = str(GEN / "capturas")
-    ctx["compuestas"] = compuestas()
-    ctx["capturas_lista"] = [p.name for p in (GEN / "capturas").glob("*.png")] if (GEN / "capturas").exists() else []
-    from sothix.api import app as _app
-    api = []
-    for ruta, ops in _app.openapi()["paths"].items():
-        for met, op in ops.items():
-            api.append([met.upper(), ruta, op.get("summary", ""), ", ".join(p["name"] for p in op.get("parameters", [])) or "—", ", ".join(op.get("tags", []))])
-    ctx["api"] = api
-    traz, faltan = [], []
-    for r in ctx["req"]:
-        comp_ok = (RAIZ / r["componente"]).exists()
-        arch, _, nombre = r["prueba"].partition("::")
-        prueba_ok = (RAIZ / arch).exists() and nombre in (RAIZ / arch).read_text()
-        if not (comp_ok and prueba_ok):
-            faltan.append(r["id"])
-        traz.append([r["id"], r["historia"]["id"], r["caso_uso"], r["componente"], r["prueba"].replace("tests/", "").replace("frontend/src/__tests__/", ""), "Sí" if comp_ok and prueba_ok else "NO"])
-    if faltan:
-        raise SystemExit(f"Trazabilidad rota (componente o prueba inexistente): {faltan}")
-    ctx["traz"] = traz
-    import numpy as np
+    ctx["diferencias"] = diferencias(ctx["esquema"])
+    ctx["grupos"] = GRUPOS
+    ctx["filas_bd"] = {t: v["filas"] for t, v in ctx["esquema"].items()}
+    ctx["desc"] = carga_yaml("descripciones_columnas.yaml")
+    ctx["req"] = carga_yaml("requisitos.yaml")
+    ctx["cu"] = carga_yaml("casos_uso.yaml")
+    ctx["obj"] = carga_yaml("objetivos.yaml")
+    ctx["glosario"] = carga_yaml("glosario.yaml")
+    ctx["logros"] = logros(ctx["obj"], ctx["seg"], ctx["rec"], ctx["servidor"])
+    ctx["api"] = rutas_api()
+    ctx["traz"] = trazabilidad(ctx["req"])
+    from sothix.services.ia import calidad, reconocimiento, segmentacion
+    ctx["ia"] = dict(
+        bloque=segmentacion.BLOQUE, min_cielo=segmentacion.MIN_CIELO, medidas=len(segmentacion.MEDIDAS),
+        n_triangulo=reconocimiento.N_TRIANGULO, min_estrellas=reconocimiento.MIN_ESTRELLAS,
+        mag_indice=reconocimiento.MAG_INDICE, distancia_pista=reconocimiento.DISTANCIA_PISTA,
+        conj_alcance=calidad.CONJ_ALCANCE, conj_fondo=calidad.CONJ_FONDO, valor=calidad.VALOR, reglas=calidad.REGLAS)
+    from sothix_web import datos
+    cat = datos.catalogo()
+    ctx["catalogo"] = dict(estrellas=len(cat.hip), constelaciones=len(cat.constelaciones), lineas=len(cat.lineas),
+                           con_nombre=int(sum(1 for n in cat.nombre if n)))
+    from sothix.services.ia import reconocimiento as rc
+    ctx["catalogo"]["triangulos"] = int(len(rc.indice(cat).lados))
+    import tomllib
+    ctx["version"] = tomllib.loads((RAIZ / "backend" / "pyproject.toml").read_text())["project"]["version"]
+    ctx["hoy"] = FECHA_ENTREGA
+    ctx["fecha_larga"] = fecha_larga(FECHA_ENTREGA)
+    ctx["versiones"] = {n: v for n in ("django", "django-ninja", "uvicorn", "oracledb", "torch", "scikit-learn",
+                                       "astropy", "numpy", "scipy", "pillow", "weasyprint") if (v := _version(n))}
+    pkg = carga_json(RAIZ / "frontend" / "package.json")
+    deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+    ctx["versiones_web"] = {n: deps[n].lstrip("^~") for n in ("react", "react-router-dom", "vite", "typescript")
+                            if n in deps}
+    ctx["capturas"] = compuestas()
+    from django.db.models import Count
 
-    from sothix.services.ia.agente.planificador import ramificar_acotar, voraz
-    rng = np.random.default_rng(11)
-    mejoras, ganancias, tot = 0, [], 300
-    for _ in range(tot):
-        util = rng.random(9)
-        ok = rng.random((9, 5)) < 0.45
-        a, _, _ = ramificar_acotar(util, ok, 200000)
-        v = voraz(util, ok)
-        sa = sum(util[i] for i, j in enumerate(a) if j >= 0)
-        sv = sum(util[i] for i, j in enumerate(v) if j >= 0)
-        if sa > sv + 1e-9:
-            mejoras += 1
-            ganancias.append((sa - sv) / sv if sv else 0.0)
-    ctx["estres"] = dict(total=tot, mejoras=mejoras, ganancia_media=float(np.mean(ganancias)) if ganancias else 0.0)
-    ctx["version"] = md.version("sothix")
-    ctx["hoy"] = dt.date(2026, 12, 10)
-    def _ver(n):
-        try:
-            return md.version(n)
-        except md.PackageNotFoundError:
-            return None
-    ctx["versiones"] = {n: v for n in ("django", "django-ninja", "uvicorn", "sqlalchemy", "alembic", "oracledb", "torch", "scikit-learn",
-                                       "astropy", "numpy", "pillow", "matplotlib", "weasyprint", "pydantic") if (v := _ver(n))}
+    from sothix_web import models as m
+    fotos = m.FotoEntrenamiento.objects
+    ctx["fotos"] = dict(total=fotos.count(), revisadas=fotos.filter(revisada__isnull=False).count(),
+                        por_fuente={r["fuente"]: r["n"] for r in fotos.values("fuente").annotate(n=Count("id"))},
+                        por_conjunto={r["conjunto"]: r["n"] for r in fotos.values("conjunto").annotate(n=Count("id"))},
+                        por_escena={r["escena"]: r["n"] for r in fotos.values("escena").annotate(n=Count("id"))})
     return ctx
 
 
@@ -188,56 +227,245 @@ def _lista_html(items, clase="") -> str:
 
 
 def _dic_lista(tb, ctx) -> str:
-    """Diccionario de una tabla de la base como ficha con lista de columnas (no como tabla)."""
+    """Diccionario de datos de una tabla: una ficha con la lista de sus columnas."""
     e = html.escape
     cols = []
     for c in ctx["esquema"][tb]["columnas"]:
-        llave = ("llave primaria" if c["pk"] else "") + (f"llave foránea a {c['fk'][0]}" if c["fk"] else "") + \
-                (", única" if c["unico"] and not c["pk"] else "")
-        meta = ", ".join(x for x in (c["tipo"].lower(), llave.strip(", "), "opcional" if c["nulo"] else "") if x)
-        cols.append(f'<code>{e(c["nombre"])}</code> <span class="meta">({e(meta)})</span>. {e(ctx["desc"].get(tb, {}).get(c["nombre"], ""))}')
-    return (f'<h3 class="ficha">Tabla {e(tb)}: {e(ctx["desc"][tb]["_"])}</h3>' + _lista_html(cols, "dd"))
+        partes = [c["tipo"].lower()]
+        if c["pk"]:
+            partes.append("llave primaria")
+        if c["fk"]:
+            partes.append(f"llave foránea a {c['fk'][0]}")
+        if c["unico"] and not c["pk"]:
+            partes.append("única")
+        if c["nulo"] and not c["pk"]:
+            partes.append("opcional")
+        cols.append(f'<code>{e(c["nombre"])}</code> <span class="meta">({e(", ".join(partes))})</span>. '
+                    f'{e(ctx["desc"].get(tb, {}).get(c["nombre"], ""))}')
+    extra = []
+    for u in ctx["esquema"][tb]["unicas"]:
+        extra.append(f'<li class="meta">Combinación única: {e(", ".join(u))}.</li>')
+    return (f'<h3 class="ficha">Tabla {e(tb)} · {num(ctx["esquema"][tb]["filas"])} filas</h3>'
+            f'<p class="desc-tabla">{e(ctx["desc"][tb]["_"])}</p>' + _lista_html(cols, "dd") +
+            (f'<ul class="dd">{"".join(extra)}</ul>' if extra else ""))
 
 
 def _api_grupos(api) -> str:
-    """Rutas agrupadas por área, en listas cortas, en lugar de una tabla de más de cuarenta filas."""
-    grupos = {}
-    for met, ruta, resumen, _par, grupo in api:
+    """Rutas agrupadas por área, en listas cortas."""
+    grupos: dict = {}
+    for met, ruta, resumen, grupo in api:
         grupos.setdefault(grupo or "otros", []).append((met, ruta, resumen))
     out = []
     for g, rs in grupos.items():
-        rutas = ", ".join(f"<code>{m} {html.escape(r)}</code>" for m, r, _ in rs)
-        out.append(f"<li><strong>{html.escape(g.capitalize())}.</strong> {rutas}.</li>")
+        filas = "".join(f"<li><code>{m} {html.escape(r)}</code>: {html.escape(s)}.</li>" for m, r, s in rs)
+        out.append(f'<li><strong>{html.escape(g.capitalize())}</strong><ul class="api-rutas">{filas}</ul></li>')
     return '<ul class="api">' + "".join(out) + "</ul>"
 
 
+ARCHIVOS_PRUEBA = {
+    "analisis": ("los 5 pasos y el análisis completo", "tests/test_analisis.py"),
+    "reconocimiento": ("el reconocimiento de estrellas y la cámara", "tests/test_reconocimiento.py"),
+    "segmentacion": ("la separación del cielo y los modelos", "tests/test_segmentacion.py"),
+    "api": ("la API, Oracle, las cuentas y el admin", "tests/test_api.py"),
+    "despliegue": ("los archivos del servidor de AWS", "tests/test_despliegue.py"),
+    "interfaz": ("la interfaz", "tests/test_interfaz.py y frontend/src/__tests__/"),
+    "contraste": ("el contraste de colores", "tests/test_contraste.py"),
+}
+
+
 def _resumen_pruebas(casos) -> str:
-    grupos = {}
+    grupos: dict = {}
     for g, _c, r in casos:
         grupos.setdefault(g, [0, 0])
         grupos[g][0] += 1
         grupos[g][1] += 1 if str(r).lower().startswith("pas") else 0
-    nombres = {"agente": ("el agente de prioridad y el planificador", "tests/test_agente.py"),
-               "contraste": ("el contraste de colores", "tests/test_contraste.py"),
-               "datos_y_modelos": ("los datos y los modelos", "tests/test_datos_y_modelos.py"),
-               "db_y_api": ("la base de datos y la API", "tests/test_db_y_api.py"),
-               "ingest": ("la descarga de alertas", "tests/test_ingest.py"),
-               "interfaz": ("la interfaz", "tests/test_interfaz.py y frontend/src/__tests__/"),
-               "rubin": ("las alertas de Rubin", "tests/test_rubin.py"),
-               "tu_cielo": ("«Mira tu cielo»", "tests/test_tu_cielo.py"),
-               "es_cielo": ("el filtro «¿es cielo?»", "tests/test_es_cielo.py"),
-               "cielo": ("el cielo de esta noche y las imágenes del cielo", "tests/test_cielo.py"),
-               "vocabulario": ("el vocabulario en español", "tests/test_vocabulario.py"),
-               "cuentas": ("las cuentas y sesiones", "tests/test_cuentas.py"),
-               "vivo": ("«En vivo»", "tests/test_vivo.py"),
-               "autosuficiencia": ("el funcionamiento sin conexión", "tests/test_autosuficiencia.py")}
-    return "".join(f"<li>{n} sobre <strong>{nombres.get(g, (g.replace('_', ' '), ''))[0]}</strong> "
-                   f"(<code>{nombres.get(g, ('', g))[1]}</code>).</li>"
-                   for g, (n, _ok) in sorted(grupos.items(), key=lambda kv: -kv[1][0])).join(['<ul>', '</ul>'])
+    items = []
+    for g, (n, ok) in sorted(grupos.items(), key=lambda kv: -kv[1][0]):
+        nombre, archivo = ARCHIVOS_PRUEBA.get(g, (g.replace("_", " "), ""))
+        items.append(f"<li><strong>{n}</strong> sobre {nombre} (<code>{archivo}</code>): {ok} pasan.</li>")
+    return "<ul>" + "".join(items) + "</ul>"
 
 
-def pct(v, d=1):
-    return f"{100 * v:.{d}f} %"
+def compuestas() -> dict:
+    """Una figura por pantalla: modo oscuro, modo claro y celular lado a lado (recortadas a lo visible)."""
+    from PIL import Image
+
+    from docgen.capturas import PAGINAS, RECORTE
+    salida = GEN / "capturas_compuestas"
+    salida.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for clave in PAGINAS:
+        r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
+        if not all(p.exists() for p in r):
+            continue
+        a, b, c = (Image.open(p).convert("RGB") for p in r)
+        y, yc = RECORTE.get(clave, (0, 0))
+        a, b = a.crop((0, y, 1360, y + 1000)), b.crop((0, y, 1360, y + 1000))
+        c = c.crop((0, yc, 390, yc + 1000))
+        h = 560
+        a2, b2 = a.resize((int(1360 * h / 1000), h)), b.resize((int(1360 * h / 1000), h))
+        c2 = c.resize((int(390 * h / 1000), h))
+        lienzo = Image.new("RGB", (a2.width + b2.width + c2.width + 40, h), "white")
+        x = 0
+        for im in (a2, b2, c2):
+            lienzo.paste(im, (x, 0))
+            x += im.width + 20
+        p = salida / f"{clave}.png"
+        lienzo.save(p)
+        out[clave] = str(p)
+    return out
+
+
+def _filas_modelos(seg: dict) -> list[list]:
+    from sothix.services.ia.segmentacion import NOMBRES
+    filas = []
+    for t, m in seg.get("modelos", {}).items():
+        filas.append([NOMBRES[t] + (" (activo)" if t == seg["activo"] else ""), pct(m["exactitud"]), f"{m['iou']:.3f}",
+                      pct(m["precision"]), pct(m["sensibilidad"]),
+                      pct(m["en_entrenamiento"]["exactitud"]) if t != "regla" else "—",
+                      f"{m['segundos_entrenar']:.0f} s" if t != "regla" else "—", f"{m['segundos_por_foto']:.2f} s"])
+    return filas
+
+
+ESCENAS = {"arboles": "Árboles", "despejado": "Despejado", "edificios": "Edificios", "nubes": "Nubes",
+           "techo": "Techos", "otra": "Otra"}
+
+
+def _filas_escenas(seg: dict) -> list[list]:
+    from sothix.services.ia.segmentacion import NOMBRES
+    filas = []
+    for esc in seg.get("escenas_prueba", []):
+        fila = [ESCENAS.get(esc, esc), seg["modelos"][seg["activo"]]["por_escena"][esc]["fotos"]]
+        fila += [pct(m["por_escena"][esc]["exactitud"]) for m in seg["modelos"].values()]
+        filas.append(fila)
+    return filas, ["Escena", "Fotos"] + [NOMBRES[t] for t in seg.get("modelos", {})]
+
+
+def _filas_rec(rec: dict) -> list[list]:
+    nombres = {"simulados": "Cielos simulados, a ciegas", "con_brujula": "Los mismos, con brújula (error de 5 a 20°)",
+               "con_techos": "Dibujados con techo y foco (pasos 2, 3 y 4)"}
+    filas = []
+    for clave, nombre in nombres.items():
+        r = rec.get(clave)
+        if not r:
+            continue
+        filas.append([nombre, r["casos"], pct(r["tasa"]), pct(r["tasa_10"]) if r["tasa_10"] is not None else "—",
+                      r["equivocados"], f"{r['error_px_medio']:.2f}" if r["error_px_medio"] is not None else "—",
+                      f"{r['segundos_medio']:.2f} s"])
+    return filas
+
+
+def _filas_por_estrellas(rec: dict) -> list[list]:
+    filas = []
+    for g in rec.get("simulados", {}).get("por_estrellas", []):
+        rango = f"{g['desde']} a {g['hasta']}" if g["hasta"] else f"{g['desde']} o más"
+        filas.append([rango, g["casos"], pct(g["tasa"])])
+    return filas
+
+
+def _filas_reales(rec: dict) -> list[list]:
+    """Solo las fotos cuyo título nombra una constelación: ahí se sabe qué debía reconocerse."""
+    nombres = {"Ori": "Orión", "UMa": "Osa Mayor", "Cas": "Casiopea", "Sco": "Escorpión", "Cyg": "Cisne", "Tau": "Tauro"}
+    filas = []
+    for f in rec.get("reales", {}).get("lista", []):
+        if not f.get("esperada"):
+            continue
+        filas.append([Path(f["archivo"]).name, nombres.get(f["esperada"], f["esperada"]),
+                      "Sí" if f["reconocida"] else "No", ", ".join(f.get("constelaciones", [])[:3]) or "—",
+                      "—" if f.get("correcta") is None else ("Sí" if f["correcta"] else "No")])
+    return filas
+
+
+def construir(salida: Path) -> dict:
+    est = Estado()
+    ctx = contexto()
+    env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), undefined=StrictUndefined,
+                      autoescape=False, trim_blocks=True, lstrip_blocks=True)
+    filas_esc, enc_esc = _filas_escenas(ctx["seg"]) if ctx["seg"] else ([], [])
+    env.globals.update(
+        filas_req=lambda tipo: [[r["id"], r["texto"], r["prioridad"], r["objetivo"], r["verificacion"]]
+                                for r in ctx["req"] if r["tipo"] == tipo],
+        filas_hu=lambda: [[r["historia"]["id"], r["id"], r["historia"]["texto"], " ".join(r["historia"]["criterios"])]
+                          for r in ctx["req"] if r.get("historia")],
+        fichas_cu=lambda: "".join(
+            f'<h3 class="ficha">{html.escape(c["id"])} · {html.escape(c["nombre"])}</h3><ul class="dd">'
+            f'<li><strong>Actor:</strong> {html.escape(c["actor"])}. <strong>Antes:</strong> {html.escape(c["pre"])}</li>'
+            f'<li><strong>Flujo:</strong> ' + " ".join(f"({i}) {html.escape(x)}" for i, x in enumerate(c["flujo"], 1)) +
+            f'</li><li><strong>Si algo falla:</strong> {html.escape(c["alterno"])}</li>'
+            f'<li><strong>Después:</strong> {html.escape(c["post"])}</li></ul>' for c in ctx["cu"]),
+        filas_obj=lambda: [[o["id"], o["titulo"], o["meta"], ctx["logros"][o["id"]][0],
+                            {True: "Cumple", False: "No cumple", None: "Pendiente"}[ctx["logros"][o["id"]][1]]]
+                           for o in ctx["obj"]["especificos"]],
+        filas_ind=lambda: [[tb, i["nombre"], ", ".join(i["columnas"]), "Único" if i["unico"] else "No único"]
+                           for tb, v in ctx["esquema"].items() for i in v["indices"]],
+        filas_tablas=lambda: [[g, tb, ctx["desc"][tb]["_"], num(ctx["esquema"][tb]["filas"])]
+                              for g, tbs in GRUPOS.items() for tb in tbs],
+        filas_modelos=lambda: _filas_modelos(ctx["seg"]), filas_escenas=lambda: filas_esc, enc_escenas=enc_esc,
+        filas_rec=lambda: _filas_rec(ctx["rec"]), filas_por_estrellas=lambda: _filas_por_estrellas(ctx["rec"]),
+        filas_reales=lambda: _filas_reales(ctx["rec"]),
+        filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")]
+                              for k in _tokens()["oscuro"]
+                              if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],
+        filas_contraste=lambda: [min((f for f in contraste_filas() if f[0] == modo and f[1] == tinta),
+                                     key=lambda f: float(f[3].split(":")[0]))
+                                 for modo in ("oscuro", "claro") for tinta in ("text", "text-muted", "accent", "ok",
+                                                                                "warn", "bad")],
+        filas_glosario=lambda: [[g["t"], g["d"]] for g in ctx["glosario"]],
+        filas_versiones=lambda: [[k, v] for k, v in {**ctx["versiones"], **ctx["versiones_web"]}.items()],
+        figura_ruta=lambda ruta, titulo, ancho="100%", alto="12cm": est.figura(str(ruta), titulo, ancho, alto),
+        paso_img=lambda n, titulo, ancho="7.2cm", alto="10.5cm": est.figura(str(GEN / "pasos" / f"paso{n}.jpg"),
+                                                                           titulo, ancho, alto),
+        captura=lambda clave, titulo: est.figura(ctx["capturas"][clave], titulo, "100%", "9cm")
+        if clave in ctx["capturas"] else "",
+        nota=lambda t, titulo="Nota": f'<div class="nota"><strong>{titulo}</strong>{t}</div>',
+        advertencia=lambda t, titulo="Advertencia": f'<div class="advertencia"><strong>{titulo}</strong>{t}</div>',
+        clave=lambda t, titulo="En resumen": f'<div class="clave"><strong>{titulo}</strong>{t}</div>',
+        lista_def=_lista_def, lista_html=_lista_html, api_grupos=lambda: _api_grupos(ctx["api"]),
+        dic_lista=lambda tb: _dic_lista(tb, ctx), resumen_pruebas=lambda: _resumen_pruebas(ctx["pruebas"]["casos"]),
+        figura=est.figura, tabla=est.tabla, pct=pct, num=num, e=html.escape,
+        sig_fig=est.siguiente_figura, sig_tab=est.siguiente_tabla,
+        logo_sothix=lambda: imagen_inline(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "6cm"))
+    capitulos = sorted((Path(__file__).parent / "contenido").glob("[0-9][0-9]_*.md"))
+    md_it = MarkdownIt("commonmark", {"html": True}).enable("table")
+    # Una línea en blanco después de cada bloque HTML (figuras, fichas): si no, Markdown pega el párrafo siguiente al
+    # bloque y lo deja sin interpretar («**negritas**» y «## títulos» literales).
+    cuerpo_html = "\n".join(md_it.render(re.sub(r"(</div>|</figure>|</ul>|</dl>|</p>)\n(?!\n)", r"\1\n\n",
+                                                 env.get_template(c.name).render(**ctx))) for c in capitulos)
+    # Números de capítulo y sección, e ids para el índice.
+    indice, n, c1, c2, anexo = [], 0, 0, 0, 0
+
+    def pon_id(m):
+        nonlocal n, c1, c2, anexo
+        n += 1
+        nivel, contenido = int(m.group(1)), m.group(2)
+        texto = re.sub("<.*?>", "", contenido)
+        if nivel == 1 and texto.startswith("Anexo"):
+            anexo, c2 = anexo + 1, 0
+            num_ = f"Anexo {chr(64 + anexo)}."
+            contenido = re.sub(r"^Anexo\s*", "", contenido)
+            cls = ' class="anexo"'
+        elif nivel == 1:
+            c1, c2 = c1 + 1, 0
+            num_, cls = f"{c1}.", ""
+        else:
+            c2 += 1
+            num_, cls = (f"{chr(64 + anexo)}.{c2}" if anexo else f"{c1}.{c2}"), ""
+        indice.append((nivel, n, f"{num_} {re.sub('<.*?>', '', contenido)}"))
+        return f'<h{nivel} id="t{n}"{cls}><span class="num">{num_}</span> {contenido}</h{nivel}>'
+    cuerpo_html = re.sub(r"<h([12])>(.*?)</h\1>", pon_id, cuerpo_html)
+    toc = "".join(f'<li class="n{n1}"><a href="#t{k}">{html.escape(t)}</a></li>' for n1, k, t in indice if n1 <= 2)
+    portada = env.get_template("portada.html").render(
+        **ctx, logo_tecnm=imagen_inline(RAIZ / "docs/insumos/logos/logo_tecnm.png", "5.2cm"),
+        logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "4.4cm"))
+    html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8">
+<title>SothiX · Documentación técnica del sistema</title><style>{css()}</style></head><body>{portada}
+<section class="prelim"><h1 class="sin">Contenido</h1><ol class="toc">{toc}</ol></section>
+<main>{cuerpo_html}</main></body></html>"""
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    (GEN / "documento.html").write_text(html_final, encoding="utf-8")
+    doc = HTML(string=html_final, base_url=str(RAIZ)).render()
+    doc.write_pdf(str(salida))
+    return dict(paginas=len(doc.pages), ilustraciones=len(est.fig), tablas=len(est.tab))
 
 
 def _tokens():
@@ -274,156 +502,6 @@ def contraste_filas():
                 a, b = sorted([_lum(fg), _lum(fondo)], reverse=True)
                 filas.append([modo, tinta, nombre, f"{(a + 0.05) / (b + 0.05):.2f}:1", "Cumple AA" if (a + .05) / (b + .05) >= 4.5 else "No cumple"])
     return filas
-
-
-def por_clase(matriz, clases):
-    filas = []
-    for i, c in enumerate(clases):
-        tp = matriz[i][i]
-        fp = sum(matriz[j][i] for j in range(len(clases))) - tp
-        fn = sum(matriz[i]) - tp
-        p = tp / (tp + fp) if tp + fp else 0.0
-        r = tp / (tp + fn) if tp + fn else 0.0
-        f = 2 * p * r / (p + r) if p + r else 0.0
-        filas.append([c, f"{p:.2f}", f"{r:.2f}", f"{f:.2f}", tp + fn])
-    return filas
-
-
-def _f3(v):
-    from decimal import Decimal
-    return f"{float(v):.3f}" if isinstance(v, (int, float, Decimal)) and not isinstance(v, bool) else "—"
-
-
-def compuestas() -> dict:
-    """Una figura por pantalla: modo oscuro, modo claro y celular lado a lado (recortadas a lo visible)."""
-    from PIL import Image
-    salida = GEN / "capturas_compuestas"
-    salida.mkdir(parents=True, exist_ok=True)
-    out = {}
-    from docgen.coherencia import PAGINAS
-    for clave in PAGINAS:
-        r = [GEN / "capturas" / f"{clave}_{m}.png" for m in ("oscuro", "claro", "movil")]
-        if not all(p.exists() for p in r):
-            continue
-        a, b, c = (Image.open(p).convert("RGB") for p in r)
-        a, b = a.crop((0, 0, 1360, 1000)), b.crop((0, 0, 1360, 1000))
-        c = c.crop((0, 0, 390, 1000))
-        h = 560
-        a2, b2 = a.resize((int(1360 * h / 1000), h)), b.resize((int(1360 * h / 1000), h))
-        c2 = c.resize((int(390 * h / 1000), h))
-        W = a2.width + b2.width + c2.width + 40
-        lienzo = Image.new("RGB", (W, h), "white")
-        x = 0
-        for im in (a2, b2, c2):
-            lienzo.paste(im, (x, 0)); x += im.width + 20
-        p = salida / f"{clave}.png"
-        lienzo.save(p)
-        out[clave] = str(p)
-    return out
-
-
-def construir(salida: Path) -> dict:
-    est = Estado()
-    ctx = contexto()
-    env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), undefined=StrictUndefined,
-                      autoescape=False, trim_blocks=True, lstrip_blocks=True)
-    env.filters["clase_es_f"] = lambda c: V.clase(c)["es"]
-    env.globals.update(
-        filas_req=lambda tipo: [[r["id"], r["texto"], r["prioridad"], r["verificacion"]] for r in ctx["req"] if r["tipo"] == tipo],
-        filas_hu=lambda: [[r["historia"]["id"], r["historia"]["texto"], " ".join(r["historia"]["criterios"])] for r in ctx["req"]],
-        filas_dic=lambda tb: [[c["nombre"], c["tipo"], "Sí" if c["nulo"] else "No",
-                               ("PK" if c["pk"] else "") + (f" FK→{c['fk'][0]}.{c['fk'][1]}" if c["fk"] else "") + (" UQ" if c["unico"] and not c["pk"] else ""),
-                               ctx["desc"].get(tb, {}).get(c["nombre"], "")] for c in ctx["esquema"][tb]["columnas"]],
-        filas_ind=lambda: [[tb, i["nombre"], ", ".join(i["columnas"]), "Único" if i["unico"] else "No único"]
-                           for tb, v in ctx["esquema"].items() for i in v["indices"]],
-        filas_chk=lambda: [[tb, c["nombre"], c["sql"]] for tb, v in ctx["esquema"].items() for c in v["checks"] if "IS NOT NULL" not in c["sql"].upper()],
-        filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")] for k in _tokens()["oscuro"] if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],
-        filas_contraste=contraste_filas,
-        capturas=lambda: sorted((GEN / "capturas").glob("*.png")) if (GEN / "capturas").exists() else [],
-        figura_ruta=lambda ruta, titulo, ancho="100%", alto="12cm": est.figura(str(ruta), titulo, ancho, alto),
-        por_clase=por_clase,
-        filas_clases=lambda: [[k, x["es"], x["que_es"]] for k, x in V.vocab()["clases"].items()],
-        filas_frases=lambda: [[f] for f in (ctx["ejemplo"]["razon"].get("frases") or ctx["ejemplo"]["razon"]["traza"])] if ctx["ejemplo"] else [],
-        filas_planes_v2=lambda: [[p["obs"], p["params"]["considerados"], p["params"]["visibles"], f"{p['params']['voraz']:.3f}",
-                                  f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
-                                 for p in ctx["planes"]],
-        filas_modelos=lambda tarea: [[x["nombre"] + (" (elegido)" if x["principal"] else ""), "Línea base" if x["base"] else "Candidato",
-                                      _f3(x["m"].get("val_auc", x["m"].get("val_f1_macro"))), _f3(x["m"].get("exactitud")),
-                                      _f3(x["m"].get("f1", x["m"].get("f1_macro"))), _f3(x["m"].get("auc_roc"))]
-                                     for x in ctx["modelos_bd"] if x["tarea"] == tarea],
-        filas_por_clase=lambda: [[V.clase(f[0])["es"]] + f[1:] for f in por_clase(ctx["m"]["curvas"]["principal_metricas"]["matriz"],
-                                                                                    ctx["m"]["curvas"]["principal_metricas"]["clases"])],
-        filas_recorrido=lambda: [[f"{p['n']}. {p['titulo']}", "IA" if p["materia"] == "IA" else "Visión y ML", p["texto"]]
-                                 for p in ctx["recorrido"]["pasos"]] if ctx["recorrido"] else [],
-        filas_cu=lambda: [[f'{c["id"]} · {c["nombre"]}', f'{c["actor"]}. Antes: {c["pre"]}', " → ".join(c["flujo"]) + f' (Alterno: {c["alterno"]})', c["post"]] for c in ctx["cu"]],
-        nota=lambda t, titulo="Nota": f'<div class="nota"><strong>{titulo}</strong>{t}</div>',
-        advertencia=lambda t, titulo="Advertencia": f'<div class="advertencia"><strong>{titulo}</strong>{t}</div>',
-        clave=lambda t, titulo="En resumen": f'<div class="clave"><strong>{titulo}</strong>{t}</div>',
-        nombre_modelo=lambda c: V.modelo(c)["nombre"],
-        clase_es=lambda c: V.clase(c)["es"],
-        filas_planes=lambda: [[p["obs"], p["noche"], p["params"]["considerados"], p["params"]["visibles"], f"{p['params']['voraz']:.3f}",
-                               f"{p['params']['optimo']:.3f}", p["params"]["nodos"], "Sí" if p["params"]["exacto"] else "No", p["n"]]
-                              for p in ctx["planes"]],
-        filas_traza=lambda: [[t] for t in ctx["ejemplo"]["razon"]["traza"]] if ctx["ejemplo"] else [],
-        filas_glosario=lambda: [[g["t"], g["d"]] for g in ctx["glosario"]],
-        fila_met=lambda nombre, m: [nombre] + [f"{m[k]:.3f}" for k in ("exactitud", "precision", "recall", "f1", "auc_roc", "auc_pr")],
-        raiz=str(RAIZ),
-        filas_red=lambda: [[f, ", ".join(n["hijos"]), n.get("descripcion", ""), ctx["kb"]["interes_familia"].get(f, "")]
-                           for f, n in ctx["kb"]["red_semantica"].items() if f != "Objeto"],
-        filas_reglas=lambda: [[r["nombre"], r["prioridad"], " y ".join(f"{c['campo']} {c['op']} {c['valor']}" for c in r["si"]),
-                               ("descartar" if r["entonces"].get("descartar") else
-                                ", ".join(x for x in (f"bandera {r['entonces'].get('bandera')}" if "bandera" in r["entonces"] else "",
-                                                      f"bono {r['entonces'].get('bono')}" if "bono" in r["entonces"] else "") if x)) + f". {r['entonces']['motivo']}"]
-                              for r in ctx["kb"]["reglas"]],
-        pares_clases=lambda: [[f"{c[1]} ({c[0]})", c[2]] for c in [[k, x["es"], x["que_es"]] for k, x in V.vocab()["clases"].items()]],
-        lista_def=_lista_def, lista_html=_lista_html, api_grupos=lambda: _api_grupos(ctx["api"]),
-        dic_lista=lambda tb: _dic_lista(tb, ctx), resumen_pruebas=lambda: _resumen_pruebas(ctx["pruebas"]["casos"]),
-        figura=est.figura, tabla=est.tabla, pct=pct, e=html.escape,
-        logo_sothix=lambda: imagen_inline(RAIZ / "docs/insumos/logos/sothix_logo_modo_dia.png", "6cm"))
-    capitulos = sorted((Path(__file__).parent / "contenido").glob("[0-9][0-9]_*.md"))
-    md_it = MarkdownIt("commonmark", {"html": True}).enable("table")
-    cuerpo = []
-    for c in capitulos:
-        txt = env.get_template(c.name).render(**ctx)
-        cuerpo.append(md_it.render(txt))
-    cuerpo_html = "\n".join(cuerpo)
-    # ids de títulos para el índice
-    indice, n, c1, c2, anexo = [], 0, 0, 0, 0
-    def pon_id(m):
-        nonlocal n, c1, c2, anexo
-        n += 1
-        nivel, contenido = int(m.group(1)), m.group(2)
-        texto = re.sub("<.*?>", "", contenido)
-        if nivel == 1 and texto.startswith("Anexo"):
-            anexo += 1
-            num = f"Anexo {chr(64 + anexo)}."
-            contenido = re.sub(r"^Anexo\s*", "", contenido)
-            cls = ' class="anexo"'
-        elif nivel == 1:
-            c1, c2 = c1 + 1, 0
-            num, cls = f"{c1}.", ""
-        else:
-            c2 += 1
-            num, cls = (f"{chr(64 + anexo)}.{c2}" if anexo else f"{c1}.{c2}"), ""
-        titulo = f"{num} {re.sub('<.*?>', '', contenido)}"
-        indice.append((nivel, n, titulo))
-        return f'<h{nivel} id="t{n}"{cls}><span class="num">{num}</span> {contenido}</h{nivel}>'
-    cuerpo_html = re.sub(r"<h([12])>(.*?)</h\1>", pon_id, cuerpo_html)
-    def lista(items, pref, idp):
-        return "".join(f'<li><a href="#{idp}{n_}">{pref} {n_}. {html.escape(t)}</a></li>' for n_, t in items)
-    toc = "".join(f'<li class="n{n1}"><a href="#t{k}">{html.escape(t)}</a></li>' for n1, k, t in indice if n1 <= 2)
-    portada = env.get_template("portada.html").render(
-        **ctx, logo_tecnm=imagen_inline(RAIZ / "docs/insumos/logos/logo_tecnm.png", "5.2cm"),
-        logo_tesh=imagen_inline(RAIZ / "docs/insumos/logos/logo_tesh.png", "4.4cm"))
-    html_final = f"""<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><title>SothiX · Documentación de software</title>
-<style>{css()}</style></head><body>{portada}
-<section class="prelim"><h1 class="sin">Contenido</h1><ol class="toc">{toc}</ol></section>
-<main>{cuerpo_html}</main></body></html>"""
-    salida.parent.mkdir(parents=True, exist_ok=True)
-    (GEN / "documento.html").write_text(html_final)
-    doc = HTML(string=html_final, base_url=str(RAIZ)).render()
-    doc.write_pdf(str(salida))
-    return dict(paginas=len(doc.pages), ilustraciones=len(est.fig), tablas=len(est.tab))
 
 
 def css() -> str:
@@ -502,12 +580,15 @@ h3.ficha { font-size: 10pt; margin: 1em 0 .2em; color: #0a5c9e; border-bottom: .
 ul.dd, ul.api, ul.cols { font-size: 8.8pt; line-height: 1.35; list-style: none; padding-left: 0; margin: .2em 0 .6em; }
 ul.dd li { padding-left: .9em; text-indent: -.9em; margin: .12em 0; }
 ul.dd .meta { color: #6b7280; }
-ul.api li { margin: .3em 0 .5em; line-height: 1.55; }
+ul.api > li { margin: .3em 0 .5em; line-height: 1.45; }
+ul.api-rutas { list-style: none; padding-left: 1em; margin: .1em 0 .3em; }
+p.desc-tabla { font-size: 9pt; margin: .1em 0 .3em; color: #374151; }
+.pasos figure { display: inline-block; width: 48%; vertical-align: top; margin: .4em 0; }
+.obj td:nth-child(5) { white-space: nowrap; font-weight: 600; }
 ul.cols { columns: 2; column-gap: 1cm; }
 ul.cols li { break-inside: avoid; margin: .15em 0; }
 """.replace("RAIZ_", str(RAIZ))
 
 
 if __name__ == "__main__":
-    out = RAIZ / "Entrega_SothiX" / "Documentacion_SothiX.pdf"
-    print(construir(out))
+    print(construir(RAIZ / "Entrega_SothiX" / "Documentacion_SothiX.pdf"))

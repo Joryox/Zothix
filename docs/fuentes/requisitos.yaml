@@ -1,399 +1,248 @@
-# Requisitos, historias de usuario y casos de uso con su trazabilidad. docgen verifica que cada
-# componente y cada prueba exista antes de generar la matriz.
+# Requisitos de SothiX 6 con su trazabilidad: cada uno dice a qué paso y objetivo pertenece, qué archivo lo cumple y
+# qué prueba lo comprueba. docgen revisa que el archivo y la prueba existan antes de armar la matriz.
 - id: RF-01
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe descargar de ALeRCE una muestra de alertas de ZTF con sus recortes y curvas de luz, y poder repetir la descarga sin duplicar objetos."
-  verificacion: "Ejecutar la ingesta dos veces y comprobar que el número de objetos no crece con los ya existentes."
-  historia: {id: HU-01, texto: "Como operador quiero ingerir alertas reales para tener datos con los que trabajar.", criterios: ["Los objetos repetidos se omiten.", "Se respeta la pausa y la concurrencia configuradas."]}
-  caso_uso: CU-06
-  componente: backend/sothix/services/ingest.py
-  prueba: tests/test_ingest.py::test_guardar_es_idempotente
+  paso: 1
+  objetivo: E2
+  texto: "El sistema debe leer de la fotografía su fecha, hora y lugar (EXIF) y aceptar los datos de los sensores del celular; lo que escribe el usuario manda sobre lo que trae la foto."
+  verificacion: "Una foto con EXIF da su fecha y lugar; si el formulario trae otra fecha, se usa la del formulario."
+  historia: {id: HU-01, texto: "Como usuario quiero que el sistema sepa cuándo y dónde tomé la foto sin tener que escribirlo.", criterios: ["Se leen fecha y GPS del EXIF.", "Lo escrito en el formulario manda."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/metadatos.py
+  prueba: tests/test_analisis.py::test_metadatos_del_exif_y_el_formulario_manda
 - id: RF-02
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe guardar objetos, detecciones, recortes, clases del broker, particiones, modelos, predicciones, candidatos y planes en una base Oracle normalizada hasta 3FN."
-  verificacion: "El esquema real coincide con los modelos y no hay grupos repetidos."
-  historia: {id: HU-02, texto: "Como técnico quiero una base consistente para consultar con SQL.", criterios: ["Cada tabla tiene llave primaria.", "Las dependencias son por llave."]}
-  caso_uso: CU-06
-  componente: backend/sothix/models/tablas.py
-  prueba: tests/test_db_y_api.py::test_modelos_y_base_coinciden
+  paso: 1
+  objetivo: E2
+  texto: "El sistema debe rechazar con un mensaje claro lo que no es una fotografía del cielo nocturno: archivos dañados, fotos de día y capturas de pantalla o documentos."
+  verificacion: "Una foto de día y una imagen con rectas perfectas (captura o documento) reciben un mensaje y no se analizan."
+  historia: {id: HU-02, texto: "Como usuario quiero saber por qué no se pudo analizar mi archivo.", criterios: ["El mensaje dice qué falló.", "Nunca se inventa un resultado; un archivo que no es imagen ni siquiera se guarda."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/analisis.py
+  prueba: tests/test_analisis.py::test_foto_de_dia_y_documento_no_se_analizan
 - id: RF-03
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe estimar la probabilidad de que una detección sea real a partir de sus tres recortes, y explicar en qué zona se fijó el modelo."
-  verificacion: "La red supera o iguala al modelo base y genera figuras Grad-CAM."
-  historia: {id: HU-03, texto: "Como revisor quiero saber si una detección parece real o un defecto.", criterios: ["Se muestra una probabilidad.", "Existe una explicación visual."]}
-  caso_uso: CU-02
-  componente: backend/sothix/services/ia/vision.py
-  prueba: tests/test_datos_y_modelos.py::test_particion_estratificada_y_reproducible
+  paso: 2
+  objetivo: E1
+  texto: "El sistema debe separar el cielo de lo que no es cielo (techos, árboles, edificios) en cuadritos de 32 × 32 píxeles con el modelo activo, y dar la fracción de cielo."
+  verificacion: "La separación devuelve una máscara del tamaño de la foto y la fracción de cuadritos con cielo."
+  historia: {id: HU-03, texto: "Como usuario quiero que el sistema no confunda un foco o una ventana con una estrella.", criterios: ["Solo se buscan estrellas dentro del cielo.", "La pantalla muestra lo que no es cielo."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/segmentacion.py
+  prueba: tests/test_segmentacion.py::test_separar_da_mascara_y_fraccion
 - id: RF-04
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe clasificar curvas de luz en familias astronómicas y reportar la importancia de las variables."
-  verificacion: "El modelo principal supera a la línea base mayoritaria y a la logística en F1 macro."
-  historia: {id: HU-04, texto: "Como revisor quiero saber qué tipo de objeto sugiere la curva de luz.", criterios: ["Se muestra clase y puntaje.", "Hay matriz de confusión."]}
-  caso_uso: CU-02
-  componente: backend/sothix/services/ia/curvas.py
-  prueba: tests/test_datos_y_modelos.py::test_caracteristicas_encuentran_el_periodo
+  paso: 2
+  objetivo: E1
+  texto: "El sistema debe entrenar y comparar la regresión logística, el bosque aleatorio y la red convolucional contra la regla escrita a mano, medirlos con fotos que no vieron al entrenar, guardarlos en Oracle y activar el mejor."
+  verificacion: "Los modelos aprenden con fotos de ejemplo, se guardan como bytes en la tabla modelo y se recuperan iguales."
+  historia: {id: HU-04, texto: "Como equipo queremos saber qué modelo separa mejor el cielo y por cuánto.", criterios: ["Se mide con fotos de prueba separadas por foto.", "Se activa el de mayor exactitud."]}
+  caso_uso: CU-06
+  componente: backend/sothix_web/management/commands/entrenar_segmentacion.py
+  prueba: tests/test_segmentacion.py::test_modelos_aprenden_y_se_guardan_como_bytes
 - id: RF-05
   tipo: funcional
-  prioridad: Media
-  texto: "El sistema debe asignar una puntuación de anomalía a cada objeto con curva suficiente."
-  verificacion: "El AUC con clases retenidas es mayor a 0.5."
-  historia: {id: HU-05, texto: "Como revisor quiero ver qué objetos tienen curvas atípicas.", criterios: ["Cada objeto con curva tiene puntuación entre 0 y 1."]}
-  caso_uso: CU-02
-  componente: backend/sothix/services/ia/curvas.py
-  prueba: tests/test_agente.py::test_reglas_encadenadas_y_traza
+  prioridad: Alta
+  paso: 3
+  objetivo: E2
+  texto: "El sistema debe encontrar los puntos de luz que están dentro del cielo y dar su posición y su brillo."
+  verificacion: "En un cielo simulado se encuentran las estrellas dibujadas en su lugar."
+  historia: {id: HU-05, texto: "Como usuario quiero que se encuentren las estrellas de mi foto aunque sean débiles.", criterios: ["Se resta el fondo por bloques.", "Cada estrella tiene posición y brillo."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/deteccion.py
+  prueba: tests/test_reconocimiento.py::test_imagen_simulada_de_punta_a_punta
 - id: RF-06
   tipo: funcional
   prioridad: Alta
-  texto: "El agente debe priorizar candidatos con reglas de producción, razonamiento bayesiano y lógica difusa, y dejar la traza de por qué."
-  verificacion: "Las reglas se encadenan, el posterior crece con la evidencia y la traza lista las reglas disparadas."
-  historia: {id: HU-06, texto: "Como revisor quiero ver primero lo más prometedor y entender por qué.", criterios: ["Los falsos y móviles se descartan con motivo.", "La traza es visible."]}
+  paso: 4
+  objetivo: E2
+  texto: "El sistema debe reconocer qué estrella del catálogo es cada punto comparando triángulos de estrellas, y aceptar la respuesta solo si la probabilidad (Bayes) es muy alta."
+  verificacion: "Reconoce cielos simulados sin aceptar ninguno equivocado y no inventa con puntos al azar."
+  historia: {id: HU-06, texto: "Como usuario quiero saber qué estrellas aparecen en mi foto, y que el sistema no invente.", criterios: ["Se reconocen las estrellas de un cielo simulado.", "Con puntos al azar dice que no reconoció."]}
   caso_uso: CU-01
-  componente: backend/sothix/services/ia/agente/motor.py
-  prueba: tests/test_agente.py::test_bayes_crece_con_la_evidencia
+  componente: backend/sothix/services/ia/reconocimiento.py
+  prueba: tests/test_reconocimiento.py::test_reconoce_cielos_simulados_sin_equivocarse
 - id: RF-07
   tipo: funcional
   prioridad: Alta
-  texto: "El sistema debe construir el plan de observación de la noche para un observatorio mexicano respetando altura, separación de la Luna y noche astronómica, y comparar contra una estrategia voraz."
-  verificacion: "Ningún elemento del plan viola las restricciones y el plan óptimo nunca es peor que el voraz."
-  historia: {id: HU-07, texto: "Como astrónomo quiero saber qué observar esta noche y cuándo.", criterios: ["Cada elemento trae hora, altura y separación lunar."]}
-  caso_uso: CU-03
-  componente: backend/sothix/services/ia/agente/planificador.py
-  prueba: tests/test_agente.py::test_plan_respeta_altura_y_luna
+  paso: 4
+  objetivo: E2
+  texto: "Con los sensores del celular, el sistema debe usar la brújula como primera suposición y corregir su error; si la brújula falla, debe buscar sin ella."
+  verificacion: "Con la brújula desviada de 5 a 20° reconoce; con la brújula a más de 60°, reconoce buscando a ciegas."
+  historia: {id: HU-07, texto: "Como usuario de celular quiero que el reconocimiento aproveche la brújula sin depender de ella.", criterios: ["Corrige un error de 5 a 20°.", "Si la brújula falla, busca a ciegas."]}
+  caso_uso: CU-02
+  componente: backend/sothix/services/ia/analisis.py
+  prueba: tests/test_analisis.py::test_si_la_brujula_se_equivoca_mucho_se_busca_a_ciegas
 - id: RF-08
   tipo: funcional
   prioridad: Alta
-  texto: "La interfaz debe mostrar el panel de la noche con indicadores y candidatos priorizados."
-  verificacion: "El panel lista candidatos ordenados por prioridad y muestra los indicadores del resumen."
-  historia: {id: HU-08, texto: "Como revisor quiero un panel con lo más importante de la noche.", criterios: ["Hay indicadores y lista ordenada."]}
+  paso: 5
+  objetivo: E3
+  texto: "El sistema debe dibujar sobre la fotografía las líneas y nombres de las constelaciones, las estrellas con nombre, los planetas, la Luna, el horizonte y los puntos cardinales."
+  verificacion: "Las líneas de las constelaciones caen donde están sus estrellas, a menos de 1 % del ancho de la foto."
+  historia: {id: HU-08, texto: "Como usuario quiero ver mi foto con las constelaciones dibujadas encima, como en un planetario.", criterios: ["Las líneas pasan por las estrellas.", "Hay planetas y Luna si se conoce la fecha."]}
   caso_uso: CU-01
-  componente: frontend/src/pages/Panel.tsx
-  prueba: frontend/src/__tests__/interfaz.test.tsx::muestra_los_candidatos_del_panel
+  componente: backend/sothix/services/ia/superposicion.py
+  prueba: tests/test_analisis.py::test_superposicion_dibuja_las_lineas_donde_estan_las_estrellas
 - id: RF-09
   tipo: funcional
-  prioridad: Alta
-  texto: "La interfaz debe mostrar el detalle de un candidato con recortes, curva de luz, razonamiento y salidas de cada modelo."
-  verificacion: "La curva de luz se dibuja con datos y el detalle muestra el aviso de revisión humana."
-  historia: {id: HU-09, texto: "Como revisor quiero ver la evidencia de un candidato.", criterios: ["Recortes, curva, traza y modelos visibles."]}
-  caso_uso: CU-02
-  componente: frontend/src/pages/Candidato.tsx
-  prueba: frontend/src/__tests__/interfaz.test.tsx::dibuja_la_curva_de_luz
+  prioridad: Media
+  paso: 5
+  objetivo: E3
+  texto: "El sistema debe estimar la calidad del cielo (de «urbano» a «muy oscuro») con lógica difusa, a partir de la estrella más débil reconocida y del brillo del fondo."
+  verificacion: "Un cielo oscuro con estrellas débiles queda arriba de uno de ciudad."
+  historia: {id: HU-09, texto: "Como usuario quiero saber qué tan bueno es el cielo donde tomé la foto.", criterios: ["Se da una etiqueta y un índice.", "Se explica de dónde sale."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/calidad.py
+  prueba: tests/test_analisis.py::test_calidad_difusa_ordena_los_cielos
 - id: RF-10
   tipo: funcional
-  prioridad: Media
-  texto: "La interfaz debe mostrar el plan de observación en la sección «Plan de esta noche» de Supernovas (panel), con la hora y la altura de cada observación; el plan respeta la separación mínima de la Luna."
-  verificacion: "El plan mostrado es el que entrega GET /api/v1/plan/{observatorio_id}."
-  historia: {id: HU-10, texto: "Como astrónomo quiero ver el plan en una línea de tiempo.", criterios: ["Se ven las horas y la altura.", "La línea de tiempo va de que oscurece a que amanece."]}
-  caso_uso: CU-03
-  componente: frontend/src/pages/Panel.tsx
-  prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
+  prioridad: Alta
+  paso: 5
+  objetivo: E3
+  texto: "El sistema debe guardar en Oracle el resultado de cada análisis (estrellas y constelaciones reconocidas, calidad, tiempo), nunca la fotografía; el lugar solo con permiso y redondeado."
+  verificacion: "Tras analizar, la tabla analisis tiene el resultado sin la foto; sin permiso no guarda el lugar y con permiso lo redondea."
+  historia: {id: HU-10, texto: "Como usuario quiero que mi foto y mi ubicación exacta no se guarden.", criterios: ["La foto nunca se escribe en disco.", "El lugar se redondea a 0.1° y solo con permiso."]}
+  caso_uso: CU-01
+  componente: backend/sothix/routers/analisis.py
+  prueba: tests/test_api.py::test_analisis_se_guarda_sin_la_foto
 - id: RF-11
   tipo: funcional
-  prioridad: Media
-  texto: "La interfaz debe mostrar, en la sección «Los modelos» de «Cómo funciona», las métricas medidas de cada modelo y de su línea base."
-  verificacion: "La tabla coincide con la tabla ml_model."
-  historia: {id: HU-11, texto: "Como profesor quiero ver cómo se compara cada modelo contra su base.", criterios: ["Métricas de prueba visibles."]}
-  caso_uso: CU-04
-  componente: frontend/src/pages/ComoPiensa.tsx
-  prueba: tests/test_db_y_api.py::test_api_salud_y_documentacion
+  prioridad: Alta
+  paso: 4
+  objetivo: E2
+  texto: "El catálogo de estrellas (5 044 hasta magnitud 6), las 88 constelaciones y sus 741 líneas deben estar en Oracle."
+  verificacion: "La API responde 5 044 estrellas, 88 constelaciones y 741 líneas leídas de Oracle."
+  historia: {id: HU-11, texto: "Como equipo queremos un catálogo abierto y consultable con SQL.", criterios: ["Se carga con un comando que se puede repetir.", "Las líneas apuntan a estrellas que existen."]}
+  caso_uso: CU-07
+  componente: backend/sothix_web/management/commands/cargar_catalogo.py
+  prueba: tests/test_api.py::test_catalogo_esta_en_oracle
 - id: RF-12
   tipo: funcional
-  prioridad: Media
-  texto: "La API debe estar documentada de forma interactiva y validar sus entradas."
-  verificacion: "/api/docs responde y los parámetros inválidos devuelven 422."
-  historia: {id: HU-12, texto: "Como desarrollador quiero probar la API desde el navegador.", criterios: ["OpenAPI disponible."]}
-  caso_uso: CU-04
-  componente: backend/sothix/api.py
-  prueba: tests/test_db_y_api.py::test_api_resumen_y_candidatos
+  prioridad: Alta
+  paso: 2
+  objetivo: E1
+  texto: "Con sesión iniciada, el equipo debe poder subir o tomar fotos para el conjunto de datos y marcar qué cuadritos son cielo; el sistema propone las marcas y la persona las corrige."
+  verificacion: "Sin sesión se rechaza; con sesión se sube una foto, se guardan las marcas revisadas y se borra."
+  historia: {id: HU-12, texto: "Como equipo queremos aumentar el conjunto de datos con nuestras propias fotos.", criterios: ["Se guarda quién subió y quién revisó.", "La foto se guarda sin GPS."]}
+  caso_uso: CU-05
+  componente: backend/sothix/routers/entrenamiento.py
+  prueba: tests/test_api.py::test_sesion_subir_marcar_y_borrar_una_foto
 - id: RF-13
   tipo: funcional
   prioridad: Media
-  texto: "La base debe ofrecer un usuario de solo lectura para DBeaver y SQL*Plus."
-  verificacion: "SOTHIX_LECTOR consulta las tablas y no puede modificarlas."
-  historia: {id: HU-13, texto: "Como alumno quiero explorar la base sin poder dañarla.", criterios: ["SELECT permitido; INSERT rechazado."]}
-  caso_uso: CU-06
-  componente: scripts/db_lector.sh
-  prueba: tests/test_db_y_api.py::test_lector_no_puede_escribir
-- id: RNF-01
-  tipo: no funcional
-  prioridad: Alta
-  texto: "El contraste del texto cumplirá WCAG AA (4.5:1) en modo claro y oscuro, incluso sobre el vidrio."
-  verificacion: "Cálculo de razón de contraste sobre los tokens."
-  historia: {id: HU-14, texto: "Como persona con baja visión quiero poder leer la interfaz.", criterios: ["Todas las combinaciones usadas cumplen 4.5:1."]}
-  caso_uso: CU-01
-  componente: frontend/src/styles/tokens.css
-  prueba: tests/test_contraste.py::test_contraste_claro
-- id: RNF-02
-  tipo: no funcional
-  prioridad: Alta
-  texto: "La interfaz respetará la preferencia «reducir movimiento» del sistema."
-  verificacion: "El CSS desactiva animaciones y el código usa reducedMotion de usuario."
-  historia: {id: HU-15, texto: "Como persona sensible al movimiento quiero una interfaz sin animaciones.", criterios: ["Con la preferencia activa no hay transiciones."]}
-  caso_uso: CU-01
-  componente: frontend/src/styles/global.css
-  prueba: tests/test_interfaz.py::test_respeta_reducir_movimiento
-- id: RNF-03
-  tipo: no funcional
-  prioridad: Alta
-  texto: "La interfaz será responsiva para celular, tableta y escritorio."
-  verificacion: "Existen puntos de quiebre y la ventana de visualización está declarada."
-  historia: {id: HU-16, texto: "Como revisor quiero usar el sistema desde el celular.", criterios: ["Sin desplazamiento horizontal."]}
-  caso_uso: CU-01
-  componente: frontend/index.html
-  prueba: tests/test_interfaz.py::test_es_responsiva
-- id: RNF-04
-  tipo: no funcional
-  prioridad: Alta
-  texto: "Los resultados de aprendizaje serán reproducibles: semillas fijas y particiones por objeto."
-  verificacion: "Dos particiones con la misma semilla son idénticas."
-  historia: {id: HU-17, texto: "Como profesor quiero poder repetir el entrenamiento.", criterios: ["Misma semilla, mismo resultado."]}
-  caso_uso: CU-04
-  componente: backend/sothix/services/ia/datos.py
-  prueba: tests/test_datos_y_modelos.py::test_particion_estratificada_y_reproducible
-- id: RNF-05
-  tipo: no funcional
-  prioridad: Media
-  texto: "Todo funcionará sin GPU."
-  verificacion: "El entrenamiento completo termina en minutos en CPU."
-  historia: {id: HU-18, texto: "Como alumno quiero correr todo en mi computadora.", criterios: ["Sin CUDA."]}
-  caso_uso: CU-04
-  componente: backend/sothix/services/ia/vision.py
-  prueba: tests/test_datos_y_modelos.py::test_normalizar_forma_y_rango
-- id: RNF-06
-  tipo: no funcional
-  prioridad: Alta
-  texto: "La ingesta respetará los límites del servicio: concurrencia baja, pausa entre peticiones y espera creciente ante errores 429."
-  verificacion: "Parámetros en .env y reintentos con espera."
-  historia: {id: HU-19, texto: "Como operador no quiero ser bloqueado por el servicio.", criterios: ["Concurrencia y pausa configurables."]}
-  caso_uso: CU-06
-  componente: backend/sothix/services/ingest.py
-  prueba: tests/test_ingest.py::test_reintenta_ante_429
-- id: RNF-07
-  tipo: no funcional
-  prioridad: Alta
-  texto: "El sistema nunca reportará a catálogos oficiales; solo prepara candidatos para revisión humana."
-  verificacion: "No existe código de envío a TNS ni MPC y la interfaz muestra el aviso."
-  historia: {id: HU-20, texto: "Como científico quiero que un candidato no se confunda con un descubrimiento.", criterios: ["Aviso visible en cada detalle."]}
-  caso_uso: CU-02
-  componente: backend/sothix/api.py
-  prueba: tests/test_interfaz.py::test_no_hay_codigo_de_reporte_externo
-- id: RNF-08
-  tipo: no funcional
-  prioridad: Alta
-  texto: "Las credenciales vivirán en .env, fuera del repositorio."
-  verificacion: ".env está en .gitignore y .env.example no trae secretos."
-  historia: {id: HU-21, texto: "Como responsable quiero que no se filtren contraseñas.", criterios: [".env ignorado."]}
-  caso_uso: CU-06
-  componente: .env.example
-  prueba: tests/test_interfaz.py::test_secretos_fuera_de_git
+  paso: 5
+  objetivo: E3
+  texto: "El sistema debe mostrar el cielo de un momento y un lugar (planetario) con constelaciones, planetas y Luna."
+  verificacion: "La API da la posición del Sol, la Luna y los planetas para una fecha y un lugar."
+  historia: {id: HU-13, texto: "Como usuario quiero ver qué hay en el cielo ahora o a otra hora.", criterios: ["Se elige la hora.", "En el celular se mueve al apuntar."]}
+  caso_uso: CU-03
+  componente: backend/sothix/routers/cielo.py
+  prueba: tests/test_api.py::test_cielo_para_el_planetario
 - id: RF-14
   tipo: funcional
   prioridad: Alta
-  texto: "La interfaz debe explicar en lenguaje claro cada número, clase y modelo, y dejar lo técnico en un apartado desplegable."
-  verificacion: "Toda clase de la base tiene nombre en español y todo modelo tiene un nombre claro."
-  historia: {id: HU-22, texto: "Como persona sin formación en astronomía quiero entender qué veo.", criterios: ["Clases en español.", "Números traducidos a frases.", "Detalle técnico plegable."]}
-  caso_uso: CU-02
-  componente: backend/sothix/setup/vocabulario.yaml
-  prueba: tests/test_vocabulario.py::test_toda_clase_de_la_base_tiene_nombre_en_espanol
+  paso: 5
+  objetivo: E3
+  texto: "La pantalla del resultado debe mostrar la foto con capas que se prenden y se apagan: constelaciones, nombres, planetas y Luna, horizonte, lo que no es cielo y puntos detectados."
+  verificacion: "Cada capa se dibuja y desaparece al apagarla."
+  historia: {id: HU-14, texto: "Como usuario quiero elegir qué ver encima de mi foto.", criterios: ["Hay un interruptor por capa.", "Lo estimado con la brújula se marca como tal."]}
+  caso_uso: CU-01
+  componente: frontend/src/components/Visor.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::dibuja_las_capas_y_se_prenden_y_apagan
 - id: RF-15
   tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe mostrar el recorrido de una alerta real por todos sus componentes (pantalla «Cómo funciona»), sin tomar el control del scroll y con navegación por botones, teclado y deslizamiento."
-  verificacion: "El recorrido tiene siete pasos y un resultado, y se navega con flechas y «Saltar al resultado»."
-  historia: {id: HU-23, texto: "Como profesor quiero ver por dónde pasa una alerta real dentro del sistema.", criterios: ["Siete pasos.", "Se puede saltar al resultado."]}
-  caso_uso: CU-07
-  componente: frontend/src/pages/ComoPiensa.tsx
-  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_recorrido_se_navega_con_teclado_y_salta_al_resultado
-- id: RF-18
-  tipo: funcional
   prioridad: Media
-  texto: "La interfaz debe ofrecer una guía de bienvenida opcional y explicar cada término técnico en una ventana al tocarlo."
-  verificacion: "La guía se puede saltar y reabrir."
-  historia: {id: HU-26, texto: "Como persona nueva quiero una introducción breve.", criterios: ["Se puede saltar.", "Se puede volver a abrir."]}
-  caso_uso: CU-01
-  componente: frontend/src/components/Bienvenida.tsx
-  prueba: frontend/src/__tests__/interfaz.test.tsx::la_bienvenida_se_puede_saltar
-- id: RF-19
-  tipo: funcional
-  prioridad: Media
-  texto: "Una persona con sesión debe poder marcar un candidato como revisado o descartado; el sistema registra quién y cuándo, y esa decisión manda sobre la del agente."
-  verificacion: "Sin sesión se rechaza; con sesión queda registrada la revisión."
-  historia: {id: HU-27, texto: "Como astrónomo quiero dejar constancia de mi decisión.", criterios: ["Se registra quién y cuándo.", "Mirar sigue siendo libre."]}
-  caso_uso: CU-05
-  componente: backend/sothix/core/seguridad.py
-  prueba: tests/test_cuentas.py::test_entrar_marcar_y_salir
-- id: RNF-09
-  tipo: no funcional
-  prioridad: Alta
-  texto: "Las sesiones serán seguras: contraseñas con scrypt y sal, token aleatorio en cookie httpOnly y SameSite estricto, cabecera propia en escrituras y límite de intentos."
-  verificacion: "Pruebas de hash, cookie, cabecera y límite de intentos."
-  historia: {id: HU-28, texto: "Como responsable quiero que nadie más marque candidatos.", criterios: ["Cookie httpOnly.", "Bloqueo tras 5 intentos."]}
-  caso_uso: CU-05
-  componente: backend/sothix/core/seguridad.py
-  prueba: tests/test_cuentas.py::test_limite_de_intentos
-- id: RNF-10
-  tipo: no funcional
-  prioridad: Alta
-  texto: "El modelo principal de cada tarea se elegirá con el conjunto de validación, nunca con el de prueba."
-  verificacion: "El principal guardado es el de mejor métrica de validación."
-  historia: {id: HU-29, texto: "Como profesor quiero que la evaluación no esté sesgada.", criterios: ["Selección con validación.", "Prueba solo para reportar."]}
+  paso: 2
+  objetivo: E1
+  texto: "Las métricas de los modelos y del reconocimiento deben poder consultarse en la pantalla «Cómo funciona»."
+  verificacion: "La pantalla muestra la tabla de modelos, el activo y las métricas medidas."
+  historia: {id: HU-15, texto: "Como profesor quiero ver cifras medidas, no prometidas.", criterios: ["Se ven exactitud e IoU por modelo.", "Se ve la tasa de reconocimiento."]}
   caso_uso: CU-04
-  componente: backend/sothix/services/ia/curvas.py
-  prueba: tests/test_vocabulario.py::test_el_principal_se_elige_con_validacion
-- id: RF-20
+  componente: frontend/src/pages/ComoFunciona.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::como_funciona_muestra_los_modelos_y_las_metricas_medidas
+- id: RF-16
   tipo: funcional
-  prioridad: Alta
-  texto: "La interfaz debe ofrecer ventanas emergentes accesibles para la definición de términos, la vista rápida de candidatos, la explicación de métricas y modelos, la guía de bienvenida y el inicio de sesión."
-  verificacion: "La ventana se cierra con Esc, atrapa el foco y no tiene violaciones de accesibilidad (axe)."
-  historia: {id: HU-30, texto: "Como usuario de teclado o celular quiero ver explicaciones sin perder mi lugar.", criterios: ["Se cierra con Esc.", "El foco no se escapa.", "Funciona en celular."]}
-  caso_uso: CU-02
-  componente: frontend/src/components/Modal.tsx
-  prueba: frontend/src/__tests__/accesibilidad.test.tsx::la_ventana_se_cierra_con_esc_y_atrapa_el_foco
-- id: RF-21
-  tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe mostrar en vivo lo que consume y hace: peticiones a ALeRCE por minuto frente a su límite propio, esperas aplicadas, objetos y filas nuevas, tiempo por inferencia y una bitácora transmitida desde el servidor."
-  verificacion: "Las métricas salen de la bitácora real y de contar filas; la transmisión entrega los eventos registrados."
-  historia: {id: HU-31, texto: "Como profesor quiero ver al sistema trabajar de verdad.", criterios: ["Datos reales.", "Bitácora en vivo.", "Si la fuente falla, se dice."]}
-  caso_uso: CU-10
-  componente: backend/sothix/services/vivo.py
-  prueba: tests/test_vivo.py::test_metricas_en_vivo_salen_de_la_bitacora
-- id: RF-22
-  tipo: funcional
-  prioridad: Alta
-  texto: "Un botón debe disparar una ingesta real y pequeña (máximo 10 objetos, una por minuto) que analiza cada objeto nuevo con los modelos y el agente, y el panel y el explorador deben actualizarse solos."
-  verificacion: "La ingesta respeta el candado y la espera; los eventos llegan por la transmisión."
-  historia: {id: HU-32, texto: "Como presentador quiero traer datos nuevos durante la demostración.", criterios: ["Respeta los límites de ALeRCE.", "Se ve el avance.", "Los objetos nuevos aparecen solos."]}
-  caso_uso: CU-10
-  componente: backend/sothix/services/vivo.py
-  prueba: tests/test_vivo.py::test_ingesta_en_vivo_respeta_candado_y_espera
-- id: RNF-11
+  prioridad: Media
+  paso: null
+  objetivo: E4
+  texto: "El administrador debe poder consultar las tablas de Oracle en el admin de Django; el catálogo es de solo lectura."
+  verificacion: "Con sesión de administrador se abren las listas de cada tabla y no se puede agregar una estrella."
+  historia: {id: HU-16, texto: "Como profesor quiero revisar los datos guardados sin poder romperlos.", criterios: ["Se ve cada tabla.", "El catálogo no se modifica."]}
+  caso_uso: CU-07
+  componente: backend/sothix_web/admin.py
+  prueba: tests/test_api.py::test_modelos_y_admin
+- id: RNF-01
   tipo: no funcional
   prioridad: Alta
-  texto: "Nada se simula sin decirlo: lo que se muestra «en vivo» existe en ese momento en la bitácora o en la base."
-  verificacion: "La transmisión lee la tabla system_event; sin conexión, la interfaz lo indica."
-  historia: {id: HU-33, texto: "Como evaluador quiero confiar en lo que veo.", criterios: ["Sin movimiento inventado."]}
-  caso_uso: CU-10
-  componente: backend/sothix/core/eventos.py
-  prueba: tests/test_vivo.py::test_transmision_de_eventos
-- id: RF-23
-  tipo: funcional
+  paso: null
+  objetivo: E4
+  texto: "Cliente-servidor: el sistema debe correr en un servidor de AWS con HTTPS; solo el servidor web sale a internet y Oracle queda dentro de la máquina."
+  verificacion: "El archivo de despliegue publica solo los puertos 80 y 443; la API no publica puertos; Oracle solo escucha en 127.0.0.1."
+  caso_uso: CU-08
+  componente: deploy/docker-compose.yml
+  prueba: tests/test_despliegue.py::test_solo_caddy_sale_a_internet
+- id: RNF-02
+  tipo: no funcional
   prioridad: Alta
-  texto: "El sistema debe ofrecer un explorador del cielo a pantalla completa con los candidatos en su posición real, constelaciones, «volar hasta» un candidato, ficha lateral con imagen real del cielo y «el cielo de esta noche» para un observatorio o la ubicación de la persona (con su permiso), mostrando horizonte, Luna y candidatos observables."
-  verificacion: "La proyección y el horizonte se calculan correctamente y el cálculo de esta noche marca como observables solo los que cumplen altura, Luna y noche cerrada."
-  historia: {id: HU-34, texto: "Como aficionado quiero explorar el cielo y saber qué puedo ver esta noche.", criterios: ["Funciona sin WebGL.", "Táctil y con teclado.", "Pide permiso para la ubicación."]}
-  caso_uso: CU-11
-  componente: frontend/src/pages/Explorador.tsx
-  prueba: tests/test_cielo.py::test_cielo_de_esta_noche
-- id: RF-26
-  tipo: funcional
-  prioridad: Baja
-  texto: "La ficha de un candidato debe permitir escuchar su curva de luz convertida en sonido, con un control claro y apagado por defecto."
-  verificacion: "El sonido solo suena al pulsar el botón y se puede detener."
-  historia: {id: HU-37, texto: "Como visitante quiero escuchar cómo cambia el brillo.", criterios: ["Apagado por defecto.", "Botón para detener."]}
-  caso_uso: CU-02
-  componente: frontend/src/components/Sonido.tsx
-  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_sonido_esta_apagado_por_defecto
-- id: RF-27
-  tipo: funcional
-  prioridad: Baja
-  texto: "El sistema debe ofrecer un modo presentación con un recorrido guiado de cinco pasos y 5 minutos por las pantallas clave."
-  verificacion: "El modo guía paso a paso y se puede salir en cualquier momento."
-  historia: {id: HU-38, texto: "Como presentador quiero un guion en pantalla.", criterios: ["Cinco pasos; empieza en «Mira tu cielo».", "Cronómetro de 5 minutos.", "Avanza solo cuando se pulsa."]}
+  paso: null
+  objetivo: E4
+  texto: "Las contraseñas y llaves deben vivir solo en el .env de cada máquina, nunca en git ni en las imágenes de Docker."
+  verificacion: ".env, deploy/servidor.env y las llaves .pem están fuera de git y de las imágenes."
+  caso_uso: CU-08
+  componente: .gitignore
+  prueba: tests/test_despliegue.py::test_las_contrasenas_solo_viven_en_el_env_del_servidor
+- id: RNF-03
+  tipo: no funcional
+  prioridad: Alta
+  paso: null
+  objetivo: E4
+  texto: "El servidor calcula y el navegador solo dibuja: la interfaz no reconoce estrellas, solo envía la foto y muestra la respuesta."
+  verificacion: "El código de la interfaz no contiene la búsqueda de triángulos ni la detección."
   caso_uso: CU-01
-  componente: frontend/src/components/Presentacion.tsx
-  prueba: frontend/src/__tests__/accesibilidad.test.tsx::el_modo_presentacion_guia_paso_a_paso
-- id: RF-28
-  tipo: funcional
+  componente: frontend/src/pages/Analizar.tsx
+  prueba: tests/test_interfaz.py::test_el_servidor_calcula_y_el_navegador_solo_dibuja
+- id: RNF-04
+  tipo: no funcional
+  prioridad: Alta
+  paso: 4
+  objetivo: E2
+  texto: "El sistema nunca debe inventar: con pocas estrellas o sin una respuesta segura dice «no pude reconocer»."
+  verificacion: "Con menos estrellas de las necesarias la respuesta es «no reconocida»."
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/reconocimiento.py
+  prueba: tests/test_reconocimiento.py::test_con_pocas_estrellas_dice_que_no
+- id: RNF-05
+  tipo: no funcional
   prioridad: Media
-  texto: "El sistema debe ingerir alertas públicas del Observatorio Rubin (LSST) vía ALeRCE con sus seis filtros, convertir sus flujos (nJy) a magnitud AB y repetir la descarga sin duplicar objetos."
-  verificacion: "Guardar dos veces el mismo paquete de Rubin no duplica; las bandas son las de Rubin y la magnitud sale de 31.4 − 2.5·log10(|flujo|)."
-  historia: {id: HU-39, texto: "Como operador quiero sumar las alertas de Rubin para no depender solo de ZTF.", criterios: ["Bandas u, g, r, i, z, y propias de Rubin.", "Misma pausa, concurrencia y bitácora que con ZTF."]}
-  caso_uso: CU-06
-  componente: backend/sothix/services/rubin.py
-  prueba: tests/test_rubin.py::test_guardar_objeto_de_rubin_con_bandas_y_magnitudes
-- id: RF-29
-  tipo: funcional
+  paso: null
+  objetivo: E4
+  texto: "Si la máquina se reinicia, los tres contenedores deben volver a encenderse solos, y la API debe preparar la base que falte."
+  verificacion: "Todos los servicios se reinician solos y la API migra y carga lo que falte al arrancar."
+  caso_uso: CU-08
+  componente: deploy/iniciar_api.sh
+  prueba: tests/test_despliegue.py::test_al_arrancar_migra_y_carga_lo_que_falta
+- id: RNF-06
+  tipo: no funcional
   prioridad: Media
-  texto: "El sistema debe medir si la red de ZTF sirve tal cual en Rubin (cambio de dominio) y elegir con validación entre entrenar desde cero, ajustar la red de ZTF o un modelo lineal."
-  verificacion: "Se reportan las métricas de prueba de los cinco modelos de Rubin y el elegido con validación."
-  historia: {id: HU-40, texto: "Como revisor quiero saber si el detector funciona con otro telescopio.", criterios: ["Se compara con la confiabilidad que calcula Rubin.", "Se explica qué es «falso» en Rubin."]}
-  caso_uso: CU-02
-  componente: backend/sothix/services/ia/vision_rubin.py
-  prueba: tests/test_rubin.py::test_etiqueta_debil_de_rubin
-# Servidor Django, «Mira tu cielo» y funcionamiento sin conexión
-- id: RF-30
-  tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe servir su API con Django y Django Ninja sobre la base Oracle, bajo /api/v1, y ofrecer el administrador de Django para consultar los datos en modo de solo lectura."
-  verificacion: "Las rutas /api/v1 responden, /api/docs muestra la documentación interactiva y /api/admin/ responde y lista las tablas de SothiX."
-  historia: {id: HU-41, texto: "Como profesor quiero ver la base de datos Oracle desde el navegador y comprobar que el sistema usa Django.", criterios: ["El admin pide usuario y contraseña.", "Las tablas se ven en solo lectura.", "La interfaz React consume la API en /api/v1."]}
-  caso_uso: CU-15
-  componente: backend/sothix_web/settings.py
-  prueba: tests/test_db_y_api.py::test_admin_django_responde
-- id: RF-31
-  tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe leer de una foto del cielo la fecha, la hora y el lugar (metadatos EXIF), o pedirlos si faltan, y calcular sin conexión si era de día, crepúsculo o noche, dónde estaban el Sol, la Luna y los siete planetas (con su brillo, distancia, tamaño y a qué hora salen, culminan y se ocultan), y qué constelaciones y qué objetos de SothiX estaban sobre el horizonte."
-  verificacion: "Una foto con EXIF conocido devuelve la fase del cielo esperada sin preguntar nada; una foto sin metadatos responde 422 con la lista de datos que faltan."
-  historia: {id: HU-42, texto: "Como estudiante quiero subir una foto del cielo tomada con mi celular y saber qué había arriba de mí.", criterios: ["Con EXIF completo no pide nada.", "Sin EXIF pide fecha y lugar.", "Funciona sin internet."]}
-  caso_uso: CU-14
-  componente: backend/sothix/services/ia/tu_cielo.py
-  prueba: tests/test_tu_cielo.py::test_metadatos_y_fase_del_cielo
-- id: RF-32
-  tipo: funcional
-  prioridad: Alta
-  texto: "El sistema debe detectar las estrellas de la foto y medir el brillo del fondo del cielo con visión por computadora, y estimar con lógica difusa un índice de cielo oscuro (urbano, suburbano, rural o muy oscuro), contrastándolo con la fase calculada."
-  verificacion: "En una imagen sintética con estrellas conocidas se detecta el número esperado y el índice difuso baja cuando el fondo es más brillante."
-  historia: {id: HU-43, texto: "Como integrante de un club de astronomía quiero saber qué tan oscuro es el cielo donde observo.", criterios: ["Se marcan las estrellas detectadas.", "Se explica el grado de cada concepto difuso.", "Se dice si la foto coincide con la fase calculada."]}
-  caso_uso: CU-14
-  componente: backend/sothix/services/ia/tu_cielo.py
-  prueba: tests/test_tu_cielo.py::test_detecta_estrellas_e_indice_difuso
-- id: RF-33
-  tipo: funcional
-  prioridad: Alta
-  texto: "Solo con el consentimiento explícito de la persona, el sistema debe guardar la observación en Oracle sin la foto y con el lugar redondeado a unos 1 km, para formar un registro ciudadano de la calidad del cielo nocturno."
-  verificacion: "Sin consentimiento no se guarda nada; con consentimiento se guarda una fila en lab_observacion con latitud y longitud de dos decimales y ninguna columna con la imagen."
-  historia: {id: HU-44, texto: "Como ciudadano quiero aportar mi observación a un registro del cielo de México sin exponer mi foto ni dónde vivo.", criterios: ["Consentimiento explícito.", "La foto nunca se guarda.", "Ubicación redondeada."]}
-  caso_uso: CU-14
-  componente: backend/sothix_web/models.py
-  prueba: tests/test_tu_cielo.py::test_guarda_observacion_sin_foto
-- id: RF-34
-  tipo: funcional
-  prioridad: Alta
-  texto: "Sin conexión a internet, todas las pantallas deben seguir funcionando con los datos guardados: la imagen del cielo cae al recorte guardado del telescopio y «En vivo» reproduce alertas guardadas marcadas como «sin conexión»."
-  verificacion: "Con la red desactivada, la imagen del cielo de un candidato se sirve desde el recorte guardado y ninguna petición espera más de unos segundos a un servidor externo."
-  historia: {id: HU-45, texto: "Como presentador quiero que el sistema funcione aunque se caiga el internet o un servicio externo.", criterios: ["Aviso de «datos locales».", "Sin esperas largas.", "La réplica no altera métricas."]}
-  caso_uso: CU-10
-  componente: backend/sothix/services/cielo.py
-  prueba: tests/test_autosuficiencia.py::test_sin_red_imagen_cae_a_recorte
-- id: RF-35
-  tipo: funcional
+  paso: null
+  objetivo: E4
+  texto: "La interfaz debe leerse bien en modo claro y oscuro (contraste AA de las WCAG), en celular y computadora, y respetar «reducir movimiento»."
+  verificacion: "Todos los colores de texto cumplen 4.5:1 y la hoja de estilos tiene reglas para celular y para reducir movimiento."
+  caso_uso: CU-01
+  componente: frontend/src/styles/tokens.css
+  prueba: tests/test_contraste.py::test_contraste_oscuro
+- id: RNF-07
+  tipo: no funcional
   prioridad: Media
-  texto: "El sistema debe informar su estado: Oracle, modelos presentes, cobertura de la caché de imágenes, fuentes externas disponibles y fecha de la última ingesta."
-  verificacion: "GET /api/v1/salud/detalle devuelve esos campos y el modo «en línea» o «datos locales»."
-  historia: {id: HU-46, texto: "Como operador quiero saber de un vistazo con qué datos está trabajando el sistema.", criterios: ["Dice si hay conexión.", "Dice cuándo fue la última ingesta."]}
-  caso_uso: CU-06
-  componente: backend/sothix/services/salud.py
-  prueba: tests/test_autosuficiencia.py::test_salud_detalle
-- id: RF-36
-  tipo: funcional
-  prioridad: Media
-  texto: "Al tomar la foto con la cámara del celular, el sistema debe usar la orientación (brújula y giroscopio: rumbo e inclinación) y la ubicación (GPS) del dispositivo para saber hacia dónde apuntaba la cámara y marcar las constelaciones, los planetas, la Luna y los objetos que caían dentro de la foto; el rumbo del celular manda sobre el de la foto."
-  verificacion: "Con rumbo 165 y altura 60, el 10 de diciembre de 2026 a las 19:00 en la Ciudad de México, Piscis y Saturno caen en la foto y hacia el norte a 30° no; el resultado indica la altura enviada, y una altura fuera de −90 a 90 o un rumbo fuera de 0 a 360 responde 422."
-  historia: {id: HU-47, texto: "Como estudiante quiero apuntar mi celular al cielo, tomar la foto y saber qué hay justo en esa dirección.", criterios: ["Se pide permiso al tocar el botón.", "Se ve el rumbo y la inclinación en vivo antes de tomar la foto.", "Dice qué constelaciones, planetas y Luna caen en la foto.", "Sin sensores sigue funcionando con el EXIF o el formulario."]}
-  caso_uso: CU-14
-  componente: frontend/src/sensores.ts
-  prueba: tests/test_tu_cielo.py::test_altura_del_celular_en_la_ruta
-- id: RF-37
-  tipo: funcional
-  prioridad: Alta
-  texto: "Antes de pedir fecha o lugar, el sistema debe comprobar con visión clásica que la imagen sea una foto del cielo (cielo liso y de color de cielo unido al borde de arriba, sin rectas perfectas de captura de pantalla); si no lo es, responde 422 con «no_es_cielo» y sus razones, sin contar estrellas ni guardar nada."
-  verificacion: "Con 36 fotos de calibración (21 cielos reales de Wikimedia Commons, 11 fotos que no son cielo y 4 capturas de pantalla del sistema) acepta los 21 cielos y rechaza 13 de los 15 no cielos; los 2 fallos quedan marcados como xfail."
-  historia: {id: HU-48, texto: "Como estudiante quiero que SothiX me avise si mi foto no es del cielo en lugar de inventar estrellas.", criterios: ["Una captura de pantalla del sistema se rechaza.", "Se dice por qué.", "No se pide fecha ni se guarda nada."]}
-  caso_uso: CU-14
-  componente: backend/sothix/services/ia/es_cielo.py
-  prueba: tests/test_es_cielo.py::test_lo_que_no_es_cielo_se_rechaza
+  paso: null
+  objetivo: E4
+  texto: "Las cuentas deben resistir intentos repetidos: tras 5 intentos fallidos se bloquea el inicio de sesión 15 minutos, y las contraseñas se guardan con scrypt."
+  verificacion: "El sexto intento seguido responde 429."
+  caso_uso: CU-05
+  componente: backend/sothix/routers/cuentas.py
+  prueba: tests/test_api.py::test_limite_de_intentos

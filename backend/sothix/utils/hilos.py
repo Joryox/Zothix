@@ -13,7 +13,7 @@ def en_hilo(vista):
     """Convierte una vista normal en una que corre en su propio hilo.
 
     Bajo ASGI, Django ejecuta las vistas síncronas de una en una en un solo hilo compartido: una imagen
-    lenta (Grad-CAM, SkyView, una foto en «Mira tu cielo») frenaría a todas las demás peticiones."""
+    lenta (el análisis de una foto tarda unos segundos) frenaría a todas las demás peticiones."""
 
     @functools.wraps(vista)
     async def envoltura(*args, **kwargs):
@@ -21,7 +21,7 @@ def en_hilo(vista):
             try:
                 return vista(*args, **kwargs)
             finally:
-                close_old_connections()  # conexiones de Django abiertas en este hilo (admin, Mira tu cielo)
+                close_old_connections()  # conexiones de Django abiertas en este hilo
         return await asyncio.to_thread(correr)
 
     # Ninja lee los tipos de los parámetros desde la firma; con `from __future__ import annotations` son texto

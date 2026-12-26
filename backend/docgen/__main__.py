@@ -1,4 +1,5 @@
-"""python -m docgen [--pruebas] [--capturas] [--entrega] [--guia] [--solo-pdf]  (sin banderas: diagramas y PDF)"""
+"""python -m docgen [--pruebas] [--capturas] [--entrega] [--guia] [--solo-pdf]
+(sin banderas: diagramas, imágenes de los 5 pasos y PDF)"""
 import argparse
 from pathlib import Path
 
@@ -30,6 +31,8 @@ def main() -> None:
         entrega.armar(); return
     if not a.solo_pdf:
         diagramas.todos()
+        from docgen import pasos
+        pasos.generar()
     r = documento.construir(RAIZ / "Entrega_SothiX" / "Documentacion_SothiX.pdf")
     (RAIZ / "docs" / "generado" / "ultimo_pdf.txt").write_text(str(r))
     print(r)

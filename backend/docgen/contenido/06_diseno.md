@@ -1,31 +1,34 @@
-# Diseño detallado
+# Diseño
+
+Este capítulo muestra cómo está organizado el código por dentro: qué clases hay, en qué orden pasan las cosas y por qué estados pasa un análisis. Todos los diagramas están en notación UML y se dibujan con PlantUML desde `backend/docgen/diagramas.py`.
 
 ## Clases principales
 
-El motor está escrito sobre todo con funciones; las pocas clases que tiene son las de este diagrama. Los dos recuadros marcados «módulo» son archivos de funciones, no clases.
+{{ figura("clases", "Clases principales: los modelos de Django (tablas) y las clases de los 5 pasos") }}
 
-{{ figura('clases', 'Clases y módulos principales del motor', ancho='92%') }}
+Hay dos familias de clases:
 
-## Diagramas de secuencia
+- **Los modelos de Django** (`backend/sothix_web/models.py`), una clase por tabla de Oracle: `Constelacion`, `Estrella`, `LineaConstelacion`, `Analisis`, `EstrellaReconocida`, `ConstelacionReconocida`, `FotoEntrenamiento`, `BloqueEtiquetado` y `Modelo`.
+- **Las clases de los 5 pasos** (`backend/sothix/services/ia/`), que no dependen de Django: `Foto` y `Metadatos` (paso 1), `Modelo` y `Separacion` (paso 2), `Deteccion` (paso 3), `Catalogo`, `Indice`, `Camara` y `Solucion` (paso 4) y `Resultado` (lo que une todo).
 
-Un **diagrama de secuencia** muestra, de arriba abajo, qué mensajes se envían las partes del sistema para cumplir una tarea. Los participantes son las carpetas y archivos reales del servidor, y cada `GET` o `POST` escrito en una flecha es una ruta real de la API bajo `/api/v1`: `make coherencia` lee estas etiquetas y comprueba que cada ruta exista.
+Separarlas permite probar los 5 pasos sin base de datos (las pruebas leen el catálogo de los CSV) y cambiar la base sin tocar la inteligencia artificial.
 
-{{ figura('secuencia_flujo', 'Secuencia: de la alerta al plan de la noche (comandos de terminal)', ancho='80%', alto='9.6cm') }}
+## Actividad: los 5 pasos
 
-{{ figura('secuencia_revision', 'Secuencia: revisión de un candidato, con el inicio de sesión', ancho='80%', alto='11cm') }}
+{{ figura("actividad", "Actividad: qué hace el servidor con una fotografía, con sus decisiones") }}
 
-{{ figura('secuencia_vivo', 'Secuencia: ingesta en vivo y actualización de la interfaz', ancho='80%', alto='10cm') }}
+El diagrama de actividad sigue la función `analizar` de `backend/sothix/services/ia/analisis.py`. Las decisiones son las del código: si la foto parece una captura, si casi no hay cielo o si el cielo es demasiado claro, se detiene después del paso 2 con un mensaje; si la búsqueda con la brújula falla, se intenta a ciegas; si no se reconoce, se dibuja la posición estimada con la brújula solo cuando hay sensores.
 
-{{ figura('secuencia_tu_cielo', 'Secuencia: «Mira tu cielo» (la foto solo vive en memoria durante la petición)', ancho='82%', alto='11cm') }}
+## Estados de un análisis
 
-## Diagrama de flujo
+{{ figura("estados", "Estados por los que pasa un análisis") }}
 
-El **diagrama de flujo** (diagrama de actividad en UML) muestra el orden de los pasos que convierten las alertas en un plan revisado por una persona. Cada paso es un comando o una pantalla.
+## Secuencia: reconocer las estrellas
 
-{{ figura('actividad', 'Flujo de trabajo: de la descarga de alertas a la revisión humana', ancho='92%') }}
+{{ figura("secuencia_reconocer", "Secuencia del paso 4: de los puntos de luz a la orientación de la cámara") }}
 
-## Estados de un candidato
+## Secuencia: entrenar los modelos
 
-{{ figura('estados_candidato', 'Estados de un candidato', ancho='76%') }}
+{{ figura("secuencia_entrenar", "Secuencia: entrenar, comparar y activar los modelos que separan el cielo") }}
 
-Un candidato nace «pendiente» o «descartado» según lo que decida el agente (`evaluar_objeto()` en `backend/sothix/services/pipeline.py`). Solo una persona con sesión lo pasa a «revisado», lo descarta o lo regresa a «pendiente»; esa decisión se guarda en la tabla `human_review` y manda sobre la del agente aunque este vuelva a calcular.
+El comando `python manage.py entrenar_segmentacion` (o `make entrenar`) lee las fotos marcadas de Oracle, separa las de entrenamiento de las de prueba **por foto** (nunca se mezclan cuadritos de una misma foto), entrena los tres modelos, los mide con las fotos de prueba, guarda los cuatro en la tabla `modelo` y activa el de mayor exactitud.

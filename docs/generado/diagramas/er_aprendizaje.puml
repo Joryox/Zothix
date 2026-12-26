@@ -1,0 +1,100 @@
+@startuml er_aprendizaje
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+hide circle
+top to bottom direction
+skinparam linetype polyline
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam ClassFontSize 11
+package "Aprendizaje" {
+entity "foto_entrenamiento" as foto_entrenamiento {
+  * id : number(19) <<PK>>
+  --
+  archivo : nvarchar2(200)
+  fuente : nvarchar2(20)
+  autor : nvarchar2(200)
+  licencia : nvarchar2(60)
+  url_origen : nvarchar2(500)
+  escena : nvarchar2(20)
+  conjunto : nvarchar2(20)
+  * ancho : number(11)
+  * alto : number(11)
+  fecha_foto : timestamp(6)
+  rumbo : float(126)
+  altura : float(126)
+  giro : float(126)
+  * subida : timestamp(6)
+  revisada : timestamp(6)
+  revisada_por : number(11) <<FK>>
+  subida_por : number(11) <<FK>>
+}
+entity "bloque_etiquetado" as bloque_etiquetado {
+  * id : number(19) <<PK>>
+  --
+  * fila : number(11)
+  * columna : number(11)
+  * clase : number(11)
+  * foto : number(19) <<FK>>
+}
+entity "modelo" as modelo {
+  * id : number(19) <<PK>>
+  --
+  tipo : nvarchar2(30)
+  * version : number(11)
+  * creado : timestamp(6)
+  * exactitud : float(126)
+  * iou : float(126)
+  * precision : float(126)
+  * sensibilidad : float(126)
+  * fotos_entrenamiento : number(11)
+  * fotos_prueba : number(11)
+  * metricas : nclob
+  parametros : blob
+  * activo : number(1)
+}
+}
+entity "analisis" as analisis <<de otro grupo>> {
+  * id <<PK>>
+}
+entity "auth_user (Django)" as auth_user {
+  * id : number(11) <<PK>>
+}
+analisis }o--o| modelo
+auth_user |o--o{ foto_entrenamiento : revisada_por
+auth_user |o--o{ foto_entrenamiento : subida_por
+foto_entrenamiento ||--o{ bloque_etiquetado
+@enduml

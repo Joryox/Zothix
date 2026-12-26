@@ -1,80 +1,110 @@
-export async function obtener<T>(ruta: string): Promise<T> {
-  const r = await fetch(`/api/v1${ruta}`, { credentials: "same-origin" });
-  if (!r.ok) throw new Error(`${r.status}`);
-  return r.json() as Promise<T>;
-}
+// Comunicación con el servidor (la API de Django en /api/v1). El navegador solo pide y dibuja: todo el cálculo
+// (separar el cielo, encontrar y reconocer las estrellas, calcular planetas) ocurre en el servidor.
 
-/** Escrituras: siempre con la cabecera propia X-SothiX (defensa contra peticiones de otros sitios). */
-export async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
-  const r = await fetch(`/api/v1${ruta}`, {
-    method: "POST", credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "X-SothiX": "1" },
-    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-  });
-  if (!r.ok) {
-    let msg = `${r.status}`;
-    try { msg = (await r.json()).detail ?? msg; } catch { /* sin cuerpo */ }
-    throw new Error(String(msg));
-  }
-  return r.json() as Promise<T>;
-}
-
-/** Error de la API con su código y su cuerpo (por ejemplo, el 422 de «Mira tu cielo» trae `faltan` o `no_es_cielo`). */
 export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string, public datos: unknown) { super(mensaje); }
 }
 
-/** Envío de archivos (multipart). Sin Content-Type: el navegador pone el separador; con la cabecera X-SothiX. */
-export async function enviarArchivos<T>(ruta: string, datos: FormData): Promise<T> {
-  const r = await fetch(`/api/v1${ruta}`, {
-    method: "POST", credentials: "same-origin", headers: { "X-SothiX": "1" }, body: datos,
-  });
+async function respuesta<T>(r: Response): Promise<T> {
   if (!r.ok) {
     let cuerpo: unknown = null;
     try { cuerpo = await r.json(); } catch { /* sin cuerpo */ }
     const detalle = (cuerpo as { detail?: unknown } | null)?.detail;
-    throw new ErrorApi(r.status, typeof detalle === "string" ? detalle : `${r.status}`, cuerpo);
+    throw new ErrorApi(r.status, typeof detalle === "string" ? detalle : `Error ${r.status}`, cuerpo);
   }
   return r.json() as Promise<T>;
 }
 
+export async function obtener<T>(ruta: string): Promise<T> {
+  return respuesta<T>(await fetch(`/api/v1${ruta}`, { credentials: "same-origin" }));
+}
+
+/** Escrituras: siempre con la cabecera propia X-SothiX (defensa contra peticiones de otros sitios). */
+export async function enviar<T>(ruta: string, cuerpo?: unknown, metodo = "POST"): Promise<T> {
+  return respuesta<T>(await fetch(`/api/v1${ruta}`, {
+    method: metodo, credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-SothiX": "1" },
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  }));
+}
+
+/** Envío de archivos (multipart). Sin Content-Type: el navegador pone el separador. */
+export async function enviarArchivos<T>(ruta: string, datos: FormData): Promise<T> {
+  return respuesta<T>(await fetch(`/api/v1${ruta}`, {
+    method: "POST", credentials: "same-origin", headers: { "X-SothiX": "1" }, body: datos,
+  }));
+}
+
+/** Las dos materias del proyecto: Inteligencia artificial y Visión por computadora y machine learning. */
 export type MateriaClave = "IA" | "VCML";
-export interface Clase { codigo: string | null; es: string; que_es: string }
-export interface Resumen { objetos: number; detecciones: number; candidatos_pendientes: number; descartados: number; revisados: number; por_survey?: Record<string, number> }
-export type Survey = "ZTF" | "Rubin";
-export interface Candidato {
-  id: number; oid: string; survey?: Survey; ra: number; dec: number; observaciones: number; prioridad: number; prioridad_frase: string;
-  p_real: number; p_real_frase: string; anomalia: number | null; anomalia_frase: string; banderas: string[];
-  clase: Clase; resumen: string; estado: string;
+
+// ---------------------------------------------------------------- tipos de la respuesta del análisis
+
+export type Punto = [number, number];
+export interface Metadatos {
+  fecha: string | null; lat: number | null; lon: number | null; rumbo: number | null; altura: number | null;
+  giro: number | null; camara: string | null; origen: string; campo_deg: number | null; focal_35mm: number | null;
 }
-export interface Detalle extends Candidato {
-  nombre_explicado: string; anio_deteccion: string | null; nota_survey?: string;
-  razonamiento: { frases: string[]; traza: string[]; posterior: number | null; difusa: Record<string, number>; familia: string | null };
-  curva: { mjd: number; mag: number | null; err: number | null; banda: string }[];
-  curva_descripcion: string[] | null;
-  modelos: { modelo: string; codigo: string; materia: MateriaClave; salida: string | null; puntaje: number }[];
-  broker: { clasificador: string; codigo: string; clase: string; probabilidad: number }[];
-  broker_resumen: string | null;
-  recortes: Record<string, { nombre: string; detalle: string }>;
-  revisiones: { estado: string; comentario: string | null; por: string; cuando: string }[];
-  aviso: string;
+export interface Paso { n: number; titulo: string; resumen: string; datos: Record<string, unknown> }
+export interface EstrellaCapa { hip: number; x: number; y: number; magnitud: number; color_bv: number; nombre: string | null; designacion: string | null }
+export interface Capas {
+  lineas: { constelacion: string; tramos: Punto[][] }[];
+  constelaciones: { abreviatura: string; nombre: string; x: number; y: number; rango: number }[];
+  estrellas: EstrellaCapa[];
+  planetas: { nombre: string; x: number; y: number; magnitud: number }[];
+  luna: { nombre: string; x: number; y: number; iluminacion: number; fase_lunar: string } | null;
+  sol: { nombre: string; x: number; y: number } | null;
+  horizonte: Punto[][] | null;
+  cardinales: { texto: string; x: number; y: number }[];
 }
-export interface Paso { n: number; materia: MateriaClave; titulo: string; texto: string; datos: Record<string, unknown> }
-export interface Recorrido { candidato_id: number; oid: string; clase: Clase; pasos: Paso[] }
-export interface PuntoCielo { id: number; oid: string; survey?: Survey; ra: number; dec: number; prioridad: number; prioridad_frase: string; clase: string; en_plan: boolean }
-export interface Observatorio { id: number; nombre: string; zona: string }
-export interface Plan {
-  noche: string; observatorio: string; zona: string; explicacion: string; inicio_noche: string | null; fin_noche: string | null;
-  parametros: Record<string, number | boolean | string>;
-  items: { candidato_id: number; oid: string; inicio_utc: string; fin_utc: string; inicio_local: string; fin_local: string;
-           altitud_deg: number; sep_luna_deg: number; prioridad: number; clase: string }[];
+export interface Regla { regla: string; conclusion: string; fuerza: number }
+export interface Calidad {
+  aplica: boolean; indice: number | null; categoria: string | null; mensaje: string; notas: string[];
+  entrada: { brillo_fondo: number; magnitud_limite: number | null; estrellas: number; metodo: string };
+  pertenencias: { alcance: Record<string, number>; fondo: Record<string, number> }; reglas: Regla[];
+  calibracion: { magnitud: number; cero: number; dispersion: number; estrellas_calibracion: number } | null;
+}
+export interface Planeta {
+  nombre: string; clave: string; ra: number; dec: number; magnitud: number; constelacion: string; como_verlo: string;
+  alt?: number; az?: number; direccion?: string; sobre_horizonte?: boolean; se_ve: boolean | null;
+  distancia_ua: number; distancia_luz_min: number; diametro_arcseg: number; iluminacion: number;
+  inclinacion_anillos: number | null; sale?: string | null; culmina?: string | null; se_oculta?: string | null;
+}
+export interface Cuerpos {
+  momento: string; fase: string | null; fase_clave: string | null; planetas: Planeta[];
+  luna: { iluminacion: number; fase_lunar: string; alt?: number; direccion?: string; sobre_horizonte?: boolean; constelacion: string };
+  sol: { alt?: number };
+}
+export interface EstrellaReconocida { hip: number; nombre: string; constelacion: string; magnitud: number; x: number; y: number; error_px: number }
+export interface Resultado {
+  id: number; imagen: string; ancho: number; alto: number; metadatos: Metadatos; pasos: Paso[];
+  reconocida: boolean; modo: string; mensaje: string; capas: Capas | null; calidad: Calidad | null;
+  cuerpos: Cuerpos | null; constelaciones: { abreviatura: string; nombre: string; estrellas: number }[];
+  estrellas: EstrellaReconocida[];
+  centro: { ra: number; dec: number; constelacion: string; constelacion_nombre: string; angulo_norte: number } | null;
+  segundos: number;
+}
+export interface Lugar { id: string; nombre: string; estado: string; lat: number; lon: number; elev: number; zona: string }
+
+// ---------------------------------------------------------------- fotos de entrenamiento y modelos
+
+export interface FotoEntrenamiento {
+  id: number; archivo: string; fuente: string; autor: string; licencia: string; url_origen: string; escena: string;
+  conjunto: string; ancho: number; alto: number; revisada: string | null; bloques: number | null; imagen: string;
+  rumbo: number | null; altura: number | null; giro: number | null; fecha_foto: string | null;
+}
+export interface FichaFoto extends FotoEntrenamiento { filas: number; columnas: number; bloque: number; cielo: number[][] }
+export interface Metricas {
+  exactitud: number; precision: number; sensibilidad: number; f1: number; iou: number; matriz: number[][];
+  por_escena?: Record<string, { fotos: number; exactitud: number; iou: number }>; sin_limpieza?: Metricas;
+  segundos_por_foto?: number; en_entrenamiento?: { exactitud: number; iou: number };
 }
 export interface Modelo {
-  id: number; codigo: string; nombre: string; que_hace: string; materia: MateriaClave; tarea: string; linea_base: boolean;
-  principal: boolean; metricas: Record<string, unknown>;
+  id: number; tipo: string; nombre: string; version: number; creado: string; exactitud: number; iou: number;
+  precision: number; sensibilidad: number; fotos_entrenamiento: number; fotos_prueba: number; metricas: Metricas; activo: boolean;
 }
-export interface Vocab {
-  materias: Record<MateriaClave, { nombre: string; corto: string }>;
-  nombre_objeto: string; metricas: Record<string, string>;
-  glosario: { t: string; d: string }[]; clases: Record<string, { es: string; que_es: string }>;
-}
+
+export const ESCENAS: Record<string, string> = {
+  despejado: "Cielo despejado", techo: "Con techos", arboles: "Con árboles",
+  edificios: "Con edificios, postes o focos", nubes: "Con nubes", otra: "Otra",
+};

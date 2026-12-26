@@ -1,0 +1,102 @@
+{
+ "foto": "via_lactea.jpg",
+ "credito": "Foto: Pulperm Phungprachit, Wikimedia Commons, CC BY-SA 4.0",
+ "ancho": 533,
+ "alto": 800,
+ "reconocida": true,
+ "modo": "a ciegas",
+ "mensaje": "Reconocí 26 estrellas de Orión, Tauro y Perro Mayor. La cámara apuntaba hacia Perro Mayor.",
+ "segundos": 2.31,
+ "modelo": "Red neuronal convolucional",
+ "centro": {
+  "ra": 93.715,
+  "dec": -19.01,
+  "constelacion": "CMa",
+  "constelacion_nombre": "Perro Mayor",
+  "angulo_norte": 317.0
+ },
+ "constelaciones": [
+  {
+   "abreviatura": "Ori",
+   "nombre": "Orión",
+   "estrellas": 9
+  },
+  {
+   "abreviatura": "Tau",
+   "nombre": "Tauro",
+   "estrellas": 7
+  },
+  {
+   "abreviatura": "CMa",
+   "nombre": "Perro Mayor",
+   "estrellas": 3
+  },
+  {
+   "abreviatura": "Gem",
+   "nombre": "Géminis",
+   "estrellas": 2
+  },
+  {
+   "abreviatura": "Car",
+   "nombre": "Carina",
+   "estrellas": 1
+  },
+  {
+   "abreviatura": "CMi",
+   "nombre": "Perro Menor",
+   "estrellas": 1
+  },
+  {
+   "abreviatura": "Aur",
+   "nombre": "Cochero",
+   "estrellas": 1
+  },
+  {
+   "abreviatura": "Mon",
+   "nombre": "Unicornio",
+   "estrellas": 1
+  },
+  {
+   "abreviatura": "Pup",
+   "nombre": "Popa",
+   "estrellas": 1
+  }
+ ],
+ "estrellas": 26,
+ "calidad": {
+  "categoria": "muy oscuro",
+  "indice": 0.877
+ },
+ "pasos": [
+  {
+   "n": 1,
+   "titulo": "Leer la foto",
+   "resumen": "Foto de 533 × 800 px, sin fecha, sin lugar.",
+   "imagen": "paso1.jpg"
+  },
+  {
+   "n": 2,
+   "titulo": "Separar el cielo",
+   "resumen": "El 84% de la foto es cielo; el resto se ignora para buscar estrellas (modelo: Red neuronal convolucional).",
+   "imagen": "paso2.jpg"
+  },
+  {
+   "n": 3,
+   "titulo": "Encontrar las estrellas",
+   "resumen": "4409 puntos de luz con forma de estrella (se descartaron 2 grandes, 1 varios picos, 239 fuera del cielo).",
+   "imagen": "paso3.jpg"
+  },
+  {
+   "n": 4,
+   "titulo": "Reconocer las estrellas",
+   "resumen": "Reconocí 26 estrellas (Orión, Tauro y Perro Mayor). La respuesta es 10^28 veces más probable que una coincidencia por casualidad; error medio de 1.3 px.",
+   "imagen": "paso4.jpg"
+  },
+  {
+   "n": 5,
+   "titulo": "Dibujar y evaluar",
+   "resumen": "Dibujé 189 líneas de constelaciones. Cielo muy oscuro (índice 0.88 de 1).",
+   "imagen": "paso5.jpg"
+  }
+ ]
+}

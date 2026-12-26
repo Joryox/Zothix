@@ -1,0 +1,83 @@
+@startuml clases
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+hide empty members
+class Metadatos <<metadatos.py>> {
+  fecha, lat, lon, origen
+  rumbo, altura, giro
+}
+class Foto <<metadatos.py>> {
+  imagen, rgb
+  ancho, alto
+}
+class Modelo <<segmentacion.py>> {
+  tipo, version
+  probabilidad(rgb)
+  a_bytes()
+}
+class Separacion <<segmentacion.py>> {
+  probabilidad, bloques
+  mascara, fraccion
+}
+class Deteccion <<deteccion.py>> {
+  xy, flujo, snr
+  brillo_fondo
+}
+class Catalogo <<catalogo.py>> {
+  hip, magnitud, vec
+  constelaciones, lineas
+}
+class Camara <<camara.py>> {
+  ancho, alto, f, k1
+  con_campo(), campo()
+}
+class Solucion <<reconocimiento.py>> {
+  exito, modo, R, pares
+  log_posibilidades, error_px
+}
+class Resultado <<analisis.py>> {
+  respuesta
+  registro
+}
+Resultado ..> Metadatos : paso 1
+Resultado ..> Separacion : paso 2
+Resultado ..> Deteccion : paso 3
+Resultado ..> Solucion : paso 4
+Metadatos -- Foto : describe
+Modelo ..> Separacion : la produce
+Solucion *-- Camara
+Solucion ..> Catalogo : compara con
+@enduml

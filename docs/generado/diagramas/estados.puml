@@ -1,0 +1,62 @@
+@startuml estados
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+state "Leída" as Leida
+state "Cielo separado" as CieloSeparado
+state "No apta" as NoApta
+state "Estrellas encontradas" as EstrellasEncontradas
+state "No reconocida" as NoReconocida
+state "Guardada en Oracle" as Guardada
+Leida : fecha, lugar y sensores
+CieloSeparado : cuadritos de cielo y de no cielo
+NoApta : captura, de día o menos\ndel 8 % de cielo
+[*] --> Recibida
+Recibida --> Rechazada : no es una imagen válida
+Recibida --> Leida : paso 1
+Leida --> CieloSeparado : paso 2
+CieloSeparado --> NoApta
+CieloSeparado --> EstrellasEncontradas : paso 3
+EstrellasEncontradas --> Reconocida : paso 4, respuesta segura
+EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
+Reconocida --> Dibujada : paso 5
+NoReconocida --> Dibujada : paso 5 con brújula\n(marcada como estimada)
+NoReconocida --> Evaluada : paso 5 sin brújula\n(solo la calidad)
+Dibujada --> Guardada
+Evaluada --> Guardada
+NoApta --> Guardada
+Rechazada --> [*] : no se guarda
+Guardada --> [*]
+@enduml

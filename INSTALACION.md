@@ -45,33 +45,35 @@ Cuando `git push` pida *Password*, pega el token (nunca se comparte ni se sube a
 ## 2. Levantar el sistema (en orden)
 
 ```bash
-make env          # crea tu .env con contraseñas aleatorias (solo tuyas, nunca se sube)
-make oracle-up    # baja y enciende Oracle en Docker (la 1ª vez: varios GB y 3–10 min)
-make install      # dependencias de Python y de Node
-make db-init      # crea los usuarios de la base
-make migrate      # crea las tablas (motor de IA con Alembic y web con Django)
-make admin        # crea TU usuario del admin de Django (te pide nombre y contraseña)
-make db-lector    # permisos de solo lectura
-make ingest       # descarga una muestra REAL de datos de ALeRCE (tarda; es normal)
-make entrenar     # entrena los modelos (unos minutos en CPU)
-make candidatos   # el agente prioriza qué objetos revisar
-make usuario-demo # cuenta de demostración
-make demo         # arranca API e interfaz
+make env            # crea tu .env con contraseñas aleatorias (solo tuyas, nunca se sube)
+make oracle-up      # baja y enciende Oracle en Docker (la 1.ª vez: varios GB y 3–10 min)
+make install        # dependencias de Python y de Node
+make db-init        # crea los usuarios SOTHIX y SOTHIX_LECTOR
+make migrate        # crea las 9 tablas (migraciones de Django)
+make db-lector      # permisos de solo lectura para SOTHIX_LECTOR
+make catalogo       # carga 5 044 estrellas, 88 constelaciones y 741 líneas
+make admin          # crea TU usuario del admin de Django (te pide nombre y contraseña)
+make usuario-demo   # cuenta de demostración (para «Fotos de entrenamiento»)
+make importar-fotos CARPETA=fotos_entrenamiento/wikimedia   # fotos libres con sus marcas de cielo
+make entrenar       # entrena y compara los 3 modelos que separan el cielo (unos minutos en CPU)
+make demo           # arranca la API y la interfaz
 ```
 
-Abre: **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API) y http://127.0.0.1:8000/api/admin/ (admin de Django, con el usuario de `make admin`).
-**Variante con Docker (Linux):** en lugar de `make demo`, `make docker-app` construye y enciende la API y la interfaz en contenedores (la primera vez tarda unos minutos) → http://127.0.0.1:8080. Se apagan con `make docker-app-down`.
+Abre **http://127.0.0.1:5173** (interfaz), http://127.0.0.1:8000/api/docs (API) y http://127.0.0.1:8000/api/admin/ (admin de Django, con el usuario de `make admin`). Para probarlo sin foto propia, en «Analizar» elige el ejemplo «Orión y la Vía Láctea».
 
-**Desde el celular** (brújula, giroscopio y GPS en «Mira tu cielo»): con la API encendida, en lugar de `make web` usa `make web-celular`, abre en el celular (misma red) la dirección *Network* que imprime Vite (`https://…:5173`) y acepta el aviso del certificado propio. La API sigue escuchando solo en tu computadora.
-
-**Desde cualquier celular, aunque no esté en tu red:** con `make api` encendida, `make celular` compila la interfaz, la sirve en 127.0.0.1:4173 y abre un túnel temporal de Cloudflare: imprime una dirección `https://….trycloudflare.com` y un QR. Solo sale la interfaz y `/api/v1` (el admin no). Cualquiera con el enlace entra mientras esté encendido; Ctrl+C lo apaga.
+**Desde el celular en tu red** (cámara, brújula e inclinación): con la API encendida, en lugar de `make web` usa `make web-celular`, abre en el celular la dirección *Network* que imprime Vite (`https://…:5173`) y acepta el aviso del certificado propio. **Desde cualquier lugar** se usa el servidor de AWS, con HTTPS de verdad: [docs/despliegue.md](docs/despliegue.md).
 
 Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracle-up && make demo`.
 
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).
 
-### ¿Por qué los datos no son idénticos a los de mi compañero?
-Los datos y los modelos entrenados **no están en el repositorio** (pesan, y los datos vienen de una API pública con sus propias condiciones). Cada quien los descarga con `make ingest` y los entrena con `make entrenar`, así que tendrás una muestra parecida, no igual. El **código sí es exactamente el mismo**.
+Comandos útiles después:
+- `make evaluar`: mide el reconocimiento con 300 cielos simulados (más 150 con techos) y las fotos reales; tarda unos 15 minutos.
+- `make sql`: consola de Oracle como `SOTHIX_LECTOR`; las consultas guiadas están en `scripts/sql/consultas.sql`.
+- `make regenerar`: pruebas, diagramas, PDF, guía, entrega y coherencia, todo de una vez.
+
+### ¿Por qué mis modelos no dan exactamente lo mismo que los de mi compañero?
+El catálogo y las fotos de entrenamiento **sí están en el repositorio**, así que la base queda igual. Los modelos entrenados no se suben (pesan); cada quien los entrena con `make entrenar` y las cifras pueden variar en décimas. Para tener los mismos, uno los exporta (`manage.py exportar_modelos modelos.zip`) y el otro los importa (`manage.py importar_modelos modelos.zip`). El **código es exactamente el mismo**.
 
 ## 3. Trabajo en equipo con git
 
@@ -104,10 +106,9 @@ Antes de subir un cambio:
 | `make oracle-up` no termina | La primera vez tarda. Mira el avance: `docker logs -f oracle23c`. Necesita ~4 GB de RAM libres para Docker. |
 | `pull access denied` al bajar Oracle | Crea cuenta gratis en container-registry.oracle.com, acepta los términos y ejecuta `docker login container-registry.oracle.com`. |
 | `uv: command not found` | Cierra y abre la terminal, o ejecuta `export PATH=$HOME/.local/bin:$PATH`. |
-| La API deja de responder después de cambiar código (con `--reload`) | `--reload` espera a que se cierren las conexiones abiertas y la página «En vivo» mantiene una abierta siempre. Ctrl+C en la terminal de la API y vuelve a encenderla; para presentar usa `make api` (sin `--reload`). |
 | Puerto 1521, 8000 o 5173 ocupado | Cierra lo que lo use (`scripts/apagar.sh`) o `fuser -k 8000/tcp`. |
 | Scripts con `\r: command not found` (Windows) | Clonaste fuera de WSL. Vuelve a clonar dentro de Ubuntu (`cd ~`). |
-| `make ingest` falla o va lento | ALeRCE limita las peticiones; vuelve a correrlo, es repetible. |
-| `ORA-00942` o «no such table» en el admin | Faltó la parte de Django: corre `make migrate` otra vez (es repetible). |
-| Aviso «Funcionando con datos locales» | ALeRCE no responde o no tienes internet. Todo sigue funcionando con lo guardado; revisa también que `.env` no tenga `SOTHIX_SIN_RED=1`. |
+| `ORA-00942` o «no such table» | Faltan las tablas: corre `make migrate` otra vez (es repetible). En `make sql`, corre antes `make db-lector`. |
+| «No pude reconocer» con una foto buena | Necesita unas 10 estrellas visibles. Usa el modo noche con el celular apoyado, apunta lejos de focos y edificios, o toma la foto con el botón de cámara para enviar también la brújula. |
+| La separación del cielo confunde techos o árboles | Sin un modelo entrenado se usa la regla escrita a mano («Cómo funciona» dice cuál está activo). Corre `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` y `make entrenar`. |
 | Mac con chip Apple: Oracle no arranca | La imagen de Oracle es para Intel/AMD. Usa Linux/WSL o conéctate a la base de otra persona. |

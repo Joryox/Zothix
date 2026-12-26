@@ -1,41 +1,49 @@
 {
- "app_user": {
+ "constelacion": {
   "columnas": [
    {
-    "nombre": "id",
-    "tipo": "INTEGER",
+    "nombre": "abreviatura",
+    "tipo": "NVARCHAR2(3)",
     "nulo": false,
     "pk": true,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "username",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
+    "nombre": "nombre",
+    "tipo": "NVARCHAR2(40)",
+    "nulo": true,
     "pk": false,
     "fk": null,
-    "unico": true
+    "unico": false
    },
    {
-    "nombre": "display_name",
-    "tipo": "VARCHAR(80)",
+    "nombre": "nombre_latin",
+    "tipo": "NVARCHAR2(40)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ra_etiqueta",
+    "tipo": "FLOAT(126)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "password_hash",
-    "tipo": "VARCHAR(200)",
+    "nombre": "dec_etiqueta",
+    "tipo": "FLOAT(126)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "created_at",
-    "tipo": "DATE",
+    "nombre": "rango",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": false,
     "fk": null,
@@ -44,698 +52,230 @@
   ],
   "indices": [
    {
-    "nombre": "sys_c009530",
+    "nombre": "sys_c0010047",
+    "unico": true,
     "columnas": [
-     "username"
-    ],
-    "unico": true
+     "abreviatura"
+    ]
    }
-  ],
-  "unicas": [
-   [
-    "username"
-   ]
-  ],
-  "checks": []
- },
- "astro_object": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "oid",
-    "tipo": "VARCHAR(20)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "survey_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "survey",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "ra_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "dec_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "first_mjd",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "last_mjd",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "n_det",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "ingested_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "ix_object_last_mjd",
-    "columnas": [
-     "last_mjd"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "sys_c009447",
-    "columnas": [
-     "oid"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "oid"
-   ]
   ],
   "checks": [
    {
-    "nombre": "ck_dec",
-    "sql": "dec_deg BETWEEN -90 AND 90"
-   },
-   {
-    "nombre": "ck_ra",
-    "sql": "ra_deg >= 0 AND ra_deg < 360"
-   }
-  ]
- },
- "band": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "name",
-    "tipo": "VARCHAR(8)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "wavelength_nm",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "survey_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "survey",
-     "id"
-    ],
-    "unico": true
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "uq_band_survey_name",
-    "columnas": [
-     "survey_id",
-     "name"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "survey_id",
-    "name"
-   ]
-  ],
-  "checks": []
- },
- "broker_classification": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "classifier",
-    "tipo": "VARCHAR(60)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "class_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "class_label",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "probability",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "ranking",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009464",
-    "columnas": [
-     "object_id",
-     "classifier",
-     "class_id"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "object_id",
-    "classifier",
-    "class_id"
-   ]
-  ],
-  "checks": []
- },
- "candidate": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "priority",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "anomaly_score",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "p_real",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "reasoning",
-    "tipo": "JSON",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "status",
-    "tipo": "VARCHAR(12)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "created_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009477",
-    "columnas": [
-     "object_id"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "object_id"
-   ]
-  ],
-  "checks": [
-   {
-    "nombre": "ck_status",
-    "sql": "status IN ('pendiente','revisado','descartado')"
-   }
-  ]
- },
- "class_label": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "taxonomy",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "name",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009403",
-    "columnas": [
-     "taxonomy",
-     "name"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "taxonomy",
-    "name"
-   ]
-  ],
-  "checks": []
- },
- "dataset_split": {
-  "columnas": [
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "task",
-    "tipo": "VARCHAR(12)",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "split",
-    "tipo": "VARCHAR(5)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "label",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [],
-  "unicas": [],
-  "checks": [
-   {
-    "nombre": "ck_split",
-    "sql": "split IN ('train','val','test')"
-   },
-   {
-    "nombre": "ck_task",
-    "sql": "task IN ('vision','curvas','anomalias','vision_rubin')"
-   }
-  ]
- },
- "detection": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "candid",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "band_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "band",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "mjd",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "mag",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "mag_err",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "broker_rb",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "is_diff_positive",
-    "tipo": "BOOLEAN",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "ix_detection_object_mjd",
-    "columnas": [
-     "object_id",
-     "mjd"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "sys_c009494",
-    "columnas": [
-     "candid"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "candid"
-   ]
-  ],
-  "checks": []
- },
- "human_review": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "user_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "app_user",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "status",
-    "tipo": "VARCHAR(12)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "note",
-    "tipo": "VARCHAR(500)",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "created_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "ix_review_object",
-    "columnas": [
-     "object_id",
-     "created_at"
-    ],
-    "unico": false
+    "nombre": "sys_c0010046",
+    "sql": "\"RANGO\" >= 0"
    }
   ],
   "unicas": [],
-  "checks": [
-   {
-    "nombre": "ck_review_status",
-    "sql": "status IN ('pendiente','revisado','descartado')"
-   }
-  ]
+  "filas": 88
  },
- "ingest_run": {
+ "estrella": {
   "columnas": [
    {
-    "nombre": "id",
-    "tipo": "INTEGER",
+    "nombre": "hip",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": true,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "started_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "finished_at",
-    "tipo": "DATE",
+    "nombre": "nombre",
+    "tipo": "NVARCHAR2(40)",
     "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "params",
-    "tipo": "JSON",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "n_objects",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "note",
-    "tipo": "CLOB",
+    "nombre": "designacion",
+    "tipo": "NVARCHAR2(20)",
     "nulo": true,
     "pk": false,
     "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ra",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "dec",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "magnitud",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "color_bv",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "constelacion",
+    "tipo": "NVARCHAR2(3)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "constelacion",
+     "abreviatura"
+    ],
     "unico": false
    }
   ],
-  "indices": [],
+  "indices": [
+   {
+    "nombre": "estrella_constelacion_b5d12a96",
+    "unico": false,
+    "columnas": [
+     "constelacion"
+    ]
+   },
+   {
+    "nombre": "estrella_magnitud_idx",
+    "unico": false,
+    "columnas": [
+     "magnitud"
+    ]
+   },
+   {
+    "nombre": "sys_c0010086",
+    "unico": true,
+    "columnas": [
+     "hip"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010085",
+    "sql": "\"HIP\" >= 0"
+   }
+  ],
   "unicas": [],
-  "checks": []
+  "filas": 5044
  },
- "lab_observacion": {
+ "linea_constelacion": {
   "columnas": [
    {
     "nombre": "id",
-    "tipo": "NUMBER",
+    "tipo": "NUMBER(19)",
     "nulo": false,
     "pk": true,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "creada",
-    "tipo": "TIMESTAMP",
+    "nombre": "constelacion",
+    "tipo": "NVARCHAR2(3)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "constelacion",
+     "abreviatura"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "estrella_fin",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "estrella",
+     "hip"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "estrella_inicio",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "estrella",
+     "hip"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "linea_cons_constelaci_cbe25b1d",
+    "unico": false,
+    "columnas": [
+     "constelacion"
+    ]
+   },
+   {
+    "nombre": "linea_cons_estrella_f_df92fc93",
+    "unico": false,
+    "columnas": [
+     "estrella_fin"
+    ]
+   },
+   {
+    "nombre": "linea_cons_estrella_i_5ce6bdc9",
+    "unico": false,
+    "columnas": [
+     "estrella_inicio"
+    ]
+   },
+   {
+    "nombre": "linea_unica",
+    "unico": true,
+    "columnas": [
+     "constelacion",
+     "estrella_inicio",
+     "estrella_fin"
+    ]
+   },
+   {
+    "nombre": "sys_c0010115",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [],
+  "unicas": [
+   [
+    "constelacion",
+    "estrella_inicio",
+    "estrella_fin"
+   ]
+  ],
+  "filas": 741
+ },
+ "analisis": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "creado",
+    "tipo": "TIMESTAMP(6)",
     "nulo": false,
     "pk": false,
     "fk": null,
@@ -743,748 +283,866 @@
    },
    {
     "nombre": "fecha_foto",
-    "tipo": "TIMESTAMP",
-    "nulo": false,
+    "tipo": "TIMESTAMP(6)",
+    "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
     "nombre": "lat",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
+    "tipo": "FLOAT(126)",
+    "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
     "nombre": "lon",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
+    "tipo": "FLOAT(126)",
+    "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
     "nombre": "origen",
-    "tipo": "NVARCHAR(20)",
+    "tipo": "NVARCHAR2(20)",
     "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "fase",
-    "tipo": "NVARCHAR(20)",
+    "nombre": "rumbo",
+    "tipo": "FLOAT(126)",
     "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "sol_alt",
-    "tipo": "DOUBLE PRECISION",
+    "nombre": "altura",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "giro",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ancho",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "luna_alt",
-    "tipo": "DOUBLE PRECISION",
+    "nombre": "alto",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "luna_iluminada",
-    "tipo": "DOUBLE PRECISION",
+    "nombre": "fraccion_cielo",
+    "tipo": "FLOAT(126)",
     "nulo": false,
     "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "estrellas_detectadas",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "estrellas_reconocidas",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "reconocida",
+    "tipo": "NUMBER(1)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "modo",
+    "tipo": "NVARCHAR2(30)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "centro_ra",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "centro_dec",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "angulo_norte",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "campo_ancho",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "campo_alto",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "error_px",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "confianza_log10",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "indice_calidad",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "calidad",
+    "tipo": "NVARCHAR2(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "segundos",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "usuario",
+    "tipo": "NUMBER(11)",
+    "nulo": true,
+    "pk": false,
+    "fk": [
+     "auth_user",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "modelo",
+    "tipo": "NUMBER(19)",
+    "nulo": true,
+    "pk": false,
+    "fk": [
+     "modelo",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "analisis_modelo_23b876c3",
+    "unico": false,
+    "columnas": [
+     "modelo"
+    ]
+   },
+   {
+    "nombre": "analisis_usuario_f5d133ca",
+    "unico": false,
+    "columnas": [
+     "usuario"
+    ]
+   },
+   {
+    "nombre": "sys_c0010079",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010074",
+    "sql": "\"ANCHO\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010075",
+    "sql": "\"ALTO\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010076",
+    "sql": "\"ESTRELLAS_DETECTADAS\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010077",
+    "sql": "\"ESTRELLAS_RECONOCIDAS\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010078",
+    "sql": "\"RECONOCIDA\" IN (0,1)"
+   }
+  ],
+  "unicas": [],
+  "filas": 10
+ },
+ "estrella_reconocida": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "x",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "y",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "error_px",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "analisis",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "analisis",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "estrella",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "estrella",
+     "hip"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "estrella_r_analisis_031f8045",
+    "unico": false,
+    "columnas": [
+     "analisis"
+    ]
+   },
+   {
+    "nombre": "estrella_r_estrella_74526553",
+    "unico": false,
+    "columnas": [
+     "estrella"
+    ]
+   },
+   {
+    "nombre": "sys_c0010093",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [],
+  "unicas": [],
+  "filas": 256
+ },
+ "constelacion_reconocida": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
     "fk": null,
     "unico": false
    },
    {
     "nombre": "estrellas",
-    "tipo": "NUMBER",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "brillo_fondo",
-    "tipo": "DOUBLE PRECISION",
+    "nombre": "analisis",
+    "tipo": "NUMBER(19)",
     "nulo": false,
     "pk": false,
+    "fk": [
+     "analisis",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "constelacion",
+    "tipo": "NVARCHAR2(3)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "constelacion",
+     "abreviatura"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "constelacion_unica",
+    "unico": true,
+    "columnas": [
+     "analisis",
+     "constelacion"
+    ]
+   },
+   {
+    "nombre": "constelaci_analisis_2f80135a",
+    "unico": false,
+    "columnas": [
+     "analisis"
+    ]
+   },
+   {
+    "nombre": "constelaci_constelaci_2f8b648e",
+    "unico": false,
+    "columnas": [
+     "constelacion"
+    ]
+   },
+   {
+    "nombre": "sys_c0010121",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010120",
+    "sql": "\"ESTRELLAS\" >= 0"
+   }
+  ],
+  "unicas": [
+   [
+    "analisis",
+    "constelacion"
+   ]
+  ],
+  "filas": 90
+ },
+ "foto_entrenamiento": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "indice_oscuridad",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
+    "nombre": "archivo",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
     "pk": false,
     "fk": null,
-    "unico": false
+    "unico": true
    },
    {
-    "nombre": "categoria",
-    "tipo": "NVARCHAR(40)",
+    "nombre": "fuente",
+    "tipo": "NVARCHAR2(20)",
     "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "coincide",
-    "tipo": "NUMBER",
+    "nombre": "autor",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "licencia",
+    "tipo": "NVARCHAR2(60)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "url_origen",
+    "tipo": "NVARCHAR2(500)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "escena",
+    "tipo": "NVARCHAR2(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "conjunto",
+    "tipo": "NVARCHAR2(20)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "ancho",
+    "tipo": "NUMBER(11)",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
    },
    {
-    "nombre": "constelaciones",
+    "nombre": "alto",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fecha_foto",
+    "tipo": "TIMESTAMP(6)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "rumbo",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "altura",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "giro",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "subida",
+    "tipo": "TIMESTAMP(6)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "revisada",
+    "tipo": "TIMESTAMP(6)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "revisada_por",
+    "tipo": "NUMBER(11)",
+    "nulo": true,
+    "pk": false,
+    "fk": [
+     "auth_user",
+     "id"
+    ],
+    "unico": false
+   },
+   {
+    "nombre": "subida_por",
+    "tipo": "NUMBER(11)",
+    "nulo": true,
+    "pk": false,
+    "fk": [
+     "auth_user",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "foto_entre_revisada_p_8521dad9",
+    "unico": false,
+    "columnas": [
+     "revisada_por"
+    ]
+   },
+   {
+    "nombre": "foto_entre_subida_por_fd8a7dbd",
+    "unico": false,
+    "columnas": [
+     "subida_por"
+    ]
+   },
+   {
+    "nombre": "sys_c0010100",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   },
+   {
+    "nombre": "sys_c0010101",
+    "unico": true,
+    "columnas": [
+     "archivo"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010098",
+    "sql": "\"ANCHO\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010099",
+    "sql": "\"ALTO\" >= 0"
+   }
+  ],
+  "unicas": [],
+  "filas": 93
+ },
+ "bloque_etiquetado": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fila",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "columna",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "clase",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "foto",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "foto_entrenamiento",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "bloque_eti_foto_05e56887",
+    "unico": false,
+    "columnas": [
+     "foto"
+    ]
+   },
+   {
+    "nombre": "bloque_unico",
+    "unico": true,
+    "columnas": [
+     "foto",
+     "fila",
+     "columna"
+    ]
+   },
+   {
+    "nombre": "sys_c0010110",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010107",
+    "sql": "\"FILA\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010108",
+    "sql": "\"COLUMNA\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010109",
+    "sql": "\"CLASE\" >= 0"
+   }
+  ],
+  "unicas": [
+   [
+    "foto",
+    "fila",
+    "columna"
+   ]
+  ],
+  "filas": 66976
+ },
+ "modelo": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "tipo",
+    "tipo": "NVARCHAR2(30)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "version",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "creado",
+    "tipo": "TIMESTAMP(6)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "exactitud",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "iou",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "precision",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "sensibilidad",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fotos_entrenamiento",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fotos_prueba",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "metricas",
     "tipo": "NCLOB",
     "nulo": false,
     "pk": false,
     "fk": null,
     "unico": false
-   }
-  ],
-  "indices": [],
-  "unicas": [],
-  "checks": [
-   {
-    "nombre": "sys_c009962",
-    "sql": "\"COINCIDE\" IN (0,1)"
    },
    {
-    "nombre": "sys_c009963",
-    "sql": "\"CONSTELACIONES\" IS JSON"
-   }
-  ]
- },
- "ml_model": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "name",
-    "tipo": "VARCHAR(60)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "version",
-    "tipo": "VARCHAR(20)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "task",
-    "tipo": "VARCHAR(12)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "is_baseline",
-    "tipo": "BOOLEAN",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "trained_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "metrics",
-    "tipo": "JSON",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "params",
-    "tipo": "JSON",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009418",
-    "columnas": [
-     "name",
-     "version"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "name",
-    "version"
-   ]
-  ],
-  "checks": []
- },
- "observation_plan": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "observatory_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "observatory",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "night",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "params",
-    "tipo": "JSON",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "created_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009455",
-    "columnas": [
-     "observatory_id",
-     "night"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "observatory_id",
-    "night"
-   ]
-  ],
-  "checks": []
- },
- "observatory": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "name",
-    "tipo": "VARCHAR(120)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "lat_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "lon_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "elevation_m",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "timezone",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "source_url",
-    "tipo": "CLOB",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009427",
-    "columnas": [
-     "name"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "name"
-   ]
-  ],
-  "checks": []
- },
- "plan_item": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "plan_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "observation_plan",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "candidate_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "candidate",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "start_utc",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "end_utc",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "altitude_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "moon_sep_deg",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009513",
-    "columnas": [
-     "plan_id",
-     "candidate_id"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "plan_id",
-    "candidate_id"
-   ]
-  ],
-  "checks": []
- },
- "prediction": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "object_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "astro_object",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "model_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "ml_model",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "label",
-    "tipo": "VARCHAR(40)",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "score",
-    "tipo": "DOUBLE PRECISION",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "explanation",
-    "tipo": "JSON",
-    "nulo": true,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009502",
-    "columnas": [
-     "object_id",
-     "model_id"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "object_id",
-    "model_id"
-   ]
-  ],
-  "checks": []
- },
- "stamp": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "detection_id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "detection",
-     "id"
-    ],
-    "unico": true
-   },
-   {
-    "nombre": "kind",
-    "tipo": "VARCHAR(12)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "fits_gz",
+    "nombre": "parametros",
     "tipo": "BLOB",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009522",
-    "columnas": [
-     "detection_id",
-     "kind"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "detection_id",
-    "kind"
-   ]
-  ],
-  "checks": [
-   {
-    "nombre": "ck_stamp_kind",
-    "sql": "kind IN ('science','template','difference')"
-   }
-  ]
- },
- "survey": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "name",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "broker",
-    "tipo": "VARCHAR(40)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "license",
-    "tipo": "CLOB",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "url",
-    "tipo": "CLOB",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009434",
-    "columnas": [
-     "name"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "name"
-   ]
-  ],
-  "checks": []
- },
- "system_event": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "created_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "kind",
-    "tipo": "VARCHAR(30)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "message",
-    "tipo": "VARCHAR(500)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "data",
-    "tipo": "JSON",
     "nulo": true,
     "pk": false,
     "fk": null,
     "unico": false
+   },
+   {
+    "nombre": "activo",
+    "tipo": "NUMBER(1)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
    }
   ],
   "indices": [
    {
-    "nombre": "ix_event_kind_time",
+    "nombre": "sys_c0010064",
+    "unico": true,
     "columnas": [
-     "kind",
-     "created_at"
-    ],
-    "unico": false
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010059",
+    "sql": "\"VERSION\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010060",
+    "sql": "\"FOTOS_ENTRENAMIENTO\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010061",
+    "sql": "\"FOTOS_PRUEBA\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010062",
+    "sql": "\"METRICAS\" IS JSON"
+   },
+   {
+    "nombre": "sys_c0010063",
+    "sql": "\"ACTIVO\" IN (0,1)"
    }
   ],
   "unicas": [],
-  "checks": []
- },
- "user_session": {
-  "columnas": [
-   {
-    "nombre": "id",
-    "tipo": "NUMBER",
-    "nulo": false,
-    "pk": true,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "user_id",
-    "tipo": "INTEGER",
-    "nulo": false,
-    "pk": false,
-    "fk": [
-     "app_user",
-     "id"
-    ],
-    "unico": false
-   },
-   {
-    "nombre": "token_hash",
-    "tipo": "VARCHAR(64)",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": true
-   },
-   {
-    "nombre": "created_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   },
-   {
-    "nombre": "expires_at",
-    "tipo": "DATE",
-    "nulo": false,
-    "pk": false,
-    "fk": null,
-    "unico": false
-   }
-  ],
-  "indices": [
-   {
-    "nombre": "sys_c009537",
-    "columnas": [
-     "token_hash"
-    ],
-    "unico": true
-   }
-  ],
-  "unicas": [
-   [
-    "token_hash"
-   ]
-  ],
-  "checks": []
+  "filas": 4
  }
 }

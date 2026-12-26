@@ -93,6 +93,10 @@ def test_imagen_simulada_de_punta_a_punta():
     img, cielo = simulador.dibujar(sim, rng, primer_plano=True)
     det = deteccion.detectar(img, cielo)
     assert det.rechazadas["grandes"] >= 1                # el foco no se confunde con una estrella
-    assert len(det) >= 0.8 * sim.n_estrellas
+    # Las estrellas que quedan detrás del techo no se pueden ver: se cuentan solo las que caen en el cielo.
+    x, y = sim.xy[:, 0].astype(int), sim.xy[:, 1].astype(int)
+    dentro = (x >= 0) & (x < img.shape[1]) & (y >= 0) & (y < img.shape[0])
+    en_cielo = int(cielo[y[dentro], x[dentro]].sum())
+    assert en_cielo < sim.n_estrellas and len(det) >= 0.8 * en_cielo
     sol = rc.reconocer(det.xy, det.flujo, 1024, 768, CAT)
     assert sol.exito and angulo_entre(sol.R, sim.R) < 0.5

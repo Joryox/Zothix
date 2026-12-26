@@ -1,48 +1,40 @@
-"""Rutas de los modelos de IA: la lista con sus métricas, las métricas completas del entrenamiento y sus figuras."""
+"""Rutas de los modelos que separan el cielo: sus métricas (para comparar) y cuál usa el sistema."""
 from __future__ import annotations
 
-import json
-
-from django.http import HttpRequest, HttpResponse
+from django.db import transaction
+from django.http import HttpRequest
 from ninja.errors import HttpError
-from sqlalchemy import select
 
-from sothix.core.config import RAIZ
-from sothix.models import MLModel
-from sothix.services import vocabulario as V
+from sothix.utils.auth import SESION
 from sothix.utils.hilos import RouterEnHilos
-from sothix_web.middleware import bd
+from sothix_web import models as m
 
-router = RouterEnHilos()
-RES = RAIZ / "modelos" / "resultados"
-
-
-@router.get("/modelos", tags=["modelos"])
-def modelos(request: HttpRequest):
-    s = bd(request)
-    out = []
-    for m in s.scalars(select(MLModel).order_by(MLModel.id)):
-        info = V.modelo(m.name)
-        out.append(dict(id=m.id, codigo=m.name, nombre=info["nombre"], que_hace=info["que_hace"],
-                        materia=info["materia"], tarea=m.task, linea_base=m.is_baseline,
-                        principal=bool((m.params or {}).get("principal")), metricas=m.metrics,
-                        entrenado=m.trained_at.isoformat()))
-    return out
+router = RouterEnHilos(tags=["modelos"])
 
 
-@router.get("/resultados", tags=["modelos"])
-def resultados(request: HttpRequest):
-    """Métricas completas guardadas al entrenar (para dibujar las gráficas en la interfaz)."""
-    leer = lambda n: json.loads((RES / n).read_text()) if (RES / n).exists() else {}  # noqa: E731
-    v, c, r = leer("vision_metricas.json"), leer("curvas_metricas.json"), leer("vision_rubin_metricas.json")
-    v.pop("errores_prueba", None)
-    r.pop("errores_prueba", None)
-    return dict(vision=v, curvas=c, rubin=r)
+def _ficha(x: m.Modelo) -> dict:
+    return dict(id=x.id, tipo=x.tipo, nombre=x.get_tipo_display(), version=x.version, creado=x.creado.isoformat(),
+                exactitud=x.exactitud, iou=x.iou, precision=x.precision, sensibilidad=x.sensibilidad,
+                fotos_entrenamiento=x.fotos_entrenamiento, fotos_prueba=x.fotos_prueba, metricas=x.metricas,
+                activo=x.activo)
 
 
-@router.get("/figuras/{nombre}.png", tags=["modelos"])
-def figura(request: HttpRequest, nombre: str):
-    f = RES / f"{nombre}.png"
-    if "/" in nombre or not f.exists():
-        raise HttpError(404, "Figura no disponible")
-    return HttpResponse(f.read_bytes(), content_type="image/png")
+@router.get("/modelos", summary="Los modelos entrenados con sus métricas en las fotos de prueba")
+def lista(request: HttpRequest):
+    """Del entrenamiento más reciente de cada tipo; el activo va primero."""
+    vistos, salida = set(), []
+    for x in m.Modelo.objects.defer("parametros").order_by("-activo", "-creado"):
+        if x.tipo not in vistos:
+            vistos.add(x.tipo)
+            salida.append(_ficha(x))
+    return salida
+
+
+@router.post("/modelos/{int:mid}/activar", summary="Elige el modelo que usa el sistema", auth=SESION)
+def activar(request: HttpRequest, mid: int):
+    if not m.Modelo.objects.filter(pk=mid).exists():
+        raise HttpError(404, "No existe ese modelo.")
+    with transaction.atomic():
+        m.Modelo.objects.filter(activo=True).update(activo=False)
+        m.Modelo.objects.filter(pk=mid).update(activo=True)
+    return dict(ok=True, activo=mid)

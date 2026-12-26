@@ -1,4 +1,4 @@
-"""Datos iniciales: catálogos fijos de la base (seed.py) y los YAML de lugares, agujeros negros y vocabulario."""
+"""Datos iniciales: el catálogo de estrellas y constelaciones (catalogo/*.csv) y las ciudades de México (lugares.yaml)."""
 from pathlib import Path
 
 

@@ -86,6 +86,15 @@ class Catalogo:
         return np.arange(int(np.searchsorted(self.magnitud, m, side="right")))
 
 
+def constelacion_de(ra: float, dec: float) -> str:
+    """Abreviatura de la constelación que contiene esa posición, con los límites oficiales de la Unión Astronómica
+    Internacional (astropy los trae; no hace falta internet)."""
+    from astropy import units as u
+    from astropy.coordinates import SkyCoord, get_constellation
+
+    return str(get_constellation(SkyCoord(ra=ra * u.deg, dec=dec * u.deg, frame="icrs"), short_name=True))
+
+
 def _leer_csv(archivo: Path) -> list[dict]:
     with archivo.open(encoding="utf-8") as f:
         return list(csv.DictReader(f))

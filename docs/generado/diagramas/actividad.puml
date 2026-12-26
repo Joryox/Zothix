@@ -1,0 +1,89 @@
+@startuml actividad
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+start
+:Recibir la fotografía
+(y los sensores, si vienen del celular);
+partition "1. Leer la foto" {
+  if (¿Imagen JPEG, PNG\no WebP válida?) then (no)
+    :Responder con el motivo
+    (no se guarda nada);
+    stop
+  else (sí)
+  endif
+  :Fecha, hora y lugar
+  (EXIF, formulario o sensores);
+}
+partition "2. Separar el cielo" {
+  :Clasificar cuadritos de 32 px
+  con el modelo activo;
+}
+if (¿Es de noche, no es una captura y\nhay al menos 8 % de cielo?) then (no)
+  :Decir por qué
+no se buscan
+estrellas;
+else (sí)
+  partition "3. Encontrar las estrellas" {
+    :Restar el fondo y buscar
+manchas dentro del cielo;
+  }
+  partition "4. Reconocer las estrellas" {
+    :Comparar triángulos con el
+catálogo y decidir con Bayes;
+    if (¿Respuesta segura?) then (sí)
+      :Ajuste fino por
+mínimos cuadrados;
+    else (no)
+      if (¿Hay brújula?) then (sí)
+        :Posición estimada
+        con la brújula
+        (marcada);
+      else (no)
+        :«No pude
+        reconocer»;
+      endif
+    endif
+  }
+  partition "5. Dibujar y evaluar" {
+    :Constelaciones, planetas,
+    Luna y horizonte (si se
+    conoce la orientación);
+    :Calidad del cielo con lógica difusa;
+  }
+endif
+:Guardar el resultado en Oracle (nunca la foto);
+stop
+@enduml

@@ -1,1 +1,2 @@
-"""Toda la inteligencia artificial: visión, curvas de luz, datos de entrenamiento, «Mira tu cielo» y el agente."""
+"""La inteligencia de SothiX: los 5 pasos del análisis de una fotografía del cielo nocturno (analisis.py los une)
+y sus apoyos (catálogo, cámara, astronomía y simulador). Python puro: no sabe nada de Django ni de Oracle."""

@@ -1,0 +1,226 @@
+"""Une los 5 pasos del análisis de una fotografía del cielo nocturno.
+
+1. Leer la foto              (metadatos.py)       → fecha, lugar y sensores; la imagen de 1024 px
+2. Separar el cielo          (segmentacion.py)    → qué cuadritos son cielo y cuáles techo, árbol o edificio
+3. Encontrar las estrellas   (deteccion.py)       → los puntos de luz que hay dentro del cielo
+4. Reconocer las estrellas   (reconocimiento.py)  → qué estrella es cada punto y hacia dónde apuntaba la cámara
+5. Dibujar y evaluar         (superposicion.py, astronomia.py, calidad.py) → las capas y la calidad del cielo
+
+Python puro: no sabe nada de Django ni de Oracle. Recibe el catálogo y el modelo ya cargados y devuelve la respuesta
+para el navegador y el registro que la capa web guarda en Oracle (nunca la foto).
+"""
+from __future__ import annotations
+
+import base64
+import io
+import math
+import time
+from dataclasses import dataclass
+from datetime import datetime
+
+import numpy as np
+
+from sothix.services.ia import (
+    astronomia,
+    calidad,
+    deteccion,
+    metadatos,
+    reconocimiento,
+    segmentacion,
+    superposicion,
+)
+from sothix.services.ia.camara import Camara, ejes_locales, local_a_cielo, proyectar
+from sothix.services.ia.catalogo import Catalogo, constelacion_de, ra_dec
+
+CAMPO_POR_OMISION = 65.0   # grados del lado largo si no se sabe el lente (celular típico: 65–75°)
+MAX_RECTAS = 0.01          # más rectas perfectas que esto = captura de pantalla o documento
+MAX_FONDO = 0.40           # cielo más claro que esto (0 negro, 1 blanco): de día, atardecer o nubes iluminadas
+MAX_AZUL = 0.40            # o con el canal azul así de alto: cielo de día (de noche el azul queda entre 0.02 y 0.2)
+MAX_DETECCIONES = 300      # cuántos puntos de luz viajan al navegador
+CALIDAD_JPEG = 85
+TITULOS = {1: "Leer la foto", 2: "Separar el cielo", 3: "Encontrar las estrellas", 4: "Reconocer las estrellas",
+           5: "Dibujar y evaluar"}
+
+
+@dataclass
+class Resultado:
+    respuesta: dict   # lo que se envía al navegador
+    registro: dict    # lo que se guarda en Oracle (sin la foto)
+
+
+def _jpeg(img) -> str:
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=CALIDAD_JPEG)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _angulo_norte(R: np.ndarray) -> float:
+    """Hacia dónde queda el norte del cielo en la foto: ángulo entre «arriba de la foto» y el norte celeste, medido
+    hacia el este (0° = el norte arriba, 90° = el este arriba)."""
+    ra, dec = (math.radians(float(v)) for v in ra_dec(R[:, 2]))
+    norte = np.array([-math.sin(dec) * math.cos(ra), -math.sin(dec) * math.sin(ra), math.cos(dec)])
+    este = np.array([-math.sin(ra), math.cos(ra), 0.0])
+    arriba = -R[:, 1]
+    return round(math.degrees(math.atan2(float(arriba @ este), float(arriba @ norte))) % 360, 1)
+
+
+def _paso(n: int, resumen: str, **datos) -> dict:
+    return dict(n=n, titulo=TITULOS[n], resumen=resumen, datos=datos)
+
+
+def _lista(nombres: list[str]) -> str:
+    return nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
+
+
+def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None = None,
+             fecha: datetime | str | None = None, lat: float | None = None, lon: float | None = None,
+             alt_m: float | None = None, zona: str | None = None, rumbo: float | None = None,
+             altura: float | None = None, giro: float | None = None, campo: float | None = None) -> Resultado:
+    inicio = time.perf_counter()
+
+    # 1 · Leer la foto
+    foto = metadatos.preparar(contenido)
+    md = metadatos.combinar(metadatos.leer_metadatos(contenido), fecha=fecha, lat=lat, lon=lon, alt_m=alt_m,
+                            nombre_zona=zona, rumbo=rumbo, altura=altura, giro=giro, campo=campo)
+    hay_lugar = md.fecha is not None and md.lat is not None and md.lon is not None
+    partes = [f"Foto de {foto.tamano_original[0]} × {foto.tamano_original[1]} px"]
+    if md.camara:
+        partes.append(f"tomada con {md.camara}")
+    partes.append(f"el {md.fecha:%d/%m/%Y a las %H:%M}" if md.fecha else "sin fecha")
+    partes.append("con lugar" if md.lat is not None else "sin lugar")
+    if md.tiene_sensores():
+        partes.append(f"apuntando al {astronomia.direccion(md.rumbo)} a {md.altura:.0f}° de altura")
+    paso1 = _paso(1, ", ".join(partes) + ".", metadatos=md.como_dict(), ancho=foto.ancho, alto=foto.alto,
+                  tamano_original=list(foto.tamano_original))
+
+    # 2 · Separar el cielo
+    rectas = segmentacion.rectas_perfectas(foto.rgb)
+    sep = segmentacion.separar(foto.rgb, modelo)
+    paso2 = _paso(2, f"El {sep.fraccion:.0%} de la foto es cielo; el resto se ignora para buscar estrellas "
+                     f"(modelo: {segmentacion.NOMBRES[sep.modelo]}).", **sep.como_dict())
+    respuesta = dict(imagen=_jpeg(foto.imagen), ancho=foto.ancho, alto=foto.alto, metadatos=md.como_dict(),
+                     pasos=[paso1, paso2], reconocida=False, modo="sin reconocer", capas=None, calidad=None,
+                     cuerpos=None, constelaciones=[], estrellas=[], segundos=0.0)
+    registro = dict(fecha_foto=md.fecha, lat=md.lat, lon=md.lon, origen=md.origen, rumbo=md.rumbo, altura=md.altura,
+                    giro=md.giro, ancho=foto.ancho, alto=foto.alto, fraccion_cielo=round(sep.fraccion, 3),
+                    estrellas_detectadas=0, estrellas_reconocidas=0, reconocida=False, modo="sin reconocer",
+                    centro_ra=None, centro_dec=None, angulo_norte=None, campo_ancho=None, campo_alto=None,
+                    error_px=None, confianza_log10=None, indice_calidad=None, calidad=None, estrellas=[],
+                    constelaciones=[])
+    fondo = float(np.median(deteccion.gris(foto.rgb)[sep.mascara])) if sep.mascara.any() else 0.0
+    azul = float(np.median(foto.rgb[..., 2][sep.mascara])) if sep.mascara.any() else 0.0
+    motivo = None
+    if rectas > MAX_RECTAS:
+        motivo = "Parece una captura de pantalla o un documento: tiene muchas líneas rectas perfectas."
+    elif sep.fraccion < segmentacion.MIN_CIELO:
+        motivo = f"Casi no hay cielo en la foto ({sep.fraccion:.0%}). Apunta la cámara más hacia arriba."
+    elif fondo >= MAX_FONDO or azul >= MAX_AZUL:
+        motivo = (f"El cielo de la foto es muy claro (brillo {fondo:.2f} de 1): parece de día, del atardecer o con "
+                  f"nubes iluminadas, y así no se ven las estrellas.")
+    if motivo:
+        respuesta.update(mensaje=motivo, segundos=round(time.perf_counter() - inicio, 2))
+        return Resultado(respuesta, registro)
+
+    # 3 · Encontrar las estrellas (solo dentro del cielo)
+    det = deteccion.detectar(deteccion.gris(foto.rgb), sep.mascara)
+    rech = det.rechazadas
+    descartes = ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in rech.items() if v)
+    respuesta["pasos"].append(_paso(
+        3, f"{len(det)} puntos de luz con forma de estrella" + (f" (se descartaron {descartes})." if descartes else "."),
+        detectadas=det.como_lista(MAX_DETECCIONES), total=len(det), ruido=round(det.sigma, 4),
+        umbral=round(det.umbral, 4), brillo_fondo=round(det.brillo_fondo, 3), rechazadas=rech))
+    registro["estrellas_detectadas"] = len(det)
+
+    # 4 · Reconocer las estrellas
+    local = local_a_cielo(md.fecha, md.lat, md.lon, md.alt_m or 0.0) if hay_lugar else None
+    pista = local @ ejes_locales(md.rumbo, md.altura, md.giro or 0.0) if local is not None and md.tiene_sensores() \
+        else None
+    sol = reconocimiento.reconocer(det.xy, det.flujo, foto.ancho, foto.alto, cat, campo=md.campo_deg(), pista=pista)
+    if not sol.exito and pista is not None:
+        # La brújula del celular puede estar muy equivocada (cerca de metales o sin calibrar): se busca también a
+        # ciegas, que no depende de ella.
+        ciegas = reconocimiento.reconocer(det.xy, det.flujo, foto.ancho, foto.alto, cat, campo=md.campo_deg())
+        ciegas.segundos += sol.segundos
+        ciegas.hipotesis += sol.hipotesis
+        if ciegas.exito:
+            sol = ciegas
+    R, cam, modo = None, None, "sin reconocer"
+    if sol.exito:
+        R, cam, modo = sol.R, sol.camara, sol.modo
+    elif pista is not None:
+        R, modo = pista, "estimada con la brújula"
+        cam = Camara.con_campo(foto.ancho, foto.alto, md.campo_deg() or CAMPO_POR_OMISION)
+
+    pares = sol.pares if sol.exito else []
+    estrellas, por_constelacion = [], {}
+    if pares:
+        xy_pred, _ = proyectar(R, cam, cat.vec[[j for _, j in pares]])
+        for (i, j), pred in zip(pares, xy_pred, strict=True):
+            err = float(np.hypot(*(pred - det.xy[i])))
+            estrellas.append(dict(hip=int(cat.hip[j]), nombre=cat.etiqueta(j), constelacion=str(cat.constelacion[j]),
+                                  magnitud=round(float(cat.magnitud[j]), 2), x=round(float(det.xy[i, 0]), 1),
+                                  y=round(float(det.xy[i, 1]), 1), error_px=round(err, 2)))
+            por_constelacion[str(cat.constelacion[j])] = por_constelacion.get(str(cat.constelacion[j]), 0) + 1
+    constelaciones = [dict(abreviatura=ab, nombre=cat.constelaciones.get(ab, {}).get("nombre", ab), estrellas=n)
+                      for ab, n in sorted(por_constelacion.items(), key=lambda x: -x[1])]
+    log10 = round(sol.log_posibilidades / math.log(10), 1) if sol.log_posibilidades else None
+    if sol.exito:
+        nombres = [c["nombre"] for c in constelaciones[:3]]
+        resumen4 = (f"Reconocí {len(pares)} estrellas ({_lista(nombres)}). La respuesta es 10^{log10:.0f} veces más "
+                    f"probable que una coincidencia por casualidad; error medio de {sol.error_px:.1f} px.")
+    else:
+        resumen4 = "No pude reconocer las estrellas: " + sol.motivo[0].lower() + sol.motivo[1:]
+        if modo == "estimada con la brújula":
+            resumen4 += " Se dibuja la posición estimada con la brújula del celular (puede fallar de 10 a 20°)."
+    respuesta["pasos"].append(_paso(
+        4, resumen4, exito=sol.exito, modo=modo, pares=[[int(i), int(j)] for i, j in pares],
+        hipotesis=sol.hipotesis, confianza_log10=log10, error_px=None if sol.error_px is None else round(sol.error_px, 2),
+        campo=None if cam is None else [round(c, 1) for c in cam.campo()], k1=None if cam is None else round(cam.k1, 4),
+        segundos=round(sol.segundos, 2)))
+
+    # 5 · Dibujar y evaluar
+    cuerpos = astronomia.cielo(md.fecha, md.lat, md.lon, md.alt_m or 0.0) if md.fecha is not None else None
+    capas = superposicion.capas(R, cam, cat, cuerpos, local) if R is not None else None
+    lim = calidad.magnitud_limite(det.flujo, [det.flujo[i] for i, _ in pares],
+                                  [cat.magnitud[j] for _, j in pares]) if pares else None
+    q = calidad.evaluar(det.brillo_fondo, lim["magnitud"] if lim else None, len(det),
+                        cuerpos["fase_clave"] if cuerpos else None, cuerpos["luna"] if cuerpos else None)
+    q["calibracion"] = lim
+    dibujado = []
+    if capas:
+        dibujado.append(f"{len(capas['lineas'])} líneas de constelaciones")
+        if capas["planetas"]:
+            dibujado.append("planetas: " + _lista([p["nombre"] for p in capas["planetas"]]))
+        if capas["luna"]:
+            dibujado.append("la Luna")
+        if capas["horizonte"]:
+            dibujado.append("el horizonte")
+    resumen5 = ("Dibujé " + _lista(dibujado) + ". " if dibujado else "") + q["mensaje"]
+    respuesta["pasos"].append(_paso(5, resumen5, calidad=q))
+
+    centro = None
+    if R is not None:
+        ra, dec = (float(v) for v in ra_dec(R[:, 2]))
+        ab = constelacion_de(ra, dec)
+        centro = dict(ra=round(ra, 3), dec=round(dec, 3), constelacion=ab,
+                      constelacion_nombre=cat.constelaciones.get(ab, {}).get("nombre", ab), angulo_norte=_angulo_norte(R))
+    if sol.exito:
+        mensaje = (f"Reconocí {len(pares)} estrellas de {_lista([c['nombre'] for c in constelaciones[:3]])}. "
+                   f"La cámara apuntaba hacia {centro['constelacion_nombre']}.")
+    elif modo == "estimada con la brújula":
+        mensaje = "No reconocí suficientes estrellas; muestro lo que debería verse según la brújula del celular."
+    else:
+        mensaje = ("No pude reconocer las estrellas. Prueba con una foto más oscura y nítida (modo noche, celular "
+                   "apoyado) que muestre al menos 8 estrellas.")
+    segundos = round(time.perf_counter() - inicio, 2)
+    respuesta.update(reconocida=sol.exito, modo=modo, mensaje=mensaje, capas=capas, calidad=q, cuerpos=cuerpos,
+                     constelaciones=constelaciones, estrellas=estrellas, centro=centro, segundos=segundos)
+    registro.update(
+        estrellas_reconocidas=len(pares), reconocida=sol.exito, modo=modo,
+        centro_ra=centro["ra"] if centro else None, centro_dec=centro["dec"] if centro else None,
+        angulo_norte=centro["angulo_norte"] if centro else None,
+        campo_ancho=round(cam.campo()[0], 1) if cam else None, campo_alto=round(cam.campo()[1], 1) if cam else None,
+        error_px=None if sol.error_px is None or not sol.exito else round(sol.error_px, 2), confianza_log10=log10,
+        indice_calidad=q["indice"], calidad=q["categoria"], estrellas=estrellas, constelaciones=constelaciones,
+        segundos=segundos)
+    return Resultado(respuesta, registro)

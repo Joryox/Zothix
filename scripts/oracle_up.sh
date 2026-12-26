@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Crea (si falta) y enciende el contenedor Oracle `oracle23c`, y espera a que esté "healthy".
-# La primera vez baja la imagen (varios GB) y tarda unos minutos en inicializar la base.
+# Enciende Oracle en la computadora (contenedor `oracle23c`) y espera a que esté "healthy".
+# Si el contenedor no existe, lo crea con el servicio oracle de deploy/docker-compose.yml (el mismo del servidor).
+# La primera vez baja la imagen (varios GB) y tarda unos minutos en crear la base.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f .env ] || { echo "Falta .env: corre primero  make env"; exit 1; }
 command -v docker >/dev/null || { echo "Docker no está instalado o no está en el PATH"; exit 1; }
-docker compose --env-file .env -f infra/docker-compose.yml up -d
+if docker inspect oracle23c >/dev/null 2>&1; then
+  docker start oracle23c >/dev/null
+else
+  docker compose --env-file .env -f deploy/docker-compose.yml up -d oracle
+fi
 echo "Esperando a Oracle (la primera vez puede tardar 3-10 minutos)..."
 for _ in $(seq 1 120); do
   estado=$(docker inspect -f '{{.State.Health.Status}}' oracle23c 2>/dev/null || echo "sin-contenedor")

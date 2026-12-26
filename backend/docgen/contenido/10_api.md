@@ -1,21 +1,33 @@
 # API
 
-La **API** es la lista de direcciones que el servidor atiende; la interfaz la usa para pedir y enviar datos, y responde en formato JSON. Está hecha con **Django Ninja** dentro del proyecto Django `sothix_web`: cada ruta es una función de Python con tipos, Ninja revisa que los datos recibidos tengan la forma correcta y publica la descripción completa de la API en formato OpenAPI. La API se crea en `backend/sothix/api.py` y sus rutas están en `backend/sothix/routers/`, un archivo por tema. Con el sistema encendido, la documentación interactiva está en `http://127.0.0.1:8000/api/docs`.
+La API es la lista de direcciones (rutas) con las que el cliente le pide cosas al servidor. Está hecha con Django Ninja (`backend/sothix/api.py` y `backend/sothix/routers/`), responde en JSON y se documenta sola: en el servidor, `/api/docs` muestra cada ruta con sus parámetros y permite probarla.
 
-## Lista de rutas
+## Rutas
 
-La lista siguiente se genera leyendo la descripción OpenAPI de la propia API, así que no puede quedar desactualizada. Todas las rutas empiezan con `http://127.0.0.1:8000`; su detalle, con parámetros y ejemplos, está en la documentación interactiva.
+Todas empiezan con `/api/v1/`. Esta lista se lee de la propia API al generar el documento ({{ api|length }} rutas).
 
 {{ api_grupos() }}
 
-## Rutas que reciben datos
+## La ruta principal: analizar una fotografía
 
-- `POST /api/v1/tu-cielo` recibe la foto en un formulario (*multipart*): `foto` y, si la foto no los trae, `fecha`, `lat`, `lon` o `lugar`; `rumbo` (de 0 a 360°) y `altura` (de −90 a 90°) dicen hacia dónde y qué tan arriba apuntaba la cámara según la brújula y el giroscopio del celular, y `guardar` es el consentimiento. La respuesta trae, entre otros, `cielo.planetas` (los siete planetas, cada uno con brillo, distancia, tamaño, parte iluminada y horario de salida, culminación y puesta), `cielo.luna`, `cielo.constelaciones` (con la parte del cielo y de la foto que ocupa cada una) y `cielo.en_tu_foto` (lo que cae dentro de la foto: constelaciones, planetas, Luna, Sol y los cinco objetos de SothiX más importantes, con el total en `n_objetos`). Si la imagen no parece el cielo responde 422 con `no_es_cielo`, las razones y las medidas, sin pedir fecha ni guardar nada; si faltan la fecha o el lugar responde 422 con la lista `faltan`.
-- `POST /api/v1/candidatos/{cid}/revision` recibe el nuevo estado de un candidato (pendiente, revisado o descartado) y un comentario opcional; exige sesión.
-- `POST /api/v1/candidatos/regenerar` vuelve a ejecutar el agente sobre los objetos guardados; exige sesión.
-- `POST /api/v1/vivo/ingerir` dispara una ingesta pequeña (hasta 10 objetos, una vez por minuto).
-- `POST /api/v1/auth/entrar` y `POST /api/v1/auth/salir` abren y cierran la sesión.
+`POST /api/v1/analisis` recibe un formulario (`multipart/form-data`) con:
 
-## Reglas comunes
+- `foto` (obligatoria): la fotografía, JPEG, PNG o WebP.
+- `fecha`, `lat`, `lon` o `lugar` (opcionales): cuándo y dónde se tomó, si la foto no lo trae.
+- `rumbo`, `altura`, `giro`, `campo` (opcionales): lo que midieron los sensores del celular y el campo del lente.
+- `compartir_lugar` (opcional, falso si no se envía): si se guarda el lugar redondeado.
 
-Mirar es libre. Las rutas que escriben (`POST`) exigen la cabecera propia `X-SothiX: 1` y, para marcar candidatos, una sesión (`backend/sothix/utils/auth.py`). Códigos de error: 422 datos inválidos, 404 no existe, 401 sin sesión, 429 demasiados intentos. `GET /api/v1/salud/detalle` dice si el sistema trabaja «en línea» o con «datos locales». El administrador de Django, de solo lectura, está en `/api/admin/` y no forma parte de la API. Nada se reporta a servicios externos.
+Responde con un JSON que trae:
+
+- `imagen`: la foto reducida, en JPEG.
+- `reconocida` y `modo`: si se reconoció, y cómo («a ciegas», «con brújula», «estimada con la brújula» o «sin reconocer»).
+- `pasos`: el resumen y los datos de cada uno de los 5 pasos.
+- `capas`: todo lo que se dibuja, en píxeles (líneas, nombres, estrellas, planetas, Luna, horizonte, puntos cardinales).
+- `constelaciones`, `estrellas`, `centro`, `calidad`, `cuerpos` y `segundos`.
+- `id`: el número del registro guardado en la tabla `analisis`.
+
+Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.
+
+## Sesión
+
+Las rutas de «Fotos de entrenamiento» y la de activar un modelo piden sesión. `POST /api/v1/auth/entrar` recibe usuario y contraseña, y Django guarda la sesión en una cookie `HttpOnly` (el JavaScript de la página no la puede leer). Toda petición que cambia datos (incluido analizar una foto) lleva además la cabecera propia `X-SothiX: 1`; sin ella el servidor responde 403. Otra página no puede añadir esa cabecera sin permiso del navegador, y así se evita que una página ajena haga peticiones en nombre del usuario (el ataque llamado CSRF). Está en `backend/sothix/utils/auth.py`.

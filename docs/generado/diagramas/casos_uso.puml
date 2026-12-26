@@ -1,0 +1,61 @@
+@startuml casos_uso
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+left to right direction
+actor "Usuario" as U
+actor "Equipo\n(con sesión)" as E
+actor "Operador" as O
+E -up-|> U
+rectangle "SothiX" {
+  usecase "CU-01 Analizar una\nfotografía del cielo" as CU1
+  usecase "CU-02 Tomar la fotografía\ncon el celular" as CU2
+  usecase "CU-03 Ver el planetario" as CU3
+  usecase "CU-04 Consultar cómo\nfunciona y las métricas" as CU4
+  usecase "CU-05 Subir y marcar\nfotos de entrenamiento" as CU5
+  usecase "CU-06 Entrenar y\ncomparar los modelos" as CU6
+  usecase "CU-07 Consultar la base\nen el admin de Django" as CU7
+  usecase "CU-08 Desplegar y\nrespaldar el servidor" as CU8
+}
+U --> CU1
+U --> CU2
+U --> CU3
+U --> CU4
+E --> CU5
+O --> CU6
+O --> CU7
+O --> CU8
+CU2 .> CU1 : <<extend>>
+@enduml

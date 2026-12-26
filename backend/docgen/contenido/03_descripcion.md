@@ -1,48 +1,35 @@
-# Descripción general del sistema
+# Descripción del sistema
 
-{{ logo_sothix() }}
+Este capítulo dice quién usa el sistema, qué puede hacer cada quien y cómo se comporta el sistema en cada situación.
 
-## Qué hace, en cinco pasos
+## Los 5 pasos
 
-{{ tabla('El trabajo del sistema, de la alerta al plan', ['Paso', 'Qué ocurre', 'Dónde se ve'], [
- ['1. Recibe', 'Descarga alertas reales de ZTF y de Rubin desde ALeRCE, con sus imágenes y su historial de brillo, y las guarda en Oracle.', '«En vivo»'],
- ['2. Filtra', 'Una red neuronal mira las tres imágenes de cada alerta y estima si es un objeto real o un defecto de la cámara.', 'Ficha del candidato'],
- ['3. Entiende', 'Un clasificador lee la curva de luz y sugiere el tipo de objeto; un detector mide qué tan rara es.', 'Ficha del candidato'],
- ['4. Decide', 'Un agente combina reglas, probabilidad y lógica difusa para ordenar los candidatos y explicar por qué.', '«Supernovas»'],
- ['5. Planea', 'Un planificador busca el mejor horario para observar cada candidato desde un observatorio mexicano.', '«Plan de esta noche», dentro de «Supernovas»'],
- ['Además', 'La persona sube una foto de su cielo; el sistema revisa que sea cielo, calcula qué había arriba, cuenta las estrellas y estima qué tan oscuro es.', '«Mira tu cielo»']]) }}
+| Paso | Qué hace | Técnica | Materia | Archivo (`backend/sothix/services/ia/`) |
+|---|---|---|---|---|
+| 1. Leer la foto | Fecha, hora, lugar y hacia dónde apuntaba; la imagen reducida a 1 024 px | Metadatos EXIF; brújula, inclinación y giro del celular | — | `metadatos.py` |
+| 2. Separar el cielo | Marca cada cuadrito de {{ ia.bloque }} × {{ ia.bloque }} px como cielo o no cielo | Regresión logística, bosque aleatorio y red convolucional, comparados contra una regla | Visión y aprendizaje automático | `segmentacion.py` |
+| 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo | Fondo por bloques, umbral de 5σ, manchas y centroides | Visión por computadora | `deteccion.py` |
+| 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara | Triángulos con árbol KD, rotación de Kabsch, teorema de Bayes y mínimos cuadrados | Inteligencia artificial | `reconocimiento.py`, `camara.py` |
+| 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Inteligencia artificial | `superposicion.py`, `astronomia.py`, `calidad.py` |
 
-## Usuarios
+El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desde Oracle y `simulador.py` dibuja cielos de prueba con respuesta conocida. El capítulo 8 explica cada paso con las imágenes reales de una fotografía de ejemplo.
 
-{{ tabla('Usuarios del sistema', ['Usuario', 'Qué necesita', 'Cómo lo atiende el sistema'], [
- ['Revisor (estudiante o astrónomo)', 'Saber qué mirar primero y por qué', '«Supernovas» (con el plan de esta noche), ficha explicada de cada candidato y «Explorador»'],
- ['Revisor con sesión', 'Dejar constancia de su decisión', 'Marcar un candidato como revisado o descartado; queda registrado quién y cuándo'],
- ['Estudiante o club de astronomía', 'Saber qué hay en su cielo y qué tan oscuro es', '«Mira tu cielo» con su foto; con su permiso, aporta la observación'],
- ['Visitante o profesor', 'Entender cómo funciona', 'Portada, «Cómo funciona» y la definición de cada término al tocarlo'],
- ['Operador técnico', 'Encender, cargar datos, entrenar y revisar la base', 'Comandos make, administrador de Django y pantalla «En vivo»']]) }}
+## Quién usa el sistema
 
-## Contexto
+- **Usuario:** cualquier persona con un navegador. No necesita cuenta. Analiza fotografías, consulta el planetario y lee «Cómo funciona».
+- **Equipo:** las personas del proyecto, con cuenta. Además suben y marcan las fotos de entrenamiento.
+- **Operador:** quien administra el servidor. Entrena los modelos, despliega en AWS, respalda la base y revisa las tablas en el admin de Django.
 
-El sistema se relaciona con dos tipos de personas y con tres servicios externos. Los servicios externos solo sirven para traer datos nuevos; sin ellos el sistema sigue funcionando con lo que ya guardó.
+## Casos de uso
 
-{{ figura('c4_contexto', 'Contexto del sistema (nivel 1 del modelo C4)', ancho='92%') }}
+{{ figura("casos_uso", "Casos de uso: el usuario, el equipo y el operador") }}
 
-## Datos y componentes de terceros
+{{ fichas_cu() }}
 
-{{ tabla('Datos y componentes de terceros', ['Elemento', 'Origen', 'Uso en el sistema', 'Licencia o condición'], [
- ['Alertas, curvas de luz e imágenes', 'ZTF y Rubin, a través de la API pública de ALeRCE', d.objetos ~ ' objetos, ' ~ d.detecciones ~ ' mediciones, ' ~ d.recortes ~ ' imágenes', 'Datos públicos; se cita la fuente y no se redistribuyen'],
- ['Clasificaciones de referencia', 'Clasificadores de ALeRCE', 'Etiquetas de entrenamiento y comparación', 'Igual que lo anterior'],
- ['Coordenadas de los observatorios', 'UNAM (San Pedro Mártir) e INAOE (Guillermo Haro, Cananea)', 'Cálculo de visibilidad (solo coordenadas guardadas; el sistema no se conecta a ellos)', 'Información pública'],
- ['Fotos del cielo', 'Los propios usuarios («Mira tu cielo»)', 'Análisis en memoria; nunca se guardan', 'Consentimiento explícito para guardar la observación'],
- ['Imágenes reales del cielo', 'Digitized Sky Survey 2 a través de SkyView (NASA)', 'Vista rápida de cada candidato, con copia local', 'Uso educativo y sin fines de lucro'],
- ['Constelaciones y estrellas', 'd3-celestial (archivo frontend/public/datos/cielo_base.json)', 'Esfera celeste de «Explorador» y nombres en español de «Mira tu cielo»', 'BSD-3-Clause'],
- ['Tipografía Inter', 'The Inter Project Authors', 'Interfaz y este documento', 'SIL Open Font License 1.1']]) }}
+## Cómo se comporta en cada situación
 
-## Supuestos y restricciones
-
-- Las etiquetas con que se entrenan los modelos no son verdad absoluta: son reglas escritas o clases de los clasificadores de ALeRCE. Los modelos se miden contra ellas y así se dice siempre.
-- El interés científico de cada familia de objetos es un supuesto, escrito en la base de conocimiento del agente (`backend/sothix/services/ia/agente/base_conocimiento.yaml`) y fácil de cambiar.
-- Equipo sin tarjeta gráfica y con espacio limitado: se guarda una muestra, no el archivo completo de alertas.
-- ALeRCE limita las consultas: la descarga usa pocas conexiones, pausas y esperas crecientes.
-- No se puede suponer que hay internet: las fuentes externas solo sirven para actualizar, y todo lo demás funciona con lo guardado (capítulo 12).
-- El sistema no reporta nada a catálogos oficiales: solo prepara candidatos para que una persona decida.
+- **Foto subida sin datos** (por ejemplo, llegó por mensajería): reconoce las estrellas «a ciegas», solo con los triángulos. Dibuja constelaciones y estrellas, y pide la fecha y el lugar para poner planetas, Luna y horizonte.
+- **Foto tomada con el botón de cámara del sistema:** el navegador envía la brújula, la inclinación, el giro, la hora y el lugar. La brújula sirve como primera suposición y la búsqueda corrige su error. Si la brújula está muy equivocada (cerca de metales o sin calibrar), se busca también a ciegas.
+- **Pocas estrellas** (menos de {{ ia.min_estrellas }} o sin coincidencias suficientes): dice «no pude reconocer», nunca inventa. Si hay sensores, dibuja la posición *estimada con la brújula* y lo marca así.
+- **Foto que no sirve:** si es de día, si es una captura de pantalla o un documento, o si casi no tiene cielo (menos del {{ pct(ia.min_cielo, 0) }}), lo dice y explica por qué.
+- **Archivo que no es imagen** (o en formato HEIC sin convertir): responde con error 415 y no guarda nada.

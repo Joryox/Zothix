@@ -1,0 +1,56 @@
+@startuml secuencia_analizar
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+autonumber
+hide footbox
+actor "Usuario" as U
+participant "Interfaz\n(navegador)" as UI
+participant "Caddy" as W
+participant "API\nrouters/analisis.py" as API
+participant "Inteligencia\nservices/ia/analisis.py" as IA
+database "Oracle" as DB
+U -> UI : elige o toma la fotografía
+UI -> W : POST /analisis (foto, fecha, lugar, sensores)
+W -> API : reenvía por la red privada
+API -> DB : modelo activo y catálogo\n(se guardan en memoria)
+API -> IA : analizar(foto, catálogo, modelo)
+IA -> IA : pasos 1 a 5
+IA --> API : respuesta (capas, resumen, pasos)\ny registro
+API -> DB : INSERT analisis, estrella_reconocida,\nconstelacion_reconocida (sin la foto)
+API --> W : JSON
+W --> UI : JSON por HTTPS
+UI -> U : dibuja la foto con las capas
+@enduml

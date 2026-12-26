@@ -1,0 +1,54 @@
+@startuml secuencia_entrenar
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam backgroundColor white
+skinparam roundCorner 10
+skinparam ArrowColor #0b2a4a
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #0b2a4a
+skinparam ActorBackgroundColor #eef5fc
+skinparam UsecaseBorderColor #0a5c9e
+skinparam UsecaseBackgroundColor #eef5fc
+skinparam RectangleBorderColor #0b2a4a
+skinparam ComponentBorderColor #0a5c9e
+skinparam ComponentBackgroundColor #eef5fc
+skinparam NodeBorderColor #0b2a4a
+skinparam NodeBackgroundColor #f8fafc
+skinparam DatabaseBorderColor #0a5c9e
+skinparam DatabaseBackgroundColor #eef5fc
+skinparam PackageBorderColor #0b2a4a
+skinparam ParticipantBorderColor #0a5c9e
+skinparam ParticipantBackgroundColor #eef5fc
+skinparam SequenceLifeLineBorderColor #9ca3af
+skinparam SequenceGroupBorderColor #9ca3af
+skinparam ActivityBorderColor #0a5c9e
+skinparam ActivityBackgroundColor #eef5fc
+skinparam ActivityDiamondBorderColor #0b2a4a
+skinparam ActivityDiamondBackgroundColor #fff7e6
+skinparam StateBorderColor #0a5c9e
+skinparam StateBackgroundColor #eef5fc
+skinparam ClassBorderColor #0a5c9e
+skinparam ClassBackgroundColor #f8fafc
+skinparam ClassHeaderBackgroundColor #eef5fc
+skinparam NoteBorderColor #b45309
+skinparam NoteBackgroundColor #fff7e6
+autonumber
+hide footbox
+actor "Operador" as O
+participant "manage.py\nentrenar_segmentacion" as M
+participant "segmentacion.py" as S
+database "Oracle" as DB
+O -> M : make entrenar
+M -> DB : fotos revisadas y sus cuadritos\n(foto_entrenamiento, bloque_etiquetado)
+DB --> M : fotos de entrenamiento y de prueba
+loop regla, regresión logística, bosque aleatorio, red convolucional
+  M -> S : entrenar(tipo, fotos de entrenamiento)
+  S --> M : modelo
+  M -> S : evaluar(modelo, fotos de prueba)
+  S --> M : exactitud, IoU, matriz de confusión
+end
+M -> DB : INSERT modelo (4 filas con sus bytes)\ny activar el de mayor exactitud
+M -> O : tabla comparativa y segmentacion.json
+@enduml

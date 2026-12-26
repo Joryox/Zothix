@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## 6.0 · 26-ene-2027 · Reconocer el cielo en una fotografía
+- **Un solo tema:** el sistema reconoce estrellas, constelaciones y planetas en una foto del cielo nocturno. Se quitan las supernovas (ZTF, Rubin y ALeRCE), la ingesta, «En vivo» y el panel de candidatos; siguen en la etiqueta `v5.0-entrega`.
+- **Los 5 pasos** en `services/ia/`:
+  1. leer la foto (`metadatos.py`);
+  2. separar el cielo de techos, árboles y edificios con un modelo entrenado (`segmentacion.py`: regresión logística, bosque aleatorio y red convolucional, comparados contra una regla);
+  3. encontrar las estrellas (`deteccion.py`);
+  4. reconocerlas con triángulos, árbol KD, Kabsch, Bayes y mínimos cuadrados (`reconocimiento.py`, `camara.py`);
+  5. dibujar y evaluar la calidad del cielo con lógica difusa (`superposicion.py`, `calidad.py`).
+- **Funciona sin sensores:** reconoce «a ciegas», y si la foto trae brújula la usa como primera suposición. Si no hay estrellas suficientes lo dice y no inventa.
+- **Simulador** de cielos con respuesta conocida y `manage.py evaluar`, que mide el reconocimiento, los modelos y las fotos reales con semilla fija.
+- **Un solo ORM:** Django con 9 tablas en 3 grupos (catálogo, análisis, aprendizaje). Se quitan SQLAlchemy, Alembic y las 19 tablas del motor; `scripts/limpiar_v5.sh` borra las viejas de Oracle después de un respaldo.
+- **Interfaz de 5 pantallas:** Inicio, Analizar (la foto con capas, como un planetario), Planetario, Cómo funciona y Fotos de entrenamiento (con sesión, para subir fotos y corregir cuáles cuadritos son cielo).
+- **Servidor en AWS:** Docker Compose con Oracle, la API y Caddy (HTTPS automático con un dominio de DuckDNS), manejado con `scripts/desplegar.sh`. Sustituye a `make celular`.
+- **Documentación nueva:** 1 objetivo general y 4 específicos medibles; diagramas en PlantUML (entidad-relación con pata de gallo, en 3 grupos y sin cruces); imágenes de los 5 pasos generadas con una foto real; `make coherencia` revisa además los objetivos, las frases prohibidas y el número de páginas; la entrega incluye el respaldo SQL de las 9 tablas y los modelos entrenados.
+
 ## 5.0 · 10-dic-2026
 - **Backend por capas**: `api.py` solo monta 11 routers (`routers/`), con `schemas/` y `utils/`; el motor queda en `services/` y toda la IA en `services/ia/`, sobre `core/`, `models/` y `setup/`. `services/` no importa Django ni Ninja.
 - **Interfaz enfocada**: se quitan cuatro páginas (reto «¿Humano o IA?», glosario, galería de agujeros negros y mapa del cielo) y sus rutas de la API (`/reto`, `/galeria`, `/cielo/estado`). Se unen el plan en Supernovas («Plan de esta noche») y los modelos en «Cómo funciona» (`/como-funciona`; `/como-piensa` redirige). Modo presentación de seis pasos.

@@ -1,6 +1,7 @@
-"""Admin de Django: el profesor puede ver la base de Oracle desde el navegador (/api/admin/).
+"""Admin de Django (/api/admin/): las 9 tablas de Oracle vistas desde el navegador.
 
-Todo es de solo lectura: los datos los escribe el motor de IA (ingesta, entrenamiento, agente) y la app."""
+El catálogo y los resultados son de solo lectura (los escriben `cargar_catalogo` y el análisis); las fotos de
+entrenamiento y sus cuadritos se pueden corregir; los modelos solo se pueden activar o desactivar."""
 from django.contrib import admin
 
 from sothix_web import models as m
@@ -19,67 +20,81 @@ class SoloLectura(admin.ModelAdmin):
         return False
 
 
-@admin.register(m.ObservacionCielo)
-class ObservacionCieloAdmin(SoloLectura):
-    list_display = ("fecha_foto", "fase", "categoria", "estrellas", "indice_oscuridad", "lat", "lon", "coincide")
-    list_filter = ("fase", "categoria", "origen", "coincide")
+@admin.register(m.Constelacion)
+class ConstelacionAdmin(SoloLectura):
+    list_display = ("abreviatura", "nombre", "nombre_latin", "rango")
+    search_fields = ("abreviatura", "nombre", "nombre_latin")
 
 
-@admin.register(m.AstroObject)
-class AstroObjectAdmin(SoloLectura):
-    list_display = ("oid", "survey", "ra_deg", "dec_deg", "n_det", "ingested_at")
-    list_filter = ("survey",)
-    search_fields = ("oid",)
+@admin.register(m.Estrella)
+class EstrellaAdmin(SoloLectura):
+    list_display = ("hip", "nombre", "designacion", "constelacion", "magnitud", "ra", "dec")
+    list_filter = ("constelacion",)
+    search_fields = ("hip", "nombre", "designacion")
 
 
-@admin.register(m.Candidate)
-class CandidateAdmin(SoloLectura):
-    list_display = ("id", "objeto", "priority", "p_real", "anomaly_score", "status")
-    list_filter = ("status",)
-    search_fields = ("objeto__oid",)
-    ordering = ("-priority",)
-    list_select_related = ("objeto",)
+@admin.register(m.LineaConstelacion)
+class LineaConstelacionAdmin(SoloLectura):
+    list_display = ("constelacion", "estrella_inicio", "estrella_fin")
+    list_filter = ("constelacion",)
 
 
-@admin.register(m.Prediction)
-class PredictionAdmin(SoloLectura):
-    list_display = ("objeto", "modelo", "label", "score")
-    list_filter = ("modelo",)
-    search_fields = ("objeto__oid",)
-    list_select_related = ("objeto", "modelo")
+class EstrellaReconocidaEnLinea(admin.TabularInline):
+    model = m.EstrellaReconocida
+    extra = 0
+    can_delete = False
+    readonly_fields = ("estrella", "x", "y", "error_px")
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
-@admin.register(m.MLModel)
-class MLModelAdmin(SoloLectura):
-    list_display = ("name", "task", "is_baseline", "trained_at")
-    list_filter = ("task", "is_baseline")
+class ConstelacionReconocidaEnLinea(admin.TabularInline):
+    model = m.ConstelacionReconocida
+    extra = 0
+    can_delete = False
+    readonly_fields = ("constelacion", "estrellas")
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
-@admin.register(m.Detection)
-class DetectionAdmin(SoloLectura):
-    list_display = ("objeto", "mjd", "mag", "mag_err", "band_id")
-    search_fields = ("objeto__oid",)
-    list_select_related = ("objeto",)
-    show_full_result_count = False  # son decenas de miles: no contar en cada página
+@admin.register(m.Analisis)
+class AnalisisAdmin(admin.ModelAdmin):
+    list_display = ("id", "creado", "modo", "reconocida", "estrellas_detectadas", "estrellas_reconocidas",
+                    "fraccion_cielo", "calidad", "segundos")
+    list_filter = ("reconocida", "modo", "calidad")
+    inlines = [ConstelacionReconocidaEnLinea, EstrellaReconocidaEnLinea]
+
+    def get_readonly_fields(self, request, obj=None):
+        return [f.name for f in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
 
 
-@admin.register(m.HumanReview)
-class HumanReviewAdmin(SoloLectura):
-    list_display = ("objeto", "status", "note", "created_at")
-    list_filter = ("status",)
+@admin.register(m.FotoEntrenamiento)
+class FotoEntrenamientoAdmin(admin.ModelAdmin):
+    list_display = ("archivo", "fuente", "escena", "conjunto", "autor", "licencia", "revisada")
+    list_filter = ("fuente", "escena", "conjunto")
+    search_fields = ("archivo", "autor")
+    readonly_fields = ("archivo", "ancho", "alto", "subida", "subida_por", "revisada_por", "revisada")
 
 
-@admin.register(m.SystemEvent)
-class SystemEventAdmin(SoloLectura):
-    list_display = ("id", "created_at", "kind", "message")
-    list_filter = ("kind",)
-    ordering = ("-id",)
-    show_full_result_count = False
+@admin.register(m.BloqueEtiquetado)
+class BloqueEtiquetadoAdmin(admin.ModelAdmin):
+    list_display = ("foto", "fila", "columna", "clase")
+    list_filter = ("clase", "foto__escena")
+    readonly_fields = ("foto", "fila", "columna")
 
 
-admin.site.register(m.Observatory, SoloLectura)
-admin.site.register(m.Survey, SoloLectura)
+@admin.register(m.Modelo)
+class ModeloAdmin(admin.ModelAdmin):
+    list_display = ("tipo", "version", "creado", "exactitud", "iou", "precision", "sensibilidad", "activo")
+    list_filter = ("tipo", "activo")
+    readonly_fields = ("tipo", "version", "creado", "exactitud", "iou", "precision", "sensibilidad",
+                       "fotos_entrenamiento", "fotos_prueba", "metricas")
+    exclude = ("parametros",)
 
-admin.site.site_header = "SothiX · administración"
-admin.site.site_title = "SothiX"
-admin.site.index_title = "Base de datos Oracle (esquema SOTHIX), en solo lectura"
+    def has_add_permission(self, request):
+        return False

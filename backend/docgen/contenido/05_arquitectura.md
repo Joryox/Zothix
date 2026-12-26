@@ -1,80 +1,69 @@
-# Arquitectura cliente-servidor
+# Arquitectura cliente-servidor y despliegue en AWS
 
-SothiX sigue el modelo **cliente-servidor**: un programa (el cliente) pide datos y otro (el servidor) los prepara y responde. Hay tres partes, y cada una corre en su propio proceso:
+Este capítulo responde «¿dónde corre cada parte?». SothiX reparte el trabajo entre un **servidor** en internet, que guarda los datos y hace todo el cálculo, y un **cliente**, el navegador, que solo pide y muestra.
 
-{{ tabla('Las tres partes del sistema', ['Parte', 'Qué hace', 'Tecnología', 'Carpeta', 'Dirección'], [
- ['Cliente', 'Muestra las pantallas en el navegador y pide los datos al servidor', 'React ' ~ '18 con TypeScript, compilado con Vite', 'frontend/src/', 'http://127.0.0.1:5173'],
- ['Servidor', 'Recibe las peticiones, ejecuta la inteligencia artificial y lee y escribe en la base', 'Django ' ~ versiones.get('django', '5.2') ~ ' y Django Ninja ' ~ versiones.get('django-ninja', '') ~ ', servido por uvicorn (ASGI)', 'backend/sothix_web/ y backend/sothix/', 'http://127.0.0.1:8000'],
- ['Base de datos', 'Guarda alertas, modelos, candidatos, planes, cuentas y observaciones', 'Oracle AI Database 26ai Free (23.26) en Docker', 'contenedor oracle23c, esquema SOTHIX', '127.0.0.1:1521, servicio FREEPDB1']], clase='dic ids') }}
+## Qué hace el cliente y qué hace el servidor
 
-Algunos términos: **API** es la lista de direcciones que el servidor atiende y que devuelven datos en formato JSON (texto con estructura); **Django** es el marco de Python con el que está hecho el servidor; **Django Ninja** es la parte que define las rutas de la API dentro de Django; **ASGI** es la forma en que uvicorn le pasa las peticiones a Django y permite mantener conexiones abiertas, como la de «En vivo».
+| | Cliente (navegador del celular o la computadora) | Servidor (máquina de AWS) |
+|---|---|---|
+| Qué es | Chrome, Firefox, Safari… en cualquier dispositivo | Una computadora de Amazon EC2 con Ubuntu 24.04 |
+| Qué programa corre | La interfaz en React (JavaScript), descargada del servidor | Caddy, Django con Django Ninja, y Oracle, en contenedores de Docker |
+| Qué hace | Toma o elige la foto, lee los sensores del celular (con permiso), envía la foto y dibuja las capas que recibe | Los 5 pasos: lee la foto, separa el cielo, encuentra y reconoce las estrellas, calcula las capas y la calidad del cielo |
+| Qué datos tiene | Ninguno guardado; solo la foto mientras se envía | El catálogo de estrellas, los modelos entrenados, las fotos de entrenamiento y los resultados, en Oracle |
 
-## Cómo viaja una petición
+La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ejemplo, el navegador no sabe qué es Orión: recibe una lista de líneas en píxeles y las traza sobre la foto. Así cualquier celular, aunque sea sencillo, obtiene el mismo resultado.
 
-Cuando una pantalla necesita datos, por ejemplo la lista de «Supernovas», ocurre esto:
+## Componentes
 
-1. El cliente pide `GET /api/v1/candidatos` a la misma dirección de la que se cargó (`:5173`). El servidor de desarrollo de Vite reenvía todo lo que empieza con `/api` al servidor Django en `:8000` (`frontend/vite.config.ts`).
-2. uvicorn entrega la petición a Django (`backend/sothix_web/asgi.py`). Las rutas de Django (`backend/sothix_web/urls.py`) mandan `/api/admin/` al administrador de Django y el resto de `/api/` a la API de Django Ninja (`backend/sothix/api.py`).
-3. La API busca la función de esa ruta en `backend/sothix/routers/`, un archivo por tema. Si la ruta escribe datos, exige la cabecera propia `X-SothiX` y, para marcar candidatos, una sesión (`backend/sothix/utils/auth.py`).
-4. La función pide una conexión a Oracle con `bd(request)`. El middleware `SesionBaseDatos` (`backend/sothix_web/middleware.py`) confirma los cambios al terminar si todo salió bien y los deshace si hubo error.
-5. Si hace falta inteligencia artificial, la función llama al motor (`backend/sothix/services/`), que no depende de Django.
-6. La respuesta vuelve como JSON y el cliente la dibuja en pantalla.
+{{ figura("componentes", "Componentes del sistema: la interfaz en el cliente y, en el servidor, Caddy, la API, los 5 pasos y Oracle") }}
 
-## Contenedores
+- **Interfaz (React con Vite y TypeScript),** `frontend/src/`. Cinco pantallas: Inicio, Analizar, Planetario, Cómo funciona y Fotos de entrenamiento. Se descarga del servidor y corre en el navegador.
+- **Caddy,** `deploy/Caddyfile`. El servidor de páginas: entrega los archivos de la interfaz, reenvía todo lo que empieza con `/api/` a Django y obtiene solo el certificado HTTPS de Let's Encrypt.
+- **API (Django y Django Ninja),** `backend/sothix/api.py` y `backend/sothix/routers/`. Recibe las peticiones, valida los datos, llama a los 5 pasos y guarda el resultado con el ORM de Django. También ofrece el admin de Django en `/api/admin/` y la documentación de la API en `/api/docs`.
+- **Los 5 pasos,** `backend/sothix/services/ia/`. Python puro (NumPy, SciPy, scikit-learn, PyTorch y astropy): no sabe nada de Django ni de Oracle; recibe el catálogo y el modelo ya cargados y devuelve la respuesta.
+- **Oracle Database 26ai Free (versión 23.26),** con las 9 tablas del sistema y las de Django. El catálogo y el modelo activo se cargan a memoria una sola vez al arrancar.
 
-En el modelo C4, un **contenedor** es una pieza que se ejecuta por separado: el navegador con la interfaz, el servidor Django, la base de datos y los comandos de terminal.
+## Despliegue en AWS
 
-{{ figura('c4_contenedores', 'Contenedores: cliente, servidor y base de datos (nivel 2 del modelo C4)', ancho='92%') }}
+{{ figura("despliegue", "Despliegue: el navegador se conecta por HTTPS a la máquina de AWS, donde corren tres contenedores") }}
 
-El servidor Django también ofrece el **administrador de Django** en `/api/admin/`, que muestra las tablas de Oracle en el navegador en modo de solo lectura, y la documentación interactiva de la API en `/api/docs`. Los comandos de terminal (`make ingest`, `make entrenar`, `make candidatos`) usan el mismo motor sin pasar por el servidor (`backend/sothix/cli.py`).
+**La máquina.** Una instancia **EC2 m7i-flex.large** (2 procesadores virtuales y 8 GB de memoria), elegible en el plan gratuito de las cuentas nuevas de AWS, con Ubuntu 24.04, un disco gp3 de 30 GB y una IP elástica (fija). Oracle Free necesita al menos 2 GB de memoria para su contenedor, por eso no alcanza una máquina de 1 GB.
 
-La base de datos tiene dos dueños de tablas: las {{ esquema | reject('in', ['lab_observacion']) | list | length }} tablas del motor se crean y se actualizan con **Alembic** (`backend/alembic/`), y Django crea las suyas con sus propias migraciones (`backend/sothix_web/migrations/`): las de cuentas y sesiones del administrador (`auth_*` y `django_*`) y `lab_observacion`, las observaciones de «Mira tu cielo».
+**La dirección.** Un subdominio gratuito de DuckDNS apunta a la IP elástica. Con un nombre de dominio, Caddy obtiene un certificado HTTPS válido, y con HTTPS el navegador del celular permite usar la cámara, la brújula y el GPS.
 
-## Capas del servidor
+**Los contenedores** (`deploy/docker-compose.yml`):
 
-El código del servidor está en `backend/sothix/`, ordenado por capas. Solo las tres primeras saben de HTTP:
+| Contenedor | Imagen | Qué hace | Puertos hacia afuera |
+|---|---|---|---|
+| `sothix_web` | `deploy/Dockerfile.web` (Caddy con la interfaz ya compilada) | HTTPS, interfaz y reenvío de `/api` | 80 y 443 |
+| `sothix_api` | `deploy/Dockerfile.api` (Python 3.13 con Django y uvicorn) | La API y los 5 pasos; aplica las migraciones al arrancar | Ninguno (solo la red interna) |
+| `oracle23c` | Oracle Database Free oficial | La base de datos, con su volumen persistente | Ninguno (solo `127.0.0.1` de la máquina) |
 
-- `api.py`: crea la API de Django Ninja y monta sus 11 grupos de rutas (*routers*).
-- `routers/`: las rutas, un archivo por tema: `cuentas.py`, `candidatos.py`, `panel.py`, `imagenes.py`, `plan.py`, `modelos.py`, `recorrido.py`, `cielo.py`, `vivo.py`, `salud.py` y `tu_cielo.py`.
-- `schemas/` y `utils/`: la forma de los datos que se reciben, y la autenticación, los hilos y el formato JSON.
-- `services/`: el motor: descarga de alertas (`ingest.py`, `rubin.py`), candidatos y plan (`pipeline.py`), ingesta en vivo (`vivo.py`), imágenes del cielo (`cielo.py`), estado del sistema (`salud.py`) y vocabulario (`vocabulario.py`).
-- `services/ia/`: toda la inteligencia artificial: la red neuronal (`vision.py`, `vision_rubin.py`), las curvas de luz (`curvas.py`, `datos.py`), el agente (`agente/`), «Mira tu cielo» (`tu_cielo.py`) y el filtro «¿es cielo?» (`es_cielo.py`).
-- `core/`: configuración, conexión a Oracle, seguridad, disponibilidad de fuentes externas y bitácora de eventos.
-- `models/`: las tablas de la base escritas con SQLAlchemy.
-- `setup/`: catálogos en YAML (lugares, vocabulario, agujeros negros) y la carga inicial.
+**Los puertos.** El grupo de seguridad de AWS (su cortafuegos) deja entrar solo el 80 y el 443 desde cualquier lugar y el 22 (SSH) solo desde la IP del equipo. Oracle (1521) y la API (8000) **no se ven desde internet**: para revisar la base con DBeaver se abre un túnel SSH (`scripts/desplegar.sh tunel`).
 
-**La regla:** `services/`, `core/`, `models/` y `setup/` no importan Django. Así la misma inteligencia corre desde el servidor y desde la terminal. No hay que confundir `backend/sothix/models/` (tablas) con la carpeta `modelos/` de la raíz (modelos entrenados y sus métricas).
+**Los secretos.** Las contraseñas de Oracle y de Django están en un archivo `.env` que existe solo en el servidor; nunca en git ni en las imágenes de Docker.
 
-Todo lo que hace el sistema queda en una **bitácora de eventos** (tabla `system_event`, escrita por `backend/sothix/core/eventos.py`). La pantalla «En vivo» la lee de Oracle, así que muestra también lo que hace un comando que corre en otra terminal.
+**El arranque.** Los tres contenedores tienen `restart: unless-stopped`: si la máquina se reinicia, todo vuelve a levantarse solo. La API espera a que Oracle esté lista, aplica las migraciones, carga el catálogo y las fotos de entrenamiento si la base está vacía y arranca uvicorn (`deploy/iniciar_api.sh`).
 
-## Componentes del servidor
+## El viaje de una fotografía
 
-{{ figura('c4_componentes', 'Componentes del servidor por capas (nivel 3 del modelo C4)', ancho='92%') }}
+{{ figura("secuencia_analizar", "Secuencia: analizar una fotografía, del navegador al servidor y de regreso") }}
 
-## Despliegue
+1. El usuario elige la foto en «Analizar». El navegador la envía por HTTPS a `POST /api/v1/analisis` junto con los datos que tenga (fecha, lugar, brújula).
+2. Caddy recibe la petición, comprueba que no pase de 16 MB y la reenvía a Django por la red interna de Docker.
+3. Django valida el archivo y llama a `analisis.analizar`, que hace los 5 pasos con el catálogo y el modelo activo que ya están en memoria.
+4. Django guarda el resultado en la tabla `analisis` (con sus estrellas y constelaciones reconocidas) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
+5. El navegador dibuja la foto y las capas. El usuario puede prender y apagar cada capa sin volver a preguntar al servidor.
 
-El **diagrama de despliegue** muestra en qué máquina y en qué proceso corre cada parte. Hoy todo corre en una sola computadora con Linux.
+{% if servidor.get("fotos") %}
+En el servidor de AWS, el análisis completo de las fotografías de ejemplo tardó como máximo **{{ "%.1f"|format(servidor.segundos_max) }} segundos** medidos desde la computadora del equipo (incluye el envío por internet), contra una meta de {{ servidor.limite_segundos|int }} s.
+{% endif %}
 
-{{ figura('despliegue', 'Despliegue en la computadora de trabajo', ancho='92%') }}
+## Por qué estas tecnologías
 
-Para abrir el sistema en un celular hay dos caminos: `make web-celular` sirve la interfaz por HTTPS en la red wifi local, y `make celular` (`scripts/celular.sh`) compila la interfaz, la sirve con `vite preview` en el puerto 4173 y la publica por un túnel temporal de Cloudflare con un código QR. El túnel solo deja pasar la API pública `/api/v1`; el administrador y Oracle no salen de la computadora.
-
-## Decisiones de diseño
-
-{{ tabla('Decisiones de diseño y su motivo', ['Decisión', 'Alternativa', 'Motivo'], [
- ['Django para el servidor', 'Un marco más ligero sin administrador', 'Requisito del proyecto. Aporta el administrador para revisar la base, sesiones y migraciones propias.'],
- ['Django Ninja para la API', 'Django REST Framework', 'Cada ruta es una función con tipos; Ninja valida las entradas y genera la documentación interactiva sola.'],
- ['ASGI con uvicorn', 'WSGI', '«En vivo» mantiene conexiones abiertas para enviar eventos; ASGI las atiende sin bloquear el servidor.'],
- ['Alembic para el motor, migraciones de Django para lo de Django', 'Pasar todo al ORM de Django', 'El motor también corre sin Django, desde la terminal; Django solo crea sus tablas.'],
- ['Inteligencia sin Django (services/ no importa Django)', 'Inteligencia dentro de las rutas', 'Se prueba y se ejecuta desde la terminal, y cada parte se encuentra por su carpeta.'],
- ['Oracle en Docker', 'PostgreSQL', 'Requisito del proyecto; se usa un esquema propio (SOTHIX). El controlador oracledb no necesita cliente instalado.'],
- ['SQLAlchemy y Alembic', 'SQL escrito a mano', 'Migraciones con historial; las tablas en código y la base real se comparan automáticamente.'],
- ['ALeRCE para ZTF y Rubin', 'Plataforma de datos de Rubin', 'API pública sin cuenta y con clasificaciones de referencia; la plataforma de Rubin exige cuenta.'],
- ['Red neuronal pequeña de 3 canales', 'Modelo grande preentrenado', 'Sin tarjeta gráfica y con imágenes de 63 × 63 píxeles: entrena en el procesador y se explica con Grad-CAM.'],
- ['Elegir el modelo con validación', 'Elegir el mejor en prueba', 'Elegir con la prueba infla el resultado final; la prueba solo se usa para reportar.'],
- ['Agente con reglas, Bayes y lógica difusa', 'Una sola red neuronal', 'Cada decisión queda explicada paso a paso.'],
- ['Visión clásica en «Mira tu cielo»', 'Un servicio en línea', 'Corre en la computadora, sin internet, y cada paso se puede explicar.'],
- ['Datos locales primero', 'Depender de servicios en línea', 'Lo externo solo actualiza; si falla, el sistema sigue con lo guardado y lo dice.'],
- ['Vocabulario único en YAML', 'Textos repartidos en el código', 'La API, la interfaz y este documento usan las mismas palabras (backend/sothix/setup/vocabulario.yaml).'],
- ['Sesión solo para marcar', 'Pedir cuenta para todo', 'Mirar es libre; la identidad solo hace falta para registrar quién decidió.'],
- ['Eventos en vivo desde la bitácora en Oracle', 'WebSockets o métricas en memoria', 'Un solo sentido y simple; al leer de la base, los números son reales y sobreviven a reinicios.']]) }}
+- **Django y Django Ninja:** Django trae el ORM, las migraciones, el admin y las sesiones; Ninja agrega una API con validación de tipos y documentación automática (OpenAPI).
+- **Oracle:** la base de datos pedida en la materia; la edición Free es gratuita y corre en Docker.
+- **React:** la interfaz se reparte en componentes y se ejecuta en el cliente, lo que libera al servidor de dibujar.
+- **Docker Compose:** la misma descripción de tres contenedores sirve en la computadora del equipo y en AWS.
+- **Caddy:** obtiene y renueva solo el certificado HTTPS, sin configuración extra.
+- **AWS EC2:** una máquina real en internet, con plan gratuito para cuentas nuevas.
