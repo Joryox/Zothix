@@ -2,15 +2,15 @@
  "resumen": [
   [
    "Backend (pytest)",
-   75,
-   75,
+   90,
+   90,
    0,
    0
   ],
   [
    "Frontend (Vitest)",
-   13,
-   13,
+   14,
+   14,
    0,
    0
   ]
@@ -29,6 +29,11 @@
   [
    "analisis",
    "test_preparar_endereza_y_reduce",
+   "Pasó"
+  ],
+  [
+   "analisis",
+   "test_jpeg_de_celular_con_varias_imagenes",
    "Pasó"
   ],
   [
@@ -59,6 +64,16 @@
   [
    "analisis",
    "test_si_la_brujula_se_equivoca_mucho_se_busca_a_ciegas",
+   "Pasó"
+  ],
+  [
+   "analisis",
+   "test_un_cielo_negro_sin_nada_mas_tambien_se_analiza",
+   "Pasó"
+  ],
+  [
+   "analisis",
+   "test_una_foto_nocturna_que_sale_clara_no_se_descarta",
    "Pasó"
   ],
   [
@@ -104,6 +119,21 @@
   [
    "api",
    "test_sesion_subir_marcar_y_borrar_una_foto",
+   "Pasó"
+  ],
+  [
+   "api",
+   "test_el_grupo_de_una_foto_propia_es_su_noche",
+   "Pasó"
+  ],
+  [
+   "api",
+   "test_no_se_entrena_si_un_grupo_esta_en_los_dos_conjuntos",
+   "Pasó"
+  ],
+  [
+   "api",
+   "test_guardar_marcas_solo_cambia_las_marcas",
    "Pasó"
   ],
   [
@@ -157,6 +187,11 @@
    "Pasó"
   ],
   [
+   "despliegue",
+   "test_los_usuarios_de_oracle_se_crean_al_encender_si_faltan",
+   "Pasó"
+  ],
+  [
    "interfaz",
    "test_respeta_reducir_movimiento",
    "Pasó"
@@ -188,6 +223,11 @@
   ],
   [
    "reconocimiento",
+   "test_el_catalogo_no_depende_del_orden_de_las_filas",
+   "Pasó"
+  ],
+  [
+   "reconocimiento",
    "test_camara_ida_y_vuelta_con_distorsion",
    "Pasó"
   ],
@@ -208,6 +248,21 @@
   ],
   [
    "reconocimiento",
+   "test_no_reconoce_un_cielo_en_espejo",
+   "Pasó"
+  ],
+  [
+   "reconocimiento",
+   "test_foto_recortada_mueve_el_centro_del_lente",
+   "Pasó"
+  ],
+  [
+   "reconocimiento",
+   "test_estrella_muy_brillante_si_y_luna_no",
+   "Pasó"
+  ],
+  [
+   "reconocimiento",
    "test_con_pocas_estrellas_dice_que_no",
    "Pasó"
   ],
@@ -219,6 +274,11 @@
   [
    "reconocimiento",
    "test_imagen_simulada_de_punta_a_punta",
+   "Pasó"
+  ],
+  [
+   "reconocimiento",
+   "test_las_fotos_del_examen_son_nuevas_y_tienen_creditos",
    "Pasó"
   ],
   [
@@ -254,6 +314,21 @@
   [
    "segmentacion",
    "test_modelos_aprenden_y_se_guardan_como_bytes[bosque_aleatorio]",
+   "Pasó"
+  ],
+  [
+   "segmentacion",
+   "test_aumento_de_datos_no_separa_las_fotos_de_sus_etiquetas",
+   "Pasó"
+  ],
+  [
+   "segmentacion",
+   "test_la_validacion_cruzada_no_separa_las_fotos_de_un_grupo",
+   "Pasó"
+  ],
+  [
+   "segmentacion",
+   "test_la_validacion_cruzada_mide_con_fotos_que_no_entrenaron",
    "Pasó"
   ],
   [
@@ -394,6 +469,11 @@
   [
    "interfaz",
    "dibuja_las_capas_y_se_prenden_y_apagan",
+   "Pasó"
+  ],
+  [
+   "interfaz",
+   "los_nombres_junto_a_la_orilla_no_salen_cortados",
    "Pasó"
   ],
   [

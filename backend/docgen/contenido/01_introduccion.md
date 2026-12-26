@@ -15,7 +15,7 @@ Una fotografía del cielo tomada con un celular muestra puntos de luz, pero no d
 El servidor resuelve el problema en **5 pasos**, los mismos en el código, en la pantalla «Cómo funciona», en los diagramas y en este documento:
 
 1. **Leer la foto:** la fecha, la hora, el lugar y hacia dónde apuntaba, si la foto o el celular los traen.
-2. **Separar el cielo** de lo que no es cielo (techos, árboles, edificios), con un modelo de aprendizaje automático entrenado con fotos marcadas a mano.
+2. **Separar el cielo** de lo que no es cielo (techos, árboles, edificios), con un modelo de aprendizaje automático entrenado con fotos en las que ya está marcado qué es cielo y qué no.
 3. **Encontrar las estrellas:** los puntos de luz que hay dentro del cielo, con su posición y su brillo.
 4. **Reconocer las estrellas:** comparar los triángulos que forman las estrellas de la foto con los triángulos de un catálogo de {{ num(catalogo.estrellas) }} estrellas, y aceptar la respuesta solo si el teorema de Bayes dice que es muchísimo más probable que una coincidencia.
 5. **Dibujar y evaluar:** poner cada constelación, estrella, planeta y la Luna en su píxel, y estimar qué tan oscuro es el cielo de la foto con lógica difusa.
@@ -35,11 +35,11 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 
 **Lo que hace el sistema:**
 
-- Reconoce estrellas y constelaciones en fotografías del cielo nocturno con al menos 5 estrellas visibles, con o sin fecha, lugar y sensores.
+- Reconoce estrellas y constelaciones en fotografías del cielo nocturno, con o sin fecha, lugar y sensores. Si en la foto se distinguen 10 estrellas o más, casi siempre lo logra{% if rec.get("examen") %} (en el examen con fotografías nuevas, {{ rec.examen.aptas.reconocidas }} de {{ rec.examen.aptas.fotos }}){% endif %}; con menos, solo a veces.
 - Separa el cielo de techos, árboles, edificios, nubes y focos con el modelo de aprendizaje automático que mejor resultó de tres comparados.
 - Dibuja planetas, Luna, horizonte y puntos cardinales cuando sabe la fecha y el lugar.
 - Estima la calidad del cielo (urbano, suburbano, rural o muy oscuro).
-- Muestra un planetario del cielo de cualquier momento y lugar de México.
+- Muestra un planetario con el cielo de cualquier momento, visto desde una ciudad de México o desde la ubicación del usuario.
 - Permite al equipo subir y marcar fotos de entrenamiento, entrenar los modelos y comparar sus resultados.
 - Corre en un servidor de AWS con HTTPS.
 
@@ -69,4 +69,4 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 | 14. Manual de usuario | ¿Cómo se usa, pantalla por pantalla? |
 | 15. Conclusiones | ¿Qué se aprendió y qué falta? |
 
-Los anexos traen el glosario y la matriz de trazabilidad. Las rutas de archivo (por ejemplo `backend/sothix/services/ia/reconocimiento.py`) son relativas a la carpeta del proyecto. **Todas las cifras de este documento se leen al generarlo** de la base de datos Oracle, de las métricas medidas y de las pruebas automáticas; ninguna se escribe a mano.
+Los anexos traen el glosario y la matriz de trazabilidad. Las rutas de archivo (por ejemplo `backend/sothix/services/ia/reconocimiento.py`) son relativas a la carpeta del proyecto. **Los resultados que da este documento se leen al generarlo** de la base de datos Oracle, de las métricas medidas y de las pruebas automáticas; no se copian a mano.

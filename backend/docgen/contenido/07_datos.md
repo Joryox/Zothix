@@ -10,15 +10,15 @@ Las tablas se crean con las migraciones de Django desde `backend/sothix_web/mode
 
 - **Catálogo:** {{ num(catalogo.estrellas) }} estrellas (todas las que se ven a simple vista en un cielo oscuro, hasta magnitud 6), las {{ catalogo.constelaciones }} constelaciones oficiales y las {{ catalogo.lineas }} líneas de sus figuras. Vienen del atlas abierto d3-celestial (licencia BSD-3) y se cargan con `python manage.py cargar_catalogo`. El admin no permite modificarlas.
 - **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella.
-- **Aprendizaje:** las fotos de entrenamiento (solo el nombre del archivo, su autor y su licencia; la imagen está en disco), sus cuadritos marcados como cielo o no cielo, y los modelos entrenados con sus métricas y sus parámetros en bytes.
+- **Aprendizaje:** las fotos de entrenamiento (el nombre del archivo, su autor, su licencia, su grupo y si es de entrenamiento o de prueba; la imagen está en disco), sus cuadritos marcados como cielo o no cielo, y los modelos entrenados con sus métricas y sus parámetros en bytes. Cada vez que se entrena se agregan cuatro filas a `modelo`, una por modelo comparado; las anteriores se conservan como historial y solo una está activa.
 
 ## Diagrama entidad-relación
 
 El diagrama se genera del **esquema real de Oracle** (no de un dibujo hecho a mano): `backend/docgen/esquema.py` lee el diccionario de datos de Oracle (`user_tab_columns`, `user_constraints`, `user_indexes`) y `backend/docgen/diagramas.py` lo dibuja con notación de pata de gallo, acomodando las tablas por niveles para que ninguna línea se cruce. Primero va el diagrama general (solo las llaves) y luego uno por grupo con todas las columnas.
 
-{{ figura("er", "Diagrama entidad-relación general: las 9 tablas y auth_user, con sus llaves") }}
+Cómo se leen las puntas de cada línea: dos rayitas son «exactamente uno»; un círculo con una rayita, «cero o uno»; un círculo con la pata de gallo (tres dedos), «cero o muchos». Por ejemplo, cada estrella pertenece a exactamente una constelación, y una constelación tiene muchas estrellas. En las cajas, el punto negro marca las columnas que no pueden quedar vacías; PK es la llave primaria (identifica cada fila) y FK, una llave foránea (apunta a otra tabla).
 
-Cómo se lee la pata de gallo: `||` es «exactamente uno», `o|` es «cero o uno», `|{` es «uno o muchos» y `o{` es «cero o muchos». Por ejemplo, una constelación tiene muchas estrellas, y un análisis tiene cero o muchas estrellas reconocidas.
+{{ figura("er", "Diagrama entidad-relación general: las 9 tablas y auth_user, con sus llaves", alto="14.2cm") }}
 
 {{ figura("er_catalogo", "Grupo Catálogo: constelaciones, estrellas y líneas de las figuras") }}
 

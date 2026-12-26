@@ -34,6 +34,7 @@ skinparam ClassBackgroundColor #f8fafc
 skinparam ClassHeaderBackgroundColor #eef5fc
 skinparam NoteBorderColor #b45309
 skinparam NoteBackgroundColor #fff7e6
+hide empty description
 state "Leída" as Leida
 state "Cielo separado" as CieloSeparado
 state "No apta" as NoApta
@@ -42,7 +43,7 @@ state "No reconocida" as NoReconocida
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
 CieloSeparado : cuadritos de cielo y de no cielo
-NoApta : captura, de día o menos\ndel 8 % de cielo
+NoApta : captura, menos del 8 %\nde cielo o cielo muy claro
 [*] --> Recibida
 Recibida --> Rechazada : no es una imagen válida
 Recibida --> Leida : paso 1
@@ -51,6 +52,7 @@ CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
 EstrellasEncontradas --> Reconocida : paso 4, respuesta segura
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
+EstrellasEncontradas --> NoApta : paso 4, sin seguridad\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
 NoReconocida --> Dibujada : paso 5 con brújula\n(marcada como estimada)
 NoReconocida --> Evaluada : paso 5 sin brújula\n(solo la calidad)

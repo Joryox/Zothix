@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Metricas, Modelo } from "../api";
+import { ESCENAS, type Metricas, type Modelo } from "../api";
 import { PASOS } from "../components/ComoLoHizo";
 import { Materia, Titulo } from "../components/ui";
 import { useApi } from "../hooks";
@@ -9,25 +9,29 @@ interface Detalle {
   estrellas: number; constelaciones: number; analisis: number; fotos_entrenamiento: number; cuadritos: number;
   modelo: { id: number; nombre: string; exactitud: number; version: number } | null;
 }
-interface Grupo { casos: number; reconocidos: number; tasa: number; equivocados: number; tasa_10: number | null; casos_10: number; error_px_medio: number | null; segundos_medio: number; segundos_max: number }
+interface Grupo { casos: number; reconocidos: number; tasa: number; equivocados: number; tasa_10: number | null; casos_10: number; error_px_medio: number | null }
+interface Espejo { casos: number; aceptados: number; mayor_evidencia: number }
+interface Examen { fotos: number; reconocidas: number; correctas: number; equivocadas: number }
 /** Lo que escribe `python manage.py evaluar` en frontend/public/metricas/reconocimiento.json. */
 interface MetricasReconocimiento {
   fecha: string; semilla: number;
   simulados: Grupo & { por_estrellas: { desde: number; hasta: number | null; casos: number; tasa: number }[] };
   con_brujula: Grupo; con_techos: Grupo & { iou_cielo: number };
-  reales: { fotos: number; reconocidas: number; con_constelacion_esperada: number; constelacion_correcta: number;
-    lista: { archivo: string; reconocida: boolean; estrellas: number; constelaciones: string[]; segundos: number; esperada: string | null; correcta: boolean | null }[] };
+  espejo: { simulados: Espejo; fotos?: Espejo };
+  reales?: { fotos: number; reconocidas: number };
+  examen?: { aptas: Examen; no_aptas: Examen; celular: Examen; camara: Examen };
+  tiempos?: { fotos: number; medio: number; maximo: number };
 }
 
-const pct = (n: number) => `${(n * 100).toLocaleString("es-MX", { maximumFractionDigits: 1 })} %`;
 const fmt = (n: number, d = 1) => n.toLocaleString("es-MX", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (n: number) => `${fmt(n * 100)} %`;
 
 /** Qué hace cada paso, en palabras sencillas (el detalle técnico está en el documento). */
 const QUE_HACE: Record<number, string> = {
   1: "Lee la fecha, la hora, el lugar y la cámara guardados dentro de la foto (EXIF). Si la foto se tomó con el botón de cámara, usa además la brújula, la inclinación y el GPS del celular. Nada de esto es obligatorio: sin fecha no se dibujan los planetas, y sin lugar no se dibuja el horizonte.",
-  2: "Divide la foto en cuadritos de 32 × 32 píxeles y decide cuáles son cielo y cuáles son techo, árbol, edificio o suelo. Lo decide un modelo que aprendió de fotos marcadas a mano. Así las luces de una casa no se confunden con estrellas.",
-  3: "Dentro del cielo, calcula el brillo del fondo por zonas, se queda con los puntos que lo superan claramente y descarta las manchas grandes o alargadas (aviones, focos). De cada estrella guarda su centro y su brillo.",
-  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad.",
+  2: "Divide la foto en cuadritos de 32 × 32 píxeles y decide cuáles son cielo y cuáles son techo, árbol, edificio o suelo. Lo decide un modelo que aprendió de fotos ya marcadas. Así las luces de una casa no se confunden con estrellas.",
+  3: "Dentro del cielo, resta dos copias borrosas de la foto: lo que cambia despacio (el resplandor de la ciudad, una nube) se cancela y los puntos de luz quedan resaltados. Se queda con los que sobresalen al menos 5 veces el ruido y descarta las manchas grandes o alargadas (la Luna, focos, aviones). De cada estrella guarda su centro y su brillo.",
+  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad. Si no alcanza, lo intenta con las estrellas de otras partes de la foto; y si nada alcanza, dice que no pudo.",
   5: "Con la orientación encontrada proyecta sobre la foto las líneas de las constelaciones, los nombres, los planetas, la Luna y el horizonte. Además estima qué tan oscuro es el cielo con lógica difusa: «si se ven estrellas débiles y el fondo es oscuro, el cielo es rural».",
 };
 
@@ -54,11 +58,12 @@ function Modelos() {
   return (
     <>
       <table>
-        <thead><tr><th>Modelo</th><th>Exactitud</th><th>IoU del cielo</th><th>Precisión</th><th>Sensibilidad</th><th>Fotos</th></tr></thead>
+        <thead><tr><th>Modelo</th><th>Validación</th><th>Exactitud</th><th>IoU del cielo</th><th>Precisión</th><th>Sensibilidad</th><th>Fotos</th></tr></thead>
         <tbody>
           {modelos.datos.map((x) => (
             <tr key={x.id}>
               <td>{x.nombre}{x.activo && <span className="chip">el que se usa</span>}</td>
+              <td className="mono">{x.metricas.validacion ? pct(x.metricas.validacion.exactitud) : "—"}</td>
               <td className="mono">{pct(x.exactitud)}</td><td className="mono">{fmt(x.iou, 3)}</td>
               <td className="mono">{pct(x.precision)}</td><td className="mono">{pct(x.sensibilidad)}</td>
               <td className="mono">{x.fotos_entrenamiento} + {x.fotos_prueba}</td>
@@ -66,7 +71,7 @@ function Modelos() {
           ))}
         </tbody>
       </table>
-      <p className="pista">Medido en {activo?.fotos_prueba ?? "las"} fotos de prueba que ningún modelo vio al aprender. Exactitud: cuadritos bien clasificados. IoU: qué tanto se encima el cielo detectado con el cielo real (1 = perfecto). «Fotos»: de entrenamiento + de prueba.</p>
+      <p className="pista">«Validación»: con ella se elige el modelo. Se aprende con una parte de las fotos de entrenamiento, se mide con las que quedaron fuera y se promedia. Lo demás se mide en {activo?.fotos_prueba ?? "las"} fotos de prueba de otros autores, que ningún modelo vio al aprender. Exactitud: cuadritos bien clasificados. IoU: qué tanto se encima el cielo detectado con el cielo real (1 = perfecto). «Fotos»: de entrenamiento + de prueba.</p>
       {activo && <Matriz m={activo.metricas} />}
       {activo?.metricas.por_escena && (
         <table>
@@ -74,7 +79,7 @@ function Modelos() {
           <thead><tr><th>Escena</th><th>Fotos</th><th>Exactitud</th><th>IoU</th></tr></thead>
           <tbody>
             {Object.entries(activo.metricas.por_escena).map(([k, v]) => (
-              <tr key={k}><td>{k}</td><td className="mono">{v.fotos}</td><td className="mono">{pct(v.exactitud)}</td><td className="mono">{fmt(v.iou, 3)}</td></tr>
+              <tr key={k}><td>{ESCENAS[k] ?? k}</td><td className="mono">{v.fotos}</td><td className="mono">{pct(v.exactitud)}</td><td className="mono">{fmt(v.iou, 3)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -91,17 +96,19 @@ function Reconocimiento() {
   }, []);
   if (falta) return <p className="pista">Aún no se han medido (python manage.py evaluar).</p>;
   if (!m) return <p className="pista">Cargando las métricas…</p>;
-  const filas: [string, Grupo][] = [["Cielos simulados, a ciegas", m.simulados], ["Cielos simulados, con la brújula", m.con_brujula], ["Cielos simulados con techos y árboles", m.con_techos]];
+  const filas: [string, Grupo][] = [["Cielos simulados, a ciegas", m.simulados], ["Cielos simulados, con la brújula", m.con_brujula], ["Dibujados con un techo y un foco (pasos 2, 3 y 4)", m.con_techos]];
+  const examen = (m.examen ? [["Examen: fotos nuevas aptas, de celular", m.examen.celular], ["Examen: fotos nuevas aptas, de cámara", m.examen.camara],
+    ["Examen: no aptas (se espera «no pude reconocer»)", m.examen.no_aptas]] as [string, Examen][] : []).filter(([, g]) => g.fotos > 0);
   return (
     <>
       <table>
-        <thead><tr><th>Prueba</th><th>Casos</th><th>Reconocidos</th><th>Con 10 o más estrellas</th><th>Equivocados</th><th>Error medio</th><th>Tiempo medio</th></tr></thead>
+        <caption className="pista">Cielos simulados: se sabe la respuesta exacta</caption>
+        <thead><tr><th>Prueba</th><th>Casos</th><th>Reconocidos</th><th>Con 10 o más estrellas</th><th>Equivocados</th><th>Error medio</th></tr></thead>
         <tbody>
           {filas.map(([nombre, g]) => (
             <tr key={nombre}><td>{nombre}</td><td className="mono">{g.casos}</td><td className="mono">{pct(g.tasa)}</td><td className="mono">{g.tasa_10 != null ? pct(g.tasa_10) : "—"}</td><td className="mono">{g.equivocados}</td>
-              <td className="mono">{g.error_px_medio != null ? `${fmt(g.error_px_medio, 2)} px` : "—"}</td><td className="mono">{fmt(g.segundos_medio, 2)} s</td></tr>
+              <td className="mono">{g.error_px_medio != null ? `${fmt(g.error_px_medio, 2)} px` : "—"}</td></tr>
           ))}
-          <tr><td>Fotos reales (Wikimedia)</td><td className="mono">{m.reales.fotos}</td><td className="mono">{m.reales.reconocidas}</td><td className="mono">—</td><td className="mono">—</td><td className="mono">—</td><td className="mono">—</td></tr>
         </tbody>
       </table>
       <table>
@@ -109,10 +116,28 @@ function Reconocimiento() {
         <thead><tr><th>Estrellas en la foto</th><th>Casos</th><th>Reconocidos</th></tr></thead>
         <tbody>{m.simulados.por_estrellas.map((f) => <tr key={f.desde}><td>{f.hasta == null ? `${f.desde} o más` : `${f.desde} a ${f.hasta}`}</td><td className="mono">{f.casos}</td><td className="mono">{pct(f.tasa)}</td></tr>)}</tbody>
       </table>
-      {m.reales.con_constelacion_esperada > 0 && (
-        <p>En {m.reales.con_constelacion_esperada} fotos reales el título dice qué constelación aparece (por ejemplo «Orion over…»): el sistema la encontró en {m.reales.constelacion_correcta}.</p>
+      {(m.examen || m.reales) && (
+        <table>
+          <caption className="pista">Fotos reales</caption>
+          <thead><tr><th>Grupo</th><th>Fotos</th><th>Reconocidas</th><th>Equivocadas</th></tr></thead>
+          <tbody>
+            {examen.map(([nombre, g]) => (
+              <tr key={nombre}><td>{nombre}</td><td className="mono">{g.fotos}</td><td className="mono">{g.reconocidas} ({pct(g.reconocidas / g.fotos)})</td><td className="mono">{g.equivocadas}</td></tr>
+            ))}
+            {m.reales && <tr><td>De desarrollo: con ellas se corrigió el programa, así que no valen como examen</td><td className="mono">{m.reales.fotos}</td><td className="mono">{m.reales.reconocidas}</td><td className="mono">—</td></tr>}
+          </tbody>
+        </table>
       )}
-      <p className="pista">«Equivocados»: reconocimientos aceptados con la orientación equivocada (más de 1° de error). Cielos simulados: el simulador dibuja el cielo desde una orientación al azar, con ruido y estrellas falsas, y se compara con la respuesta conocida. Medido el {m.fecha} con semilla {m.semilla}.</p>
+      <p>
+        <strong>¿Inventa respuestas?</strong> Una foto en espejo tiene los mismos puntos de luz, pero ese cielo no existe: si el sistema la «reconociera», estaría inventando.
+        Aceptó {m.espejo.simulados.aceptados} de {m.espejo.simulados.casos} cielos simulados en espejo{m.espejo.fotos && ` y ${m.espejo.fotos.aceptados} de ${m.espejo.fotos.casos} fotos reales en espejo`}.
+      </p>
+      <p className="pista">
+        «Equivocados»: reconocimientos aceptados con la orientación equivocada (más de 1° de error). El simulador elige una orientación al azar, agrega ruido y estrellas falsas, y se compara con la respuesta conocida.
+        {m.examen && " Examen: fotos que no se usaron ni para entrenar ni para corregir el programa; «aptas» son las que a simple vista muestran al menos 10 estrellas, y se anotaron antes de probar."}
+        {m.tiempos && ` Una foto completa tarda en promedio ${fmt(m.tiempos.medio)} s (la más lenta, ${fmt(m.tiempos.maximo)} s) en la computadora del equipo.`}
+        {" "}Medido el {m.fecha} con semilla {m.semilla}.
+      </p>
     </>
   );
 }
@@ -146,7 +171,7 @@ export default function ComoFunciona() {
         <section key={p.n} className="glass card" aria-labelledby={`paso-${p.n}`}>
           <div className="cabecera">
             <h2 id={`paso-${p.n}`}><span className="num">{p.n}</span>{p.titulo}</h2>
-            {p.materia && <Materia m={p.materia} />}
+            {p.materias.map((m) => <Materia key={m} m={m} />)}
           </div>
           <p>{QUE_HACE[p.n]}</p>
           <p className="pista">Técnica: {p.tecnica}.</p>

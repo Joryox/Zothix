@@ -40,6 +40,7 @@ skinparam linetype polyline
 skinparam nodesep 40
 skinparam ranksep 45
 skinparam ClassFontSize 11
+skinparam packageStyle rectangle
 package "Catálogo" {
 entity "constelacion" as constelacion {
   * abreviatura : nvarchar2(3) <<PK>>
@@ -87,7 +88,7 @@ entity "foto_entrenamiento" as foto_entrenamiento {
   --
   revisada_por <<FK>>
   subida_por <<FK>>
-  (15 columnas más)
+  (16 columnas más)
 }
 entity "bloque_etiquetado" as bloque_etiquetado {
   * id : number(19) <<PK>>
@@ -104,15 +105,15 @@ entity "auth_user (Django)" as auth_user {
 }
 constelacion ||-[norank]-o{ estrella
 linea_constelacion }o--|| constelacion
-linea_constelacion }o--|| estrella : estrella_fin
-linea_constelacion }o--|| estrella : estrella_inicio
+linea_constelacion }o--|| estrella : "  estrella_fin"
+linea_constelacion }o--|| estrella : "  estrella_inicio"
 analisis }o--o| auth_user
 analisis }o--o| modelo
 estrella_reconocida }o--|| analisis
 estrella ||--o{ estrella_reconocida
 constelacion_reconocida }o--|| analisis
 constelacion ||--o{ constelacion_reconocida
-auth_user |o--o{ foto_entrenamiento : revisada_por
-auth_user |o--o{ foto_entrenamiento : subida_por
+auth_user |o--o{ foto_entrenamiento : "  revisada_por"
+auth_user |o--o{ foto_entrenamiento : "  subida_por"
 foto_entrenamiento ||--o{ bloque_etiquetado
 @enduml

@@ -8,9 +8,9 @@ Este capítulo dice quién usa el sistema, qué puede hacer cada quien y cómo s
 |---|---|---|---|---|
 | 1. Leer la foto | Fecha, hora, lugar y hacia dónde apuntaba; la imagen reducida a 1 024 px | Metadatos EXIF; brújula, inclinación y giro del celular | — | `metadatos.py` |
 | 2. Separar el cielo | Marca cada cuadrito de {{ ia.bloque }} × {{ ia.bloque }} px como cielo o no cielo | Regresión logística, bosque aleatorio y red convolucional, comparados contra una regla | Visión y aprendizaje automático | `segmentacion.py` |
-| 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo | Fondo por bloques, umbral de 5σ, manchas y centroides | Visión por computadora | `deteccion.py` |
+| 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo | Diferencia de gaussianas, umbral de 5σ, manchas y centroides | Visión por computadora | `deteccion.py` |
 | 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara | Triángulos con árbol KD, rotación de Kabsch, teorema de Bayes y mínimos cuadrados | Inteligencia artificial | `reconocimiento.py`, `camara.py` |
-| 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Inteligencia artificial | `superposicion.py`, `astronomia.py`, `calidad.py` |
+| 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Visión por computadora e inteligencia artificial | `superposicion.py`, `astronomia.py`, `calidad.py` |
 
 El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desde Oracle y `simulador.py` dibuja cielos de prueba con respuesta conocida. El capítulo 8 explica cada paso con las imágenes reales de una fotografía de ejemplo.
 
@@ -31,5 +31,5 @@ El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desd
 - **Foto subida sin datos** (por ejemplo, llegó por mensajería): reconoce las estrellas «a ciegas», solo con los triángulos. Dibuja constelaciones y estrellas, y pide la fecha y el lugar para poner planetas, Luna y horizonte.
 - **Foto tomada con el botón de cámara del sistema:** el navegador envía la brújula, la inclinación, el giro, la hora y el lugar. La brújula sirve como primera suposición y la búsqueda corrige su error. Si la brújula está muy equivocada (cerca de metales o sin calibrar), se busca también a ciegas.
 - **Pocas estrellas** (menos de {{ ia.min_estrellas }} o sin coincidencias suficientes): dice «no pude reconocer», nunca inventa. Si hay sensores, dibuja la posición *estimada con la brújula* y lo marca así.
-- **Foto que no sirve:** si es de día, si es una captura de pantalla o un documento, o si casi no tiene cielo (menos del {{ pct(ia.min_cielo, 0) }}), lo dice y explica por qué.
+- **Foto que no sirve:** si es una captura de pantalla o un documento, o si casi no tiene cielo (menos del {{ pct(ia.min_cielo, 0) }}), lo dice y explica por qué. Si el cielo se ve muy claro (de día o al atardecer), busca de todos modos, porque una foto nocturna de larga exposición también sale clara; si no reconoce nada, explica que el cielo es muy claro.
 - **Archivo que no es imagen** (o en formato HEIC sin convertir): responde con error 415 y no guarda nada.

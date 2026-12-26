@@ -2,7 +2,8 @@
 
 Es aprendizaje automático supervisado. La foto (de 1024 px de lado largo) se parte en cuadritos de 32 × 32 píxeles
 —32 columnas por 24 filas en una foto de 4:3— y un modelo decide, para cada cuadrito, si es «cielo» o «no es cielo».
-Las respuestas correctas las marcó una persona en la página «Fotos de entrenamiento» (tabla bloque_etiquetado).
+Las respuestas correctas son las marcas de la tabla bloque_etiquetado, que se corrigen en la página «Fotos de
+entrenamiento».
 
 Se comparan, con las mismas fotos de prueba que ninguno vio al entrenar:
 0. Una regla escrita a mano, sin aprendizaje (liso, con color de cielo y unido al borde de arriba): la línea base.
@@ -173,9 +174,10 @@ def rectas_perfectas(rgb: np.ndarray, tramo: int = 15) -> float:
 
 
 def _red():
-    """Red totalmente convolucional pequeña (~110 000 parámetros). Entra la foto reducida 4 veces con 4 canales
-    (rojo, verde, azul normalizados y la altura en la foto); tres reducciones de 2 × 2 dejan una celda por cuadrito y
-    tres capas con dilatación (huecos de 2, 4 y 8) le dejan ver hasta ~30 cuadritos alrededor: el contexto."""
+    """Red totalmente convolucional pequeña (132 977 parámetros). Entra la foto reducida 4 veces con 4 canales (rojo,
+    verde, azul normalizados y la altura en la foto); tres reducciones de 2 × 2 dejan una celda por cuadrito y tres
+    capas con dilatación (huecos de 2, 4 y 8) hacen que cada decisión mire una ventana de unos 31 × 31 cuadritos: el
+    contexto."""
     from torch import nn
 
     def capa(entrada: int, salida: int, dilatacion: int = 1) -> nn.Sequential:
@@ -214,6 +216,7 @@ class Modelo:
     objeto: object = None
     version: str = "1"
     id: int | None = None
+    perdidas: list[float] | None = None   # solo recién entrenada la red: su error medio en cada época
 
     @property
     def nombre(self) -> str:
@@ -307,16 +310,23 @@ def separar(rgb: np.ndarray, modelo: Modelo | None = None) -> Separacion:
     return Separacion(p, bloques, mascara, float(mascara.mean()), modelo.tipo)
 
 
+def todo_cielo(sep: Separacion) -> Separacion:
+    """La misma separación, pero con toda la foto como cielo (para una foto casi negra en la que no se ve nada más)."""
+    return Separacion(sep.probabilidad, np.ones_like(sep.bloques), np.ones_like(sep.mascara), 1.0, sep.modelo)
+
+
 # ---------------------------------------------------------------- entrenar y evaluar
 
 
 @dataclass
 class Ejemplo:
-    """Una foto etiquetada: sus píxeles, la etiqueta de cada cuadrito (1 cielo, 0 no cielo) y su tipo de escena."""
+    """Una foto etiquetada: sus píxeles, la etiqueta de cada cuadrito (1 cielo, 0 no cielo), su tipo de escena y su grupo
+    (las fotos parecidas, del mismo autor o de la misma noche, comparten grupo)."""
     rgb: np.ndarray
     etiquetas: np.ndarray
     escena: str = "otra"
     nombre: str = ""
+    grupo: str = ""
 
 
 def _xy(ejemplos: list[Ejemplo]) -> tuple[np.ndarray, np.ndarray]:
@@ -331,7 +341,8 @@ def entrenar(tipo: str, ejemplos: list[Ejemplo], semilla: int = 0, epocas: int =
     if tipo == "regla":
         return Modelo("regla")
     if tipo == "red_convolucional":
-        return Modelo(tipo, _entrenar_red(ejemplos, semilla, epocas))
+        red, perdidas = _entrenar_red(ejemplos, semilla, epocas)
+        return Modelo(tipo, red, perdidas=perdidas)
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
@@ -349,10 +360,32 @@ def entrenar(tipo: str, ejemplos: list[Ejemplo], semilla: int = 0, epocas: int =
     return Modelo(tipo, objeto)
 
 
-def _entrenar_red(ejemplos: list[Ejemplo], semilla: int, epocas: int):
-    """Descenso de gradiente (Adam) con entropía cruzada binaria. Cada época ve todas las fotos, a veces volteadas
-    de izquierda a derecha y con el brillo y el contraste cambiados al azar (aumento de datos): así aprende que un
-    techo es techo aunque la foto salga más clara o más oscura."""
+def variar(rgb: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Aumento de datos: una versión distinta de la foto, con sus etiquetas, para que la red no se aprenda las fotos de
+    memoria sino lo que tienen en común.
+    - La mitad de las veces, volteada de izquierda a derecha.
+    - La mitad de las veces, un recorte al azar de 40 a 100 % de cada lado: algunos quedan de puro cielo, como cuando se
+      apunta el celular hacia arriba y no sale ningún techo.
+    - Una de cada cuatro veces, con el cielo oscurecido hasta casi negro, como en las fotos de lugares sin luz.
+    - Siempre, con el brillo y el contraste cambiados: un techo es techo aunque la foto salga más clara o más oscura."""
+    if rng.random() < 0.5:
+        rgb, y = rgb[:, ::-1], y[:, ::-1]
+    if rng.random() < 0.5:
+        filas, cols = y.shape
+        n, m = (max(4, int(round(lado * rng.uniform(0.4, 1.0)))) for lado in (filas, cols))
+        i, j = int(rng.integers(0, max(1, filas - n + 1))), int(rng.integers(0, max(1, cols - m + 1)))
+        rgb = rgb[i * BLOQUE:(i + n) * BLOQUE, j * BLOQUE:(j + m) * BLOQUE]
+        y = y[i:i + n, j:j + m]
+    if rng.random() < 0.25:
+        negro = float(np.quantile(rgb[::4, ::4], rng.uniform(0.3, 0.7)))
+        rgb = np.clip((rgb - negro) * rng.uniform(1.0, 2.0), 0, 1)
+    rgb = np.clip(rgb * rng.uniform(0.6, 1.6), 0, 1) ** rng.uniform(0.75, 1.35)
+    return np.ascontiguousarray(rgb.astype(np.float32)), np.ascontiguousarray(y.astype(np.float32))
+
+
+def _entrenar_red(ejemplos: list[Ejemplo], semilla: int, epocas: int) -> tuple[object, list[float]]:
+    """Descenso de gradiente (Adam) con entropía cruzada binaria. Cada época ve todas las fotos, cada vez en una versión
+    distinta (`variar`). Devuelve la red y su pérdida media en cada época."""
     import torch
 
     torch.manual_seed(semilla)
@@ -363,23 +396,50 @@ def _entrenar_red(ejemplos: list[Ejemplo], semilla: int, epocas: int):
     n_cielo = sum(int(e.etiquetas.sum()) for e in ejemplos)
     n_total = sum(e.etiquetas.size for e in ejemplos)
     peso = torch.tensor((n_total - n_cielo) / max(n_cielo, 1), dtype=torch.float32)  # equilibra las dos clases
-    perdida = torch.nn.BCEWithLogitsLoss(pos_weight=peso)
+    entropia = torch.nn.BCEWithLogitsLoss(pos_weight=peso)
+    perdidas = []
     for _ in range(epocas):
         red.train()
+        suma = 0.0
         for k in rng.permutation(len(ejemplos)):
-            e = ejemplos[k]
-            rgb, y = e.rgb, e.etiquetas.astype(np.float32)
-            if rng.random() < 0.5:
-                rgb, y = rgb[:, ::-1], y[:, ::-1]
-            rgb = np.clip(rgb * rng.uniform(0.6, 1.6), 0, 1) ** rng.uniform(0.75, 1.35)
-            x = torch.from_numpy(_entrada_red(np.ascontiguousarray(rgb)))[None]
-            salida = red(x)[0, 0]
+            rgb, y = variar(ejemplos[k].rgb, ejemplos[k].etiquetas, rng)
+            salida = red(torch.from_numpy(_entrada_red(rgb))[None])[0, 0]
             opt.zero_grad()
-            perdida(salida, torch.from_numpy(np.ascontiguousarray(y))).backward()
+            perdida = entropia(salida, torch.from_numpy(y))
+            perdida.backward()
             opt.step()
+            suma += perdida.item()
         sched.step()
+        perdidas.append(round(suma / len(ejemplos), 4))
     red.eval()
-    return red
+    return red, perdidas
+
+
+def repartir(ejemplos: list[Ejemplo], partes: int, semilla: int = 0) -> list[list[Ejemplo]]:
+    """Reparte las fotos en `partes` partes casi iguales sin separar las de un mismo grupo: del grupo más grande al más
+    chico, cada uno va a la parte que lleva menos fotos (los empates se deciden al azar, con la semilla)."""
+    grupos: dict[str, list[Ejemplo]] = {}
+    for e in ejemplos:
+        grupos.setdefault(e.grupo or e.nombre, []).append(e)
+    al_azar = np.random.default_rng(semilla).permutation(len(grupos))
+    en_orden = [list(grupos.values())[i] for i in al_azar]
+    salida: list[list[Ejemplo]] = [[] for _ in range(partes)]
+    for fotos in sorted(en_orden, key=len, reverse=True):
+        min(salida, key=len).extend(fotos)
+    return salida
+
+
+def validacion_cruzada(tipo: str, ejemplos: list[Ejemplo], partes: int = 4, semilla: int = 0,
+                       epocas: int = 40) -> list[float]:
+    """Qué tan bueno es un tipo de modelo, sin gastar las fotos de prueba. Las fotos de entrenamiento se reparten en
+    `partes`; se entrena con todas menos una parte, se mide con la que quedó fuera y se repite hasta que cada parte quedó
+    fuera una vez. Devuelve la exactitud de cada vuelta; con su promedio se elige el modelo que usa el sistema."""
+    reparto = repartir(ejemplos, partes, semilla)
+    exactitudes = []
+    for k, fuera in enumerate(reparto):
+        dentro = [e for otra in reparto[:k] + reparto[k + 1:] for e in otra]
+        exactitudes.append(evaluar(entrenar(tipo, dentro, semilla, epocas), fuera)["exactitud"])
+    return exactitudes
 
 
 def metricas(real: np.ndarray, predicho: np.ndarray) -> dict:

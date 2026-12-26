@@ -7,6 +7,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Assy-Turgen_Observatory_against_the_backdrop_of_the_center_of_the_Milky_Way_and_the_star-forming_region_around_Antares.jpg",
   "titulo": "Assy-Turgen Observatory against the backdrop of the center of the Milky Way and the star-forming region around Antares.jpg",
   "escena": "edificios",
+  "grupo": "Astrobond",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -699,6 +700,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Grandeur_Around_Gemini_South_(iotw2446a).jpg",
   "titulo": "Grandeur Around Gemini South (iotw2446a).jpg",
   "escena": "edificios",
+  "grupo": "International Gemini Observatory/NOIRLab/NSF/AURA/P. Horálek (Institute of Physics in Opava)",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -1639,6 +1641,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Northern_Lights_Over_Red_Roofed_Cabins_(63879565).jpeg",
   "titulo": "Northern Lights Over Red Roofed Cabins (63879565).jpeg",
   "escena": "techo",
+  "grupo": "Preserved Light Photography",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -2399,6 +2402,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Starlight_I_(85196709).jpeg",
   "titulo": "Starlight I (85196709).jpeg",
   "escena": "techo",
+  "grupo": "Sindre Skrede",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -3125,6 +3129,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Starlight_Ii_(85196707).jpeg",
   "titulo": "Starlight Ii (85196707).jpeg",
   "escena": "techo",
+  "grupo": "Sindre Skrede",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -3885,6 +3890,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_and_clouds_in_the_night_sky_over_Chalfont_St_Giles.jpg",
   "titulo": "Stars and clouds in the night sky over Chalfont St Giles.jpg",
   "escena": "nubes",
+  "grupo": "Timo Newton-Syms from Helsinki, Finland and Chalfont St Giles, Buckinghamshire, England",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -4645,6 +4651,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_over_houses_in_Loddebo.jpg",
   "titulo": "Stars over houses in Loddebo.jpg",
   "escena": "edificios",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -5405,7 +5412,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D0%B6%D0%B5_%D1%8F%D0%B2%D0%BB%D1%8F%D0%B5%D1%82%D1%81%D1%8F_%D1%87%D0%B0%D1%81%D1%82%D1%8C%D1%8E_%D0%B2%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9.jpg",
   "titulo": "Тоже является частью вселенной.jpg",
   "escena": "otra",
-  "conjunto": "entrenamiento",
+  "grupo": "MLapsar",
+  "conjunto": "prueba",
   "cielo": [
    [
     0,
@@ -6097,7 +6105,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Ancient_Constellations_over_ALMA.jpg",
   "titulo": "Ancient Constellations over ALMA.jpg",
   "escena": "edificios",
-  "conjunto": "prueba",
+  "grupo": "ESO",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -6857,6 +6866,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Constellation_Orion_over_a_house_at_night_in_Tuntorp.jpg",
   "titulo": "Constellation Orion over a house at night in Tuntorp.jpg",
   "escena": "arboles",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -7605,6 +7615,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_Over_Chincoteague_Island_(45997514214).jpg",
   "titulo": "Orion Over Chincoteague Island (45997514214).jpg",
   "escena": "despejado",
+  "grupo": "John Brighenti from Rockville, MD, United States",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -8365,7 +8376,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_Over_Scion_(85533795).jpeg",
   "titulo": "Orion Over Scion (85533795).jpeg",
   "escena": "despejado",
-  "conjunto": "entrenamiento",
+  "grupo": "Jason Amunwa",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -9017,7 +9029,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_Over_Zion_(6834083754).jpg",
   "titulo": "Orion Over Zion (6834083754).jpg",
   "escena": "despejado",
-  "conjunto": "entrenamiento",
+  "grupo": "Zion National Park",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -9777,6 +9790,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_Rises_Over_Mount_Etna_(ann22042ag).jpg",
   "titulo": "Orion Rises Over Mount Etna (ann22042ag).jpg",
   "escena": "despejado",
+  "grupo": "Dario Giannobile/IAU OAE",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -10571,6 +10585,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_Watching_Over_ALMA.jpg",
   "titulo": "Orion Watching Over ALMA.jpg",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -11331,6 +11346,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_above_the_VLT.png",
   "titulo": "Orion above the VLT.png",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -12271,6 +12287,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_lake_red.jpg",
   "titulo": "Orion lake red.jpg",
   "escena": "otra",
+  "grupo": "Anthony's astro",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -13269,6 +13286,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_Arches_UT.jpg",
   "titulo": "Orion over Arches UT.jpg",
   "escena": "arboles",
+  "grupo": "Daniel Schwen",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -14113,7 +14131,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_the_First_Snow_of_the_Year_-_Flickr_-_nicocarver.jpg",
   "titulo": "Orion over the First Snow of the Year - Flickr - nicocarver.jpg",
   "escena": "arboles",
-  "conjunto": "entrenamiento",
+  "grupo": "Nico Carver (NebulaPhotos.com)",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -15053,7 +15072,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_the_forest_in_Tuntorp_1.jpg",
   "titulo": "Orion over the forest in Tuntorp 1.jpg",
   "escena": "arboles",
-  "conjunto": "prueba",
+  "grupo": "W.carter",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -15881,6 +15901,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_the_forest_in_Tuntorp_2.jpg",
   "titulo": "Orion over the forest in Tuntorp 2.jpg",
   "escena": "arboles",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -16661,6 +16682,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_the_forest_in_Tuntorp_3.jpg",
   "titulo": "Orion over the forest in Tuntorp 3.jpg",
   "escena": "arboles",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -17441,6 +17463,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_over_the_forest_in_Tuntorp_4.jpg",
   "titulo": "Orion over the forest in Tuntorp 4.jpg",
   "escena": "arboles",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -18285,6 +18308,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_raising_over_petroglyphs_(dsc_5993-cc).jpg",
   "titulo": "Orion raising over petroglyphs (dsc 5993-cc).jpg",
   "escena": "despejado",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -19045,7 +19069,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Orion_snow.jpg",
   "titulo": "Orion snow.jpg",
   "escena": "arboles",
-  "conjunto": "prueba",
+  "grupo": "Anthony's astro",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -19697,7 +19722,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Sirius_and_Orion_over_Odense_Harbour_at_night.jpg",
   "titulo": "Sirius and Orion over Odense Harbour at night.jpg",
   "escena": "edificios",
-  "conjunto": "entrenamiento",
+  "grupo": "Askeuhd",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -20525,6 +20551,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Constellation_Orion_over_a_Dune_Ridge_(52547949146).jpg",
   "titulo": "The Constellation Orion over a Dune Ridge (52547949146).jpg",
   "escena": "despejado",
+  "grupo": "Great Sand Dunes National Park and Preserve",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -21251,6 +21278,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Orion_constellation_as_seen_over_the_Mayall_4-meter_Telescope_on_Kitt_Peak_(noao0803a).jpg",
   "titulo": "The Orion constellation as seen over the Mayall 4-meter Telescope on Kitt Peak (noao0803a).jpg",
   "escena": "edificios",
+  "grupo": "J. Glaspey and NOIRLab/NSF/AURA",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -22011,6 +22039,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_Dipper_Constellation_Over_Dunes_(38836718054).jpg",
   "titulo": "Big Dipper Constellation Over Dunes (38836718054).jpg",
   "escena": "despejado",
+  "grupo": "Great Sand Dunes National Park and Preserve",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -22839,6 +22868,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_Dipper_Orangefloyd.jpg",
   "titulo": "Big Dipper Orangefloyd.jpg",
   "escena": "arboles",
+  "grupo": "Orange Floyd",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -23599,7 +23629,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_Dipper_Shining_Through_Clouds.jpg",
   "titulo": "Big Dipper Shining Through Clouds.jpg",
   "escena": "nubes",
-  "conjunto": "entrenamiento",
+  "grupo": "Eric Kilby",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -24359,7 +24390,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_Dipper_over_Bisti_De-Na-Zin_Wilderness.jpg",
   "titulo": "Big Dipper over Bisti De-Na-Zin Wilderness.jpg",
   "escena": "despejado",
-  "conjunto": "prueba",
+  "grupo": "John Fowler",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -25119,6 +25151,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_Dipper_over_Sandvik_-_natural.jpg",
   "titulo": "Big Dipper over Sandvik - natural.jpg",
   "escena": "otra",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -25963,7 +25996,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Big_dipper_over_the_historic_Bahram_Carvansaray.jpg",
   "titulo": "Big dipper over the historic Bahram Carvansaray.jpg",
   "escena": "edificios",
-  "conjunto": "entrenamiento",
+  "grupo": "Ali.matinfar",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -26999,6 +27033,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Northeast_Sky_over_Georgia_(33162200435).jpg",
   "titulo": "Northeast Sky over Georgia (33162200435).jpg",
   "escena": "arboles",
+  "grupo": "Stephen Rahn from Macon, GA, USA",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -27759,7 +27794,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_in_winter_over_Brofjorden_at_Sandvik_1.jpg",
   "titulo": "Stars in winter over Brofjorden at Sandvik 1.jpg",
   "escena": "otra",
-  "conjunto": "prueba",
+  "grupo": "W.carter",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -28621,6 +28657,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The-big-dipper-over-the-old-uppsala-church-gamla-uppsala-kyrka.jpg",
   "titulo": "The-big-dipper-over-the-old-uppsala-church-gamla-uppsala-kyrka.jpg",
   "escena": "edificios",
+  "grupo": "Kevin Cho",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -29273,6 +29310,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Big_Dipper_and_some_electricity_pylons_in_Tuntorp,_Brastad.jpg",
   "titulo": "The Big Dipper and some electricity pylons in Tuntorp, Brastad.jpg",
   "escena": "edificios",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -30033,6 +30071,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Thin_clouds_and_the_Big_Dipper_over_Brastad_1.jpg",
   "titulo": "Thin clouds and the Big Dipper over Brastad 1.jpg",
   "escena": "nubes",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -30793,7 +30832,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Thin_clouds_and_the_Big_Dipper_over_Brastad_2.jpg",
   "titulo": "Thin clouds and the Big Dipper over Brastad 2.jpg",
   "escena": "nubes",
-  "conjunto": "prueba",
+  "grupo": "W.carter",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -31637,6 +31677,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Thin_clouds_and_the_Big_Dipper_over_Brastad_3.jpg",
   "titulo": "Thin clouds and the Big Dipper over Brastad 3.jpg",
   "escena": "nubes",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -32329,6 +32370,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Ursa_Major_over_Saint-Hugues-de-Chartreuse,_France-7423.jpg",
   "titulo": "Ursa Major over Saint-Hugues-de-Chartreuse, France-7423.jpg",
   "escena": "nubes",
+  "grupo": "Raimond Spekking",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -33089,6 +33131,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:(Night_Clouds_,_20240404-A7202924.JPG)_-_Flickr_-_Tero_Karppinen.jpg",
   "titulo": "(Night Clouds , 20240404-A7202924.JPG) - Flickr - Tero Karppinen.jpg",
   "escena": "nubes",
+  "grupo": "Tero Karppinen from Finland",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -33849,7 +33892,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:AT4_under_the_night_sky_(eso-paranal-lv3).jpg",
   "titulo": "AT4 under the night sky (eso-paranal-lv3).jpg",
   "escena": "edificios",
-  "conjunto": "prueba",
+  "grupo": "ESO",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -34609,6 +34653,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:An_Emu_in_the_Sky_over_Paranal.jpg",
   "titulo": "An Emu in the Sky over Paranal.jpg",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -35301,6 +35346,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Camping_under_the_stars.jpg",
   "titulo": "Camping under the stars.jpg",
   "escena": "nubes",
+  "grupo": "Ben Njeri",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -36061,6 +36107,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Dark_clouds_and_a_starry_night_sky_(potw2639a).jpg",
   "titulo": "Dark clouds and a starry night sky (potw2639a).jpg",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -36821,6 +36868,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Day_005_Photo365_Night_(94991051).jpeg",
   "titulo": "Day 005 Photo365 Night (94991051).jpeg",
   "escena": "nubes",
+  "grupo": "Makia Minich",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -37581,6 +37629,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Laser_Towards_Milky_Ways_Centre.jpg",
   "titulo": "Laser Towards Milky Ways Centre.jpg",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -38613,6 +38662,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Lighting,_Stars,_and_Houses_(36962357236).jpg",
   "titulo": "Lighting, Stars, and Houses (36962357236).jpg",
   "escena": "edificios",
+  "grupo": "Kevin M. Gill",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -39373,6 +39423,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Night_Sky_Over_the_Maple_Trees.jpg",
   "titulo": "Night Sky Over the Maple Trees.jpg",
   "escena": "arboles",
+  "grupo": "Mmfgh",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -40133,6 +40184,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Perseids_and_clouds_over_east_Tuntorp.jpg",
   "titulo": "Perseids and clouds over east Tuntorp.jpg",
   "escena": "nubes",
+  "grupo": "W.carter",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -40757,6 +40809,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Sky_And_Clouds_And_Tree_(125029693).jpeg",
   "titulo": "Sky And Clouds And Tree (125029693).jpeg",
   "escena": "nubes",
+  "grupo": "Oka Photo",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -41517,6 +41570,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Soccer_goal_construction_with_night_sky_clouds_(Unsplash).jpg",
   "titulo": "Soccer goal construction with night sky clouds (Unsplash).jpg",
   "escena": "nubes",
+  "grupo": "Mitchell Lawler dalawler",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -42277,6 +42331,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Song_of_stars,_clouds_and_rocks.jpg",
   "titulo": "Song of stars, clouds and rocks.jpg",
   "escena": "despejado",
+  "grupo": "Omar Zakaria",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -43057,6 +43112,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_And_Clouds_Of_Horses_(110203005).jpeg",
   "titulo": "Stars And Clouds Of Horses (110203005).jpeg",
   "escena": "arboles",
+  "grupo": "John Pretorius",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -43817,6 +43873,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_and_Clouds_Over_Headstone_Rock_(30230087163).jpg",
   "titulo": "Stars and Clouds Over Headstone Rock (30230087163).jpg",
   "escena": "otra",
+  "grupo": "Joshua Tree National Park",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -44441,6 +44498,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_and_clouds_(175372013).jpg",
   "titulo": "Stars and clouds (175372013).jpg",
   "escena": "nubes",
+  "grupo": "Chad Ajamian",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -45201,6 +45259,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_visible_through_the_clouds_-_Takeshi_DSC_7269_(9322232183).jpg",
   "titulo": "Stars visible through the clouds - Takeshi DSC 7269 (9322232183).jpg",
   "escena": "nubes",
+  "grupo": "Takeshi Kuboki from Amagasaki, Japan",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -45961,6 +46020,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_visible_through_the_clouds_-_Takeshi_DSC_7289_(9308898811).jpg",
   "titulo": "Stars visible through the clouds - Takeshi DSC 7289 (9308898811).jpg",
   "escena": "nubes",
+  "grupo": "Takeshi Kuboki from Amagasaki, Japan",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -46721,6 +46781,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_IRAM_30-meter_telescope_scanning_the_night_sky.jpg",
   "titulo": "The IRAM 30-meter telescope scanning the night sky.jpg",
   "escena": "edificios",
+  "grupo": "IRAM-gre",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -47481,6 +47542,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Stars_At_Night_Are_Big_And_Bright_(35868666531).jpg",
   "titulo": "The Stars At Night Are Big And Bright (35868666531).jpg",
   "escena": "nubes",
+  "grupo": "Paul VanDerWerf from Brunswick, Maine, USA",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -48453,6 +48515,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Zodiacal_Glow_Lightens_Paranal_Sky.jpg",
   "titulo": "Zodiacal Glow Lightens Paranal Sky.jpg",
   "escena": "edificios",
+  "grupo": "ESO",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -49213,7 +49276,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Chapel_of_the_Holy_Cross_under_the_starry_sky.jpg",
   "titulo": "Chapel of the Holy Cross under the starry sky.jpg",
   "escena": "edificios",
-  "conjunto": "entrenamiento",
+  "grupo": "Hino555",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -50109,6 +50173,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Fruita_Schoolhouse_with_night_sky.jpg",
   "titulo": "Fruita Schoolhouse with night sky.jpg",
   "escena": "techo",
+  "grupo": "InDancingLight",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -50869,7 +50934,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Laser_Guide_Star_Sweeps_Across_a_Starry_Sky.jpg",
   "titulo": "Laser Guide Star Sweeps Across a Starry Sky.jpg",
   "escena": "edificios",
-  "conjunto": "prueba",
+  "grupo": "ESO",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -51629,6 +51695,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Night_sky_in_Carpathians.jpg",
   "titulo": "Night sky in Carpathians.jpg",
   "escena": "techo",
+  "grupo": "Kulish Kateryna",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -52389,6 +52456,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Red_Mountain_at_Night_-_Flickr_-_snowpeak.jpg",
   "titulo": "Red Mountain at Night - Flickr - snowpeak.jpg",
   "escena": "despejado",
+  "grupo": "John Fowler",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -53149,6 +53217,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Tower_And_The_Starry_Sky_(195432691).jpeg",
   "titulo": "Tower And The Starry Sky (195432691).jpeg",
   "escena": "edificios",
+  "grupo": "Oliver Griebl",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -53929,6 +53998,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Tujas_nakts_zvaigznes_augusts_(10)_(20853163776).jpg",
   "titulo": "Tujas nakts zvaigznes augusts (10) (20853163776).jpg",
   "escena": "edificios",
+  "grupo": "Helmuts Rudzītis from Rīga, Latvia",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -54709,6 +54779,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Tujas_nakts_zvaigznes_augusts_(16)_(20258407593).jpg",
   "titulo": "Tujas nakts zvaigznes augusts (16) (20258407593).jpg",
   "escena": "despejado",
+  "grupo": "Helmuts Rudzītis from Rīga, Latvia",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -55469,6 +55540,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%B4_%D0%B7%D0%BE%D1%80%D0%BD%D1%8B%D0%BC_%D0%BD%D0%B5%D0%B1%D0%B0%D0%BC_-)_..._Under_starry_sky_-)_-_panoramio.jpg",
   "titulo": "Пад зорным небам -) ... Under starry sky -) - panoramio.jpg",
   "escena": "edificios",
+  "grupo": "diluted88",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -56297,7 +56369,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Hello_Milky_Way_(220754185).jpeg",
   "titulo": "Hello Milky Way (220754185).jpeg",
   "escena": "despejado",
-  "conjunto": "prueba",
+  "grupo": "Rami Ammoun",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -57057,6 +57130,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Joshua_Tree_Milky_Way.jpg",
   "titulo": "Joshua Tree Milky Way.jpg",
   "escena": "arboles",
+  "grupo": "Benjamin Inouye",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -57817,6 +57891,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Majestic_Milky_Way.jpg",
   "titulo": "Majestic Milky Way.jpg",
   "escena": "arboles",
+  "grupo": "Chalizham",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -58577,6 +58652,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way,_Jupiter,_and_night_sky_over_Queen_Valley_(50836084491).jpg",
   "titulo": "Milky Way, Jupiter, and night sky over Queen Valley (50836084491).jpg",
   "escena": "arboles",
+  "grupo": "Joshua Tree National Park",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -59337,6 +59413,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_Forest_Horizon.jpg",
   "titulo": "Milky Way Forest Horizon.jpg",
   "escena": "arboles",
+  "grupo": "Wilson Alexander Nicklaus",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -60181,6 +60258,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_Joshua_Tree_(220895735).jpeg",
   "titulo": "Milky Way Joshua Tree (220895735).jpeg",
   "escena": "despejado",
+  "grupo": "Rami Ammoun",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -60941,7 +61019,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_Prevalla.jpg",
   "titulo": "Milky Way Prevalla.jpg",
   "escena": "arboles",
-  "conjunto": "entrenamiento",
+  "grupo": "Arjola Dema",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,
@@ -61817,6 +61896,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_and_Joshua_Trees_Mojave_National_Preserve_in_California.jpg",
   "titulo": "Milky Way and Joshua Trees Mojave National Preserve in California.jpg",
   "escena": "arboles",
+  "grupo": "Gayinspandex1",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -62577,6 +62657,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_from_Grand_Canyon_Lodge_North_Rim_9959.jpg",
   "titulo": "Milky Way from Grand Canyon Lodge North Rim 9959.jpg",
   "escena": "arboles",
+  "grupo": "ImagePerson",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -63473,6 +63554,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_over_Avenue_of_Baobabs_(ann22042n).jpg",
   "titulo": "Milky Way over Avenue of Baobabs (ann22042n).jpg",
   "escena": "arboles",
+  "grupo": "Amirreza Kamkar/IAU OAE",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -64349,6 +64431,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_over_Dry_Tree.jpg",
   "titulo": "Milky Way over Dry Tree.jpg",
   "escena": "arboles",
+  "grupo": "Sebas FL",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -65385,6 +65468,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_over_North_Rim,_Grand_Canyon.jpg",
   "titulo": "Milky Way over North Rim, Grand Canyon.jpg",
   "escena": "arboles",
+  "grupo": "Paul Harrison",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -66165,6 +66249,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_over_Western_Pennsylvania_Trees_(44451751612).jpg",
   "titulo": "Milky Way over Western Pennsylvania Trees (44451751612).jpg",
   "escena": "arboles",
+  "grupo": "John Brighenti from Rockville, MD, United States",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -66920,11 +67005,12 @@
  {
   "archivo": "wm178.jpg",
   "fuente": "wikimedia",
-  "autor": "",
+  "autor": "CazzJj",
   "licencia": "CC BY 4.0",
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_over_melaleuca_tree_(54606104222).jpg",
   "titulo": "Milky Way over melaleuca tree (54606104222).jpg",
   "escena": "arboles",
+  "grupo": "CazzJj",
   "conjunto": "prueba",
   "cielo": [
    [
@@ -67685,6 +67771,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_Way_through_a_Joshua_Tree_(36773577222).jpg",
   "titulo": "Milky Way through a Joshua Tree (36773577222).jpg",
   "escena": "arboles",
+  "grupo": "Joshua Tree National Park",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -68337,6 +68424,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_way_above_tree.jpg",
   "titulo": "Milky way above tree.jpg",
   "escena": "arboles",
+  "grupo": "jason jenkins from stockton, california",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -68989,6 +69077,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Milky_way_tree.jpg",
   "titulo": "Milky way tree.jpg",
   "escena": "arboles",
+  "grupo": "Simon Weise",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -69749,7 +69838,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_at_Holma_Marina_1.jpg",
   "titulo": "Stars and Milky Way at Holma Marina 1.jpg",
   "escena": "arboles",
-  "conjunto": "prueba",
+  "grupo": "W.carter",
+  "conjunto": "entrenamiento",
   "cielo": [
    [
     1,
@@ -70529,6 +70619,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:Teddy_Bear_Cholla_and_the_Milky_Way_(53433933301).jpg",
   "titulo": "Teddy Bear Cholla and the Milky Way (53433933301).jpg",
   "escena": "arboles",
+  "grupo": "Joshua Tree National Park",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -71309,6 +71400,7 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Milky_Way_over_the_Oasis_of_Mara_(29954101654).jpg",
   "titulo": "The Milky Way over the Oasis of Mara (29954101654).jpg",
   "escena": "arboles",
+  "grupo": "Joshua Tree National Park",
   "conjunto": "entrenamiento",
   "cielo": [
    [
@@ -71933,7 +72025,8 @@
   "url_origen": "https://commons.wikimedia.org/wiki/File:The_Milky_Way_rises_over_pine_trees_(29213310230).jpg",
   "titulo": "The Milky Way rises over pine trees (29213310230).jpg",
   "escena": "arboles",
-  "conjunto": "entrenamiento",
+  "grupo": "arbitragery",
+  "conjunto": "prueba",
   "cielo": [
    [
     1,

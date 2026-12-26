@@ -6,6 +6,7 @@ CT="${ORACLE_CONTAINER:-oracle23c}"
 set -a; . <(grep -E '^ORACLE_' .env); set +a
 docker exec -i "$CT" sqlplus -s / as sysdba <<SQL
 whenever sqlerror exit failure
+set feedback off
 alter session set container=${ORACLE_SERVICE};
 begin
   for t in (select table_name from dba_tables where owner = '${ORACLE_USER}'
@@ -26,4 +27,4 @@ begin
 end;
 /
 SQL
-echo "permisos de lectura listos"
+echo "Permisos de lectura de ${ORACLE_READONLY_USER} listos."

@@ -25,7 +25,7 @@ BASE = os.environ.get("SOTHIX_CAPTURAS", "http://127.0.0.1:5173")
 PAGINAS = {
     "inicio": ("/", 4000),
     "analizar": ("/analizar?ejemplo=via_lactea.jpg", 15000),
-    "planetario": ("/planetario", 8000),
+    "planetario": ("/planetario?fecha=2026-12-28T21:00", 8000),
     "como-funciona": ("/como-funciona", 6000),
     "entrenamiento": ("/entrenamiento", 5000),
 }

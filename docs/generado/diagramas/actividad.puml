@@ -48,39 +48,38 @@ partition "1. Leer la foto" {
   (EXIF, formulario o sensores);
 }
 partition "2. Separar el cielo" {
-  :Clasificar cuadritos de 32 px
-  con el modelo activo;
+  :Clasificar cada cuadrito de 32 × 32 píxeles
+  como cielo o no cielo, con el modelo activo;
 }
-if (¿Es de noche, no es una captura y\nhay al menos 8 % de cielo?) then (no)
+if (¿No es una captura y hay\nal menos 8 % de cielo?) then (no)
   :Decir por qué
 no se buscan
 estrellas;
 else (sí)
   partition "3. Encontrar las estrellas" {
-    :Restar el fondo y buscar
-manchas dentro del cielo;
+    :Resaltar los puntos de luz que hay dentro del cielo
+y quedarse solo con los que parecen estrellas;
   }
   partition "4. Reconocer las estrellas" {
     :Comparar triángulos con el
 catálogo y decidir con Bayes;
     if (¿Respuesta segura?) then (sí)
-      :Ajuste fino por
+      :Último ajuste por
 mínimos cuadrados;
     else (no)
-      if (¿Hay brújula?) then (sí)
+      if (¿Hay brújula y el\ncielo es oscuro?) then (sí)
         :Posición estimada
         con la brújula
         (marcada);
       else (no)
-        :«No pude
-        reconocer»;
+        :«No pude reconocer» o
+        «el cielo es muy claro»;
       endif
     endif
   }
   partition "5. Dibujar y evaluar" {
-    :Constelaciones, planetas,
-    Luna y horizonte (si se
-    conoce la orientación);
+    :Constelaciones, planetas, Luna y horizonte
+    (si se conoce la orientación de la cámara);
     :Calidad del cielo con lógica difusa;
   }
 endif

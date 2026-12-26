@@ -52,5 +52,15 @@ def test_al_arrancar_migra_y_carga_lo_que_falta():
     pasos = ["migrate --noinput", "cargar_catalogo", "importar_fotos", "usuario_demo", "exec uvicorn"]
     posiciones = [inicio.index(p) for p in pasos]
     assert posiciones == sorted(posiciones)
+
+
+def test_los_usuarios_de_oracle_se_crean_al_encender_si_faltan():
+    """La imagen de Oracle ya trae la base creada y se salta la carpeta «setup»: el script va en «startup», que corre
+    en cada encendido, y por eso revisa antes si cada usuario ya existe."""
+    montajes = [v for v in SERVICIOS["oracle"]["volumes"] if v.startswith("./oracle:")]
+    assert montajes == ["./oracle:/opt/oracle/scripts/startup:ro"]
     usuarios = (R / "deploy/oracle/01_usuarios.sh").read_text()
-    assert "create user ${SOTHIX_USUARIO}" in usuarios and "create user ${LECTOR_USUARIO}" in usuarios
+    for usuario in ("SOTHIX_USUARIO", "LECTOR_USUARIO"):
+        assert usuarios.index(f"if not existe('${{{usuario}}}')") < usuarios.index(f"create user ${{{usuario}}}")
+    assert not re.search(r"^\s*exit\b", usuarios, re.M)   # la imagen lo lee con «.»: un exit apagaría la base
+    assert "grant read, write on directory DATA_PUMP_DIR" in usuarios   # sin este permiso no hay respaldos

@@ -54,8 +54,9 @@ class Catalogo:
     @classmethod
     def desde_filas(cls, estrellas: Iterable[dict], constelaciones: Iterable[dict], lineas: Iterable[dict]) -> Catalogo:
         """Arma el catálogo con filas tipo diccionario (de los CSV o de Oracle). Las estrellas quedan de la más
-        brillante a la más débil."""
-        filas = sorted(estrellas, key=lambda e: float(e["magnitud"]))
+        brillante a la más débil; las de igual brillo, por su número Hipparcos, para que el orden (y con él los
+        triángulos que se forman) sea el mismo en cualquier computadora."""
+        filas = sorted(estrellas, key=lambda e: (float(e["magnitud"]), int(e["hip"])))
         hip = np.array([int(e["hip"]) for e in filas])
         pos = {h: k for k, h in enumerate(hip)}
         ls = [(pos[int(x["hip_inicio"])], pos[int(x["hip_fin"])], x["constelacion"]) for x in lineas

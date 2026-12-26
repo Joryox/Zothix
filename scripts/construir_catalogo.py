@@ -37,9 +37,12 @@ NOMBRES_ES = {
     36850: "Cástor", 49669: "Régulo", 11767: "Estrella Polar", 57632: "Denébola", 46390: "Alfard",
     105199: "Alderamín", 60718: "Ácrux", 71683: "Alfa Centauri", 17702: "Alcíone",
 }
-# Las doce del zodiaco con su nombre común (el atlas dice «Toro», «Peces»…).
+# Las constelaciones que el atlas traduce de otra forma («Toro», «Peces», «Perro Mayor», «Conejo»…), con su nombre
+# común en español: las del zodiaco y seis más.
 CONSTELACIONES_ES = {"Psc": "Piscis", "Tau": "Tauro", "Ari": "Aries", "Sco": "Escorpio", "Vir": "Virgo",
-                     "Gem": "Géminis", "Cnc": "Cáncer", "Lib": "Libra"}
+                     "Gem": "Géminis", "Cnc": "Cáncer", "Lib": "Libra",
+                     "CMa": "Can Mayor", "CMi": "Can Menor", "Lep": "Liebre", "Com": "Cabellera de Berenice",
+                     "Dor": "Dorado", "Oct": "Octante"}
 
 
 def _vector(ra: float, dec: float) -> tuple[float, float, float]:

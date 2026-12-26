@@ -41,16 +41,19 @@ participant "reconocimiento.py" as R
 participant "Índice de triángulos\n(KD-tree)" as K
 participant "camara.py" as C
 A -> R : reconocer(puntos, brillos, pista de la brújula)
-R -> R : triángulos con las 12\nestrellas más brillantes
-loop por cada campo del lente (30 a 110°)
-  R -> K : ¿qué triángulos del catálogo\ntienen esta forma?
-  K --> R : candidatos parecidos
-  R -> R : rotación de cada candidato\n(Kabsch con SVD)
-  R -> R : contar estrellas que coinciden
+loop hasta 7 intentos con distintas estrellas, mientras no haya una respuesta segura
+  R -> R : triángulos con las 12\nestrellas más brillantes
+  loop por cada campo del lente (22 a 110°)
+    R -> K : ¿qué triángulos del catálogo\nse parecen a estos?
+    K --> R : candidatos parecidos
+    R -> R : rotación de cada candidato (Kabsch con\nSVD) y cuántas estrellas coinciden
+  end
+  R -> C : ajuste fino de las 8 mejores\n(mínimos cuadrados)
+  C --> R : dónde cae cada estrella del catálogo
+  R -> R : probabilidad contra la casualidad (Bayes)
 end
-R -> R : probabilidad contra la casualidad (Bayes)
-alt al menos mil millones de veces más probable
-  R -> C : ajuste fino: orientación, foco y\ndistorsión (mínimos cuadrados)
+alt al menos mil millones de veces más probable (con brújula, un millón)
+  R -> C : último ajuste con todas las estrellas:\norientación, foco, distorsión y centro
   C --> R : cámara calibrada
   R --> A : reconocida: estrellas, orientación, error
 else no alcanza

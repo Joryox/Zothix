@@ -28,7 +28,7 @@ export default function Inicio() {
             <li key={p.n}>
               <span className="num">{p.n}</span>
               <div><strong>{p.titulo}</strong><span className="pista">{p.tecnica}</span></div>
-              {p.materia && <Materia m={p.materia} />}
+              <span className="materias">{p.materias.map((m) => <Materia key={m} m={m} />)}</span>
             </li>
           ))}
         </ol>
@@ -38,7 +38,7 @@ export default function Inicio() {
       <div className="grid dos">
         <Link to="/planetario" className="glass card puerta">
           <h2>Planetario</h2>
-          <p className="muted">El cielo de ahora (o de otra hora) en tu lugar, con constelaciones, planetas y Luna.</p>
+          <p className="muted">El cielo de ahora, o de otra hora, visto desde el lugar que elijas: constelaciones, planetas y Luna.</p>
         </Link>
         <Link to="/entrenamiento" className="glass card puerta">
           <h2>Fotos de entrenamiento</h2>

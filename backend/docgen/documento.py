@@ -8,7 +8,9 @@ import base64
 import datetime as dt
 import html
 import importlib.metadata as md
+import inspect
 import json
+import math
 import re
 from pathlib import Path
 
@@ -41,6 +43,11 @@ def _uri(ruta: Path) -> str:
     return f"data:{MIME[ruta.suffix.lower()]};base64," + base64.b64encode(ruta.read_bytes()).decode()
 
 
+def _celda(c) -> str:
+    """El texto de una celda; lo que va entre acentos graves sale como código."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(str(c)))
+
+
 class Estado:
     """Contadores de figuras y tablas (para los rótulos y las referencias)."""
     def __init__(self):
@@ -57,10 +64,10 @@ class Estado:
         if ancho == "auto":
             from PIL import Image
             with Image.open(ruta) as im:
-                ancho = f"{min(17.0, im.width * 17.0 / 760):.1f}cm"
+                ancho = f"{min(17.0, im.width * 17.0 / 760, float(alto[:-2]) * im.width / im.height):.1f}cm"
         n = len(self.fig) + 1
         self.fig.append((n, titulo))
-        return (f'<figure id="fig{n}"><img src="{_uri(ruta)}" style="width:{ancho};max-height:{alto}" '
+        return (f'<figure id="fig{n}"><img src="{_uri(ruta)}" style="width:{ancho};max-height:{alto};object-fit:contain" '
                 f'alt="{html.escape(titulo)}"/><figcaption><strong>Figura {n}.</strong> {html.escape(titulo)}'
                 f'</figcaption></figure>')
 
@@ -68,7 +75,7 @@ class Estado:
         n = len(self.tab) + 1
         self.tab.append((n, titulo))
         th = "".join(f"<th>{html.escape(str(h))}</th>" for h in encabezados)
-        tr = "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in f) + "</tr>" for f in filas)
+        tr = "".join("<tr>" + "".join(f"<td>{_celda(c)}</td>" for c in f) + "</tr>" for f in filas)
         return (f'<div class="tabla {clase}" id="tab{n}"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody>'
                 f'</table><p class="pie"><strong>Tabla {n}.</strong> {html.escape(titulo)}</p></div>')
 
@@ -88,10 +95,10 @@ def pct(v, d=1):
 
 
 def num(v, d=0):
-    """Número con separador de miles (espacio fino, como pide la norma para el español) y punto decimal."""
+    """Número con separador de miles (espacio fino que no se parte, como pide la norma para el español) y punto decimal."""
     if v is None:
         return "—"
-    texto = f"{v:,.{d}f}".replace(",", "\u2009")
+    texto = f"{v:,.{d}f}".replace(",", "\u202f")
     return texto
 
 
@@ -106,23 +113,49 @@ def _version(paquete: str):
         return None
 
 
+CON_ARTICULO = {"regla": "la regla escrita a mano", "regresion_logistica": "la regresión logística",
+                "bosque_aleatorio": "el bosque aleatorio", "red_convolucional": "la red neuronal convolucional"}
+ESCENAS_TEXTO = {"arboles": "con árboles", "despejado": "de cielo despejado", "edificios": "con edificios",
+                 "nubes": "con nubes", "techo": "con techos", "otra": "de otro tipo"}
+
+
+def lectura(seg: dict) -> dict:
+    """Lo que el texto dice de los modelos, sacado de las cifras: si se vuelve a entrenar, el texto cambia con ellas."""
+    modelos = seg["modelos"]
+    caida = {t: m["en_entrenamiento"]["exactitud"] - m["exactitud"] for t, m in modelos.items() if t != "regla"}
+    validacion = {t: m["validacion"]["exactitud"] for t, m in modelos.items()}
+    en_prueba = max(modelos, key=lambda t: modelos[t]["exactitud"])
+    escenas = {t: modelos[t]["por_escena"] for t in ("regla", seg["activo"])}
+    peor = {t: min(v, key=lambda e: v[e]["exactitud"]) for t, v in escenas.items()}
+    ordenados = sorted(validacion, key=validacion.get, reverse=True)
+    vueltas = {t: m["validacion"]["vueltas"] for t, m in modelos.items()}
+    ganadas = sum(max(vueltas, key=lambda t: vueltas[t][k]) == seg["activo"] for k in range(len(vueltas[seg["activo"]])))
+    return dict(activo=CON_ARTICULO[seg["activo"]], segundo=CON_ARTICULO[ordenados[1]],
+                ventaja=validacion[ordenados[0]] - validacion[ordenados[1]], ganadas=ganadas,
+                mejor_en_prueba=CON_ARTICULO[en_prueba], coincide=en_prueba == seg["activo"],
+                que_mas_baja=max(caida, key=caida.get), que_menos_baja=min(caida, key=caida.get), caida=caida,
+                peor_regla=(ESCENAS_TEXTO[peor["regla"]], escenas["regla"][peor["regla"]]),
+                peor_activo=(ESCENAS_TEXTO[peor[seg["activo"]]], escenas[seg["activo"]][peor[seg["activo"]]]))
+
+
 def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
     """Lo medido para cada objetivo específico y si cumple la meta (None = aún no se mide)."""
     out = {}
     if seg.get("modelos"):
         m = seg["modelos"][seg["activo"]]
-        nombre = {"regla": "la regla", "regresion_logistica": "la regresión logística",
-                  "bosque_aleatorio": "el bosque aleatorio", "red_convolucional": "la red convolucional"}[seg["activo"]]
-        out["E1"] = (f"{pct(m['exactitud'])} con {nombre} en {seg['fotos_prueba']} fotografías de prueba "
+        out["E1"] = (f"{pct(m['exactitud'])} con {CON_ARTICULO[seg['activo']]} en {seg['fotos_prueba']} fotografías de prueba "
                      f"({num(m['cuadritos'])} cuadritos); IoU {m['iou']:.3f}", m["exactitud"] >= 0.90)
     else:
         out["E1"] = ("Pendiente: falta make entrenar", None)
     s, b = rec.get("simulados"), rec.get("con_brujula")
     if s and s["casos"] >= 100:
+        mal = s["equivocados"] + (b["equivocados"] if b else 0) + sum(g["aceptados"] for g in rec["espejo"].values())
+        ex = rec.get("examen", {}).get("aptas")
         out["E2"] = (f"{pct(s['tasa_10'])} de {s['casos_10']} cielos con 10 o más estrellas "
-                     f"({pct(s['tasa'])} de los {s['casos']}, contando los de 5 a 9); "
-                     f"{s['equivocados'] + (b['equivocados'] if b else 0)} equivocados aceptados",
-                     s["tasa_10"] >= 0.95 and s["equivocados"] == 0 and (not b or b["equivocados"] == 0))
+                     f"({pct(s['tasa'])} de los {s['casos']}, contando los que tienen menos); {mal} equivocados aceptados" +
+                     (f". En fotos reales nuevas: {ex['reconocidas']} de {ex['fotos']}, con {ex['equivocadas']} equivocadas"
+                      if ex else ""),
+                     s["tasa_10"] >= 0.95 and mal == 0)
         error = s["error_px_medio"] / 1024
         out["E3"] = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados", error < 0.01)
     else:
@@ -133,7 +166,7 @@ def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
                      f"{'responde' if servidor['puertos']['1521'] else 'no responde'} desde internet",
                      servidor["cumple"])
     else:
-        out["E4"] = ("Pendiente: se mide en el servidor con python -m docgen.servidor", None)
+        out["E4"] = ("Pendiente: se mide en el servidor con `python -m docgen.servidor`", None)
     return out
 
 
@@ -180,12 +213,26 @@ def contexto() -> dict:
     ctx["obj"] = carga_yaml("objetivos.yaml")
     ctx["glosario"] = carga_yaml("glosario.yaml")
     ctx["logros"] = logros(ctx["obj"], ctx["seg"], ctx["rec"], ctx["servidor"])
+    ctx["lectura"] = lectura(ctx["seg"]) if ctx["seg"].get("modelos") else {}
+    ctx["con_articulo"] = CON_ARTICULO
+    examen = ctx["rec"].get("examen", {}).get("lista", [])
+    probadas = [f["hipotesis"] for f in examen if not f["reconocida"] and f["hipotesis"]]
+    justa = min((f for f in examen if f["reconocida"]), key=lambda f: f["evidencia"], default=None)
+    ctx["evidencia"] = dict(menor_reconocida=justa and justa["evidencia"],
+                            mas_justa=justa and f"`{justa['archivo']}` ({justa['nota'][0].lower() + justa['nota'][1:]})",
+                            mayor_rechazada=max((f["evidencia"] for f in examen if not f["reconocida"]), default=None),
+                            hipotesis=round(sum(probadas) / len(probadas), -4) if probadas else None)
     ctx["api"] = rutas_api()
     ctx["traz"] = trazabilidad(ctx["req"])
     from sothix.services.ia import calidad, reconocimiento, segmentacion
     ctx["ia"] = dict(
         bloque=segmentacion.BLOQUE, min_cielo=segmentacion.MIN_CIELO, medidas=len(segmentacion.MEDIDAS),
+        parametros_red=sum(p.numel() for p in segmentacion._red().parameters()),
+        epocas=inspect.signature(segmentacion.entrenar).parameters["epocas"].default,
         n_triangulo=reconocimiento.N_TRIANGULO, min_estrellas=reconocimiento.MIN_ESTRELLAS,
+        trios=math.comb(reconocimiento.N_TRIANGULO, 3), n_conteo=reconocimiento.N_CONTEO, mejores=reconocimiento.MEJORES,
+        campos=len(reconocimiento.campos_a_probar(None)), campo_min=round(reconocimiento.CAMPO_MIN),
+        campo_max=round(reconocimiento.CAMPO_MAX),
         mag_indice=reconocimiento.MAG_INDICE, distancia_pista=reconocimiento.DISTANCIA_PISTA,
         conj_alcance=calidad.CONJ_ALCANCE, conj_fondo=calidad.CONJ_FONDO, valor=calidad.VALOR, reglas=calidad.REGLAS)
     from sothix_web import datos
@@ -210,9 +257,12 @@ def contexto() -> dict:
     from sothix_web import models as m
     fotos = m.FotoEntrenamiento.objects
     ctx["fotos"] = dict(total=fotos.count(), revisadas=fotos.filter(revisada__isnull=False).count(),
+                        revisadas_equipo=fotos.filter(revisada_por__isnull=False).count(),
                         por_fuente={r["fuente"]: r["n"] for r in fotos.values("fuente").annotate(n=Count("id"))},
                         por_conjunto={r["conjunto"]: r["n"] for r in fotos.values("conjunto").annotate(n=Count("id"))},
                         por_escena={r["escena"]: r["n"] for r in fotos.values("escena").annotate(n=Count("id"))})
+    if examen:
+        ctx["examen_autores"] = _examen_autores_repetidos(ctx["rec"], fotos.values_list("autor", flat=True))
     return ctx
 
 
@@ -257,7 +307,7 @@ def _api_grupos(api) -> str:
         grupos.setdefault(grupo or "otros", []).append((met, ruta, resumen))
     out = []
     for g, rs in grupos.items():
-        filas = "".join(f"<li><code>{m} {html.escape(r)}</code>: {html.escape(s)}.</li>" for m, r, s in rs)
+        filas = "".join(f"<li><code>{m} {html.escape(r)}</code>: {html.escape(s)}{'' if s.endswith('?') else '.'}</li>" for m, r, s in rs)
         out.append(f'<li><strong>{html.escape(g.capitalize())}</strong><ul class="api-rutas">{filas}</ul></li>')
     return '<ul class="api">' + "".join(out) + "</ul>"
 
@@ -327,6 +377,12 @@ def _filas_modelos(seg: dict) -> list[list]:
     return filas
 
 
+def _filas_validacion(seg: dict) -> list[list]:
+    from sothix.services.ia.segmentacion import NOMBRES
+    return [[NOMBRES[t] + (" (elegido)" if t == seg["activo"] else "")] + [pct(v) for v in m["validacion"]["vueltas"]]
+            + [pct(m["validacion"]["exactitud"])] for t, m in seg.get("modelos", {}).items()]
+
+
 ESCENAS = {"arboles": "Árboles", "despejado": "Despejado", "edificios": "Edificios", "nubes": "Nubes",
            "techo": "Techos", "otra": "Otra"}
 
@@ -350,8 +406,7 @@ def _filas_rec(rec: dict) -> list[list]:
         if not r:
             continue
         filas.append([nombre, r["casos"], pct(r["tasa"]), pct(r["tasa_10"]) if r["tasa_10"] is not None else "—",
-                      r["equivocados"], f"{r['error_px_medio']:.2f}" if r["error_px_medio"] is not None else "—",
-                      f"{r['segundos_medio']:.2f} s"])
+                      r["equivocados"], f"{r['error_px_medio']:.2f}" if r["error_px_medio"] is not None else "—"])
     return filas
 
 
@@ -363,22 +418,61 @@ def _filas_por_estrellas(rec: dict) -> list[list]:
     return filas
 
 
-def _filas_reales(rec: dict) -> list[list]:
-    """Solo las fotos cuyo título nombra una constelación: ahí se sabe qué debía reconocerse."""
-    nombres = {"Ori": "Orión", "UMa": "Osa Mayor", "Cas": "Casiopea", "Sco": "Escorpión", "Cyg": "Cisne", "Tau": "Tauro"}
-    filas = []
-    for f in rec.get("reales", {}).get("lista", []):
-        if not f.get("esperada"):
-            continue
-        filas.append([Path(f["archivo"]).name, nombres.get(f["esperada"], f["esperada"]),
-                      "Sí" if f["reconocida"] else "No", ", ".join(f.get("constelaciones", [])[:3]) or "—",
-                      "—" if f.get("correcta") is None else ("Sí" if f["correcta"] else "No")])
-    return filas
+def _filas_examen(rec: dict) -> list[list]:
+    """El examen con fotos nuevas, por grupo. Solo se cuentan como equivocadas las que se comprobaron y no eran."""
+    nombres = {"celular": "Aptas, tomadas con celular", "camara": "Aptas, tomadas con cámara",
+               "aptas": "Todas las aptas", "no_aptas": "No aptas (se esperaba «no pude reconocer»)"}
+    ex = rec["examen"]
+    return [[nombre, ex[k]["fotos"], f"{ex[k]['reconocidas']} ({pct(ex[k]['reconocidas'] / ex[k]['fotos'], 0)})",
+             ex[k]["equivocadas"]] for k, nombre in nombres.items() if ex[k]["fotos"]]
+
+
+def _examen_no_reconocidas(rec: dict) -> str:
+    """Qué tenían las fotos aptas que no se reconocieron (la nota se escribió al clasificarlas)."""
+    faltan = [f for f in rec["examen"]["lista"] if f["apta"] and not f["reconocida"]]
+    if not faltan:
+        return "Se reconocieron todas las aptas."
+    return "Las aptas que no se reconocieron: " + "; ".join(
+        f"`{f['archivo']}` ({f['nota'][0].lower() + f['nota'][1:]})" for f in faltan) + "."
+
+
+def _examen_autores_repetidos(rec: dict, autores) -> dict:
+    """Las fotos aptas del examen cuyo autor también tiene fotos en el conjunto del paso 2, y el resultado sin ellas."""
+    def llave(autor: str) -> str:
+        return re.sub(r"\W+", "", (autor or "").lower())
+    conocidos = {llave(a) for a in autores}
+    ficha = carga_json(RAIZ / "tests" / "fotos" / "examen" / "examen.json", [])
+    repetidas = {f["archivo"] for f in ficha if llave(f["autor"]) in conocidos}
+    aptas = [f for f in rec["examen"]["lista"] if f["apta"]]
+    resto = [f for f in aptas if f["archivo"] not in repetidas]
+    return dict(repetidas=len(aptas) - len(resto), fotos=len(resto), reconocidas=sum(f["reconocida"] for f in resto))
+
+
+def _examen_no_aptas(rec: dict) -> str:
+    """Las que se dejaron para ver qué responde el sistema y que aun así se reconocieron."""
+    ex = rec["examen"]
+    si = [f for f in ex["lista"] if not f["apta"] and f["reconocida"]]
+    if not si:
+        return f"De las {ex['no_aptas']['fotos']} no aptas no se reconoció ninguna, como se esperaba."
+    cuales = "; ".join(f"`{f['archivo']}` ({f['nota'][0].lower() + f['nota'][1:]})" for f in si)
+    bien = ""
+    if not ex["no_aptas"]["equivocadas"]:
+        bien = " En todas, la orientación es la correcta."
+        if any("ojo de pez" in f["nota"].lower() for f in si):
+            bien += (" En la del lente ojo de pez, las líneas caen sobre las estrellas en el centro y se van separando hacia "
+                     "las orillas, porque ese lente deforma la imagen más de lo que el paso 4 sabe corregir.")
+    return (f"De las {ex['no_aptas']['fotos']} no aptas, el sistema respondió «no pude reconocer» en "
+            f"{ex['no_aptas']['fotos'] - len(si)} y reconoció {len(si)}: {cuales}.{bien}")
 
 
 def construir(salida: Path) -> dict:
+    from docgen import graficas
     est = Estado()
     ctx = contexto()
+    dibujos = graficas.todas()
+
+    def grafica(nombre: str, titulo: str, ancho: str = "100%") -> str:
+        return est.figura(str(dibujos[nombre]), titulo, ancho, "9cm") if nombre in dibujos else ""
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "contenido"), undefined=StrictUndefined,
                       autoescape=False, trim_blocks=True, lstrip_blocks=True)
     filas_esc, enc_esc = _filas_escenas(ctx["seg"]) if ctx["seg"] else ([], [])
@@ -401,8 +495,11 @@ def construir(salida: Path) -> dict:
         filas_tablas=lambda: [[g, tb, ctx["desc"][tb]["_"], num(ctx["esquema"][tb]["filas"])]
                               for g, tbs in GRUPOS.items() for tb in tbs],
         filas_modelos=lambda: _filas_modelos(ctx["seg"]), filas_escenas=lambda: filas_esc, enc_escenas=enc_esc,
+        filas_validacion=lambda: _filas_validacion(ctx["seg"]), grafica=grafica,
+        enc_validacion=["Modelo"] + [f"Vuelta {k}" for k in range(1, ctx["seg"].get("partes_validacion", 0) + 1)] + ["Promedio"],
+        examen_no_aptas=lambda: _examen_no_aptas(ctx["rec"]),
         filas_rec=lambda: _filas_rec(ctx["rec"]), filas_por_estrellas=lambda: _filas_por_estrellas(ctx["rec"]),
-        filas_reales=lambda: _filas_reales(ctx["rec"]),
+        filas_examen=lambda: _filas_examen(ctx["rec"]), examen_no_reconocidas=lambda: _examen_no_reconocidas(ctx["rec"]),
         filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")]
                               for k in _tokens()["oscuro"]
                               if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],
@@ -429,8 +526,12 @@ def construir(salida: Path) -> dict:
     md_it = MarkdownIt("commonmark", {"html": True}).enable("table")
     # Una línea en blanco después de cada bloque HTML (figuras, fichas): si no, Markdown pega el párrafo siguiente al
     # bloque y lo deja sin interpretar («**negritas**» y «## títulos» literales).
-    cuerpo_html = "\n".join(md_it.render(re.sub(r"(</div>|</figure>|</ul>|</dl>|</p>)\n(?!\n)", r"\1\n\n",
-                                                 env.get_template(c.name).render(**ctx))) for c in capitulos)
+    # Lo mismo con un párrafo que empieza en negritas o cursivas después de un {% endif %}, que se come el salto de línea.
+    def separa(t):
+        t = re.sub(r"(</div>|</figure>|</ul>|</dl>|</p>)\n(?!\n)", r"\1\n\n", t)
+        return re.sub(r"(?<!\n)\n(?=\*{1,2}[A-ZÁÉÍÓÚ¿])", "\n\n", t)
+    cuerpo_html = "\n".join(md_it.render(separa(env.get_template(c.name).render(**ctx))) for c in capitulos)
+    cuerpo_html = re.sub(r"10\^(\d+(?:\.\d+)?)", r"10<sup>\1</sup>", cuerpo_html)
     # Números de capítulo y sección, e ids para el índice.
     indice, n, c1, c2, anexo = [], 0, 0, 0, 0
 
@@ -531,17 +632,21 @@ figure { margin: .9em 0; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; }
 figcaption, .pie { font-size: 8.5pt; color: #4b5563; text-align: left; margin: .35em 0 0; line-height: 1.3; }
 .tabla { margin: .8em 0 1em; }
-table { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.3; hyphens: manual; }
-th, td { border-bottom: .5pt solid #d1d5db; padding: 3.5pt 5pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+table { width: 100%; margin: .5em 0 .9em; border-collapse: collapse; font-size: 8.6pt; line-height: 1.3; hyphens: manual; }
+th, td { border-bottom: .5pt solid #d1d5db; padding: 3.5pt 5pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
+.tabla table { margin: 0; break-inside: auto; } .traz td:nth-child(5), .traz td:nth-child(6) { overflow-wrap: anywhere; }
+.traz table { font-size: 6.8pt; } .traz td, .traz th { padding: 1.8pt 3pt; }
+sup, sub { font-size: .75em; line-height: 0; }
+thead th code { background: none; color: inherit; padding: 0; }
 thead th { background: #0b2a4a; color: #fff; font-weight: 600; border-bottom: none; }
 tbody tr:nth-child(even) td { background: #f5f7fa; }
 th { hyphens: none; } thead { display: table-header-group; } tr { break-inside: avoid; }
 .ids td:first-child, .ids th:first-child { white-space: nowrap; }
 .req td:nth-child(3), .req th:nth-child(3) { white-space: nowrap; }
-.traz td:nth-child(-n+3), .traz th:nth-child(-n+3) { white-space: nowrap; }
+.traz td:nth-child(-n+4), .traz th:nth-child(-n+4) { white-space: nowrap; }
 .pie { break-before: avoid; }
-table { break-after: avoid-page; }
-code { font: 8.6pt "DejaVu Sans Mono", monospace; background: #f3f4f6; padding: 0 2pt; border-radius: 2pt; }
+table { break-after: avoid-page; break-inside: avoid; }
+code { font: 8.6pt "DejaVu Sans Mono", monospace; background: #f3f4f6; padding: 0 2pt; border-radius: 2pt; hyphens: none; }
 pre { font: 8pt/1.35 "DejaVu Sans Mono", monospace; background: #0f172a; color: #e5e7eb; padding: 8pt 10pt; white-space: pre-wrap;
       border-radius: 4pt; break-inside: avoid; }
 pre code { background: none; color: inherit; padding: 0; }
@@ -551,10 +656,10 @@ pre code { background: none; color: inherit; padding: 0; }
 .clave { background: #f0fdf4; border-left: 3pt solid #15803d; }
 .nota strong:first-child, .advertencia strong:first-child, .clave strong:first-child { display: block; margin-bottom: 2pt; }
 .prelim h1 { border-bottom: 2pt solid #0a5c9e; }
-ol.toc { list-style: none; padding: 0; margin: 0; font-size: 9.5pt; line-height: 1.55; }
+ol.toc { list-style: none; padding: 0; margin: 0; font-size: 9.2pt; line-height: 1.42; }
 ol.toc li a { color: inherit; text-decoration: none; }
 ol.toc li a::after { content: leader('.') target-counter(attr(href), page); color: #6b7280; }
-ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left: 1.4em; }
+ol.toc li.n1 { font-weight: 600; margin-top: 3pt; } ol.toc li.n2 { padding-left: 1.4em; }
 .portada { page-break-after: always; height: 23cm; display: flex; flex-direction: column; }
 .portada .logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.6cm; }
 .portada .inst { font-size: 11pt; color: #374151; line-height: 1.5; }
@@ -562,7 +667,7 @@ ol.toc li.n1 { font-weight: 600; margin-top: 4pt; } ol.toc li.n2 { padding-left:
 .portada .titulo h2 { font-size: 34pt; margin: 0; color: #0b2a4a; letter-spacing: -.02em; }
 .portada .titulo p { font-size: 13pt; color: #374151; margin: .3em 0 0; }
 .portada .tipo { margin-top: .6cm; font-size: 10pt; text-transform: uppercase; letter-spacing: .12em; color: #0a5c9e; font-weight: 600; }
-.portada table { margin-top: auto; font-size: 10pt; width: 100%; }
+.portada table { margin-top: 5.5cm; font-size: 10pt; width: 100%; }
 .portada td, .portada th { border: none; padding: 2.5pt 0; background: none !important; }
 .portada th { color: #6b7280; font-weight: 400; width: 30%; }
 .dic table { font-size: 8.2pt; }
@@ -583,7 +688,8 @@ ul.dd .meta { color: #6b7280; }
 ul.api > li { margin: .3em 0 .5em; line-height: 1.45; }
 ul.api-rutas { list-style: none; padding-left: 1em; margin: .1em 0 .3em; }
 p.desc-tabla { font-size: 9pt; margin: .1em 0 .3em; color: #374151; }
-.pasos figure { display: inline-block; width: 48%; vertical-align: top; margin: .4em 0; }
+.pasos { text-align: center; }
+.pasos figure { display: inline-block; width: 48%; vertical-align: top; margin: .4em .5%; }
 .obj td:nth-child(5) { white-space: nowrap; font-weight: 600; }
 ul.cols { columns: 2; column-gap: 1cm; }
 ul.cols li { break-inside: avoid; margin: .15em 0; }

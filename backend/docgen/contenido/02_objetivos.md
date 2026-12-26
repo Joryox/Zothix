@@ -23,7 +23,7 @@ La tabla compara cada meta con lo medido. La columna «Medido» se llena sola al
 {{ tabla("Metas de los objetivos específicos y lo medido", ["Id", "Objetivo", "Meta", "Medido", "Resultado"], filas_obj(), clase="obj compacta") }}
 
 {% if rec.get("simulados") and rec.simulados.tasa < 0.95 %}
-{{ nota("La meta de E2 se fijó para cielos con 10 o más estrellas visibles. Con menos estrellas el reconocimiento es más difícil: de 5 a 9 estrellas apenas hay triángulos para comparar, y el sistema prefiere decir «no pude reconocer» antes que arriesgar una respuesta equivocada. Contando también esos cielos, la tasa es " ~ pct(rec.simulados.tasa) ~ ". Lo importante es que ninguno de los " ~ rec.simulados.casos ~ " cielos se reconoció con la orientación equivocada.", "Sobre la meta de E2") }}
+{{ nota("La meta de E2 se refiere a cielos con 10 o más estrellas visibles. Con menos estrellas el reconocimiento es más difícil: de 5 a 9 estrellas apenas hay triángulos para comparar, y el sistema prefiere decir «no pude reconocer» antes que arriesgar una respuesta equivocada. Contando también esos cielos, la tasa es " ~ pct(rec.simulados.tasa) ~ ". Lo importante es que ninguno de los " ~ rec.simulados.casos ~ " cielos se reconoció con la orientación equivocada.", "Sobre la meta de E2") }}
 {% endif %}
 
 Cada requisito del capítulo 4 dice a qué objetivo pertenece, y la matriz de trazabilidad (anexo B) une cada objetivo con su requisito, su archivo y su prueba automática.

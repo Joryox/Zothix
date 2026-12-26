@@ -2,7 +2,7 @@
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
 MANAGE = $(PY) python manage.py
 .PHONY: help env oracle-up install db-init migrate catalogo usuario-demo admin db-lector api web web-celular demo \
-        test lint entrenar evaluar importar-fotos exportar-fotos respaldo sql docs guia entrega coherencia regenerar \
+        test lint entrenar evaluar importar-fotos exportar-fotos guardar-marcas respaldo sql docs guia entrega coherencia regenerar \
         desplegar respaldo-servidor
 help: ## Lista de comandos
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -35,7 +35,7 @@ demo: ## API en segundo plano + interfaz (apagar: scripts/apagar.sh)
 test: ## Pruebas de backend y frontend
 	$(PY) pytest -q && cd frontend && npm test
 lint: ## ruff y ESLint
-	$(PY) ruff check sothix sothix_web ../tests && cd frontend && npm run lint
+	$(PY) ruff check sothix sothix_web docgen ../tests && cd frontend && npm run lint
 entrenar: ## Entrena y compara los modelos que separan el cielo; activa el mejor
 	$(MANAGE) entrenar_segmentacion
 evaluar: ## Mide el reconocimiento (cielos simulados y fotos reales) y guarda las métricas del documento
@@ -44,13 +44,15 @@ importar-fotos: ## Importa fotos de entrenamiento: make importar-fotos CARPETA=f
 	$(MANAGE) importar_fotos $(abspath $(CARPETA))
 exportar-fotos: ## Exporta las fotos de entrenamiento y sus marcas: make exportar-fotos CARPETA=../dataset_exportado
 	$(MANAGE) exportar_fotos $(abspath $(CARPETA))
+guardar-marcas: ## Pasa a fotos_entrenamiento/wikimedia/fotos.json (que va a git) las marcas que corrigió el equipo
+	$(MANAGE) exportar_fotos $(abspath fotos_entrenamiento/wikimedia) --solo-marcas
 respaldo: ## Respaldo del esquema SOTHIX con Data Pump en ../Respaldos_Oracle
 	scripts/respaldo.sh
 sql: ## Consola SQL*Plus de solo lectura
 	scripts/sql.sh
 docs: ## Regenera diagramas, diccionario y el PDF de la documentación
 	$(PY) python -m docgen
-guia: ## Guía personal y hoja de comandos en PDF (guia_personal/, fuera de la entrega y de git)
+guia: ## Hojas de apoyo del equipo en PDF (guia_personal/, fuera de la entrega y de git)
 	$(PY) python -m docgen --guia
 entrega: ## Arma Entrega_SothiX/ (PDF, diagramas, código)
 	$(PY) python -m docgen --entrega

@@ -57,5 +57,5 @@ E --> CU5
 O --> CU6
 O --> CU7
 O --> CU8
-CU2 .> CU1 : <<extend>>
+CU2 .> CU1 : "                      <<extend>>"
 @enduml

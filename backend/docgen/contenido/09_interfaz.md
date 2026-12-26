@@ -8,7 +8,7 @@ La interfaz es lo que el usuario ve en el navegador. Está hecha con React y Typ
 |---|---|---|---|
 | Inicio | `/` | Una sola acción: «Analizar una foto del cielo», y los 5 pasos en resumen | Usuario |
 | Analizar | `/analizar` | Subir o tomar la foto y ver el resultado con sus capas | Usuario |
-| Planetario | `/planetario` | El cielo de cualquier momento y lugar de México | Usuario |
+| Planetario | `/planetario` | El cielo de cualquier momento, desde una ciudad de México o desde la ubicación del usuario | Usuario |
 | Cómo funciona | `/como-funciona` | Los 5 pasos con un ejemplo, el reparto cliente-servidor y las métricas medidas | Usuario |
 | Fotos de entrenamiento | `/entrenamiento` | Subir fotos y marcar qué cuadritos son cielo | Equipo (con sesión) |
 
@@ -22,7 +22,7 @@ La pantalla **Analizar** es la principal. Arriba se elige la foto (o se toma con
 - **El resumen:** constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo.
 - **«¿Cómo lo hizo?»:** las imágenes de los 5 pasos *de esa foto*, con lo que encontró cada uno.
 
-{{ captura("planetario", "Planetario: el cielo de ahora en el lugar elegido") }}
+{{ captura("planetario", "Planetario: el cielo del 28 de diciembre de 2026 a las 21:00, desde el TESH") }}
 
 {{ captura("como-funciona", "Cómo funciona: los 5 pasos, el reparto cliente-servidor y las métricas") }}
 

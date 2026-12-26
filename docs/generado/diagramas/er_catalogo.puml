@@ -40,6 +40,7 @@ skinparam linetype polyline
 skinparam nodesep 40
 skinparam ranksep 45
 skinparam ClassFontSize 11
+skinparam packageStyle rectangle
 package "Catálogo" {
 entity "constelacion" as constelacion {
   * abreviatura : nvarchar2(3) <<PK>>
@@ -69,16 +70,16 @@ entity "linea_constelacion" as linea_constelacion {
   * estrella_inicio : number(11) <<FK>>
 }
 }
-entity "constelacion_reconocida" as constelacion_reconocida <<de otro grupo>> {
+entity "constelacion_reconocida" as constelacion_reconocida <<otro grupo>> {
   * id <<PK>>
 }
-entity "estrella_reconocida" as estrella_reconocida <<de otro grupo>> {
+entity "estrella_reconocida" as estrella_reconocida <<otro grupo>> {
   * id <<PK>>
 }
 constelacion ||-[norank]-o{ estrella
 linea_constelacion }o--|| constelacion
-linea_constelacion }o--|| estrella : estrella_fin
-linea_constelacion }o--|| estrella : estrella_inicio
+linea_constelacion }o--|| estrella : "  estrella_fin"
+linea_constelacion }o--|| estrella : "  estrella_inicio"
 estrella ||--o{ estrella_reconocida
 constelacion ||--o{ constelacion_reconocida
 @enduml

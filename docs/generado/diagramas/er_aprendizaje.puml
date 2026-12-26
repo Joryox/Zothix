@@ -40,6 +40,7 @@ skinparam linetype polyline
 skinparam nodesep 40
 skinparam ranksep 45
 skinparam ClassFontSize 11
+skinparam packageStyle rectangle
 package "Aprendizaje" {
 entity "foto_entrenamiento" as foto_entrenamiento {
   * id : number(19) <<PK>>
@@ -61,6 +62,7 @@ entity "foto_entrenamiento" as foto_entrenamiento {
   revisada : timestamp(6)
   revisada_por : number(11) <<FK>>
   subida_por : number(11) <<FK>>
+  grupo : nvarchar2(200)
 }
 entity "bloque_etiquetado" as bloque_etiquetado {
   * id : number(19) <<PK>>
@@ -87,14 +89,14 @@ entity "modelo" as modelo {
   * activo : number(1)
 }
 }
-entity "analisis" as analisis <<de otro grupo>> {
+entity "analisis" as analisis <<otro grupo>> {
   * id <<PK>>
 }
 entity "auth_user (Django)" as auth_user {
   * id : number(11) <<PK>>
 }
 analisis }o--o| modelo
-auth_user |o--o{ foto_entrenamiento : revisada_por
-auth_user |o--o{ foto_entrenamiento : subida_por
+auth_user |o--o{ foto_entrenamiento : "  revisada_por"
+auth_user |o--o{ foto_entrenamiento : "  subida_por"
 foto_entrenamiento ||--o{ bloque_etiquetado
 @enduml

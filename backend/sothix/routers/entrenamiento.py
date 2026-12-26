@@ -6,6 +6,7 @@ bloque_etiquetado) son las respuestas correctas con las que se entrena y se mide
 from __future__ import annotations
 
 import uuid
+from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Count
@@ -25,7 +26,7 @@ from sothix_web import models as m
 
 router = RouterEnHilos(tags=["fotos de entrenamiento"])
 ESCENAS = {k for k, _ in m.FotoEntrenamiento.ESCENAS}
-CADA_CUANTAS_PRUEBA = 4   # una de cada 4 fotos de cada escena se aparta para la prueba
+CADA_CUANTOS_PRUEBA = 4   # uno de cada 4 grupos de fotos se aparta para la prueba
 
 
 class Marcas(Schema):
@@ -35,10 +36,29 @@ class Marcas(Schema):
 
 def _ficha(f: m.FotoEntrenamiento, n_bloques: int | None = None) -> dict:
     return dict(id=f.id, archivo=f.archivo, fuente=f.fuente, autor=f.autor, licencia=f.licencia,
-                url_origen=f.url_origen, escena=f.escena, conjunto=f.conjunto, ancho=f.ancho, alto=f.alto,
+                url_origen=f.url_origen, escena=f.escena, grupo=f.grupo, conjunto=f.conjunto, ancho=f.ancho, alto=f.alto,
                 fecha_foto=f.fecha_foto.isoformat() if f.fecha_foto else None, rumbo=f.rumbo, altura=f.altura,
                 giro=f.giro, revisada=f.revisada.isoformat() if f.revisada else None,
+                revisada_por=(f.revisada_por.get_full_name() or f.revisada_por.username) if f.revisada_por else None,
                 bloques=n_bloques, imagen=f"/api/v1/entrenamiento/fotos/{f.id}/imagen")
+
+
+def grupo_de(foto: m.FotoEntrenamiento) -> str:
+    """El grupo de una foto: las que se parecen demasiado para estar unas en entrenamiento y otras en prueba. Las del
+    equipo se agrupan por noche (de mediodía a mediodía: la foto de las 23:50 y la de las 00:10 son de la misma); las de
+    otras personas, por autor."""
+    if foto.fuente != "propia":
+        return foto.autor or foto.archivo
+    return f"propias {timezone.localtime(foto.fecha_foto or timezone.now()) - timedelta(hours=12):%Y-%m-%d}"
+
+
+def conjunto_del_grupo(foto: m.FotoEntrenamiento) -> str:
+    """El conjunto de una foto nueva: el mismo que el resto de su grupo. Si es la primera de su grupo, va a entrenamiento,
+    salvo que toque apartarla: el segundo grupo de cada 4 es para la prueba."""
+    otras = m.FotoEntrenamiento.objects.filter(fuente=foto.fuente)
+    ya = otras.filter(grupo=foto.grupo).values_list("conjunto", flat=True).first()
+    grupos = otras.values("grupo").distinct().count()
+    return ya or ("prueba" if grupos % CADA_CUANTOS_PRUEBA == 1 else "entrenamiento")
 
 
 def proponer(foto: m.FotoEntrenamiento, rgb) -> None:
@@ -51,13 +71,14 @@ def proponer(foto: m.FotoEntrenamiento, rgb) -> None:
 
 @router.get("/entrenamiento/fotos", summary="Las fotos del conjunto de datos", auth=LECTURA_CON_SESION)
 def lista(request: HttpRequest):
-    fotos = m.FotoEntrenamiento.objects.annotate(n=Count("bloques")).order_by("-subida")
+    """`revisadas` cuenta las que ya revisó una persona del equipo (columna revisada_por)."""
+    fotos = m.FotoEntrenamiento.objects.select_related("revisada_por").annotate(n=Count("bloques")).order_by("-subida")
     por = dict(total=0, revisadas=0, prueba=0, escenas={})
     salida = []
     for f in fotos:
         salida.append(_ficha(f, f.n))
         por["total"] += 1
-        por["revisadas"] += f.revisada is not None
+        por["revisadas"] += f.revisada_por_id is not None
         por["prueba"] += f.conjunto == "prueba"
         por["escenas"][f.escena] = por["escenas"].get(f.escena, 0) + 1
     return dict(resumen=por, fotos=salida)
@@ -78,14 +99,14 @@ def subir(request: HttpRequest, foto: UploadedFile = File(...), escena: str = Fo
     ruta = get_settings().entrenamiento_dir / archivo
     ruta.parent.mkdir(parents=True, exist_ok=True)
     preparada.imagen.save(ruta, "JPEG", quality=92)  # sin EXIF: el GPS de la foto no se guarda
-    misma_escena = m.FotoEntrenamiento.objects.filter(escena=escena).count()
     with transaction.atomic():
-        f = m.FotoEntrenamiento.objects.create(
+        f = m.FotoEntrenamiento(
             archivo=archivo, fuente="propia", autor=request.user.get_full_name() or request.user.username,
-            licencia="Propia del equipo", escena=escena,
-            conjunto="prueba" if misma_escena % CADA_CUANTAS_PRUEBA == CADA_CUANTAS_PRUEBA - 1 else "entrenamiento",
-            ancho=preparada.ancho, alto=preparada.alto, fecha_foto=md.fecha, rumbo=rumbo, altura=altura, giro=giro,
-            subida_por=request.user)
+            licencia="Propia del equipo", escena=escena, ancho=preparada.ancho, alto=preparada.alto, fecha_foto=md.fecha,
+            rumbo=rumbo, altura=altura, giro=giro, subida_por=request.user)
+        f.grupo = grupo_de(f)
+        f.conjunto = conjunto_del_grupo(f)
+        f.save()
         proponer(f, preparada.rgb)
     return _ficha(f, f.bloques.count())
 
@@ -108,7 +129,7 @@ def ficha(request: HttpRequest, fid: int):
     return dict(**_ficha(f, filas * cols), filas=filas, columnas=cols, bloque=segmentacion.BLOQUE, cielo=cielo)
 
 
-@router.put("/entrenamiento/fotos/{int:fid}/bloques", summary="Guarda las marcas revisadas a mano", auth=SESION)
+@router.put("/entrenamiento/fotos/{int:fid}/bloques", summary="Guarda las marcas corregidas en la pantalla", auth=SESION)
 def guardar_marcas(request: HttpRequest, fid: int, marcas: Marcas):
     f = _foto(fid)
     filas, cols = segmentacion.rejilla(f.alto, f.ancho)
@@ -156,7 +177,7 @@ def volver_a_proponer(request: HttpRequest, fid: int):
     rgb = metadatos.preparar(ruta.read_bytes()).rgb
     with transaction.atomic():
         proponer(f, rgb)
-        f.revisada = None
-        f.save(update_fields=["revisada"])
+        f.revisada = f.revisada_por = None
+        f.save(update_fields=["revisada", "revisada_por"])
     return ficha(request, fid)
 

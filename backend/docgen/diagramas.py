@@ -80,14 +80,14 @@ E --> CU5
 O --> CU6
 O --> CU7
 O --> CU8
-CU2 .> CU1 : <<extend>>
+CU2 .> CU1 : "                      <<extend>>"
 """)
 
 COMPONENTES = _uml("componentes", """
 node "Cliente: navegador (computadora o celular)" as cliente {
   component "Interfaz React\\n(5 pantallas: solo pide y dibuja)" as UI
 }
-node "Servidor (AWS EC2)" as servidor {
+node "Servidor (AWS EC2)                                            " as servidor {
   component "Caddy\\n(HTTPS e interfaz compilada)" as W
   component "API: Django + Django Ninja\\n(sothix/routers)" as API
   component "Admin de Django\\n(/api/admin)" as ADM
@@ -99,16 +99,17 @@ W --> API : /api/v1
 W --> ADM : /api/admin
 API --> IA : analizar(foto)
 API --> DB : ORM de Django
-ADM --> DB : ORM de Django
+ADM --> DB : ORM
 """)
 
 DESPLIEGUE = _uml("despliegue", """
+skinparam nodesep 90
 node "Celular o computadora" as dispositivo {
   artifact "Navegador\\n(interfaz React)" as nav
 }
 cloud "Internet" as internet {
-  component "DuckDNS\\n(dominio)" as dns
-  component "Let's Encrypt\\n(certificado)" as le
+  component "DuckDNS\\n(dice la IP del dominio)" as dns
+  component "Let's Encrypt\\n(da el certificado HTTPS)" as le
 }
 node "AWS EC2 m7i-flex.large · Ubuntu 24.04 · IP elástica" as ec2 {
   node "Docker Compose (red privada)" as docker {
@@ -117,11 +118,11 @@ node "AWS EC2 m7i-flex.large · Ubuntu 24.04 · IP elástica" as ec2 {
     database "oracle23c: Oracle AI Database Free\\npuerto 1521 solo en 127.0.0.1" as ora
   }
 }
-nav -right-> web : HTTPS 443
-nav -down-> dns : ¿qué IP tiene\\nel dominio?
+nav -right-> web : "   HTTPS 443"
+nav -down-> dns
 web -down-> api : HTTP 8000
 api -down-> ora : SQL 1521
-le <-left- web : pide y renueva\\nel certificado
+le <-left- web
 """)
 
 ACTIVIDAD = _uml("actividad", """
@@ -139,39 +140,38 @@ partition "1. Leer la foto" {
   (EXIF, formulario o sensores);
 }
 partition "2. Separar el cielo" {
-  :Clasificar cuadritos de 32 px
-  con el modelo activo;
+  :Clasificar cada cuadrito de 32 × 32 píxeles
+  como cielo o no cielo, con el modelo activo;
 }
-if (¿Es de noche, no es una captura y\\nhay al menos 8 % de cielo?) then (no)
+if (¿No es una captura y hay\\nal menos 8 % de cielo?) then (no)
   :Decir por qué
 no se buscan
 estrellas;
 else (sí)
   partition "3. Encontrar las estrellas" {
-    :Restar el fondo y buscar
-manchas dentro del cielo;
+    :Resaltar los puntos de luz que hay dentro del cielo
+y quedarse solo con los que parecen estrellas;
   }
   partition "4. Reconocer las estrellas" {
     :Comparar triángulos con el
 catálogo y decidir con Bayes;
     if (¿Respuesta segura?) then (sí)
-      :Ajuste fino por
+      :Último ajuste por
 mínimos cuadrados;
     else (no)
-      if (¿Hay brújula?) then (sí)
+      if (¿Hay brújula y el\\ncielo es oscuro?) then (sí)
         :Posición estimada
         con la brújula
         (marcada);
       else (no)
-        :«No pude
-        reconocer»;
+        :«No pude reconocer» o
+        «el cielo es muy claro»;
       endif
     endif
   }
   partition "5. Dibujar y evaluar" {
-    :Constelaciones, planetas,
-    Luna y horizonte (si se
-    conoce la orientación);
+    :Constelaciones, planetas, Luna y horizonte
+    (si se conoce la orientación de la cámara);
     :Calidad del cielo con lógica difusa;
   }
 endif
@@ -209,16 +209,19 @@ participant "reconocimiento.py" as R
 participant "Índice de triángulos\\n(KD-tree)" as K
 participant "camara.py" as C
 A -> R : reconocer(puntos, brillos, pista de la brújula)
-R -> R : triángulos con las 12\\nestrellas más brillantes
-loop por cada campo del lente (30 a 110°)
-  R -> K : ¿qué triángulos del catálogo\\ntienen esta forma?
-  K --> R : candidatos parecidos
-  R -> R : rotación de cada candidato\\n(Kabsch con SVD)
-  R -> R : contar estrellas que coinciden
+loop hasta 7 intentos con distintas estrellas, mientras no haya una respuesta segura
+  R -> R : triángulos con las 12\\nestrellas más brillantes
+  loop por cada campo del lente (22 a 110°)
+    R -> K : ¿qué triángulos del catálogo\\nse parecen a estos?
+    K --> R : candidatos parecidos
+    R -> R : rotación de cada candidato (Kabsch con\\nSVD) y cuántas estrellas coinciden
+  end
+  R -> C : ajuste fino de las 8 mejores\\n(mínimos cuadrados)
+  C --> R : dónde cae cada estrella del catálogo
+  R -> R : probabilidad contra la casualidad (Bayes)
 end
-R -> R : probabilidad contra la casualidad (Bayes)
-alt al menos mil millones de veces más probable
-  R -> C : ajuste fino: orientación, foco y\\ndistorsión (mínimos cuadrados)
+alt al menos mil millones de veces más probable (con brújula, un millón)
+  R -> C : último ajuste con todas las estrellas:\\norientación, foco, distorsión y centro
   C --> R : cámara calibrada
   R --> A : reconocida: estrellas, orientación, error
 else no alcanza
@@ -236,17 +239,21 @@ database "Oracle" as DB
 O -> M : make entrenar
 M -> DB : fotos revisadas y sus cuadritos\\n(foto_entrenamiento, bloque_etiquetado)
 DB --> M : fotos de entrenamiento y de prueba
+M -> M : ¿algún grupo de fotos está en los dos\\nconjuntos? Si es así, no entrena
 loop regla, regresión logística, bosque aleatorio, red convolucional
+  M -> S : validacion_cruzada(tipo, fotos de entrenamiento)
+  S --> M : exactitud de cada vuelta
   M -> S : entrenar(tipo, fotos de entrenamiento)
   S --> M : modelo
   M -> S : evaluar(modelo, fotos de prueba)
   S --> M : exactitud, IoU, matriz de confusión
 end
-M -> DB : INSERT modelo (4 filas con sus bytes)\\ny activar el de mayor exactitud
+M -> DB : INSERT modelo (4 filas con sus bytes)\\ny activar el mejor de la validación cruzada
 M -> O : tabla comparativa y segmentacion.json
 """)
 
 ESTADOS = _uml("estados", """
+hide empty description
 state "Leída" as Leida
 state "Cielo separado" as CieloSeparado
 state "No apta" as NoApta
@@ -255,7 +262,7 @@ state "No reconocida" as NoReconocida
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
 CieloSeparado : cuadritos de cielo y de no cielo
-NoApta : captura, de día o menos\\ndel 8 % de cielo
+NoApta : captura, menos del 8 %\\nde cielo o cielo muy claro
 [*] --> Recibida
 Recibida --> Rechazada : no es una imagen válida
 Recibida --> Leida : paso 1
@@ -264,6 +271,7 @@ CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
 EstrellasEncontradas --> Reconocida : paso 4, respuesta segura
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
+EstrellasEncontradas --> NoApta : paso 4, sin seguridad\\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
 NoReconocida --> Dibujada : paso 5 con brújula\\n(marcada como estimada)
 NoReconocida --> Evaluada : paso 5 sin brújula\\n(solo la calidad)
@@ -301,26 +309,31 @@ class Catalogo <<catalogo.py>> {
   hip, magnitud, vec
   constelaciones, lineas
 }
+class Indice <<reconocimiento.py>> {
+  tri, lados, paridad
+  arbol
+}
 class Camara <<camara.py>> {
-  ancho, alto, f, k1
-  con_campo(), campo()
+  ancho, alto, f, k1, dx, dy
+  con_campo(), campo(), pixeles()
 }
 class Solucion <<reconocimiento.py>> {
-  exito, modo, R, pares
+  exito, modo, intento, R, pares
   log_posibilidades, error_px
 }
 class Resultado <<analisis.py>> {
   respuesta
   registro
 }
-Resultado ..> Metadatos : paso 1
-Resultado ..> Separacion : paso 2
-Resultado ..> Deteccion : paso 3
-Resultado ..> Solucion : paso 4
-Metadatos -- Foto : describe
-Modelo ..> Separacion : la produce
+Resultado ..> Metadatos : "      paso 1"
+Resultado ..> Separacion : "      paso 2"
+Resultado ..> Deteccion : "   paso 3"
+Resultado ..> Solucion : "   paso 4"
+Metadatos -- Foto : " describe"
+Modelo ..> Separacion : " la produce"
 Solucion *-- Camara
-Solucion ..> Catalogo : compara con
+Solucion ..> Indice : "      busca en"
+Indice ..> Catalogo : " se arma con"
 """)
 
 SECUENCIAS = {"secuencia_analizar": SECUENCIA_ANALIZAR, "secuencia_reconocer": SECUENCIA_RECONOCER,
@@ -353,7 +366,8 @@ def er(esq: dict, grupo: str | None = None) -> str:
                 vecinas.add(t)
     # De arriba hacia abajo: cabe en una página vertical con letra legible.
     lineas = ["hide circle", "top to bottom direction", "skinparam linetype polyline",
-              "skinparam nodesep 40", "skinparam ranksep 45", "skinparam ClassFontSize 11"]
+              "skinparam nodesep 40", "skinparam ranksep 45", "skinparam ClassFontSize 11",
+              "skinparam packageStyle rectangle"]   # el nombre del grupo va al centro: ninguna línea pasa encima
 
     def entidad(t: str, completa: bool) -> list[str]:
         nombre = "auth_user (Django)" if t == "auth_user" else t
@@ -383,7 +397,7 @@ def er(esq: dict, grupo: str | None = None) -> str:
                 lineas += entidad(t, completa=bool(grupo))
             lineas.append("}")
     for t in sorted(vecinas):
-        lineas += entidad(t, completa=False) if t == "auth_user" else [f'entity "{t}" as {t} <<de otro grupo>> {{',
+        lineas += entidad(t, completa=False) if t == "auth_user" else [f'entity "{t}" as {t} <<otro grupo>> {{',
                                                                          *[f"  * {c['nombre']} <<PK>>" for c in esq[t]["columnas"] if c["pk"]], "}"]
     dentro = propias | vecinas
     dobles: dict = {}
@@ -399,7 +413,7 @@ def er(esq: dict, grupo: str | None = None) -> str:
                 continue
             uno = c["fk"][0]
             lado_uno = "o|" if c["nulo"] else "||"   # el lado «uno»: opcional si la llave foránea puede ser nula
-            etiqueta = f" : {c['nombre']}" if dobles[(t, uno)] > 1 else ""
+            etiqueta = f' : "  {c["nombre"]}"' if dobles[(t, uno)] > 1 else ""
             if COLUMNA_ER[t] == COLUMNA_ER[uno]:
                 lineas.append(f"{uno} {lado_uno[::-1]}-[norank]-o{{ {t}{etiqueta}")
             elif COLUMNA_ER[t] < COLUMNA_ER[uno]:

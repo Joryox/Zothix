@@ -34,12 +34,13 @@ skinparam ClassBackgroundColor #f8fafc
 skinparam ClassHeaderBackgroundColor #eef5fc
 skinparam NoteBorderColor #b45309
 skinparam NoteBackgroundColor #fff7e6
+skinparam nodesep 90
 node "Celular o computadora" as dispositivo {
   artifact "Navegador\n(interfaz React)" as nav
 }
 cloud "Internet" as internet {
-  component "DuckDNS\n(dominio)" as dns
-  component "Let's Encrypt\n(certificado)" as le
+  component "DuckDNS\n(dice la IP del dominio)" as dns
+  component "Let's Encrypt\n(da el certificado HTTPS)" as le
 }
 node "AWS EC2 m7i-flex.large · Ubuntu 24.04 · IP elástica" as ec2 {
   node "Docker Compose (red privada)" as docker {
@@ -48,9 +49,9 @@ node "AWS EC2 m7i-flex.large · Ubuntu 24.04 · IP elástica" as ec2 {
     database "oracle23c: Oracle AI Database Free\npuerto 1521 solo en 127.0.0.1" as ora
   }
 }
-nav -right-> web : HTTPS 443
-nav -down-> dns : ¿qué IP tiene\nel dominio?
+nav -right-> web : "   HTTPS 443"
+nav -down-> dns
 web -down-> api : HTTP 8000
 api -down-> ora : SQL 1521
-le <-left- web : pide y renueva\nel certificado
+le <-left- web
 @enduml

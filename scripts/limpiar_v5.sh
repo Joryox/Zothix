@@ -6,8 +6,8 @@
 #   1. make respaldo          → deja ../Respaldos_Oracle/sothix_<fecha>.dmp (este script se niega sin un respaldo de hoy)
 #   2. scripts/limpiar_v5.sh  → muestra lo que va a borrar y pide escribir BORRAR para confirmar
 #
-# Para volver a la versión 5: git checkout v5.0-entrega y restaurar el respaldo con impdp (instrucciones al inicio
-# de scripts/respaldo.sh). No se puede deshacer de otra forma.
+# Para volver a la versión 5: scripts/restaurar.sh con ese respaldo y git checkout v5.0-entrega. No se puede deshacer
+# de otra forma.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CT="${ORACLE_CONTAINER:-oracle23c}"

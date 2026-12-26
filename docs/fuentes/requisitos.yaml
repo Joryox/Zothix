@@ -16,8 +16,8 @@
   prioridad: Alta
   paso: 1
   objetivo: E2
-  texto: "El sistema debe rechazar con un mensaje claro lo que no es una fotografía del cielo nocturno: archivos dañados, fotos de día y capturas de pantalla o documentos."
-  verificacion: "Una foto de día y una imagen con rectas perfectas (captura o documento) reciben un mensaje y no se analizan."
+  texto: "El sistema debe responder con un mensaje claro cuando la imagen no es una fotografía del cielo nocturno: archivos dañados, fotos de día y capturas de pantalla o documentos."
+  verificacion: "Una foto de día y una imagen con rectas perfectas (captura o documento) reciben un mensaje que dice por qué no sirven."
   historia: {id: HU-02, texto: "Como usuario quiero saber por qué no se pudo analizar mi archivo.", criterios: ["El mensaje dice qué falló.", "Nunca se inventa un resultado; un archivo que no es imagen ni siquiera se guarda."]}
   caso_uso: CU-01
   componente: backend/sothix/services/ia/analisis.py
@@ -38,9 +38,9 @@
   prioridad: Alta
   paso: 2
   objetivo: E1
-  texto: "El sistema debe entrenar y comparar la regresión logística, el bosque aleatorio y la red convolucional contra la regla escrita a mano, medirlos con fotos que no vieron al entrenar, guardarlos en Oracle y activar el mejor."
-  verificacion: "Los modelos aprenden con fotos de ejemplo, se guardan como bytes en la tabla modelo y se recuperan iguales."
-  historia: {id: HU-04, texto: "Como equipo queremos saber qué modelo separa mejor el cielo y por cuánto.", criterios: ["Se mide con fotos de prueba separadas por foto.", "Se activa el de mayor exactitud."]}
+  texto: "El sistema debe entrenar y comparar la regresión logística, el bosque aleatorio y la red convolucional contra la regla escrita a mano, elegir el mejor con validación cruzada, medirlos con fotos de prueba que no vieron, guardarlos en Oracle y activar el elegido."
+  verificacion: "Los modelos aprenden con fotos de ejemplo, se guardan como bytes en la tabla modelo y se recuperan iguales; las fotos de un mismo grupo nunca quedan en los dos conjuntos."
+  historia: {id: HU-04, texto: "Como equipo queremos saber qué modelo separa mejor el cielo y por cuánto.", criterios: ["Las fotos de un mismo autor o de una misma noche están todas en entrenamiento o todas en prueba.", "El modelo se elige sin mirar las fotos de prueba."]}
   caso_uso: CU-06
   componente: backend/sothix_web/management/commands/entrenar_segmentacion.py
   prueba: tests/test_segmentacion.py::test_modelos_aprenden_y_se_guardan_como_bytes
@@ -51,7 +51,7 @@
   objetivo: E2
   texto: "El sistema debe encontrar los puntos de luz que están dentro del cielo y dar su posición y su brillo."
   verificacion: "En un cielo simulado se encuentran las estrellas dibujadas en su lugar."
-  historia: {id: HU-05, texto: "Como usuario quiero que se encuentren las estrellas de mi foto aunque sean débiles.", criterios: ["Se resta el fondo por bloques.", "Cada estrella tiene posición y brillo."]}
+  historia: {id: HU-05, texto: "Como usuario quiero que se encuentren las estrellas de mi foto aunque sean débiles.", criterios: ["El resplandor de la ciudad y las nubes no se confunden con estrellas.", "Cada estrella tiene posición y brillo."]}
   caso_uso: CU-01
   componente: backend/sothix/services/ia/deteccion.py
   prueba: tests/test_reconocimiento.py::test_imagen_simulada_de_punta_a_punta
@@ -61,7 +61,7 @@
   paso: 4
   objetivo: E2
   texto: "El sistema debe reconocer qué estrella del catálogo es cada punto comparando triángulos de estrellas, y aceptar la respuesta solo si la probabilidad (Bayes) es muy alta."
-  verificacion: "Reconoce cielos simulados sin aceptar ninguno equivocado y no inventa con puntos al azar."
+  verificacion: "Reconoce cielos simulados sin aceptar ninguno equivocado, y no inventa con puntos al azar ni con cielos en espejo."
   historia: {id: HU-06, texto: "Como usuario quiero saber qué estrellas aparecen en mi foto, y que el sistema no invente.", criterios: ["Se reconocen las estrellas de un cielo simulado.", "Con puntos al azar dice que no reconoció."]}
   caso_uso: CU-01
   componente: backend/sothix/services/ia/reconocimiento.py

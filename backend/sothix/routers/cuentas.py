@@ -23,7 +23,7 @@ def _yo(u) -> dict:
     return dict(usuario=u.username, nombre=u.get_full_name() or u.username, admin=u.is_staff)
 
 
-@router.post("/auth/entrar", auth=CABECERA)
+@router.post("/auth/entrar", auth=CABECERA, summary="Inicia la sesión")
 def entrar(request: HttpRequest, datos: Credenciales):
     clave = f"{datos.usuario}|{request.META.get('REMOTE_ADDR', '')}"
     if bloqueado(clave):
@@ -37,12 +37,12 @@ def entrar(request: HttpRequest, datos: Credenciales):
     return _yo(u)
 
 
-@router.post("/auth/salir", auth=CABECERA)
+@router.post("/auth/salir", auth=CABECERA, summary="Cierra la sesión")
 def salir(request: HttpRequest):
     logout(request)
     return {"ok": True}
 
 
-@router.get("/auth/yo", auth=LECTURA_CON_SESION)
+@router.get("/auth/yo", auth=LECTURA_CON_SESION, summary="Dice quién tiene la sesión iniciada")
 def yo(request: HttpRequest):
     return _yo(request.auth)

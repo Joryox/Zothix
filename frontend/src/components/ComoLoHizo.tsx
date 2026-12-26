@@ -3,12 +3,12 @@ import { Materia, Medidor } from "./ui";
 import { NOMBRES_CAPAS, Visor, type Capa } from "./Visor";
 
 /** Qué materia y qué técnica usa cada uno de los 5 pasos (lo mismo que dicen «Cómo funciona» y el documento). */
-export const PASOS: { n: number; titulo: string; tecnica: string; materia?: MateriaClave }[] = [
-  { n: 1, titulo: "Leer la foto", tecnica: "Metadatos de la foto (EXIF) o los sensores del celular" },
-  { n: 2, titulo: "Separar el cielo", tecnica: "Modelo entrenado que clasifica cuadritos de 32 px", materia: "VCML" },
-  { n: 3, titulo: "Encontrar las estrellas", tecnica: "Fondo por bloques, umbral y centro de cada mancha de luz", materia: "VCML" },
-  { n: 4, titulo: "Reconocer las estrellas", tecnica: "Triángulos de estrellas, búsqueda en un árbol KD y probabilidad (Bayes)", materia: "IA" },
-  { n: 5, titulo: "Dibujar y evaluar", tecnica: "Proyección de la cámara y lógica difusa", materia: "IA" },
+export const PASOS: { n: number; titulo: string; tecnica: string; materias: MateriaClave[] }[] = [
+  { n: 1, titulo: "Leer la foto", tecnica: "Metadatos de la foto (EXIF) o los sensores del celular", materias: [] },
+  { n: 2, titulo: "Separar el cielo", tecnica: "Modelo entrenado que clasifica cuadritos de 32 px", materias: ["VCML"] },
+  { n: 3, titulo: "Encontrar las estrellas", tecnica: "Diferencia de gaussianas, umbral y centro de cada mancha de luz", materias: ["VCML"] },
+  { n: 4, titulo: "Reconocer las estrellas", tecnica: "Triángulos de estrellas, búsqueda en un árbol KD y probabilidad (Bayes)", materias: ["IA"] },
+  { n: 5, titulo: "Dibujar y evaluar", tecnica: "Proyección de la cámara (visión) y lógica difusa (inteligencia artificial)", materias: ["VCML", "IA"] },
 ];
 
 const TODAS = Object.keys(NOMBRES_CAPAS) as Capa[];
@@ -89,7 +89,7 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
             <li key={paso.n} className={hecho ? "" : "no-hecho"}>
               <div className="cabecera">
                 <h3><span className="num">{paso.n}</span>{paso.titulo}</h3>
-                {paso.materia && <Materia m={paso.materia} />}
+                {paso.materias.map((m) => <Materia key={m} m={m} />)}
               </div>
               <p className="pista">{paso.tecnica}</p>
               {!hecho && <p className="pista">No se hizo: el análisis se detuvo antes.</p>}
@@ -104,7 +104,7 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
               {hecho && paso.n === 3 && d3 && (
                 <>
                   <Visor r={r} fijas={solo("detectadas", "noCielo")} controles={false} altoMax="420px" titulo="La foto con los puntos de luz encontrados" />
-                  <p className="pista">Fondo del cielo {fmt(d3.brillo_fondo, 3)} · ruido {fmt(d3.ruido, 4)} · se acepta lo que supera el fondo en {fmt(d3.umbral, 4)} o más.</p>
+                  <p className="pista">Brillo del fondo {fmt(d3.brillo_fondo, 3)} (0 negro, 1 blanco) · ruido {fmt(d3.ruido, 4)} · se acepta lo que sobresale {fmt(d3.umbral, 4)} o más, 5 veces el ruido.</p>
                 </>
               )}
               {hecho && paso.n === 4 && d4 && (

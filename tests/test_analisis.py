@@ -5,17 +5,19 @@ que se puede comprobar que lo dibujado cae donde debe."""
 import io
 import math
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from sothix.services.ia import analisis, astronomia, calidad, metadatos, simulador, superposicion
+from sothix.services.ia import analisis, astronomia, calidad, metadatos, segmentacion, simulador, superposicion
 from sothix.services.ia.camara import ejes_locales, local_a_cielo, proyectar
 from sothix.services.ia.catalogo import desde_csv
 
 CAT = desde_csv()
+FOTOS = Path(__file__).with_name("fotos")
 
 
 def _jpeg(gris: np.ndarray, exif: Image.Exif | None = None) -> bytes:
@@ -62,6 +64,20 @@ def test_preparar_endereza_y_reduce():
     img.save(buf, "JPEG", exif=exif)
     foto = metadatos.preparar(buf.getvalue())
     assert (foto.ancho, foto.alto) == (768, 1024) and foto.tamano_original == (4000, 3000)
+
+
+def test_jpeg_de_celular_con_varias_imagenes():
+    """Los iPhone («Más compatible») y muchos Android guardan un JPEG con una segunda imagen para el HDR (formato MPO).
+    Se debe leer la primera, que es la foto, con sus datos EXIF."""
+    foto, extra = Image.new("RGB", (400, 300), (10, 20, 60)), Image.new("RGB", (100, 75), (255, 255, 255))
+    exif = Image.Exif()
+    exif[metadatos.MARCA] = "Apple"
+    buf = io.BytesIO()
+    foto.save(buf, "MPO", save_all=True, append_images=[extra], exif=exif)
+    assert Image.open(io.BytesIO(buf.getvalue())).format == "MPO"
+    lista = metadatos.preparar(buf.getvalue())
+    assert lista.tamano_original == (400, 300) and lista.rgb.mean() < 0.2
+    assert "Apple" in metadatos.leer_metadatos(buf.getvalue()).camara
 
 
 def test_calidad_difusa_ordena_los_cielos():
@@ -143,6 +159,32 @@ def test_si_la_brujula_se_equivoca_mucho_se_busca_a_ciegas():
     r = analisis.analizar(_jpeg(gris), CAT, fecha="2026-12-28T21:00", lat=19.36, lon=-99.35, rumbo=rumbo,
                           altura=45.0, giro=0.0)
     assert r.respuesta["reconocida"] and r.respuesta["modo"] == "a ciegas", r.respuesta["mensaje"]
+
+
+class _NoVeCielo(segmentacion.Modelo):
+    """Un modelo que nunca encuentra cielo, como le pasa a la red con una foto totalmente negra."""
+
+    def probabilidad(self, rgb):
+        return np.zeros(segmentacion.rejilla(*rgb.shape[:2]))
+
+
+def test_un_cielo_negro_sin_nada_mas_tambien_se_analiza():
+    """Foto real de un cielo negro lleno de estrellas, sin techos ni árboles: aunque el modelo no distinga el cielo, se
+    busca en toda la foto. Con una foto que no es casi negra no se hace: ahí sí falta cielo."""
+    r = analisis.analizar((FOTOS / "cielo" / "noche_estrellada.jpg").read_bytes(), CAT, _NoVeCielo("regla")).respuesta
+    assert r["reconocida"] and len(r["estrellas"]) > 30, r["mensaje"]
+    assert "toda la foto" in r["pasos"][1]["resumen"]
+    r = analisis.analizar((FOTOS / "cielo" / "atardecer.jpg").read_bytes(), CAT, _NoVeCielo("regla")).respuesta
+    assert not r["reconocida"] and "Casi no hay cielo" in r["mensaje"]
+
+
+def test_una_foto_nocturna_que_sale_clara_no_se_descarta():
+    """Con una exposición larga, el cielo de noche sale tan claro como el del atardecer. No se rechaza por eso."""
+    rng = np.random.default_rng(12)
+    sim = simulador.simular(CAT, rng, campo=65, m_lim=5.0)
+    gris, _ = simulador.dibujar(sim, rng, fondo=0.46)
+    r = analisis.analizar(_jpeg(gris), CAT).respuesta
+    assert r["reconocida"] and r["pasos"][2]["datos"]["brillo_fondo"] > analisis.MAX_FONDO, r["mensaje"]
 
 
 def test_foto_de_dia_y_documento_no_se_analizan():

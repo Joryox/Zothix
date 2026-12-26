@@ -86,9 +86,53 @@ def test_modelos_aprenden_y_se_guardan_como_bytes(tipo):
     assert np.allclose(copia.probabilidad(prueba[0].rgb), modelo.probabilidad(prueba[0].rgb))
 
 
+def test_aumento_de_datos_no_separa_las_fotos_de_sus_etiquetas():
+    """La foto cambia (volteada, recortada, más clara u oscura), pero cada cuadrito conserva la etiqueta correcta."""
+    etiquetas = np.zeros((12, 16), dtype=np.int8)
+    etiquetas[:7, :10] = 1                                        # el cielo, claro, no es simétrico a propósito
+    rgb = np.repeat(np.where(sg.mascara_desde_bloques(etiquetas, 384, 512), 0.5, 0.2)[..., None], 3, axis=2)
+    rng, formas = np.random.default_rng(0), set()
+    for _ in range(40):
+        foto, y = sg.variar(rgb.astype(np.float32), etiquetas, rng)
+        assert foto.shape == (y.shape[0] * sg.BLOQUE, y.shape[1] * sg.BLOQUE, 3) and 0 <= foto.min() <= foto.max() <= 1
+        brillo = foto[::sg.BLOQUE, ::sg.BLOQUE, 0]
+        if 0 < y.sum() < y.size:
+            assert brillo[y == 1].min() >= brillo[y == 0].max()   # lo claro sigue marcado como cielo
+        formas.add(y.shape)
+    assert len(formas) > 5                                        # sí hubo recortes distintos
+
+
+def test_la_validacion_cruzada_no_separa_las_fotos_de_un_grupo():
+    """Cada foto cae en una sola parte, las partes quedan parejas y las fotos parecidas (mismo grupo) siguen juntas."""
+    nada = np.zeros((1, 1))
+    fotos = [sg.Ejemplo(nada, nada, nombre=f"f{k}", grupo="mismo bosque" if k < 7 else f"g{k // 2}") for k in range(24)]
+    partes = sg.repartir(fotos, 4)
+    assert sorted(e.nombre for p in partes for e in p) == sorted(e.nombre for e in fotos)
+    assert all(5 <= len(p) <= 7 for p in partes)
+    for grupo in {e.grupo for e in fotos}:
+        assert sum(any(e.grupo == grupo for e in p) for p in partes) == 1, grupo
+
+
+def test_la_validacion_cruzada_mide_con_fotos_que_no_entrenaron(monkeypatch):
+    medidas = []
+
+    def medir(vistas, fuera):
+        assert vistas and not vistas & {e.nombre for e in fuera}
+        medidas.extend(e.nombre for e in fuera)
+        return dict(exactitud=len(fuera))
+
+    monkeypatch.setattr(sg, "entrenar", lambda tipo, ejemplos, semilla, epocas: {e.nombre for e in ejemplos})
+    monkeypatch.setattr(sg, "evaluar", medir)
+    nada = np.zeros((1, 1))
+    fotos = [sg.Ejemplo(nada, nada, nombre=f"f{k}", grupo=f"g{k}") for k in range(12)]
+    assert sg.validacion_cruzada("regla", fotos, partes=4) == [3, 3, 3, 3]
+    assert sorted(medidas) == sorted(e.nombre for e in fotos)     # todas sirvieron para medir, una sola vez
+
+
 def test_red_convolucional_entrena_y_se_guarda():
     entrenamiento = [_ejemplo(s) for s in range(30, 34)]
     red = sg.entrenar("red_convolucional", entrenamiento, epocas=3)
+    assert len(red.perdidas) == 3 and red.perdidas[-1] < red.perdidas[0]   # se equivoca menos que al empezar
     p = red.probabilidad(entrenamiento[0].rgb)
     assert p.shape == entrenamiento[0].etiquetas.shape and ((p >= 0) & (p <= 1)).all()
     copia = sg.Modelo.desde_bytes("red_convolucional", red.a_bytes())

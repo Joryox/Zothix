@@ -2,20 +2,25 @@
 - {t: "Admin de Django", d: "Pantalla que trae Django para revisar las tablas de la base con usuario y contraseña. En SothiX está en /api/admin/."}
 - {t: "API", d: "Conjunto de direcciones (rutas) con las que el cliente le pide cosas al servidor; por ejemplo, POST /api/v1/analisis recibe una fotografía y devuelve el resultado."}
 - {t: "Ascensión recta y declinación", d: "Las dos coordenadas de una estrella en el cielo, como la longitud y la latitud en la Tierra. Se miden en grados."}
+- {t: "Aumento de datos", d: "Dar al modelo versiones distintas de cada foto (volteada, recortada, más clara o más oscura) para que aprenda lo general y no se aprenda las fotos de memoria."}
 - {t: "AWS EC2", d: "Servicio de Amazon que renta computadoras en internet. SothiX corre en una de ellas (m7i-flex.large)."}
 - {t: "Bayes (teorema de)", d: "Regla de probabilidad para decidir entre dos explicaciones: aquí, si las estrellas coinciden con el catálogo de verdad o por casualidad."}
 - {t: "Bosque aleatorio", d: "Modelo de aprendizaje automático que junta las respuestas de muchos árboles de decisión."}
 - {t: "Caddy", d: "Servidor web que entrega la interfaz, reenvía /api a Django y obtiene solo el certificado HTTPS."}
 - {t: "Catálogo de estrellas", d: "Lista de 5 044 estrellas con su posición y su brillo, más las 88 constelaciones y sus 741 líneas. Está en Oracle."}
 - {t: "Cliente-servidor", d: "Forma de repartir un sistema: el servidor guarda los datos y hace el cálculo; el cliente (el navegador) solo pide y muestra."}
-- {t: "Conjunto de entrenamiento y de prueba", d: "Las fotos con las que el modelo aprende y las que se guardan aparte para medirlo. Nunca se mezclan cuadritos de una misma foto."}
+- {t: "Conjunto de entrenamiento y de prueba", d: "Las fotos con las que el modelo aprende y las que se guardan aparte para medirlo. Las de un mismo autor o de una misma noche están todas del mismo lado."}
 - {t: "Constelación", d: "Una de las 88 regiones oficiales del cielo y la figura que forman sus estrellas más brillantes (por ejemplo, Orión)."}
 - {t: "Contenedor (Docker)", d: "Programa empaquetado con todo lo que necesita para correr igual en cualquier computadora. SothiX usa tres: oracle, api y web."}
 - {t: "Cuadrito", d: "Cada bloque de 32 × 32 píxeles en que se divide la fotografía para decidir si es cielo o no."}
+- {t: "Diferencia de gaussianas", d: "Restar dos copias de la foto con distinto desenfoque. Lo que cambia despacio (resplandor, nubes) se cancela y los puntos de luz quedan resaltados."}
 - {t: "Distancia focal", d: "Qué tanto «acerca» el lente. Junto con el tamaño de la foto dice cuántos grados del cielo caben en ella (el campo)."}
 - {t: "DuckDNS", d: "Servicio gratuito que da un nombre (dominio) para la dirección IP del servidor."}
-- {t: "EXIF", d: "Datos que la cámara guarda dentro de la foto: fecha, hora, lugar (GPS) y lente."}
+- {t: "Época", d: "Una vuelta completa del entrenamiento: la red ve una vez cada foto. La red del paso 2 se entrena 40 épocas."}
 - {t: "Exactitud", d: "Parte de los cuadritos de prueba que el modelo clasificó bien."}
+- {t: "EXIF", d: "Datos que la cámara guarda dentro de la foto: fecha, hora, lugar (GPS) y lente."}
+- {t: "Fuga de datos", d: "Cuando el modelo ve al entrenar algo de las fotos con las que se le va a medir (por ejemplo, otra foto del mismo lugar y la misma noche). La medición sale mejor de lo que es."}
+- {t: "Hipótesis", d: "Una orientación posible de la cámara, propuesta por un triángulo de la foto que se parece a uno del catálogo. Se prueban decenas de miles en cada intento y se acepta, si acaso, una."}
 - {t: "HTTPS", d: "Conexión cifrada entre el navegador y el servidor. El celular solo permite usar la cámara, la brújula y el GPS con HTTPS."}
 - {t: "IoU (intersección sobre unión)", d: "Qué tanto coincide el cielo que marcó el modelo con el cielo real: 1 = idénticos, 0 = nada en común."}
 - {t: "Kabsch (algoritmo de)", d: "Forma de calcular la rotación que mejor lleva un grupo de puntos sobre otro, con la descomposición SVD de una matriz."}
@@ -24,12 +29,14 @@
 - {t: "Lógica difusa", d: "Forma de razonar con grados (un cielo puede ser «algo oscuro») en lugar de cortes duros de sí o no."}
 - {t: "Magnitud", d: "Medida del brillo de una estrella: más pequeña = más brillante. A simple vista se llega a unos 6."}
 - {t: "Mínimos cuadrados", d: "Método para ajustar un modelo a mediciones haciendo lo más pequeña posible la suma de los errores al cuadrado."}
-- {t: "Modelo (de aprendizaje automático)", d: "Programa que aprende de ejemplos marcados a mano a responder una pregunta; aquí, si un cuadrito es cielo."}
+- {t: "Modelo (de aprendizaje automático)", d: "Programa que aprende, con ejemplos ya marcados, a responder una pregunta; aquí, si un cuadrito es cielo."}
 - {t: "Oracle", d: "El gestor de base de datos donde SothiX guarda el catálogo, los análisis, las fotos de entrenamiento y los modelos."}
 - {t: "ORM", d: "Parte de Django que convierte las tablas de la base en clases de Python, para no escribir SQL a mano."}
+- {t: "Pérdida", d: "Número que dice cuánto se equivoca la red mientras entrena; entrenar es ir bajándolo."}
 - {t: "Planetario", d: "Pantalla que dibuja el cielo de un momento y un lugar, con constelaciones, planetas y Luna."}
 - {t: "Precisión y sensibilidad", d: "De lo que el modelo llamó cielo, qué parte lo era (precisión); de lo que era cielo, qué parte encontró (sensibilidad)."}
 - {t: "Red neuronal convolucional", d: "Modelo que aprende a reconocer patrones en imágenes mirando pequeñas ventanas de píxeles."}
 - {t: "Regresión logística", d: "Modelo sencillo que calcula una probabilidad a partir de una suma ponderada de medidas."}
 - {t: "Sensores del celular", d: "La brújula (rumbo), el acelerómetro (inclinación y giro) y el GPS (lugar), que el navegador entrega con permiso."}
 - {t: "Sobreajuste", d: "Cuando un modelo se aprende de memoria los ejemplos y falla con fotos nuevas (mucho mejor en entrenamiento que en prueba)."}
+- {t: "Validación cruzada", d: "Forma de comparar modelos sin gastar las fotos de prueba: las de entrenamiento se reparten en partes, se entrena con todas menos una, se mide con esa y se repite hasta que cada parte sirvió para medir."}

@@ -33,13 +33,19 @@ function sumarHoras(local: string, h: number) {
   return d.toISOString().slice(0, 16);
 }
 
+/** /planetario?fecha=2026-12-28T21:00 abre el cielo de ese momento (hora del lugar); sin fecha, el de ahora. */
+function deLaDireccion(): string | null {
+  const f = new URLSearchParams(window.location.search).get("fecha");
+  return f && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(f) ? f : null;
+}
+
 export default function Planetario() {
   const lugares = useApi<Lugar[]>("/lugares");
   const catalogo = useApi<Catalogo>("/catalogo?magnitud=5.5");
   const sens = useSensores();
   const [lugar, setLugar] = useState("tesh");
   const [gps, setGps] = useState<{ lat: number; lon: number } | null>(null);
-  const [fecha, setFecha] = useState<string | null>(null);      // null = ahora
+  const [fecha, setFecha] = useState<string | null>(deLaDireccion);      // null = ahora
   const [cielo, setCielo] = useState<CieloAhora | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [vista, setVista] = useState({ az: 135, alt: 35, campo: 100 });

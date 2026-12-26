@@ -113,6 +113,8 @@ class FotoEntrenamiento(models.Model):
     licencia = models.CharField(max_length=60, blank=True, default="")
     url_origen = models.URLField("página de origen", max_length=500, blank=True, default="")
     escena = models.CharField(max_length=20, choices=ESCENAS, default="otra")
+    grupo = models.CharField("grupo: fotos parecidas (mismo autor o misma noche), que van siempre al mismo conjunto",
+                             max_length=200, blank=True, default="")
     conjunto = models.CharField(max_length=20, choices=CONJUNTOS, default="entrenamiento")
     ancho = models.PositiveIntegerField("ancho analizado (px)")
     alto = models.PositiveIntegerField("alto analizado (px)")
@@ -125,7 +127,7 @@ class FotoEntrenamiento(models.Model):
                                    related_name="fotos_subidas", db_column="subida_por")
     revisada_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                      related_name="fotos_revisadas", db_column="revisada_por")
-    revisada = models.DateTimeField("revisada a mano", null=True, blank=True)
+    revisada = models.DateTimeField("cuándo se revisaron sus marcas", null=True, blank=True)
 
     class Meta:
         db_table = "foto_entrenamiento"

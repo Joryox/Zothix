@@ -5,7 +5,7 @@
 #   scripts/desplegar.sh           → sube la última versión de la rama (git pull + docker compose up --build)
 #   scripts/desplegar.sh modelos   → copia al servidor los modelos entrenados en tu computadora (no se reentrena allá)
 #   scripts/desplegar.sh admin     → crea tu usuario del admin de Django en el servidor
-#   scripts/desplegar.sh estado    → contenedores, salud y las últimas líneas de la bitácora de la API
+#   scripts/desplegar.sh estado    → contenedores, disco libre, salud y las últimas líneas de la bitácora de la API
 #   scripts/desplegar.sh respaldo  → respaldo de Oracle del servidor (Data Pump), copiado a ../Respaldos_Oracle
 #   scripts/desplegar.sh tunel     → túnel SSH para DBeaver: localhost:15210 lleva al Oracle del servidor
 set -euo pipefail
@@ -22,7 +22,7 @@ COMPOSE="docker compose --env-file .env -f deploy/docker-compose.yml"
 en_servidor() { ssh "${OPCIONES[@]}" "$SERVIDOR" "cd ~/sothix && $1"; }
 
 esperar() {
-  echo "Esperando a que https://$DOMINIO responda (la primera vez Oracle crea su base: hasta 20 minutos)..."
+  echo "Esperando a que https://$DOMINIO responda (la primera vez la API crea las tablas y carga el catálogo y las fotos)..."
   for _ in $(seq 1 120); do
     if curl -fsS --max-time 10 "https://$DOMINIO/api/v1/salud" >/dev/null 2>&1; then
       echo "En línea: https://$DOMINIO"; return 0
@@ -35,7 +35,7 @@ esperar() {
 subir() {
   echo "Subiendo la rama $RAMA a $SERVIDOR..."
   en_servidor "git fetch -q origin $RAMA && git checkout -q $RAMA && git merge -q --ff-only origin/$RAMA && git log --oneline -1"
-  # La primera vez baja la imagen de Oracle (varios GB) y espera a que cree su base antes de encender la API.
+  # La primera vez baja la imagen de Oracle (3.7 GB) y espera a que la base esté abierta antes de encender la API.
   en_servidor "$COMPOSE up -d --build --remove-orphans"
   esperar
   en_servidor "scripts/db_lector.sh"                  # SOTHIX_LECTOR también puede leer las tablas nuevas
@@ -62,7 +62,7 @@ modelos() {
 admin() { ssh -t "${OPCIONES[@]}" "$SERVIDOR" "cd ~/sothix && $COMPOSE exec api python manage.py createsuperuser"; }
 
 estado() {
-  en_servidor "$COMPOSE ps && echo && $COMPOSE logs --tail 20 api"
+  en_servidor "$COMPOSE ps && echo && df -h --output=size,used,avail,pcent / && echo && $COMPOSE logs --tail 20 api"
   echo
   curl -fsS --max-time 10 "https://$DOMINIO/api/v1/salud/detalle" && echo || echo "https://$DOMINIO no responde"
 }

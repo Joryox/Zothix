@@ -1,7 +1,7 @@
 {
  "fotos_entrenamiento": 72,
  "fotos_prueba": 21,
- "cuadritos_entrenamiento": 51712,
+ "cuadritos_entrenamiento": 51232,
  "escenas_prueba": [
   "arboles",
   "despejado",
@@ -11,67 +11,70 @@
   "techo"
  ],
  "activo": "red_convolucional",
+ "partes_validacion": 4,
+ "epocas": 40,
+ "minutos": 22.0,
  "modelos": {
   "regla": {
-   "exactitud": 0.7159,
-   "precision": 0.7242,
-   "sensibilidad": 0.9452,
-   "f1": 0.8201,
-   "iou": 0.695,
+   "exactitud": 0.7259,
+   "precision": 0.7413,
+   "sensibilidad": 0.9494,
+   "f1": 0.8325,
+   "iou": 0.7131,
    "matriz": [
     [
-     1047,
-     3763
+     703,
+     3743
     ],
     [
-     573,
-     9881
+     572,
+     10726
     ]
    ],
-   "cuadritos": 15264,
+   "cuadritos": 15744,
    "sin_limpieza": {
-    "exactitud": 0.716,
-    "precision": 0.7248,
-    "sensibilidad": 0.9436,
-    "f1": 0.8198,
-    "iou": 0.6947,
+    "exactitud": 0.7273,
+    "precision": 0.7429,
+    "sensibilidad": 0.948,
+    "f1": 0.833,
+    "iou": 0.7138,
     "matriz": [
      [
-      1065,
-      3745
+      739,
+      3707
      ],
      [
-      590,
-      9864
+      587,
+      10711
      ]
     ],
-    "cuadritos": 15264
+    "cuadritos": 15744
    },
    "por_escena": {
     "arboles": {
      "fotos": 7,
-     "exactitud": 0.756,
-     "iou": 0.7421
+     "exactitud": 0.7382,
+     "iou": 0.737
     },
     "despejado": {
      "fotos": 3,
-     "exactitud": 0.6315,
-     "iou": 0.6206
+     "exactitud": 0.6652,
+     "iou": 0.6594
     },
     "edificios": {
      "fotos": 5,
-     "exactitud": 0.7869,
-     "iou": 0.7813
+     "exactitud": 0.7928,
+     "iou": 0.7807
     },
     "nubes": {
      "fotos": 4,
-     "exactitud": 0.6745,
-     "iou": 0.6061
+     "exactitud": 0.6789,
+     "iou": 0.6335
     },
     "otra": {
      "fotos": 1,
-     "exactitud": 0.7312,
-     "iou": 0.7083
+     "exactitud": 0.8734,
+     "iou": 0.8683
     },
     "techo": {
      "fotos": 1,
@@ -81,236 +84,314 @@
    },
    "fotos": 21,
    "segundos_entrenar": 0.0,
-   "segundos_por_foto": 0.241,
+   "segundos_por_foto": 0.125,
    "en_entrenamiento": {
-    "exactitud": 0.7365,
-    "iou": 0.7191
+    "exactitud": 0.7337,
+    "iou": 0.7138
+   },
+   "validacion": {
+    "exactitud": 0.7334,
+    "vueltas": [
+     0.7577,
+     0.6886,
+     0.7129,
+     0.7746
+    ]
    }
   },
   "regresion_logistica": {
-   "exactitud": 0.9132,
-   "precision": 0.9562,
-   "sensibilidad": 0.9152,
+   "exactitud": 0.9109,
+   "precision": 0.9776,
+   "sensibilidad": 0.8964,
    "f1": 0.9352,
-   "iou": 0.8784,
+   "iou": 0.8783,
    "matriz": [
     [
-     4372,
-     438
+     4214,
+     232
     ],
     [
-     887,
-     9567
+     1171,
+     10127
     ]
    ],
-   "cuadritos": 15264,
+   "cuadritos": 15744,
    "sin_limpieza": {
-    "exactitud": 0.9119,
-    "precision": 0.9554,
-    "sensibilidad": 0.9141,
-    "f1": 0.9343,
-    "iou": 0.8767,
+    "exactitud": 0.9107,
+    "precision": 0.9776,
+    "sensibilidad": 0.8961,
+    "f1": 0.9351,
+    "iou": 0.8781,
     "matriz": [
      [
-      4364,
-      446
+      4214,
+      232
      ],
      [
-      898,
-      9556
+      1174,
+      10124
      ]
     ],
-    "cuadritos": 15264
+    "cuadritos": 15744
    },
    "por_escena": {
     "arboles": {
      "fotos": 7,
-     "exactitud": 0.8873,
-     "iou": 0.8514
+     "exactitud": 0.9135,
+     "iou": 0.8846
     },
     "despejado": {
      "fotos": 3,
-     "exactitud": 0.9641,
-     "iou": 0.9474
+     "exactitud": 0.9048,
+     "iou": 0.8697
     },
     "edificios": {
      "fotos": 5,
-     "exactitud": 0.8707,
-     "iou": 0.8354
+     "exactitud": 0.9062,
+     "iou": 0.8755
     },
     "nubes": {
      "fotos": 4,
-     "exactitud": 0.9365,
-     "iou": 0.901
+     "exactitud": 0.8933,
+     "iou": 0.848
     },
     "otra": {
      "fotos": 1,
-     "exactitud": 0.9725,
-     "iou": 0.9594
+     "exactitud": 0.9406,
+     "iou": 0.9315
     },
     "techo": {
      "fotos": 1,
-     "exactitud": 0.9858,
-     "iou": 0.971
+     "exactitud": 0.983,
+     "iou": 0.9654
     }
    },
    "fotos": 21,
-   "segundos_entrenar": 51.6,
-   "segundos_por_foto": 0.71,
+   "segundos_entrenar": 31.2,
+   "segundos_por_foto": 0.426,
    "en_entrenamiento": {
-    "exactitud": 0.9399,
-    "iou": 0.916
+    "exactitud": 0.9402,
+    "iou": 0.9153
+   },
+   "validacion": {
+    "exactitud": 0.9254,
+    "vueltas": [
+     0.9614,
+     0.9062,
+     0.917,
+     0.9169
+    ]
    }
   },
   "bosque_aleatorio": {
    "exactitud": 0.8846,
-   "precision": 0.9317,
-   "sensibilidad": 0.8973,
-   "f1": 0.9141,
-   "iou": 0.8419,
+   "precision": 0.972,
+   "sensibilidad": 0.864,
+   "f1": 0.9149,
+   "iou": 0.8431,
    "matriz": [
     [
-     4122,
-     688
+     4165,
+     281
     ],
     [
-     1074,
-     9380
+     1536,
+     9762
     ]
    ],
-   "cuadritos": 15264,
+   "cuadritos": 15744,
    "sin_limpieza": {
-    "exactitud": 0.8829,
-    "precision": 0.9304,
-    "sensibilidad": 0.8961,
-    "f1": 0.9129,
-    "iou": 0.8398,
+    "exactitud": 0.8824,
+    "precision": 0.9686,
+    "sensibilidad": 0.8641,
+    "f1": 0.9134,
+    "iou": 0.8406,
     "matriz": [
      [
-      4109,
-      701
+      4130,
+      316
      ],
      [
-      1086,
-      9368
+      1535,
+      9763
      ]
     ],
-    "cuadritos": 15264
+    "cuadritos": 15744
    },
    "por_escena": {
     "arboles": {
      "fotos": 7,
-     "exactitud": 0.8654,
-     "iou": 0.8223
+     "exactitud": 0.8656,
+     "iou": 0.8201
     },
     "despejado": {
      "fotos": 3,
-     "exactitud": 0.8582,
-     "iou": 0.8119
+     "exactitud": 0.8884,
+     "iou": 0.8482
     },
     "edificios": {
      "fotos": 5,
-     "exactitud": 0.8389,
-     "iou": 0.799
+     "exactitud": 0.8909,
+     "iou": 0.8558
     },
     "nubes": {
      "fotos": 4,
-     "exactitud": 0.9385,
-     "iou": 0.9063
+     "exactitud": 0.9146,
+     "iou": 0.8811
     },
     "otra": {
      "fotos": 1,
-     "exactitud": 0.98,
-     "iou": 0.9702
+     "exactitud": 0.7406,
+     "iou": 0.696
     },
     "techo": {
      "fotos": 1,
-     "exactitud": 0.9858,
-     "iou": 0.971
+     "exactitud": 0.9872,
+     "iou": 0.9739
     }
    },
    "fotos": 21,
-   "segundos_entrenar": 55.9,
-   "segundos_por_foto": 0.832,
+   "segundos_entrenar": 37.8,
+   "segundos_por_foto": 0.499,
    "en_entrenamiento": {
-    "exactitud": 0.9906,
-    "iou": 0.9866
+    "exactitud": 0.9912,
+    "iou": 0.9872
+   },
+   "validacion": {
+    "exactitud": 0.897,
+    "vueltas": [
+     0.9571,
+     0.8624,
+     0.9023,
+     0.866
+    ]
    }
   },
   "red_convolucional": {
-   "exactitud": 0.938,
-   "precision": 0.9631,
-   "sensibilidad": 0.9457,
-   "f1": 0.9543,
-   "iou": 0.9126,
+   "exactitud": 0.9489,
+   "precision": 0.9704,
+   "sensibilidad": 0.958,
+   "f1": 0.9641,
+   "iou": 0.9308,
    "matriz": [
     [
-     4431,
-     379
+     4116,
+     330
     ],
     [
-     568,
-     9886
+     475,
+     10823
     ]
    ],
-   "cuadritos": 15264,
+   "cuadritos": 15744,
    "sin_limpieza": {
-    "exactitud": 0.934,
-    "precision": 0.96,
-    "sensibilidad": 0.943,
-    "f1": 0.9514,
-    "iou": 0.9073,
+    "exactitud": 0.9479,
+    "precision": 0.9702,
+    "sensibilidad": 0.9568,
+    "f1": 0.9635,
+    "iou": 0.9295,
     "matriz": [
      [
-      4399,
-      411
+      4114,
+      332
      ],
      [
-      596,
-      9858
+      488,
+      10810
      ]
     ],
-    "cuadritos": 15264
+    "cuadritos": 15744
    },
    "por_escena": {
     "arboles": {
      "fotos": 7,
-     "exactitud": 0.9279,
-     "iou": 0.9037
+     "exactitud": 0.9508,
+     "iou": 0.9339
     },
     "despejado": {
      "fotos": 3,
-     "exactitud": 0.959,
-     "iou": 0.9406
+     "exactitud": 0.9673,
+     "iou": 0.9566
     },
     "edificios": {
      "fotos": 5,
-     "exactitud": 0.9071,
-     "iou": 0.8796
+     "exactitud": 0.9549,
+     "iou": 0.9396
     },
     "nubes": {
      "fotos": 4,
-     "exactitud": 0.9492,
-     "iou": 0.9223
+     "exactitud": 0.9235,
+     "iou": 0.8954
     },
     "otra": {
      "fotos": 1,
-     "exactitud": 0.995,
-     "iou": 0.9924
+     "exactitud": 0.9266,
+     "iou": 0.9181
     },
     "techo": {
      "fotos": 1,
-     "exactitud": 0.9858,
-     "iou": 0.9709
+     "exactitud": 0.9759,
+     "iou": 0.9504
     }
    },
    "fotos": 21,
-   "segundos_entrenar": 346.1,
-   "segundos_por_foto": 0.096,
+   "segundos_entrenar": 212.9,
+   "segundos_por_foto": 0.039,
    "en_entrenamiento": {
-    "exactitud": 0.9496,
-    "iou": 0.9301
-   }
+    "exactitud": 0.9453,
+    "iou": 0.9236
+   },
+   "validacion": {
+    "exactitud": 0.933,
+    "vueltas": [
+     0.944,
+     0.9064,
+     0.9401,
+     0.9415
+    ]
+   },
+   "perdidas": [
+    0.2813,
+    0.2534,
+    0.2492,
+    0.2147,
+    0.2151,
+    0.1975,
+    0.23,
+    0.1908,
+    0.1641,
+    0.1561,
+    0.1703,
+    0.1673,
+    0.1464,
+    0.1441,
+    0.1442,
+    0.1477,
+    0.1436,
+    0.1438,
+    0.1406,
+    0.1469,
+    0.1448,
+    0.173,
+    0.1352,
+    0.1475,
+    0.168,
+    0.1195,
+    0.1217,
+    0.1273,
+    0.1493,
+    0.1144,
+    0.1206,
+    0.1137,
+    0.1618,
+    0.1017,
+    0.1201,
+    0.1076,
+    0.1019,
+    0.1071,
+    0.0997,
+    0.1076
+   ]
   }
  },
  "medidas": [

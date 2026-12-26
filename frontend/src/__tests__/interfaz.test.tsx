@@ -46,6 +46,14 @@ describe("visor", () => {
     expect(container.querySelectorAll(".capa-no-cielo rect").length).toBe(1);
   });
 
+  it("los_nombres_junto_a_la_orilla_no_salen_cortados", () => {
+    const orilla = { ...RESULTADO.capas!, constelaciones: [{ ...RESULTADO.capas!.constelaciones[0], nombre: "Reloj", x: RESULTADO.ancho - 2, y: 3 }] };
+    render(<Visor r={{ ...RESULTADO, capas: orilla }} />);
+    const t = screen.getByText("Reloj"), tam = Number(t.getAttribute("font-size"));
+    expect(Number(t.getAttribute("x")) + 0.3 * tam * "Reloj".length).toBeLessThanOrEqual(RESULTADO.ancho);   // centrado
+    expect(Number(t.getAttribute("y"))).toBeGreaterThanOrEqual(tam);
+  });
+
   it("la_posicion_estimada_con_la_brujula_se_marca_como_tal", () => {
     render(<Visor r={{ ...RESULTADO, reconocida: false, modo: "estimada con la brújula", estrellas: [] }} />);
     expect(screen.getByText(/Posición estimada con la brújula/)).toBeTruthy();
@@ -101,24 +109,30 @@ describe("páginas", () => {
   });
 
   it("como_funciona_muestra_los_modelos_y_las_metricas_medidas", async () => {
-    const MET = { exactitud: 0.93, precision: 0.95, sensibilidad: 0.94, f1: 0.945, iou: 0.9, matriz: [[100, 7], [6, 300]], por_escena: { techo: { fotos: 2, exactitud: 0.91, iou: 0.88 } } };
+    const MET = { exactitud: 0.93, precision: 0.95, sensibilidad: 0.94, f1: 0.945, iou: 0.9, matriz: [[100, 7], [6, 300]], validacion: { exactitud: 0.917, vueltas: [0.9, 0.934] }, por_escena: { techo: { fotos: 2, exactitud: 0.91, iou: 0.88 } } };
     const MODELOS = [
       { id: 3, tipo: "bosque_aleatorio", nombre: "Bosque aleatorio", version: 1, creado: "2026-12-26T10:00:00", exactitud: 0.93, iou: 0.9, precision: 0.95, sensibilidad: 0.94, fotos_entrenamiento: 30, fotos_prueba: 10, metricas: MET, activo: true },
       { id: 1, tipo: "regla", nombre: "Regla escrita a mano", version: 1, creado: "2026-12-26T10:00:00", exactitud: 0.8, iou: 0.7, precision: 0.75, sensibilidad: 0.99, fotos_entrenamiento: 30, fotos_prueba: 10, metricas: MET, activo: false },
     ];
-    const g = { casos: 100, reconocidos: 98, tasa: 0.98, equivocados: 0, tasa_10: 1, casos_10: 80, error_px_medio: 0.6, segundos_medio: 1.1, segundos_max: 3 };
-    const REC = { fecha: "2026-12-26", semilla: 7, simulados: { ...g, por_estrellas: [{ desde: 5, hasta: 9, casos: 20, tasa: 0.9 }] }, con_brujula: g, con_techos: { ...g, iou_cielo: 0.9 }, reales: { fotos: 15, reconocidas: 6, con_constelacion_esperada: 4, constelacion_correcta: 3, lista: [] } };
+    const g = { casos: 100, reconocidos: 98, tasa: 0.98, equivocados: 0, tasa_10: 1, casos_10: 80, error_px_medio: 0.6 };
+    const ex = (fotos: number, reconocidas: number) => ({ fotos, reconocidas, correctas: reconocidas, equivocadas: 0 });
+    const REC = { fecha: "2026-12-26", semilla: 7, simulados: { ...g, por_estrellas: [{ desde: 5, hasta: 9, casos: 20, tasa: 0.9 }] }, con_brujula: g, con_techos: { ...g, iou_cielo: 0.9 }, espejo: { simulados: { casos: 50, aceptados: 0, mayor_evidencia: 3 }, fotos: { casos: 25, aceptados: 0, mayor_evidencia: 2 } },
+      reales: { fotos: 15, reconocidas: 6 }, tiempos: { fotos: 5, medio: 1.4, maximo: 4.2 },
+      examen: { aptas: ex(8, 6), no_aptas: ex(2, 0), celular: ex(8, 6), camara: ex(0, 0) } };
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/modelos": MODELOS, "/metricas/reconocimiento.json": REC,
       "/api/v1/salud/detalle": { estrellas: 5044, constelaciones: 88, analisis: 3, fotos_entrenamiento: 40, cuadritos: 30720, modelo: { id: 3, nombre: "Bosque aleatorio", exactitud: 0.93, version: 1 } },
     })));
     const { container } = render(<MemoryRouter><ComoFunciona /></MemoryRouter>);
     await waitFor(() => expect(screen.getByText("el que se usa")).toBeTruthy());
-    expect(screen.getByText("93 %")).toBeTruthy();
+    expect(screen.getByText("93.0 %")).toBeTruthy();
     expect(screen.getByText("Regla escrita a mano")).toBeTruthy();
+    expect(screen.getAllByText("91.7 %").length).toBe(2);                    // la validación cruzada de cada modelo
     expect(screen.getByText(/Matriz de confusión/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText("Cielos simulados, a ciegas")).toBeTruthy());
-    expect(screen.getByText(/el sistema la encontró en 3/)).toBeTruthy();
+    expect(screen.getByText("6 (75.0 %)")).toBeTruthy();                       // el examen con fotos nuevas
+    expect(screen.queryByText(/nuevas aptas, de cámara/)).toBeNull();        // un grupo sin fotos no se muestra
+    expect(screen.getByText(/Aceptó 0 de 50 cielos simulados en espejo y 0 de 25 fotos reales/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/5.044 estrellas|5,044 estrellas|5 044 estrellas/)).toBeTruthy());
     expect(await sinViolaciones(container)).toEqual([]);
   });
@@ -131,21 +145,25 @@ describe("páginas", () => {
   });
 
   it("con_sesion_lista_las_fotos_del_conjunto", async () => {
-    const FOTO = { id: 5, archivo: "wikimedia/x.jpg", fuente: "wikimedia", autor: "A", licencia: "CC0", url_origen: "", escena: "techo", conjunto: "prueba", ancho: 64, alto: 64, revisada: null, bloques: 4, imagen: "/api/v1/entrenamiento/fotos/5/imagen", rumbo: null, altura: null, giro: null, fecha_foto: null };
+    const FOTO = { id: 5, archivo: "wikimedia/x.jpg", fuente: "wikimedia", autor: "A", licencia: "CC0", url_origen: "", escena: "techo", grupo: "A", conjunto: "prueba", ancho: 64, alto: 64, revisada: "2026-12-26T10:00:00", revisada_por: null as string | null, bloques: 4, imagen: "/api/v1/entrenamiento/fotos/5/imagen", rumbo: null, altura: null, giro: null, fecha_foto: null };
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/auth/yo": { usuario: "demo", nombre: "Demo", admin: false },
-      "/api/v1/entrenamiento/fotos": { resumen: { total: 1, revisadas: 0, prueba: 1, escenas: { techo: 1 } }, fotos: [FOTO] },
+      "/api/v1/entrenamiento/fotos": { resumen: { total: 3, revisadas: 1, prueba: 1, escenas: { techo: 3 } }, fotos: [{ ...FOTO, id: 7, conjunto: "entrenamiento" }, FOTO, { ...FOTO, id: 6, revisada_por: "Demo" }] },
     })));
     const { container } = render(<MemoryRouter><ProveedorSesion><Entrenamiento /></ProveedorSesion></MemoryRouter>);
-    await waitFor(() => expect(container.querySelectorAll(".galeria li").length).toBe(1));
-    expect(screen.getByText(/Con techos · prueba/)).toBeTruthy();
+    await waitFor(() => expect(container.querySelectorAll(".galeria li").length).toBe(3));
+    expect(screen.getAllByText(/Con techos · prueba/).length).toBe(2);
+    expect(await sinViolaciones(container)).toEqual([]);
+    // Con marcas propuestas pero sin que las mire nadie del equipo sigue «por revisar»; primero van las de prueba.
+    fireEvent.click(screen.getByRole("button", { name: /Por revisar/ }));
+    expect([...container.querySelectorAll(".galeria a")].map((a) => a.getAttribute("href"))).toEqual(["/entrenamiento/5", "/entrenamiento/7"]);
     expect(await sinViolaciones(container)).toEqual([]);
   });
 });
 
 describe("etiquetador", () => {
   it("pintar_con_el_dedo_cambia_los_cuadritos_y_se_guarda", async () => {
-    const FICHA = { id: 5, archivo: "x.jpg", fuente: "propia", autor: "Demo", licencia: "Propia", url_origen: "", escena: "techo", conjunto: "entrenamiento", ancho: 64, alto: 64, revisada: null, bloques: 4, imagen: "/x", rumbo: null, altura: null, giro: null, fecha_foto: null, filas: 2, columnas: 2, bloque: 32, cielo: [[1, 1], [1, 1]] };
+    const FICHA = { id: 5, archivo: "x.jpg", fuente: "propia", autor: "Demo", licencia: "Propia", url_origen: "", escena: "techo", grupo: "propias 2026-12-28", conjunto: "entrenamiento", ancho: 64, alto: 64, revisada: null, revisada_por: null, bloques: 4, imagen: "/x", rumbo: null, altura: null, giro: null, fecha_foto: null, filas: 2, columnas: 2, bloque: 32, cielo: [[1, 1], [1, 1]] };
     let guardado: unknown = null;
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/entrenamiento/fotos/5/bloques": (init?: RequestInit) => { guardado = JSON.parse(String(init?.body)); return { estado: 200, cuerpo: { ok: true, cielo: 3, total: 4 } }; },

@@ -542,7 +542,7 @@
    }
   ],
   "unicas": [],
-  "filas": 10
+  "filas": 13
  },
  "estrella_reconocida": {
   "columnas": [
@@ -626,7 +626,7 @@
   ],
   "checks": [],
   "unicas": [],
-  "filas": 256
+  "filas": 607
  },
  "constelacion_reconocida": {
   "columnas": [
@@ -712,7 +712,7 @@
     "constelacion"
    ]
   ],
-  "filas": 90
+  "filas": 135
  },
  "foto_entrenamiento": {
   "columnas": [
@@ -864,6 +864,14 @@
      "auth_user",
      "id"
     ],
+    "unico": false
+   },
+   {
+    "nombre": "grupo",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
     "unico": false
    }
   ],
@@ -1143,6 +1151,6 @@
    }
   ],
   "unicas": [],
-  "filas": 4
+  "filas": 12
  }
 }

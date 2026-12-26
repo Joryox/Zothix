@@ -18,18 +18,16 @@ COLUMN designacion FORMAT A12
 COLUMN archivo FORMAT A34
 COLUMN autor FORMAT A28 TRUNCATED
 COLUMN licencia FORMAT A14
+COLUMN grupo FORMAT A28 TRUNCATED
 COLUMN fuente FORMAT A10
 COLUMN escena FORMAT A10
 COLUMN conjunto FORMAT A13
-COLUMN clase FORMAT A6
 COLUMN tipo FORMAT A20
 COLUMN modo FORMAT A24
 COLUMN calidad FORMAT A11
 COLUMN origen FORMAT A10
-COLUMN modelo FORMAT A28
 COLUMN creado FORMAT A19
-COLUMN tabla FORMAT A26
-COLUMN columna FORMAT A24"
+COLUMN tabla FORMAT A26"
 # UTF-8 para que los acentos lleguen y salgan bien; mensajes de Oracle en español
 NLS=(-e NLS_LANG=SPANISH_MEXICO.AL32UTF8)
 if ! docker ps --format '{{.Names}}' | grep -qx "$CT"; then

@@ -1,9 +1,10 @@
 """python manage.py importar_fotos <carpeta> — agrega fotos al conjunto de entrenamiento.
 
 La carpeta trae las fotos y, opcionalmente, fotos.json: una lista con, por foto, «archivo», «fuente» (propia o
-wikimedia), «autor», «licencia», «url_origen», «escena», «conjunto» y «cielo» (las marcas de cada cuadrito: filas de
-1 = cielo y 0 = no es cielo). Las fotos se guardan reducidas a 1024 px y sin metadatos (se borra el GPS). Si una foto
-no trae marcas, el modelo activo las propone y la foto queda pendiente de revisar en «Fotos de entrenamiento».
+wikimedia), «autor», «licencia», «url_origen», «escena», «grupo», «conjunto» y «cielo» (las marcas de cada cuadrito:
+filas de 1 = cielo y 0 = no es cielo). Las fotos se guardan reducidas a 1024 px y sin metadatos (se borra el GPS). Si una
+foto no trae marcas, el modelo activo las propone y la foto queda pendiente de revisar en «Fotos de entrenamiento». Si no
+trae grupo o conjunto, se deciden igual que al subirla desde la pantalla.
 Se puede repetir: una foto que ya existe solo actualiza sus datos y sus marcas."""
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from sothix.core.config import get_settings
-from sothix.routers.entrenamiento import CADA_CUANTAS_PRUEBA, proponer
+from sothix.routers.entrenamiento import conjunto_del_grupo, grupo_de, proponer
 from sothix.services.ia import metadatos, segmentacion
 from sothix_web import models as m
 
@@ -50,18 +51,15 @@ class Command(BaseCommand):
             escena_foto = d.get("escena", escena)
             with transaction.atomic():
                 f = m.FotoEntrenamiento.objects.filter(archivo=archivo).first()
-                if f is None:
-                    n = m.FotoEntrenamiento.objects.filter(escena=escena_foto).count()
-                    f = m.FotoEntrenamiento(archivo=archivo, conjunto="prueba" if n % CADA_CUANTAS_PRUEBA ==
-                                            CADA_CUANTAS_PRUEBA - 1 else "entrenamiento")
-                    nuevas += 1
-                else:
-                    actualizadas += 1
+                nueva = f is None
+                f = f or m.FotoEntrenamiento(archivo=archivo)
+                nuevas, actualizadas = nuevas + nueva, actualizadas + (not nueva)
                 f.fuente, f.escena = fuente_foto, escena_foto
                 f.autor, f.licencia = d.get("autor", f.autor or ""), d.get("licencia", f.licencia or "")
                 f.url_origen = d.get("url_origen", f.url_origen or "")
-                f.conjunto = d.get("conjunto", f.conjunto)
                 f.ancho, f.alto, f.fecha_foto = foto.ancho, foto.alto, f.fecha_foto or md.fecha
+                f.grupo = d.get("grupo") or f.grupo or grupo_de(f)
+                f.conjunto = d.get("conjunto") or (conjunto_del_grupo(f) if nueva else f.conjunto)
                 cielo = d.get("cielo")
                 filas, cols = segmentacion.rejilla(foto.alto, foto.ancho)
                 if cielo is not None and (len(cielo) != filas or any(len(r) != cols for r in cielo)):

@@ -8,8 +8,8 @@ Ara,Altar,Ara,258,-56,3
 Ari,Aries,Aries,42,22,1
 Aur,Cochero,Auriga,82.5,37,1
 Boo,Boyero,Boötes,223.5,35,1
-CMa,Perro Mayor,Canis Major,97.5,-26,1
-CMi,Perro Menor,Canis Minor,109.5,5,2
+CMa,Can Mayor,Canis Major,97.5,-26,1
+CMi,Can Menor,Canis Minor,109.5,5,2
 CVn,Lebreles,Canes Venatici,192,43,2
 Cae,Cincel,Caelum,73.5,-42,3
 Cam,Jirafa,Camelopardalis,84,72,2
@@ -23,7 +23,7 @@ Cha,Camaleón,Chamaeleon,189,-81,3
 Cir,Compás,Circinus,217.5,-67,3
 Cnc,Cáncer,Cancer,128.25,27,2
 Col,Paloma,Columba,85.5,-39,3
-Com,Pelo de Berenice,Coma Berenices,193.5,24,3
+Com,Cabellera de Berenice,Coma Berenices,193.5,24,3
 CrA,Corona Austral,Corona Austrina,282,-40,3
 CrB,Corona Boreal,Corona Borealis,238.5,32,2
 Crt,Copa,Crater,174.75,-15,3
@@ -31,7 +31,7 @@ Cru,Cruz del Sur,Crux,193.5,-62,2
 Crv,Cuervo,Corvus,186,-19.5,3
 Cyg,Cisne,Cygnus,307.5,50,1
 Del,Delfín,Delphinus,309,6,3
-Dor,Pez dorado,Dorado,76.5,-64,3
+Dor,Dorado,Dorado,76.5,-64,3
 Dra,Dragón,Draco,268.5,64,2
 Equ,Caballito,Equuleus,320.25,11.5,3
 Eri,Erídano,Eridanus,52.5,-18,1
@@ -46,7 +46,7 @@ Ind,Indio,Indus,318,-55.5,3
 LMi,León Menor,Leo Minor,157.5,30,3
 Lac,Lagarto,Lacerta,342,47,3
 Leo,León,Leo,159,15,1
-Lep,Conejo,Lepus,88.5,-25,3
+Lep,Liebre,Lepus,88.5,-25,3
 Lib,Libra,Libra,231,-26,2
 Lup,Lobo,Lupus,228.75,-35,3
 Lyn,Lince,Lynx,121.5,49,3
@@ -56,7 +56,7 @@ Mic,Microscopio,Microscopium,316.5,-37,3
 Mon,Unicornio,Monoceros,114.75,-6,2
 Mus,Mosca,Musca,195,-73,3
 Nor,Escuadra,Norma,243,-52,3
-Oct,Bastón,Octans,300,-80,3
+Oct,Octante,Octans,300,-80,3
 Oph,Ofiuco,Ophiuchus,258,3,2
 Ori,Orión,Orion,84,13,1
 Pav,Pavo,Pavo,297,-62,2

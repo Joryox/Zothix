@@ -6,6 +6,8 @@ Se usa el modelo de cámara de agujero (pinhole), el mismo de la visión por com
   - En píxeles: u = cx + f·X/Z, v = cy + f·Y/Z, donde f es la distancia focal en píxeles y (cx, cy) el centro.
   - El lente de un celular deforma un poco la imagen (distorsión radial): un punto a distancia r del centro
     se ve en r·(1 + k1·r²). Con k1 < 0 la foto se «abomba» (barril), típico de los gran angulares.
+  - En una foto recién tomada, el centro del lente cae en el centro de la imagen. Si alguien la recortó o la enderezó
+    con un editor ya no es así: (dx, dy) dice cuántos píxeles se movió.
 
 La orientación de la cámara es una matriz de rotación R (3×3) que pasa direcciones del marco de la cámara al
 marco del cielo (coordenadas ecuatoriales): s = R·d. Con R y la cámara se puede dibujar cualquier cosa del cielo
@@ -25,10 +27,17 @@ class Camara:
     alto: int
     f: float          # distancia focal en píxeles
     k1: float = 0.0   # distorsión radial del lente
+    dx: float = 0.0   # cuánto se aparta el centro del lente del centro de la imagen (píxeles); 0 si no se recortó
+    dy: float = 0.0
 
     @property
     def centro(self) -> tuple[float, float]:
-        return self.ancho / 2, self.alto / 2
+        """El píxel por donde pasa el eje del lente."""
+        return self.ancho / 2 + self.dx, self.alto / 2 + self.dy
+
+    def mirada(self) -> np.ndarray:
+        """Dirección (en el marco de la cámara) del punto que está justo en medio de la imagen."""
+        return self.rayos([[self.ancho / 2, self.alto / 2]])[0]
 
     @classmethod
     def con_campo(cls, ancho: int, alto: int, campo_largo_deg: float, k1: float = 0.0) -> Camara:
@@ -36,12 +45,15 @@ class Camara:
         return cls(ancho, alto, (max(ancho, alto) / 2) / math.tan(math.radians(campo_largo_deg) / 2), k1)
 
     def campo(self) -> tuple[float, float]:
-        """Ángulo que abarca la foto de ancho y de alto, en grados (sin contar la distorsión)."""
+        """Ángulo que abarca la foto de ancho y de alto, en grados (sin contar la distorsión ni el recorte)."""
         return (math.degrees(2 * math.atan(self.ancho / 2 / self.f)),
                 math.degrees(2 * math.atan(self.alto / 2 / self.f)))
 
-    def con(self, f: float | None = None, k1: float | None = None) -> Camara:
-        return Camara(self.ancho, self.alto, self.f if f is None else f, self.k1 if k1 is None else k1)
+    def con(self, f: float | None = None, k1: float | None = None, dx: float | None = None,
+            dy: float | None = None) -> Camara:
+        """La misma cámara con algún parámetro cambiado."""
+        return Camara(self.ancho, self.alto, self.f if f is None else f, self.k1 if k1 is None else k1,
+                      self.dx if dx is None else dx, self.dy if dy is None else dy)
 
     def rayos(self, xy) -> np.ndarray:
         """Píxeles (N, 2) → direcciones unitarias (N, 3) en el marco de la cámara. Quita la distorsión con unas

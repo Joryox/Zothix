@@ -12,9 +12,9 @@ especificos:
     pasos: [2]
     texto: >-
       Separar el cielo del resto de la escena (techos, árboles, edificios, postes) con un modelo de aprendizaje
-      automático entrenado con fotografías marcadas a mano, comparando tres modelos contra una regla escrita a mano.
+      automático entrenado con fotografías ya marcadas, comparando tres modelos contra una regla escrita a mano.
     meta: "≥ 90 % de cuadritos bien clasificados en fotografías que el modelo nunca vio"
-    donde: "Pantalla «Cómo funciona», tabla de modelos; comando make entrenar; backend/sothix/services/ia/segmentacion.py"
+    donde: "Pantalla «Cómo funciona», tabla de modelos; comando `make entrenar`; `backend/sothix/services/ia/segmentacion.py`"
   - id: E2
     titulo: Encontrar y reconocer las estrellas
     pasos: [3, 4]
@@ -22,7 +22,7 @@ especificos:
       Encontrar los puntos de luz dentro del cielo y reconocer qué estrella es cada uno comparando los triángulos que
       forman con un catálogo de 5 044 estrellas, sin aceptar nunca un reconocimiento equivocado.
     meta: "≥ 95 % de cielos simulados con 10 o más estrellas reconocidos y 0 reconocimientos equivocados aceptados"
-    donde: "Pantalla «Cómo funciona», sección del paso 4; comando make evaluar; backend/sothix/services/ia/reconocimiento.py"
+    donde: "Pantalla «Cómo funciona», sección del paso 4; comando `make evaluar`; `backend/sothix/services/ia/reconocimiento.py`"
   - id: E3
     titulo: Dibujar sobre la fotografía y evaluar el cielo
     pasos: [5]
@@ -30,7 +30,7 @@ especificos:
       Dibujar sobre la fotografía las líneas y nombres de las constelaciones, las estrellas, los planetas y la Luna en
       su píxel correcto, y estimar la calidad del cielo con lógica difusa.
     meta: "error medio menor que el 1 % del ancho de la fotografía"
-    donde: "Pantalla «Analizar»; backend/sothix/services/ia/superposicion.py y backend/sothix/services/ia/calidad.py"
+    donde: "Pantalla «Analizar»; `backend/sothix/services/ia/superposicion.py` y `backend/sothix/services/ia/calidad.py`"
   - id: E4
     titulo: Desplegar el sistema en AWS
     pasos: [1, 2, 3, 4, 5]
@@ -38,4 +38,4 @@ especificos:
       Publicar el sistema en un servidor de AWS con HTTPS, con la base de datos Oracle sin salida a internet, para que
       cualquier celular o computadora lo use desde el navegador.
     meta: "en línea por HTTPS y análisis completo en menos de 10 segundos por fotografía"
-    donde: "La dirección pública del servidor; deploy/docker-compose.yml; scripts/desplegar.sh"
+    donde: "La dirección pública del servidor; `deploy/docker-compose.yml`; `scripts/desplegar.sh`"

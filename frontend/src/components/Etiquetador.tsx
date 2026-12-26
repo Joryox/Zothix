@@ -90,8 +90,8 @@ export function Etiquetador({ id, siguiente, borrada }: { id: number; siguiente:
   return (
     <section className="glass card etiquetador" aria-label="Marcar cielo y no cielo">
       <div className="cabecera">
-        <h2>Foto {f.id}{f.revisada ? <span className="chip ok">revisada</span> : <span className="chip">por revisar</span>}</h2>
-        <span className="pista">{f.conjunto === "prueba" ? "Conjunto de prueba (no se usa para aprender)" : "Conjunto de entrenamiento"}</span>
+        <h2>Foto {f.id}{f.revisada_por ? <span className="chip ok">revisada por {f.revisada_por}</span> : <span className="chip">por revisar</span>}</h2>
+        <span className="pista">{f.conjunto === "prueba" ? "Conjunto de prueba (no se usa para aprender)" : "Conjunto de entrenamiento"} · grupo: {f.grupo}</span>
       </div>
       <p className="pista">Arrastra sobre la foto para cambiar los cuadritos: los oscurecidos <strong>no son cielo</strong> (techo, árbol, edificio, suelo). Si empiezas sobre cielo, pintas «no es cielo», y al revés.</p>
       <div className="lienzo-etiquetas" style={{ aspectRatio: `${f.ancho} / ${f.alto}` }}>

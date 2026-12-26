@@ -35,9 +35,13 @@ GROUP BY c.nombre ORDER BY veces DESC FETCH FIRST 10 ROWS ONLY;
 -- 6. Fotos de entrenamiento por tipo de escena y conjunto (entrenamiento o prueba).
 SELECT escena, conjunto, COUNT(*) fotos FROM sothix.foto_entrenamiento GROUP BY escena, conjunto ORDER BY escena, conjunto;
 
--- 7. Cuadritos marcados: cuántos son cielo (1) y cuántos no (0).
+-- 7. ¿Hay fuga de datos? Grupos (mismo autor o misma noche) con fotos en los dos conjuntos: debe dar 0.
+SELECT COUNT(*) grupos_repartidos FROM (SELECT grupo FROM sothix.foto_entrenamiento
+  GROUP BY grupo HAVING COUNT(DISTINCT conjunto) > 1);
+
+-- 8. Cuadritos marcados: cuántos son cielo (1) y cuántos no (0).
 SELECT clase, COUNT(*) cuadritos FROM sothix.bloque_etiquetado GROUP BY clase ORDER BY clase;
 
--- 8. Los modelos entrenados, con sus métricas en las fotos de prueba, y cuál está activo.
+-- 9. Los modelos entrenados, con sus métricas en las fotos de prueba, y cuál está activo.
 SELECT tipo, version, ROUND(exactitud, 4) exactitud, ROUND(iou, 4) iou, activo,
        DBMS_LOB.GETLENGTH(parametros) bytes FROM sothix.modelo ORDER BY exactitud DESC;

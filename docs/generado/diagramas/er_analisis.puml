@@ -40,6 +40,7 @@ skinparam linetype polyline
 skinparam nodesep 40
 skinparam ranksep 45
 skinparam ClassFontSize 11
+skinparam packageStyle rectangle
 package "Análisis" {
 entity "analisis" as analisis {
   * id : number(19) <<PK>>
@@ -92,13 +93,13 @@ entity "constelacion_reconocida" as constelacion_reconocida {
 entity "auth_user (Django)" as auth_user {
   * id : number(11) <<PK>>
 }
-entity "constelacion" as constelacion <<de otro grupo>> {
+entity "constelacion" as constelacion <<otro grupo>> {
   * abreviatura <<PK>>
 }
-entity "estrella" as estrella <<de otro grupo>> {
+entity "estrella" as estrella <<otro grupo>> {
   * hip <<PK>>
 }
-entity "modelo" as modelo <<de otro grupo>> {
+entity "modelo" as modelo <<otro grupo>> {
   * id <<PK>>
 }
 analisis }o--o| auth_user

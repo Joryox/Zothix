@@ -25,7 +25,9 @@ from sothix.setup import ruta
 LADO_ANALISIS = 1024        # lado largo de la imagen que se analiza: rápido y suficiente para las estrellas
 MAX_PIXELES = 60_000_000    # más que esto sería una «bomba de descompresión» (un archivo chico que ocupa gigas)
 Image.MAX_IMAGE_PIXELS = MAX_PIXELES
-FORMATOS = {"JPEG", "PNG", "WEBP"}
+# MPO es un JPEG con varias imágenes, como el que guardan los iPhone y muchos Android con HDR: se usa la primera, que es
+# la foto normal.
+FORMATOS = {"JPEG", "MPO", "PNG", "WEBP"}
 ZONA_POR_OMISION = "America/Mexico_City"
 LADO_35MM = 36.0            # mm: lado largo de una foto de 35 mm, la referencia de la «focal equivalente»
 

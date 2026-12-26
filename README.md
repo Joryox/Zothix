@@ -14,7 +14,7 @@ Proyecto académico del Tecnológico de Estudios Superiores de Huixquilucan para
 |---|---|---|---|
 | 1. Leer la foto | Fecha, hora, lugar y sensores del celular | EXIF; brújula, inclinación y giro | `metadatos.py` |
 | 2. Separar el cielo | Cuadritos de 32 px: cielo o no cielo | Regresión logística, bosque aleatorio y red convolucional, contra una regla | `segmentacion.py` |
-| 3. Encontrar las estrellas | Puntos de luz dentro del cielo | Fondo por bloques, umbral 5σ, manchas y centroides | `deteccion.py` |
+| 3. Encontrar las estrellas | Puntos de luz dentro del cielo | Diferencia de gaussianas, umbral 5σ, manchas y centroides | `deteccion.py` |
 | 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara | Triángulos con árbol KD, Kabsch (SVD), Bayes y mínimos cuadrados | `reconocimiento.py`, `camara.py` |
 | 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte; calidad del cielo | Proyección de cámara; lógica difusa | `superposicion.py`, `astronomia.py`, `calidad.py` |
 

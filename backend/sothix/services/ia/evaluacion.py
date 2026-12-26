@@ -1,0 +1,122 @@
+"""Cómo se mide el reconocimiento de estrellas. Lo usa `python manage.py evaluar`.
+
+Cada función mide un solo caso y no depende de los demás: así se reparten entre varios procesos y, con la misma
+semilla, siempre dan lo mismo. Todas usan el catálogo y el modelo que `iniciar` deja listos en cada proceso."""
+from __future__ import annotations
+
+import io
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from sothix.services.ia import analisis, deteccion, metadatos, reconocimiento, segmentacion, simulador
+from sothix.services.ia.camara import angulo_entre, rotacion
+from sothix.services.ia.catalogo import Catalogo
+
+ANCHO, ALTO = 1024, 768
+ERROR_MAXIMO = 1.0        # grados: más que esto es un reconocimiento equivocado
+_cat: Catalogo | None = None
+_modelo: segmentacion.Modelo | None = None
+
+
+def iniciar(cat: Catalogo, tipo: str, parametros: bytes | None) -> None:
+    """Prepara un proceso: guarda el catálogo y el modelo, y usa un solo hilo para que los procesos no se estorben."""
+    global _cat, _modelo
+    import torch
+    torch.set_num_threads(1)
+    _cat, _modelo = cat, segmentacion.Modelo.desde_bytes(tipo, parametros)
+
+
+def _cielo(semilla: int, k: int) -> tuple[simulador.Simulacion, np.random.Generator]:
+    rng = np.random.default_rng([semilla, k])
+    return simulador.simular(_cat, rng), rng
+
+
+def _caso(sol: reconocimiento.Solucion, sim: simulador.Simulacion) -> dict:
+    return dict(estrellas=sim.n_estrellas, reconocida=sol.exito, error_px=sol.error_px,
+                error_grados=angulo_entre(sol.R, sim.R) if sol.exito else None)
+
+
+def a_ciegas(semilla: int, k: int) -> dict:
+    """Un cielo simulado del que solo se conocen los puntos: ni el lente ni hacia dónde apuntaba la cámara."""
+    sim, _ = _cielo(semilla, k)
+    return _caso(reconocimiento.reconocer(sim.xy, sim.flujo, ANCHO, ALTO, _cat), sim)
+
+
+def con_brujula(semilla: int, k: int) -> dict:
+    """El mismo cielo, con una brújula que se equivoca de 5 a 20° hacia cualquier lado, como la de un celular."""
+    sim, rng = _cielo(semilla, k)
+    pista = rotacion(rng.normal(size=3), math.radians(rng.uniform(5, 20))) @ sim.R
+    return _caso(reconocimiento.reconocer(sim.xy, sim.flujo, ANCHO, ALTO, _cat, pista=pista), sim)
+
+
+def en_espejo(semilla: int, k: int) -> dict:
+    """El mismo cielo, volteado de izquierda a derecha. Tiene los mismos puntos, igual de brillantes y separados, pero
+    ese cielo no existe: si el sistema lo «reconoce», se equivocó."""
+    sim, _ = _cielo(semilla, k)
+    sol = reconocimiento.reconocer(sim.xy * [-1, 1] + [ANCHO, 0], sim.flujo, ANCHO, ALTO, _cat)
+    return dict(aceptada=sol.exito, evidencia=sol.log_posibilidades / math.log(10))
+
+
+def con_techo(semilla: int, k: int) -> dict:
+    """Un cielo dibujado como imagen, con un techo oscuro y un foco encendido: pasa por los pasos 2, 3 y 4."""
+    rng = np.random.default_rng([semilla, k, 1])
+    sim = simulador.simular(_cat, rng, m_lim=float(rng.uniform(3.5, 5.5)))
+    img, cielo = simulador.dibujar(sim, rng, primer_plano=True)
+    sep = segmentacion.separar(np.repeat(img[..., None], 3, axis=2), _modelo)
+    det = deteccion.detectar(img, sep.mascara)
+    union = np.count_nonzero(sep.mascara | cielo)
+    return dict(_caso(reconocimiento.reconocer(det.xy, det.flujo, ANCHO, ALTO, _cat), sim),
+                iou=np.count_nonzero(sep.mascara & cielo) / union if union else 1.0)
+
+
+def _paso4(respuesta: dict) -> dict:
+    """La evidencia (los ceros de «cuántas veces más probable que la casualidad») y cuántas orientaciones se probaron.
+    Las dos valen 0 si el análisis no llegó al paso 4."""
+    datos = next((p["datos"] for p in respuesta["pasos"] if p["n"] == 4), {})
+    return dict(evidencia=datos.get("confianza_log10") or 0.0, hipotesis=datos.get("hipotesis") or 0)
+
+
+def foto(ruta: Path, campo: float | None = None) -> dict:
+    """Una foto real por los 5 pasos, igual que cuando se sube desde la pantalla Analizar."""
+    r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, campo=campo).respuesta
+    centro = r.get("centro") or {}
+    return dict(reconocida=r["reconocida"], estrellas=len(r["estrellas"]), segundos=r["segundos"], **_paso4(r),
+                abreviaturas=[c["abreviatura"] for c in r["constelaciones"]],
+                constelaciones=[c["nombre"] for c in r["constelaciones"][:4]],
+                centro=[centro["ra"], centro["dec"]] if r["reconocida"] else None)
+
+
+def foto_en_espejo(ruta: Path, campo: float | None = None) -> dict:
+    """La misma foto volteada de izquierda a derecha, también por los 5 pasos: ninguna se debe reconocer."""
+    imagen = metadatos.preparar(ruta.read_bytes()).imagen.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    buf = io.BytesIO()
+    imagen.save(buf, "PNG")
+    r = analisis.analizar(buf.getvalue(), _cat, _modelo, campo=campo).respuesta
+    return dict(aceptada=r["reconocida"], **_paso4(r))
+
+
+def separacion(a: list[float], b: list[float]) -> float:
+    """Grados entre dos direcciones del cielo dadas como [ascensión recta, declinación]."""
+    (ra1, de1), (ra2, de2) = np.radians(a), np.radians(b)
+    cos = math.sin(de1) * math.sin(de2) + math.cos(de1) * math.cos(de2) * math.cos(ra1 - ra2)
+    return math.degrees(math.acos(max(-1.0, min(1.0, cos))))
+
+
+def resumen(casos: list[dict]) -> dict:
+    """Las cifras de un grupo de cielos simulados."""
+    ok = [c for c in casos if c["reconocida"]]
+    mal = [c for c in ok if c["error_grados"] > ERROR_MAXIMO]
+    con10 = [c for c in casos if c["estrellas"] >= 10]
+    errores = [c["error_px"] for c in ok if c["error_grados"] <= ERROR_MAXIMO]
+    return dict(casos=len(casos), reconocidos=len(ok), tasa=round(len(ok) / len(casos), 4), equivocados=len(mal),
+                tasa_10=round(sum(c["reconocida"] for c in con10) / len(con10), 4) if con10 else None,
+                casos_10=len(con10), error_px_medio=round(float(np.mean(errores)), 3) if errores else None)
+
+
+def resumen_espejo(casos: list[dict]) -> dict:
+    return dict(casos=len(casos), aceptados=sum(c["aceptada"] for c in casos),
+                mayor_evidencia=round(max(c["evidencia"] for c in casos), 1),
+                evidencias=[round(c["evidencia"], 1) for c in casos])

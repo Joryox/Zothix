@@ -26,7 +26,7 @@ Responde con un JSON que trae:
 - `constelaciones`, `estrellas`, `centro`, `calidad`, `cuerpos` y `segundos`.
 - `id`: el número del registro guardado en la tabla `analisis`.
 
-Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.
+Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si pesa más de 15 MB, con el 413; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.
 
 ## Sesión
 

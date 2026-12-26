@@ -11,6 +11,10 @@ interface Lista {
   fotos: FotoEntrenamiento[];
 }
 
+/** Las que todavía no revisa nadie del equipo; primero las de prueba, porque con ellas se mide el modelo. */
+const porRevisar = (fotos: FotoEntrenamiento[]) =>
+  fotos.filter((f) => !f.revisada_por).sort((a, b) => Number(b.conjunto === "prueba") - Number(a.conjunto === "prueba"));
+
 function Subir({ subida }: { subida: (f: FotoEntrenamiento) => void }) {
   const [escena, setEscena] = useState("despejado");
   const [ocupado, setOcupado] = useState(false);
@@ -75,7 +79,7 @@ export default function Entrenamiento() {
       <>
         <Titulo titulo="Fotos de entrenamiento">Las fotos con las que el modelo aprende a separar el cielo del resto.</Titulo>
         <section className="glass card">
-          <p>Cada foto está dividida en cuadritos de 32 × 32 píxeles marcados a mano como «cielo» o «no es cielo». Son las respuestas correctas con las que se entrena el modelo del paso 2 y con las que se mide qué tan bien funciona.</p>
+          <p>Cada foto está dividida en cuadritos de 32 × 32 píxeles marcados como «cielo» o «no es cielo». El sistema propone las marcas y en esta pantalla se corrigen. Son las respuestas correctas con las que se entrena el modelo del paso 2 y con las que se mide qué tan bien funciona.</p>
           <p className="muted">Para ver, subir y marcar fotos hay que iniciar sesión.</p>
           <button className="btn primary" onClick={abrir}>Entrar</button>
         </section>
@@ -84,7 +88,7 @@ export default function Entrenamiento() {
   }
   const fotos = lista?.fotos ?? [];
   const siguiente = () => {
-    const pendiente = fotos.find((f) => !f.revisada && String(f.id) !== id);
+    const pendiente = porRevisar(fotos).find((f) => String(f.id) !== id);
     ir(pendiente ? `/entrenamiento/${pendiente.id}` : "/entrenamiento");
   };
   if (id) {
@@ -96,7 +100,7 @@ export default function Entrenamiento() {
     );
   }
   const r = lista?.resumen;
-  const visibles = filtro === "todas" ? fotos : fotos.filter((f) => !f.revisada);
+  const visibles = filtro === "todas" ? fotos : porRevisar(fotos);
   return (
     <>
       <Titulo titulo="Fotos de entrenamiento">
@@ -108,17 +112,17 @@ export default function Entrenamiento() {
       {r && (
         <section className="glass cifras" aria-label="Resumen del conjunto de datos">
           <div><strong>{r.total}</strong><span>fotos</span></div>
-          <div><strong>{r.revisadas}</strong><span>revisadas a mano</span></div>
+          <div><strong>{r.revisadas}</strong><span>revisadas por el equipo</span></div>
           <div><strong>{r.prueba}</strong><span>apartadas para la prueba</span></div>
           <div><strong>{Object.keys(r.escenas).length}</strong><span>tipos de foto</span></div>
         </section>
       )}
       {r && (
-        <p className="pista">Por tipo: {Object.entries(r.escenas).map(([k, v]) => `${ESCENAS[k] ?? k}: ${v}`).join(" · ")}. Una de cada 4 fotos de cada tipo se aparta para la prueba.</p>
+        <p className="pista">Por tipo: {Object.entries(r.escenas).map(([k, v]) => `${ESCENAS[k] ?? k}: ${v}`).join(" · ")}. Las fotos del mismo autor (o de la misma noche, si son del equipo) van siempre al mismo conjunto: así las de prueba son de verdad nuevas para el modelo.</p>
       )}
       <div className="fila-botones">
         <button className="btn chico" aria-pressed={filtro === "todas"} onClick={() => setFiltro("todas")}>Todas</button>
-        <button className="btn chico" aria-pressed={filtro === "por revisar"} onClick={() => setFiltro("por revisar")}>Por revisar</button>
+        <button className="btn chico" aria-pressed={filtro === "por revisar"} onClick={() => setFiltro("por revisar")}>Por revisar (primero las de prueba)</button>
       </div>
       <ul className="galeria">
         {visibles.map((f) => (
@@ -126,7 +130,7 @@ export default function Entrenamiento() {
             <Link to={`/entrenamiento/${f.id}`} className="glass">
               <img src={f.imagen} alt={`Foto ${f.id}: ${ESCENAS[f.escena] ?? f.escena}`} loading="lazy" />
               <span className="pista">{ESCENAS[f.escena] ?? f.escena} · {f.conjunto}</span>
-              <span className={`chip ${f.revisada ? "ok" : ""}`}>{f.revisada ? "revisada" : "por revisar"}</span>
+              <span className={`chip ${f.revisada_por ? "ok" : ""}`}>{f.revisada_por ? "revisada" : "por revisar"}</span>
             </Link>
           </li>
         ))}

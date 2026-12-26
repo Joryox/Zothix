@@ -12,7 +12,7 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 ## Cuentas del equipo
 
 - Las contraseñas se guardan como huella con **scrypt**, un algoritmo pensado para ser lento de atacar incluso con tarjetas gráficas.
-- Después de **5 intentos fallidos** la cuenta se bloquea **15 minutos** (`backend/sothix/core/seguridad.py`).
+- **5 intentos fallidos en 15 minutos** bloquean esa cuenta desde esa dirección de internet hasta que pase ese tiempo (`backend/sothix/core/seguridad.py`).
 - La sesión dura 8 horas y vive en una cookie `HttpOnly`, `SameSite=Lax` y, en el servidor, `Secure` (solo viaja por HTTPS).
 - Las peticiones que cambian datos exigen la cabecera propia `X-SothiX`, que otra página no puede añadir sin permiso del navegador: así ninguna página ajena puede hacer peticiones en nombre del usuario (CSRF). El admin de Django usa además la protección CSRF propia de Django.
 - El admin de Django no permite modificar el catálogo, ni crear análisis a mano.
@@ -23,9 +23,9 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 - **Solo los puertos 80 y 443** están abiertos a internet; SSH (22) solo desde la IP del equipo. Oracle (1521) y la API (8000) no se ven desde fuera.
 - **Los secretos** (contraseñas de Oracle, clave de Django) viven solo en el archivo `.env` del servidor. No están en git, ni en las imágenes de Docker (`.dockerignore` los excluye), ni en este documento.
 - **La API corre sin privilegios:** el contenedor usa un usuario sin permisos de administrador (`sothix`, uid 10001).
-- **Límite de tamaño:** Caddy rechaza peticiones de más de 16 MB y la API, imágenes de más de 60 millones de píxeles.
+- **Límite de tamaño:** Caddy rechaza peticiones de más de 16 MB; la API, fotos de más de 15 MB o de más de 60 millones de píxeles.
 - **Dos usuarios de Oracle:** `SOTHIX`, dueño de las tablas, que usa la API; y `SOTHIX_LECTOR`, que solo puede leer, para consultar con DBeaver o SQL*Plus sin riesgo de borrar algo.
-- **Respaldos:** `make respaldo-servidor` hace un respaldo de Oracle con Data Pump en el servidor y lo copia a la computadora del equipo.
+- **Respaldos:** `make respaldo-servidor` hace un respaldo de Oracle con Data Pump en el servidor y lo copia a la computadora del equipo; `scripts/restaurar.sh` regresa la base a ese respaldo. Se probó borrando y cambiando datos a propósito: al restaurar, todas las tablas quedaron como antes.
 
 ## Licencias de los datos
 

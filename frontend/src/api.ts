@@ -90,7 +90,8 @@ export interface Lugar { id: string; nombre: string; estado: string; lat: number
 
 export interface FotoEntrenamiento {
   id: number; archivo: string; fuente: string; autor: string; licencia: string; url_origen: string; escena: string;
-  conjunto: string; ancho: number; alto: number; revisada: string | null; bloques: number | null; imagen: string;
+  grupo: string; conjunto: string; ancho: number; alto: number; revisada: string | null; revisada_por: string | null;
+  bloques: number | null; imagen: string;
   rumbo: number | null; altura: number | null; giro: number | null; fecha_foto: string | null;
 }
 export interface FichaFoto extends FotoEntrenamiento { filas: number; columnas: number; bloque: number; cielo: number[][] }
@@ -98,6 +99,7 @@ export interface Metricas {
   exactitud: number; precision: number; sensibilidad: number; f1: number; iou: number; matriz: number[][];
   por_escena?: Record<string, { fotos: number; exactitud: number; iou: number }>; sin_limpieza?: Metricas;
   segundos_por_foto?: number; en_entrenamiento?: { exactitud: number; iou: number };
+  validacion?: { exactitud: number; vueltas: number[] };
 }
 export interface Modelo {
   id: number; tipo: string; nombre: string; version: number; creado: string; exactitud: number; iou: number;

@@ -155,5 +155,7 @@ def armar() -> None:
     for nombre in ("segmentacion.json", "reconocimiento.json", "servidor.json", "resultados_pruebas.json"):
         if (GEN / nombre).exists():
             copiar(GEN / nombre, destino_modelos / nombre)
+    for p in sorted((GEN / "graficas").glob("*.svg")):
+        copiar(p, destino_modelos / "graficas" / p.name)
     zip_codigo(DEST / "6_Codigo_fuente.zip")
     print("Entrega lista:", DEST, "· filas en el respaldo SQL:", n)

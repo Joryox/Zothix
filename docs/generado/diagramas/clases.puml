@@ -60,24 +60,29 @@ class Catalogo <<catalogo.py>> {
   hip, magnitud, vec
   constelaciones, lineas
 }
+class Indice <<reconocimiento.py>> {
+  tri, lados, paridad
+  arbol
+}
 class Camara <<camara.py>> {
-  ancho, alto, f, k1
-  con_campo(), campo()
+  ancho, alto, f, k1, dx, dy
+  con_campo(), campo(), pixeles()
 }
 class Solucion <<reconocimiento.py>> {
-  exito, modo, R, pares
+  exito, modo, intento, R, pares
   log_posibilidades, error_px
 }
 class Resultado <<analisis.py>> {
   respuesta
   registro
 }
-Resultado ..> Metadatos : paso 1
-Resultado ..> Separacion : paso 2
-Resultado ..> Deteccion : paso 3
-Resultado ..> Solucion : paso 4
-Metadatos -- Foto : describe
-Modelo ..> Separacion : la produce
+Resultado ..> Metadatos : "      paso 1"
+Resultado ..> Separacion : "      paso 2"
+Resultado ..> Deteccion : "   paso 3"
+Resultado ..> Solucion : "   paso 4"
+Metadatos -- Foto : " describe"
+Modelo ..> Separacion : " la produce"
 Solucion *-- Camara
-Solucion ..> Catalogo : compara con
+Solucion ..> Indice : "      busca en"
+Indice ..> Catalogo : " se arma con"
 @enduml

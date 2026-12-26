@@ -10,9 +10,13 @@ cd /app/backend
 
 echo "Esperando a Oracle..."
 intentos=0
-until python manage.py shell --no-imports -c "from django.db import connection; connection.ensure_connection()" >/dev/null 2>&1; do
+until error=$(python manage.py shell --no-imports -c "from django.db import connection; connection.ensure_connection()" 2>&1); do
   intentos=$((intentos + 1))
-  if [ "$intentos" -ge 60 ]; then echo "Oracle no responde después de 10 minutos."; exit 1; fi
+  if [ "$intentos" -ge 60 ]; then
+    echo "No se pudo entrar a Oracle después de 10 minutos. Último error:"
+    echo "$error" | tail -n 2
+    exit 1
+  fi
   sleep 10
 done
 

@@ -1,4 +1,4 @@
-# Créditos de las fotos de calibración
+# Créditos de las fotos de desarrollo
 
 Fotos de Wikimedia Commons con licencia libre, reducidas a 800 px de lado largo (JPEG calidad 80, sin metadatos). Las capturas `captura_*.png` son de la propia app (docs/generado/capturas), reducidas.
 

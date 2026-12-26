@@ -76,6 +76,7 @@ foto_entrenamiento:
   licencia: "Licencia de la foto (por ejemplo CC BY-SA 4.0)."
   url_origen: "Página de donde se tomó la foto."
   escena: "Qué hay además del cielo: despejado, techo, arboles, edificios, nubes u otra."
+  grupo: "Fotos que se parecen demasiado: del mismo autor o, si son del equipo, de la misma noche. Todas las de un grupo van al mismo conjunto."
   conjunto: "entrenamiento (el modelo aprende con ella) o prueba (solo se usa para medir)."
   ancho: "Ancho de la foto guardada, en píxeles."
   alto: "Alto de la foto guardada, en píxeles."
@@ -85,7 +86,7 @@ foto_entrenamiento:
   giro: "Giro del celular al tomarla."
   subida: "Momento en que entró al conjunto de datos."
   subida_por: "Cuenta que la subió."
-  revisada_por: "Cuenta que revisó sus marcas a mano."
+  revisada_por: "Cuenta de la persona que revisó sus marcas en la pantalla «Fotos de entrenamiento» (vacía si nadie lo ha hecho)."
   revisada: "Momento en que se revisaron sus marcas. Solo las fotos revisadas sirven para entrenar."
 bloque_etiquetado:
   _: "Cada cuadrito de 32 × 32 píxeles de una foto de entrenamiento con su clase: es cielo o no es cielo."

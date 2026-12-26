@@ -1,6 +1,10 @@
 """La API contra la base real (Oracle): salud, catálogo, análisis guardado, sesión, fotos de entrenamiento, modelos
 y el admin de Django. Lo que estas pruebas escriben lo borran al terminar."""
 import io
+import json
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pytest
@@ -109,9 +113,11 @@ def test_sesion_subir_marcar_y_borrar_una_foto(cli):
                  data={"escena": "despejado"}, headers=H)
     assert f.status_code == 200, f.text
     fid = f.json()["id"]
+    assert f.json()["grupo"].startswith("propias ")   # las fotos del equipo se agrupan por noche
     try:
         ficha = cli.get(f"/api/v1/entrenamiento/fotos/{fid}").json()
         assert (ficha["filas"], ficha["columnas"]) == (24, 32) and ficha["bloques"] == 24 * 32
+        assert ficha["revisada_por"] is None               # el modelo solo propuso las marcas
         assert cli.get(f"/api/v1/entrenamiento/fotos/{fid}/imagen").headers["content-type"] == "image/jpeg"
         marcas = [[1] * 32 for _ in range(20)] + [[0] * 32 for _ in range(4)]
         assert cli.put(f"/api/v1/entrenamiento/fotos/{fid}/bloques", json={"cielo": marcas[:3]},
@@ -120,11 +126,66 @@ def test_sesion_subir_marcar_y_borrar_una_foto(cli):
         assert r.json() == {"ok": True, "cielo": 640, "total": 768}
         ficha = cli.get(f"/api/v1/entrenamiento/fotos/{fid}").json()
         assert ficha["revisada"] and ficha["escena"] == "techo" and ficha["cielo"][23] == [0] * 32
+        assert ficha["revisada_por"]                       # queda escrito qué persona del equipo la revisó
         assert any(x["id"] == fid for x in cli.get("/api/v1/entrenamiento/fotos").json()["fotos"])
     finally:
         assert cli.delete(f"/api/v1/entrenamiento/fotos/{fid}", headers=H).status_code == 200
         cli.post("/api/v1/auth/salir", headers=H)
     assert cli.get("/api/v1/auth/yo").status_code == 401
+
+
+def test_el_grupo_de_una_foto_propia_es_su_noche():
+    """De mediodía a mediodía: la foto de las 23:50 y la de las 00:10 son de la misma noche."""
+    from sothix.routers.entrenamiento import grupo_de
+    from sothix_web import models as m
+
+    def foto(*fecha, fuente="propia"):
+        return m.FotoEntrenamiento(archivo="x.jpg", fuente=fuente, autor="Ana",
+                                   fecha_foto=datetime(2026, 12, *fecha, tzinfo=ZoneInfo("America/Mexico_City")))
+
+    assert grupo_de(foto(28, 23, 50)) == grupo_de(foto(29, 0, 10)) == "propias 2026-12-28"
+    assert grupo_de(foto(29, 21)) == "propias 2026-12-29"
+    assert grupo_de(foto(28, 21, fuente="wikimedia")) == "Ana"
+
+
+def test_no_se_entrena_si_un_grupo_esta_en_los_dos_conjuntos():
+    """Una foto de entrenamiento y otra de prueba del mismo autor o de la misma noche es una fuga de datos: la medida
+    saldría inflada. En la base no hay ninguna, y si alguien la provoca, el comando se niega a entrenar."""
+    from django.core.management import CommandError, call_command
+    from django.db import transaction
+
+    from sothix_web import models as m
+
+    fotos = m.FotoEntrenamiento.objects.filter(revisada__isnull=False)
+    de_entrenar, de_prueba = (fotos.filter(conjunto=c) for c in ("entrenamiento", "prueba"))
+    if not de_entrenar.exists() or not de_prueba.exists():
+        pytest.skip("sin fotos de entrenamiento")
+    assert not set(de_entrenar.values_list("grupo", flat=True)) & set(de_prueba.values_list("grupo", flat=True))
+    with transaction.atomic():
+        m.FotoEntrenamiento.objects.filter(pk=de_entrenar.first().pk).update(grupo=de_prueba.first().grupo)
+        with pytest.raises(CommandError, match="fuga de datos"):
+            call_command("entrenar_segmentacion")
+        transaction.set_rollback(True)   # la base queda como estaba
+
+
+def test_guardar_marcas_solo_cambia_las_marcas(tmp_path):
+    """Lo que el equipo corrige en la pantalla pasa al fotos.json de la carpeta sin perder lo demás (el título) y sin
+    copiar ninguna foto."""
+    from django.core.management import call_command
+
+    from sothix_web import models as m
+
+    f = m.FotoEntrenamiento.objects.filter(fuente="wikimedia", revisada__isnull=False).first()
+    if f is None:
+        pytest.skip("sin fotos de entrenamiento")
+    base = dict(fuente="wikimedia", titulo="El título", escena="otra", grupo="", conjunto="prueba", cielo=None)
+    fotos = [dict(base, archivo=Path(f.archivo).name), dict(base, archivo="no_esta_en_la_base.jpg")]
+    (tmp_path / "fotos.json").write_text(json.dumps(fotos), encoding="utf-8")
+    call_command("exportar_fotos", str(tmp_path), solo_marcas=True)
+    una, otra = json.loads((tmp_path / "fotos.json").read_text(encoding="utf-8"))
+    assert una["titulo"] == "El título" and una["grupo"] == f.grupo and una["conjunto"] == f.conjunto
+    assert sum(map(sum, una["cielo"])) == f.bloques.filter(clase=1).count()
+    assert otra == fotos[1] and [p.name for p in tmp_path.iterdir()] == ["fotos.json"]
 
 
 def test_limite_de_intentos(cli):

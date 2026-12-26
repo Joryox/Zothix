@@ -43,12 +43,15 @@ database "Oracle" as DB
 O -> M : make entrenar
 M -> DB : fotos revisadas y sus cuadritos\n(foto_entrenamiento, bloque_etiquetado)
 DB --> M : fotos de entrenamiento y de prueba
+M -> M : ¿algún grupo de fotos está en los dos\nconjuntos? Si es así, no entrena
 loop regla, regresión logística, bosque aleatorio, red convolucional
+  M -> S : validacion_cruzada(tipo, fotos de entrenamiento)
+  S --> M : exactitud de cada vuelta
   M -> S : entrenar(tipo, fotos de entrenamiento)
   S --> M : modelo
   M -> S : evaluar(modelo, fotos de prueba)
   S --> M : exactitud, IoU, matriz de confusión
 end
-M -> DB : INSERT modelo (4 filas con sus bytes)\ny activar el de mayor exactitud
+M -> DB : INSERT modelo (4 filas con sus bytes)\ny activar el mejor de la validación cruzada
 M -> O : tabla comparativa y segmentacion.json
 @enduml

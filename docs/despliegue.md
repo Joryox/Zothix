@@ -17,7 +17,7 @@ Archivos que intervienen:
 | `deploy/Dockerfile.web` | Cómo se arma la interfaz con Caddy |
 | `deploy/Caddyfile` | Configuración de Caddy: HTTPS, interfaz y reenvío de `/api` |
 | `deploy/iniciar_api.sh` | Lo que hace la API cada vez que enciende |
-| `deploy/oracle/01_usuarios.sh` | Crea los usuarios de Oracle la primera vez |
+| `deploy/oracle/01_usuarios.sh` | Crea los usuarios de Oracle si faltan, cada vez que la base enciende |
 | `scripts/desplegar.sh` | Administra el servidor desde tu computadora |
 | `scripts/preparar_servidor.sh` | Deja lista una máquina nueva |
 
@@ -51,7 +51,7 @@ Archivos que intervienen:
    | Tipo | **m7i-flex.large** (2 vCPU, 8 GB; marcado como elegible del plan gratuito). Oracle necesita al menos 2 GB solo para él; en máquinas de 1 GB no cabe |
    | Key pair | `sothix-aws` |
    | Firewall (security group) | Crea uno nuevo con tres reglas (abajo) |
-   | Disco | **30 GiB gp3**. La imagen de Oracle pesa unos 14 GB |
+   | Disco | **40 GiB gp3** (unos 3 USD al mes, de los créditos). El sistema completo ocupa unos 25 GB, de los que 14 son la imagen de Oracle: con 30 también cabe, pero queda justo |
 
    Las tres reglas del firewall:
    - **SSH (22)** solo desde **My IP**. Si tu IP de casa cambia, actualiza esta regla.
@@ -72,7 +72,7 @@ Archivos que intervienen:
    - Como la IP elástica no cambia, no hace falta nada más.
    - El *token* de DuckDNS es tuyo: no lo pongas en el proyecto.
 
-## 4. Encender SothiX en el servidor (la primera vez tarda de 20 a 30 minutos)
+## 4. Encender SothiX en el servidor (la primera vez, de 10 a 30 minutos)
 
 En tu computadora, desde la carpeta del proyecto:
 
@@ -92,8 +92,8 @@ scripts/desplegar.sh preparar
 
 La primera vez:
 
-1. Baja la imagen de Oracle.
-2. Crea la base y los usuarios `SOTHIX` y `SOTHIX_LECTOR`.
+1. Baja la imagen de Oracle (3.7 GB), que trae la base vacía ya creada. Es lo que más tarda.
+2. Crea los usuarios `SOTHIX` y `SOTHIX_LECTOR`.
 3. Crea las tablas.
 4. Carga el catálogo (5 044 estrellas, 88 constelaciones y 741 líneas).
 5. Importa las 93 fotos de entrenamiento de Wikimedia.
@@ -111,7 +111,7 @@ scripts/desplegar.sh admin     # crea tu usuario del admin de Django en el servi
 | Qué | Cómo | Qué debe salir |
 |---|---|---|
 | El servidor responde | `curl https://sothix.duckdns.org/api/v1/salud` | `{"estado": "ok"}` |
-| Qué hay en la base | `scripts/desplegar.sh estado` | Los 3 contenedores *healthy* o *running*, más los conteos y el modelo activo |
+| Qué hay en la base | `scripts/desplegar.sh estado` | Los 3 contenedores *healthy* o *running*, más el espacio libre en disco, los conteos y el modelo activo |
 | Funciona desde fuera | Abre `https://sothix.duckdns.org` en el celular **con datos móviles** (sin wifi) y analiza una foto | El análisis completo |
 | Oracle no se ve desde internet | `nc -zv -w 5 <IP elástica> 1521` | La conexión debe fallar |
 | Se levanta solo | Reinicia la máquina desde la consola de EC2 y espera unos 3 minutos | Todo vuelve sin tocar nada |
@@ -123,6 +123,7 @@ scripts/desplegar.sh admin     # crea tu usuario del admin de Django en el servi
 | Subir cambios | `git push` y luego `make desplegar` |
 | Ver cómo está | `scripts/desplegar.sh estado` |
 | Respaldo de la base del servidor | `make respaldo-servidor` (queda en `../Respaldos_Oracle/servidor_*.dmp`) |
+| Regresar la base a un respaldo | En el servidor: `cd ~/sothix && scripts/restaurar.sh ~/respaldos/<archivo>.dmp` y luego `docker restart sothix_api` |
 | Ver las tablas en DBeaver | `scripts/desplegar.sh tunel`. En DBeaver: `localhost`, puerto `15210`, servicio `FREEPDB1`, usuario `SOTHIX_LECTOR` |
 | Modelos nuevos tras reentrenar | `make entrenar` en tu computadora y luego `scripts/desplegar.sh modelos` |
 | Entrar al servidor | `ssh -i ~/.ssh/sothix-aws.pem ubuntu@sothix.duckdns.org` |

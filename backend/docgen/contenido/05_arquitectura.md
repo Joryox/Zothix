@@ -9,7 +9,7 @@ Este capítulo responde «¿dónde corre cada parte?». SothiX reparte el trabaj
 | Qué es | Chrome, Firefox, Safari… en cualquier dispositivo | Una computadora de Amazon EC2 con Ubuntu 24.04 |
 | Qué programa corre | La interfaz en React (JavaScript), descargada del servidor | Caddy, Django con Django Ninja, y Oracle, en contenedores de Docker |
 | Qué hace | Toma o elige la foto, lee los sensores del celular (con permiso), envía la foto y dibuja las capas que recibe | Los 5 pasos: lee la foto, separa el cielo, encuentra y reconoce las estrellas, calcula las capas y la calidad del cielo |
-| Qué datos tiene | Ninguno guardado; solo la foto mientras se envía | El catálogo de estrellas, los modelos entrenados, las fotos de entrenamiento y los resultados, en Oracle |
+| Qué datos tiene | Solo la foto mientras se envía (y si el usuario prefiere el modo claro u oscuro) | El catálogo de estrellas, los modelos entrenados, las fotos de entrenamiento y los resultados, en Oracle |
 
 La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ejemplo, el navegador no sabe qué es Orión: recibe una lista de líneas en píxeles y las traza sobre la foto. Así cualquier celular, aunque sea sencillo, obtiene el mismo resultado.
 
@@ -21,13 +21,15 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 - **Caddy,** `deploy/Caddyfile`. El servidor de páginas: entrega los archivos de la interfaz, reenvía todo lo que empieza con `/api/` a Django y obtiene solo el certificado HTTPS de Let's Encrypt.
 - **API (Django y Django Ninja),** `backend/sothix/api.py` y `backend/sothix/routers/`. Recibe las peticiones, valida los datos, llama a los 5 pasos y guarda el resultado con el ORM de Django. También ofrece el admin de Django en `/api/admin/` y la documentación de la API en `/api/docs`.
 - **Los 5 pasos,** `backend/sothix/services/ia/`. Python puro (NumPy, SciPy, scikit-learn, PyTorch y astropy): no sabe nada de Django ni de Oracle; recibe el catálogo y el modelo ya cargados y devuelve la respuesta.
-- **Oracle Database 26ai Free (versión 23.26),** con las 9 tablas del sistema y las de Django. El catálogo y el modelo activo se cargan a memoria una sola vez al arrancar.
+- **Oracle Database 26ai Free (versión 23.26),** con las 9 tablas del sistema y las de Django. El catálogo se lee una sola vez y se queda en memoria; el modelo activo también, hasta que se activa otro.
 
 ## Despliegue en AWS
 
 {{ figura("despliegue", "Despliegue: el navegador se conecta por HTTPS a la máquina de AWS, donde corren tres contenedores") }}
 
-**La máquina.** Una instancia **EC2 m7i-flex.large** (2 procesadores virtuales y 8 GB de memoria), elegible en el plan gratuito de las cuentas nuevas de AWS, con Ubuntu 24.04, un disco gp3 de 30 GB y una IP elástica (fija). Oracle Free necesita al menos 2 GB de memoria para su contenedor, por eso no alcanza una máquina de 1 GB.
+{% if not servidor.get("fotos") %}{{ nota("Esta versión del documento se generó antes de medir el sistema en AWS. El despliegue ya se ensayó completo, desde cero, en la computadora del equipo, con los mismos scripts y contenedores (capítulo 11). Falta la medición en línea del objetivo E4 (python -m docgen.servidor).", "Pendiente") }}
+
+{% endif %}**La máquina.** Una instancia **EC2 m7i-flex.large** (2 procesadores virtuales y 8 GB de memoria), elegible en el plan gratuito de las cuentas nuevas de AWS, con Ubuntu 24.04, un disco gp3 de 40 GB (el sistema ocupa unos 25) y una IP elástica (fija). Oracle Free necesita al menos 2 GB de memoria para su contenedor, por eso no alcanza una máquina de 1 GB.
 
 **La dirección.** Un subdominio gratuito de DuckDNS apunta a la IP elástica. Con un nombre de dominio, Caddy obtiene un certificado HTTPS válido, y con HTTPS el navegador del celular permite usar la cámara, la brújula y el GPS.
 
@@ -37,13 +39,13 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 |---|---|---|---|
 | `sothix_web` | `deploy/Dockerfile.web` (Caddy con la interfaz ya compilada) | HTTPS, interfaz y reenvío de `/api` | 80 y 443 |
 | `sothix_api` | `deploy/Dockerfile.api` (Python 3.13 con Django y uvicorn) | La API y los 5 pasos; aplica las migraciones al arrancar | Ninguno (solo la red interna) |
-| `oracle23c` | Oracle Database Free oficial | La base de datos, con su volumen persistente | Ninguno (solo `127.0.0.1` de la máquina) |
+| `oracle23c` | Oracle Database Free oficial, versión 23.26.3 | La base de datos, con su volumen persistente | Ninguno (solo `127.0.0.1` de la máquina) |
 
 **Los puertos.** El grupo de seguridad de AWS (su cortafuegos) deja entrar solo el 80 y el 443 desde cualquier lugar y el 22 (SSH) solo desde la IP del equipo. Oracle (1521) y la API (8000) **no se ven desde internet**: para revisar la base con DBeaver se abre un túnel SSH (`scripts/desplegar.sh tunel`).
 
 **Los secretos.** Las contraseñas de Oracle y de Django están en un archivo `.env` que existe solo en el servidor; nunca en git ni en las imágenes de Docker.
 
-**El arranque.** Los tres contenedores tienen `restart: unless-stopped`: si la máquina se reinicia, todo vuelve a levantarse solo. La API espera a que Oracle esté lista, aplica las migraciones, carga el catálogo y las fotos de entrenamiento si la base está vacía y arranca uvicorn (`deploy/iniciar_api.sh`).
+**El arranque.** Los tres contenedores tienen `restart: unless-stopped`: si la máquina se reinicia, todo vuelve a levantarse solo. Oracle crea sus dos usuarios si faltan (`deploy/oracle/01_usuarios.sh`); la API espera a que la base responda, aplica las migraciones, carga el catálogo y las fotos de entrenamiento si la base está vacía y arranca uvicorn (`deploy/iniciar_api.sh`).
 
 ## El viaje de una fotografía
 

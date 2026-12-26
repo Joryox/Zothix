@@ -1,150 +1,188 @@
-"""python manage.py evaluar — mide el reconocimiento de estrellas (paso 4) con respuesta conocida.
+"""python manage.py evaluar — mide el reconocimiento de estrellas y escribe las cifras que usa el documento.
 
-1. Cielos simulados «a ciegas»: el simulador elige una orientación al azar, así que se sabe qué estrella es cada
-   punto. Se cuenta cuántos se reconocen, cuántos se aceptan con la orientación equivocada (más de 1° de error),
-   el error en píxeles y el tiempo, según cuántas estrellas se ven.
-2. Los mismos cielos con una «brújula» que se equivoca de 5 a 20°, como la de un celular.
-3. Cielos simulados dibujados como imagen, con un techo oscuro y un foco encendido: pasan por los pasos 2, 3 y 4
-   (separar el cielo con el modelo activo, encontrar las estrellas y reconocerlas).
-4. Fotos reales: las de tests/fotos/cielo y las fotos de entrenamiento de Wikimedia. Cuando el título de la foto
-   nombra una constelación («Orion over…», «Big Dipper…»), se comprueba que esté entre las reconocidas.
+Con cielos simulados se sabe la respuesta exacta, porque el simulador eligió hacia dónde apuntaba la cámara:
+1. A ciegas: cuántos se reconocen, cuántos con la orientación equivocada (más de 1° de error) y el error en píxeles.
+2. Los mismos cielos con una brújula que se equivoca de 5 a 20°, como la de un celular.
+3. Dibujados como imagen, con un techo oscuro y un foco encendido: pasan por los pasos 2, 3 y 4.
+4. En espejo: ese cielo no existe, así que ninguno se debe reconocer.
+
+Con fotos reales:
+5. Las de desarrollo (tests/fotos/cielo y las de entrenamiento de Wikimedia). Con ellas se corrigió el programa: dicen
+   cómo va, pero no sirven de examen.
+6. Las de examen (tests/fotos/examen). Se eligieron y se clasificaron antes de correr el programa y no se usaron para
+   entrenar ni para corregir nada: su resultado es el que se puede esperar con una foto nueva.
+7. Todas ellas en espejo: tampoco se debe reconocer ninguna.
+8. El tiempo del análisis completo, una foto a la vez.
 
 Escribe docs/generado/reconocimiento.json y frontend/public/metricas/reconocimiento.json (lo muestra «Cómo
-funciona»). Con la misma semilla da las mismas cifras."""
+funciona»). Con la misma semilla da las mismas cifras, salvo los tiempos, que dependen de la computadora."""
 from __future__ import annotations
 
 import json
-import math
+import multiprocessing
+import os
 import re
 import time
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
+from pathlib import Path
 from urllib.parse import unquote
 
-import numpy as np
 from django.core.management.base import BaseCommand
 
 from sothix.core.config import RAIZ, get_settings
-from sothix.services.ia import analisis, deteccion, reconocimiento, segmentacion, simulador
-from sothix.services.ia.camara import angulo_entre
+from sothix.services.ia import analisis, evaluacion
 from sothix_web import datos
 from sothix_web import models as m
 
 SALIDAS = [RAIZ / "docs" / "generado" / "reconocimiento.json", RAIZ / "frontend" / "public" / "metricas" / "reconocimiento.json"]
-GRUPOS_ESTRELLAS = [(0, 4), (5, 9), (10, 19), (20, 39), (40, 10_000)]
-ERROR_MAXIMO = 1.0   # grados: más que esto es un reconocimiento equivocado
+EXAMEN = RAIZ / "tests" / "fotos" / "examen"
+GRUPOS_ESTRELLAS = [(0, 4), (5, 9), (10, 19), (20, 39), (40, None)]
+VERIFICADA = 3.0   # grados: a esta distancia o menos del centro que se comprobó a ojo, la respuesta es la misma
 # Constelaciones que se pueden adivinar por el título de una foto de Wikimedia.
-POR_TITULO = [(r"orion|sirius|betelgeuse|rigel", "Ori"), (r"big dipper|ursa major|plough", "UMa"),
+POR_TITULO = [(r"orion|orión|sirius|betelgeuse|rigel", "Ori"), (r"big dipper|ursa major|plough|북두칠성", "UMa"),
               (r"cassiopeia", "Cas"), (r"scorpi|antares", "Sco"), (r"cygnus|deneb", "Cyg"), (r"pleiades|taurus", "Tau")]
 
 
-def _girar(R: np.ndarray, grados: float, rng: np.random.Generator) -> np.ndarray:
-    """R girada `grados` alrededor de un eje al azar (fórmula de Rodrigues): una brújula que se equivoca."""
-    eje = rng.normal(size=3)
-    eje /= np.linalg.norm(eje)
-    K = np.array([[0, -eje[2], eje[1]], [eje[2], 0, -eje[0]], [-eje[1], eje[0], 0]])
-    t = math.radians(grados)
-    return (np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K) @ R
+def _esperada(titulo: str) -> str | None:
+    titulo = titulo.lower().replace("_", " ")
+    return next((ab for patron, ab in POR_TITULO if re.search(patron, titulo)), None)
 
 
-def _resumen(casos: list[dict]) -> dict:
-    n = len(casos)
-    ok = [c for c in casos if c["reconocida"]]
-    mal = [c for c in ok if c["error_grados"] > ERROR_MAXIMO]
-    errores = [c["error_px"] for c in ok if c["error_px"] is not None and c not in mal]
-    con10 = [c for c in casos if c["estrellas"] >= 10]
-    return dict(casos=n, reconocidos=len(ok), tasa=round(len(ok) / n, 4) if n else 0.0, equivocados=len(mal),
-                tasa_10=round(sum(c["reconocida"] for c in con10) / len(con10), 4) if con10 else None,
-                casos_10=len(con10), error_px_medio=round(float(np.mean(errores)), 3) if errores else None,
-                segundos_medio=round(float(np.mean([c["segundos"] for c in casos])), 3) if n else 0.0,
-                segundos_max=round(float(np.max([c["segundos"] for c in casos])), 3) if n else 0.0)
+def _de_desarrollo() -> list[dict]:
+    fotos = [dict(ruta=f, archivo=f.name, titulo="") for f in sorted((RAIZ / "tests" / "fotos" / "cielo").glob("*.jpg"))]
+    base = get_settings().entrenamiento_dir
+    for f in m.FotoEntrenamiento.objects.filter(fuente="wikimedia").order_by("archivo"):
+        if (base / f.archivo).is_file():
+            fotos.append(dict(ruta=base / f.archivo, archivo=Path(f.archivo).name,
+                              titulo=unquote(f.url_origen).rsplit("File:", 1)[-1]))
+    return fotos
 
 
-def _caso(sol, sim) -> dict:
-    return dict(reconocida=bool(sol.exito), estrellas=sim.n_estrellas,
-                error_grados=angulo_entre(sol.R, sim.R) if sol.exito else None,
-                error_px=sol.error_px if sol.exito else None, segundos=sol.segundos)
+def _de_examen() -> list[dict]:
+    if not (EXAMEN / "examen.json").is_file():
+        return []
+    return [dict(f, ruta=EXAMEN / f["archivo"]) for f in json.loads((EXAMEN / "examen.json").read_text(encoding="utf-8"))]
 
 
 class Command(BaseCommand):
     help = "Mide el reconocimiento de estrellas con cielos simulados y fotos reales."
 
     def add_arguments(self, parser):
-        parser.add_argument("--casos", type=int, default=300, help="cielos simulados (y la mitad con techo)")
+        parser.add_argument("--casos", type=int, default=300, help="cielos simulados (y la mitad con techo y en espejo)")
         parser.add_argument("--semilla", type=int, default=7)
+        parser.add_argument("--procesos", type=int, default=max(1, (os.cpu_count() or 2) // 2))
         parser.add_argument("--sin-fotos", action="store_true", help="solo cielos simulados (más rápido)")
 
-    def handle(self, *args, casos: int, semilla: int, sin_fotos: bool, **opciones):
-        cat = datos.catalogo()
-        modelo = datos.modelo_activo()
-        rng = np.random.default_rng(semilla)
+    def handle(self, *args, casos: int, semilla: int, procesos: int, sin_fotos: bool, **opciones):
         inicio = time.perf_counter()
+        cat, modelo = datos.catalogo(), datos.modelo_activo()
+        desarrollo, examen = ([], []) if sin_fotos else (_de_desarrollo(), _de_examen())
+        mitad = max(1, casos // 2)
+        # Cada proceso empieza limpio («spawn») y con un solo hilo: así no se estorban.
+        hilos = {v: os.environ.get(v) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
+        os.environ.update(dict.fromkeys(hilos, "1"))
+        with ProcessPoolExecutor(procesos, multiprocessing.get_context("spawn"), evaluacion.iniciar,
+                                 (cat, modelo.tipo, modelo.a_bytes() or None)) as grupo:
+            def simulados(funcion, n):
+                return grupo.map(funcion, [semilla] * n, range(n), chunksize=4)
 
-        ciegas, brujula = [], []
-        for k in range(casos):
-            sim = simulador.simular(cat, rng)
-            ciegas.append(_caso(reconocimiento.reconocer(sim.xy, sim.flujo, 1024, 768, cat), sim))
-            pista = _girar(sim.R, float(rng.uniform(5, 20)), rng)
-            brujula.append(_caso(reconocimiento.reconocer(sim.xy, sim.flujo, 1024, 768, cat, pista=pista), sim))
-            if (k + 1) % 50 == 0:
-                self.stdout.write(f"  {k + 1}/{casos} cielos simulados")
-        simulados = _resumen(ciegas)
-        simulados["por_estrellas"] = []
-        for a, b in GRUPOS_ESTRELLAS:
-            g = [c for c in ciegas if a <= c["estrellas"] <= b]
-            if g:
-                simulados["por_estrellas"].append(dict(desde=a, hasta=b if b < 10_000 else None, casos=len(g),
-                                                       tasa=round(sum(c["reconocida"] for c in g) / len(g), 4)))
-        self.stdout.write(f"A ciegas: {simulados['tasa']:.1%} ({simulados['equivocados']} equivocados); con 10 o más "
-                          f"estrellas: {simulados['tasa_10']:.1%}")
-        con_brujula = _resumen(brujula)
-        self.stdout.write(f"Con brújula: {con_brujula['tasa']:.1%} ({con_brujula['equivocados']} equivocados)")
+            def fotos(funcion, lista):
+                return grupo.map(funcion, [f["ruta"] for f in lista], [f.get("campo") for f in lista])
 
-        techos, iou = [], []
-        for _ in range(max(1, casos // 2)):
-            sim = simulador.simular(cat, rng, m_lim=float(rng.uniform(3.5, 5.5)))
-            img, cielo_real = simulador.dibujar(sim, rng, primer_plano=True)
-            sep = segmentacion.separar(np.repeat(img[..., None], 3, axis=2), modelo)
-            det = deteccion.detectar(img, sep.mascara)
-            sol = reconocimiento.reconocer(det.xy, det.flujo, 1024, 768, cat)
-            techos.append(_caso(sol, sim))
-            union = (sep.mascara | cielo_real).sum()
-            iou.append(float((sep.mascara & cielo_real).sum() / union) if union else 1.0)
-        con_techos = _resumen(techos)
-        con_techos["iou_cielo"] = round(float(np.mean(iou)), 3)
-        self.stdout.write(f"Con techo (pasos 2 a 4): {con_techos['tasa']:.1%}; IoU del cielo {con_techos['iou_cielo']:.3f}")
-
-        reales = dict(fotos=0, reconocidas=0, con_constelacion_esperada=0, constelacion_correcta=0, lista=[])
-        if not sin_fotos:
-            fotos = [(f.name, f.read_bytes(), "") for f in sorted((RAIZ / "tests" / "fotos" / "cielo").glob("*.jpg"))]
-            base = get_settings().entrenamiento_dir
-            for f in m.FotoEntrenamiento.objects.filter(fuente="wikimedia").order_by("archivo"):
-                ruta = base / f.archivo
-                if ruta.is_file():
-                    fotos.append((f.archivo, ruta.read_bytes(), unquote(f.url_origen)))
-            for nombre, contenido, url in fotos:
-                r = analisis.analizar(contenido, cat, modelo).respuesta
-                titulo = url.rsplit("File:", 1)[-1].lower().replace("_", " ")
-                esperada = next((ab for patron, ab in POR_TITULO if re.search(patron, titulo)), None)
-                vistas = [c["abreviatura"] for c in r["constelaciones"]]
-                fila = dict(archivo=nombre, reconocida=r["reconocida"], estrellas=len(r["estrellas"]),
-                            constelaciones=[c["nombre"] for c in r["constelaciones"][:4]], segundos=r["segundos"],
-                            esperada=esperada, correcta=(esperada in vistas) if esperada and r["reconocida"] else None)
-                reales["lista"].append(fila)
-                reales["fotos"] += 1
-                reales["reconocidas"] += bool(r["reconocida"])
-                if esperada:
-                    reales["con_constelacion_esperada"] += 1
-                    reales["constelacion_correcta"] += bool(fila["correcta"])
-                self.stdout.write(f"  {nombre}: {'sí' if r['reconocida'] else 'no'} {', '.join(fila['constelaciones'])}")
-            self.stdout.write(f"Fotos reales: {reales['reconocidas']} de {reales['fotos']} reconocidas; "
-                              f"{reales['constelacion_correcta']} de {reales['con_constelacion_esperada']} con la "
-                              f"constelación del título")
+            # Se reparte todo de una vez y se van recogiendo los resultados en orden.
+            tareas = dict(ciegas=simulados(evaluacion.a_ciegas, casos), brujula=simulados(evaluacion.con_brujula, casos),
+                          techos=simulados(evaluacion.con_techo, mitad), espejo=simulados(evaluacion.en_espejo, mitad),
+                          desarrollo=fotos(evaluacion.foto, desarrollo), examen=fotos(evaluacion.foto, examen),
+                          espejo_fotos=fotos(evaluacion.foto_en_espejo, desarrollo + examen))
+            r = {}
+            for nombre, resultados in tareas.items():
+                r[nombre] = list(resultados)
+                self.stdout.write(f"  {nombre}: {len(r[nombre])} casos ({time.perf_counter() - inicio:.0f} s)")
+        for v, antes in hilos.items():
+            os.environ.pop(v) if antes is None else os.environ.update({v: antes})
 
         salida = dict(fecha=date.today().isoformat(), semilla=semilla, modelo_segmentacion=modelo.tipo,
-                      error_maximo_grados=ERROR_MAXIMO, simulados=simulados, con_brujula=con_brujula,
-                      con_techos=con_techos, reales=reales, minutos=round((time.perf_counter() - inicio) / 60, 1))
+                      error_maximo_grados=evaluacion.ERROR_MAXIMO, simulados=evaluacion.resumen(r["ciegas"]),
+                      con_brujula=evaluacion.resumen(r["brujula"]), con_techos=evaluacion.resumen(r["techos"]),
+                      espejo=dict(simulados=evaluacion.resumen_espejo(r["espejo"])))
+        salida["con_techos"]["iou_cielo"] = round(sum(c["iou"] for c in r["techos"]) / len(r["techos"]), 3)
+        salida["simulados"]["por_estrellas"] = [
+            dict(desde=a, hasta=b, casos=len(g), tasa=round(sum(c["reconocida"] for c in g) / len(g), 4))
+            for a, b in GRUPOS_ESTRELLAS
+            if (g := [c for c in r["ciegas"] if a <= c["estrellas"] and (b is None or c["estrellas"] <= b)])]
+        if desarrollo:
+            salida["reales"] = self._reales(desarrollo, r["desarrollo"])
+            salida["espejo"]["fotos"] = evaluacion.resumen_espejo(r["espejo_fotos"])
+            salida["tiempos"] = self._tiempos((desarrollo + examen)[::5], cat, modelo)
+        if examen:
+            salida["examen"] = self._examen(examen, r["examen"])
+        salida["minutos"] = round((time.perf_counter() - inicio) / 60, 1)
         texto = json.dumps(salida, ensure_ascii=False, indent=1)
         for ruta in SALIDAS:
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text(texto, encoding="utf-8")
-        self.stdout.write(self.style.SUCCESS(f"Listo en {salida['minutos']} min: {SALIDAS[0].relative_to(RAIZ)}"))
+        self._contar(salida)
+
+    @staticmethod
+    def _reales(fotos: list[dict], resultados: list[dict]) -> dict:
+        """Cuando el título nombra una constelación («Orion over…»), se comprueba que esté entre las reconocidas."""
+        lista = []
+        for f, r in zip(fotos, resultados, strict=True):
+            esperada = _esperada(f["titulo"])
+            lista.append(dict(archivo=f["archivo"], reconocida=r["reconocida"], evidencia=r["evidencia"],
+                              hipotesis=r["hipotesis"], estrellas=r["estrellas"], constelaciones=r["constelaciones"], esperada=esperada,
+                              correcta=esperada in r["abreviaturas"] if esperada and r["reconocida"] else None))
+        return dict(fotos=len(lista), reconocidas=sum(x["reconocida"] for x in lista),
+                    con_constelacion_esperada=sum(bool(x["esperada"]) for x in lista),
+                    constelacion_correcta=sum(bool(x["correcta"]) for x in lista), lista=lista)
+
+    @staticmethod
+    def _examen(fotos: list[dict], resultados: list[dict]) -> dict:
+        """`apta` se decidió a ojo antes de correr el programa: una foto normal en la que se distinguen al menos 10
+        estrellas. `verificado` es el centro de la foto que se comprobó mirando el dibujo encima de las estrellas."""
+        lista = []
+        for f, r in zip(fotos, resultados, strict=True):
+            correcta = None
+            if r["reconocida"] and f.get("verificado"):
+                correcta = evaluacion.separacion(r["centro"], f["verificado"]) <= VERIFICADA
+            lista.append(dict(archivo=f["archivo"], titulo=f["titulo"], equipo=f["equipo"], apta=f["apta"], nota=f["nota"],
+                              reconocida=r["reconocida"], correcta=correcta, evidencia=r["evidencia"], hipotesis=r["hipotesis"],
+                              estrellas=r["estrellas"], constelaciones=r["constelaciones"], centro=r["centro"]))
+
+        def contar(grupo):
+            return dict(fotos=len(grupo), reconocidas=sum(x["reconocida"] for x in grupo),
+                        correctas=sum(bool(x["correcta"]) for x in grupo),
+                        equivocadas=sum(x["correcta"] is False for x in grupo))
+
+        aptas = [x for x in lista if x["apta"]]
+        return dict(contar(lista), aptas=contar(aptas), no_aptas=contar([x for x in lista if not x["apta"]]),
+                    celular=contar([x for x in aptas if x["equipo"] == "celular"]),
+                    camara=contar([x for x in aptas if x["equipo"] == "cámara"]), lista=lista)
+
+    @staticmethod
+    def _tiempos(fotos: list[dict], cat, modelo) -> dict:
+        """El análisis completo de una foto a la vez, como lo vive un usuario (sin contar la subida de la foto)."""
+        segundos = [analisis.analizar(f["ruta"].read_bytes(), cat, modelo, campo=f.get("campo")).respuesta["segundos"]
+                    for f in fotos[:1] + fotos][1:]   # la primera se repite: arma el índice de triángulos
+        return dict(fotos=len(segundos), medio=round(sum(segundos) / len(segundos), 2), maximo=round(max(segundos), 2))
+
+    def _contar(self, s: dict) -> None:
+        a, b, t, e = s["simulados"], s["con_brujula"], s["con_techos"], s["espejo"]
+        self.stdout.write(f"A ciegas: {a['tasa']:.1%}; con 10 o más estrellas {a['tasa_10']:.1%} de {a['casos_10']}; "
+                          f"{a['equivocados']} equivocados; error {a['error_px_medio']} px")
+        self.stdout.write(f"Con brújula: {b['tasa']:.1%} ({b['equivocados']} equivocados). Con techo: {t['tasa']:.1%} "
+                          f"({t['equivocados']} equivocados; IoU {t['iou_cielo']:.3f})")
+        self.stdout.write("En espejo: " + "; ".join(f"{k} {v['aceptados']} de {v['casos']} (mayor evidencia "
+                                                    f"10^{v['mayor_evidencia']})" for k, v in e.items()))
+        if s.get("reales"):
+            x = s["reales"]
+            self.stdout.write(f"Fotos de desarrollo: {x['reconocidas']} de {x['fotos']}; con la constelación del título "
+                              f"{x['constelacion_correcta']} de {x['con_constelacion_esperada']}")
+            self.stdout.write(f"Tiempo: {s['tiempos']['medio']} s en promedio, {s['tiempos']['maximo']} s la más lenta")
+        if s.get("examen"):
+            x = s["examen"]
+            for clave in ("aptas", "celular", "camara", "no_aptas"):
+                self.stdout.write(f"Examen, {clave}: {x[clave]['reconocidas']} de {x[clave]['fotos']} "
+                                  f"({x[clave]['correctas']} comprobadas, {x[clave]['equivocadas']} equivocadas)")
+        self.stdout.write(self.style.SUCCESS(f"Listo en {s['minutos']} min: {SALIDAS[0].relative_to(RAIZ)}"))

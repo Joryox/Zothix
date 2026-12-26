@@ -10,20 +10,21 @@
 name: sothix
 services:
   oracle:
-    image: container-registry.oracle.com/database/free:latest
+    # Versión fija, la misma con la que se hicieron y midieron las tablas («latest» cambia sin avisar).
+    image: container-registry.oracle.com/database/free:23.26.3.0
     # El mismo nombre que en la computadora: scripts/respaldo.sh, sql.sh y db_lector.sh sirven igual en el servidor.
     container_name: oracle23c
     restart: unless-stopped
     environment:
       ORACLE_PWD: ${ORACLE_SYS_PASSWORD:?falta ORACLE_SYS_PASSWORD en .env}
-      # Solo los usa deploy/oracle/01_usuarios.sh, una vez, al crear la base.
+      # Los usa deploy/oracle/01_usuarios.sh para crear los dos usuarios de la base.
       SOTHIX_USUARIO: ${ORACLE_USER:?falta ORACLE_USER en .env}
       SOTHIX_CLAVE: ${ORACLE_PASSWORD:?falta ORACLE_PASSWORD en .env}
       LECTOR_USUARIO: ${ORACLE_READONLY_USER:?falta ORACLE_READONLY_USER en .env}
       LECTOR_CLAVE: ${ORACLE_READONLY_PASSWORD:?falta ORACLE_READONLY_PASSWORD en .env}
     volumes:
-      - oracle_datos:/opt/oracle/oradata          # la base sobrevive a reinicios y a nuevas versiones del sistema
-      - ./oracle:/opt/oracle/scripts/setup:ro      # crea los usuarios SOTHIX y SOTHIX_LECTOR la primera vez
+      - oracle_datos:/opt/oracle/oradata           # la base sobrevive a reinicios y a nuevas versiones del sistema
+      - ./oracle:/opt/oracle/scripts/startup:ro    # al encender crea los usuarios SOTHIX y SOTHIX_LECTOR, si faltan
     ports:
       - "127.0.0.1:1521:1521"   # solo dentro del servidor, para DBeaver por túnel SSH; el firewall de AWS no lo abre
     healthcheck:
@@ -31,7 +32,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 10
-      start_period: 20m   # la primera vez crea la base: de 5 a 15 minutos
+      start_period: 20m   # la primera vez copia la base de la imagen al volumen y la abre: unos minutos
 
   api:
     build: {context: .., dockerfile: deploy/Dockerfile.api}

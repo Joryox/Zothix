@@ -46,7 +46,7 @@ Cuando `git push` pida *Password*, pega el token (nunca se comparte ni se sube a
 
 ```bash
 make env            # crea tu .env con contraseñas aleatorias (solo tuyas, nunca se sube)
-make oracle-up      # baja y enciende Oracle en Docker (la 1.ª vez: varios GB y 3–10 min)
+make oracle-up      # enciende Oracle en Docker (la 1.ª vez descarga 3.7 GB)
 make install        # dependencias de Python y de Node
 make db-init        # crea los usuarios SOTHIX y SOTHIX_LECTOR
 make migrate        # crea las 9 tablas (migraciones de Django)
@@ -55,7 +55,7 @@ make catalogo       # carga 5 044 estrellas, 88 constelaciones y 741 líneas
 make admin          # crea TU usuario del admin de Django (te pide nombre y contraseña)
 make usuario-demo   # cuenta de demostración (para «Fotos de entrenamiento»)
 make importar-fotos CARPETA=fotos_entrenamiento/wikimedia   # fotos libres con sus marcas de cielo
-make entrenar       # entrena y compara los 3 modelos que separan el cielo (unos minutos en CPU)
+make entrenar       # entrena y compara los 3 modelos que separan el cielo (unos 25 minutos en CPU)
 make demo           # arranca la API y la interfaz
 ```
 
@@ -68,7 +68,7 @@ Para apagar: `scripts/apagar.sh`. Otro día, para volver a arrancar: `make oracl
 La contraseña de la cuenta demo está en tu `.env` (`DEMO_USER` / `DEMO_PASSWORD`).
 
 Comandos útiles después:
-- `make evaluar`: mide el reconocimiento con 300 cielos simulados (más 150 con techos) y las fotos reales; tarda unos 15 minutos.
+- `make evaluar`: mide el reconocimiento con 300 cielos simulados (más 150 con techos) y las fotos reales; tarda de 10 a 15 minutos.
 - `make sql`: consola de Oracle como `SOTHIX_LECTOR`; las consultas guiadas están en `scripts/sql/consultas.sql`.
 - `make regenerar`: pruebas, diagramas, PDF, guía, entrega y coherencia, todo de una vez.
 

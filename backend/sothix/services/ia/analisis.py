@@ -34,8 +34,9 @@ from sothix.services.ia.catalogo import Catalogo, constelacion_de, ra_dec
 
 CAMPO_POR_OMISION = 65.0   # grados del lado largo si no se sabe el lente (celular típico: 65–75°)
 MAX_RECTAS = 0.01          # más rectas perfectas que esto = captura de pantalla o documento
-MAX_FONDO = 0.40           # cielo más claro que esto (0 negro, 1 blanco): de día, atardecer o nubes iluminadas
-MAX_AZUL = 0.40            # o con el canal azul así de alto: cielo de día (de noche el azul queda entre 0.02 y 0.2)
+MAX_FONDO = 0.40           # cielo más claro que esto (0 negro, 1 blanco): quizá es de día, atardecer o hay nubes iluminadas
+MAX_AZUL = 0.40            # o con el canal azul así de alto: cielo de día (de noche casi siempre queda entre 0.02 y 0.2)
+OSCURA = 0.12              # foto casi negra: si el modelo no ve cielo, puede ser todo cielo, sin nada que lo delate
 MAX_DETECCIONES = 300      # cuántos puntos de luz viajan al navegador
 CALIDAD_JPEG = 85
 TITULOS = {1: "Leer la foto", 2: "Separar el cielo", 3: "Encontrar las estrellas", 4: "Reconocer las estrellas",
@@ -54,10 +55,10 @@ def _jpeg(img) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _angulo_norte(R: np.ndarray) -> float:
+def _angulo_norte(R: np.ndarray, mirada: np.ndarray) -> float:
     """Hacia dónde queda el norte del cielo en la foto: ángulo entre «arriba de la foto» y el norte celeste, medido
-    hacia el este (0° = el norte arriba, 90° = el este arriba)."""
-    ra, dec = (math.radians(float(v)) for v in ra_dec(R[:, 2]))
+    hacia el este (0° = el norte arriba, 90° = el este arriba). `mirada` es la dirección del centro de la foto."""
+    ra, dec = (math.radians(float(v)) for v in ra_dec(mirada))
     norte = np.array([-math.sin(dec) * math.cos(ra), -math.sin(dec) * math.sin(ra), math.cos(dec)])
     este = np.array([-math.sin(ra), math.cos(ra), 0.0])
     arriba = -R[:, 1]
@@ -96,8 +97,15 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
     # 2 · Separar el cielo
     rectas = segmentacion.rectas_perfectas(foto.rgb)
     sep = segmentacion.separar(foto.rgb, modelo)
-    paso2 = _paso(2, f"El {sep.fraccion:.0%} de la foto es cielo; el resto se ignora para buscar estrellas "
-                     f"(modelo: {segmentacion.NOMBRES[sep.modelo]}).", **sep.como_dict())
+    gris = deteccion.gris(foto.rgb)
+    # Una foto casi negra en la que el modelo no ve cielo puede ser un cielo completo, sin techo ni árboles que lo
+    # delaten. Se busca en toda la foto: si no es cielo, el paso 4 no reconocerá nada.
+    todo = sep.fraccion < segmentacion.MIN_CIELO and float(np.median(gris)) < OSCURA
+    if todo:
+        sep = segmentacion.todo_cielo(sep)
+    paso2 = _paso(2, ("La foto es casi negra y no se distingue nada que no sea cielo: se busca en toda la foto." if todo
+                      else f"El {sep.fraccion:.0%} de la foto es cielo; el resto se ignora para buscar estrellas "
+                           f"(modelo: {segmentacion.NOMBRES[sep.modelo]})."), **sep.como_dict())
     respuesta = dict(imagen=_jpeg(foto.imagen), ancho=foto.ancho, alto=foto.alto, metadatos=md.como_dict(),
                      pasos=[paso1, paso2], reconocida=False, modo="sin reconocer", capas=None, calidad=None,
                      cuerpos=None, constelaciones=[], estrellas=[], segundos=0.0)
@@ -107,22 +115,19 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
                     centro_ra=None, centro_dec=None, angulo_norte=None, campo_ancho=None, campo_alto=None,
                     error_px=None, confianza_log10=None, indice_calidad=None, calidad=None, estrellas=[],
                     constelaciones=[])
-    fondo = float(np.median(deteccion.gris(foto.rgb)[sep.mascara])) if sep.mascara.any() else 0.0
+    fondo = float(np.median(gris[sep.mascara])) if sep.mascara.any() else 0.0
     azul = float(np.median(foto.rgb[..., 2][sep.mascara])) if sep.mascara.any() else 0.0
     motivo = None
     if rectas > MAX_RECTAS:
         motivo = "Parece una captura de pantalla o un documento: tiene muchas líneas rectas perfectas."
     elif sep.fraccion < segmentacion.MIN_CIELO:
         motivo = f"Casi no hay cielo en la foto ({sep.fraccion:.0%}). Apunta la cámara más hacia arriba."
-    elif fondo >= MAX_FONDO or azul >= MAX_AZUL:
-        motivo = (f"El cielo de la foto es muy claro (brillo {fondo:.2f} de 1): parece de día, del atardecer o con "
-                  f"nubes iluminadas, y así no se ven las estrellas.")
     if motivo:
         respuesta.update(mensaje=motivo, segundos=round(time.perf_counter() - inicio, 2))
         return Resultado(respuesta, registro)
 
     # 3 · Encontrar las estrellas (solo dentro del cielo)
-    det = deteccion.detectar(deteccion.gris(foto.rgb), sep.mascara)
+    det = deteccion.detectar(gris, sep.mascara)
     rech = det.rechazadas
     descartes = ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in rech.items() if v)
     respuesta["pasos"].append(_paso(
@@ -144,6 +149,15 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         ciegas.hipotesis += sol.hipotesis
         if ciegas.exito:
             sol = ciegas
+    if not sol.exito and (fondo >= MAX_FONDO or azul >= MAX_AZUL):
+        # Un cielo claro no se descarta de entrada (una foto nocturna de larga exposición también sale clara), pero si
+        # además no se reconoce ninguna estrella, lo más probable es que no se vean: se explica así y se termina.
+        respuesta["pasos"] = [paso1, paso2]
+        registro["estrellas_detectadas"] = 0
+        respuesta.update(segundos=round(time.perf_counter() - inicio, 2), mensaje=(
+            f"El cielo de la foto es muy claro (brillo {fondo:.2f} de 1) y no reconocí ninguna estrella: parece de día, "
+            f"del atardecer o con nubes iluminadas."))
+        return Resultado(respuesta, registro)
     R, cam, modo = None, None, "sin reconocer"
     if sol.exito:
         R, cam, modo = sol.R, sol.camara, sol.modo
@@ -166,14 +180,15 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
     log10 = round(sol.log_posibilidades / math.log(10), 1) if sol.log_posibilidades else None
     if sol.exito:
         nombres = [c["nombre"] for c in constelaciones[:3]]
-        resumen4 = (f"Reconocí {len(pares)} estrellas ({_lista(nombres)}). La respuesta es 10^{log10:.0f} veces más "
-                    f"probable que una coincidencia por casualidad; error medio de {sol.error_px:.1f} px.")
+        resumen4 = (f"Reconocí {len(pares)} estrellas ({_lista(nombres)}) con {sol.intento}. La respuesta es "
+                    f"10^{log10:.0f} veces más probable que una coincidencia por casualidad; error medio de "
+                    f"{sol.error_px:.1f} px.")
     else:
         resumen4 = "No pude reconocer las estrellas: " + sol.motivo[0].lower() + sol.motivo[1:]
         if modo == "estimada con la brújula":
             resumen4 += " Se dibuja la posición estimada con la brújula del celular (puede fallar de 10 a 20°)."
     respuesta["pasos"].append(_paso(
-        4, resumen4, exito=sol.exito, modo=modo, pares=[[int(i), int(j)] for i, j in pares],
+        4, resumen4, exito=sol.exito, modo=modo, intento=sol.intento, pares=[[int(i), int(j)] for i, j in pares],
         hipotesis=sol.hipotesis, confianza_log10=log10, error_px=None if sol.error_px is None else round(sol.error_px, 2),
         campo=None if cam is None else [round(c, 1) for c in cam.campo()], k1=None if cam is None else round(cam.k1, 4),
         segundos=round(sol.segundos, 2)))
@@ -200,10 +215,12 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
 
     centro = None
     if R is not None:
-        ra, dec = (float(v) for v in ra_dec(R[:, 2]))
+        mirada = R @ cam.mirada()
+        ra, dec = (float(v) for v in ra_dec(mirada))
         ab = constelacion_de(ra, dec)
         centro = dict(ra=round(ra, 3), dec=round(dec, 3), constelacion=ab,
-                      constelacion_nombre=cat.constelaciones.get(ab, {}).get("nombre", ab), angulo_norte=_angulo_norte(R))
+                      constelacion_nombre=cat.constelaciones.get(ab, {}).get("nombre", ab),
+                      angulo_norte=_angulo_norte(R, mirada))
     if sol.exito:
         mensaje = (f"Reconocí {len(pares)} estrellas de {_lista([c['nombre'] for c in constelaciones[:3]])}. "
                    f"La cámara apuntaba hacia {centro['constelacion_nombre']}.")
@@ -211,7 +228,7 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         mensaje = "No reconocí suficientes estrellas; muestro lo que debería verse según la brújula del celular."
     else:
         mensaje = ("No pude reconocer las estrellas. Prueba con una foto más oscura y nítida (modo noche, celular "
-                   "apoyado) que muestre al menos 8 estrellas.")
+                   "apoyado) que muestre al menos 10 estrellas.")
     segundos = round(time.perf_counter() - inicio, 2)
     respuesta.update(reconocida=sol.exito, modo=modo, mensaje=mensaje, capas=capas, calidad=q, cuerpos=cuerpos,
                      constelaciones=constelaciones, estrellas=estrellas, centro=centro, segundos=segundos)

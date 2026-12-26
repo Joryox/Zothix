@@ -1,6 +1,6 @@
 # Comandos de SothiX
 
-*Hoja de comandos para usted. Generada el {{ hoy.strftime('%d/%m/%Y') }}. No trae contraseñas: cada una está en su archivo `.env` y aquí solo se dice en qué variable.*
+*Hoja de comandos para el equipo. Generada el {{ hoy.strftime('%d/%m/%Y') }}. No trae contraseñas: cada una está en su archivo `.env` y aquí solo se dice en qué variable.*
 
 **Cómo leer esta hoja.** Cada comando va en un recuadro gris; a la derecha o abajo, en una línea, qué hace. Todos se escriben en una **terminal** (Ctrl+Alt+T en Linux), **dentro de la carpeta del proyecto**. Lo primero, siempre:
 
@@ -50,7 +50,7 @@ En tu laptop el contenedor ya existe, así que **este es el comando de todos los
 
 ### 1.4 Esperar a que esté listo («healthy»)
 
-Oracle tarda **1 a 2 minutos** en estar listo después de encender (la primera vez que se crea, de 3 a 10). Para saber cuándo:
+Oracle tarda **1 a 2 minutos** en estar listo después de encender. Para saber cuándo:
 
 ```
 docker ps                                              # mira STATUS: espera a que diga (healthy)
@@ -67,10 +67,9 @@ make env                        # crea el .env con contraseñas aleatorias (solo
 make oracle-up                  # crea y enciende Oracle con Docker Compose y espera a que esté «healthy»
 ```
 
-`make oracle-up` corre `scripts/oracle_up.sh`: usa `infra/docker-compose.yml`, baja la imagen de Oracle (varios GB, solo la primera vez) y revisa cada 10 segundos, hasta 20 minutos, hasta que diga «Oracle listo.». Después siguen `make db-init`, `make migrate`, `make db-lector` y los demás pasos de `INSTALACION.md`, sección 2.
+`make oracle-up` corre `scripts/oracle_up.sh`: si `oracle23c` ya existe, solo lo enciende; si no, lo crea con `deploy/docker-compose.yml`, baja la imagen de Oracle (3.7 GB, solo la primera vez) y revisa cada 10 segundos, hasta 20 minutos, hasta que diga «Oracle listo.». Después siguen `make db-init`, `make migrate`, `make db-lector` y los demás pasos de `INSTALACION.md`, sección 2.
 
 - Si dice `pull access denied`: entra a container-registry.oracle.com con una cuenta gratis, acepta los términos de la imagen y luego `docker login container-registry.oracle.com`.
-- **En tu laptop no uses `make oracle-up`**: tu `oracle23c` se creó a mano, fuera de Docker Compose, así que Compose intentaría crear otro con el mismo nombre (y con otro volumen, vacío). Usa `docker start oracle23c`.
 
 ### 1.6 Si el puerto {{ e.ORACLE_PORT }} está ocupado
 
@@ -95,7 +94,7 @@ Apágalo solo cuando termines (antes apaga la API: `scripts/apagar.sh`). **Nunca
 
 ```
 make sql                                        # consola SQL*Plus de SOLO LECTURA; lee usuario y contraseña del .env
-scripts/sql.sh scripts/sql/consultas.sql        # corre las 8 consultas guiadas y muestra los resultados
+scripts/sql.sh scripts/sql/consultas.sql        # corre las 9 consultas guiadas y muestra los resultados
 docker exec -it oracle23c sqlplus {{ e.ORACLE_READONLY_USER }}@//localhost:1521/{{ e.ORACLE_SERVICE }}   # lo mismo, a mano: pide la contraseña
 ```
 
@@ -103,11 +102,11 @@ La contraseña que pide el último es la de la variable `ORACLE_READONLY_PASSWOR
 
 ### 2.2 Con DBeaver
 
-**Nueva conexión → Oracle →** *Connection type* Basic · **Host** `{{ e.ORACLE_HOST }}` (variable `ORACLE_HOST`) · **Port** `{{ e.ORACLE_PORT }}` (`ORACLE_PORT`) · *Database*: elige **Service Name** (no SID) y escribe `{{ e.ORACLE_SERVICE }}` (`ORACLE_SERVICE`) · **Username** `{{ e.ORACLE_READONLY_USER }}` (`ORACLE_READONLY_USER`) · **Password**: la de `ORACLE_READONLY_PASSWORD` → **Probar conexión** → **Finalizar**. Las tablas están en **Esquemas → SOTHIX → Tablas**. Paso a paso y consultas útiles: guía personal, sección 5.
+**Nueva conexión → Oracle →** *Connection type* Basic · **Host** `{{ e.ORACLE_HOST }}` (variable `ORACLE_HOST`) · **Port** `{{ e.ORACLE_PORT }}` (`ORACLE_PORT`) · *Database*: elige **Service Name** (no SID) y escribe `{{ e.ORACLE_SERVICE }}` (`ORACLE_SERVICE`) · **Username** `{{ e.ORACLE_READONLY_USER }}` (`ORACLE_READONLY_USER`) · **Password**: la de `ORACLE_READONLY_PASSWORD` → **Probar conexión** → **Finalizar**. Las tablas están en **Esquemas → SOTHIX → Tablas**. Consultas ya escritas: `scripts/sql/consultas.sql`.
 
 ### 2.3 En el navegador
 
-**Admin de Django:** http://127.0.0.1:8000/api/admin/ (con la API encendida; el usuario lo creas una vez con `make admin`). Todo es de solo lectura.
+**Admin de Django:** http://127.0.0.1:8000/api/admin/ (con la API encendida; el usuario lo creas una vez con `make admin`). El catálogo y los resultados son de solo lectura; las fotos de entrenamiento y sus cuadritos se pueden corregir, y los modelos solo se pueden activar o desactivar.
 
 ## 3. Encender el sistema en tu computadora
 
@@ -126,8 +125,9 @@ La contraseña que pide el último es la de la variable `ORACLE_READONLY_PASSWOR
 | Comando | Qué hace |
 |---|---|
 | `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` | Carga las fotos de entrenamiento con sus marcas (si la base está vacía) |
-| `make entrenar` | Entrena y compara los 3 modelos del paso 2 contra la regla; activa el mejor (unos 8 minutos) |
-| `make evaluar` | Mide el reconocimiento con 300 cielos simulados y las fotos reales (unos 15 minutos) |
+| `make guardar-marcas` | Pasa a `fotos_entrenamiento/wikimedia/fotos.json` (que sí va a git) las marcas que corrigieron en la pantalla. No copia fotos propias |
+| `make entrenar` | Entrena y compara los 3 modelos del paso 2 contra la regla; activa el mejor en la validación cruzada (unos 25 minutos) |
+| `make evaluar` | Mide el reconocimiento con 300 cielos simulados y las fotos reales (de 10 a 15 minutos) |
 | `make test` | Pruebas del servidor (pytest) y de la interfaz (Vitest). Necesita Oracle encendido |
 | `make lint` | Revisa el estilo del código (ruff y ESLint) |
 | `make docs` | Regenera los diagramas y el PDF en `Entrega_SothiX/Documentacion_SothiX.pdf` |
@@ -135,7 +135,7 @@ La contraseña que pide el último es la de la variable `ORACLE_READONLY_PASSWOR
 | `python -m docgen.pasos` | Vuelve a dibujar las imágenes de los 5 pasos de la foto de ejemplo |
 | `python -m docgen.servidor https://<dominio>` | Mide el servidor de AWS desde fuera (HTTPS, tiempos, puertos) para el objetivo E4 |
 | `make coherencia` | Comprueba que la base, el código, los diagramas y el documento digan lo mismo |
-| `make guia` | Regenera tus dos PDF privados en `guia_personal/` |
+| `make guia` | Regenera esta hoja y las demás hojas de apoyo en `guia_personal/` |
 | `make entrega` | Arma la carpeta `Entrega_SothiX/` alrededor del PDF |
 | `make regenerar` | Todo en orden: pruebas, diagramas, PDF, guía, entrega y coherencia |
 
@@ -146,8 +146,9 @@ La contraseña que pide el último es la de la variable `ORACLE_READONLY_PASSWOR
 | `make respaldo` | Copia completa del esquema `SOTHIX` local con Data Pump en `../Respaldos_Oracle` (fuera de git) |
 | `make respaldo-servidor` | Lo mismo, de la base del servidor de AWS, copiado a `../Respaldos_Oracle` |
 | `ls -lh ../Respaldos_Oracle` | Muestra los respaldos que tienes |
+| `scripts/restaurar.sh ../Respaldos_Oracle/<archivo>.dmp` | Regresa la base a como estaba en ese respaldo. **Reemplaza todas las tablas**: pide escribir `RESTAURAR` y antes guarda un respaldo de lo que hay |
 
-Hazlo antes de presentar y cópialo a una memoria USB junto con tu `.env`. **Restaurar** reemplaza datos: las instrucciones están al inicio de `scripts/respaldo.sh`.
+Haz un respaldo antes de presentar y cópialo a una memoria USB junto con tu `.env`. Para restaurar, apaga la API (Ctrl+C), corre el comando y vuelve a encenderla.
 
 ## 6. Problemas y soluciones
 
@@ -156,7 +157,7 @@ Hazlo antes de presentar y cópialo a una memoria USB junto con tu `.env`. **Res
 | La API se quedó colgada | En su terminal: **Ctrl+C** y otra vez `make api`. Si no cierra: `fuser -k 8000/tcp` |
 | «Address already in use» (8000 o 5173) | `ss -ltnp \| grep 8000` dice qué programa lo usa; ciérralo con `scripts/apagar.sh` o Ctrl+C |
 | La interfaz dice «error» o no hay datos | La API está apagada o Oracle no está listo: `docker ps` (healthy) y `make api` |
-| «Analizar» dice que no hay modelo | Falta `make entrenar` (local) o `scripts/desplegar.sh modelos` (servidor); mientras, usa la regla |
+| «Cómo funciona» dice que todavía no hay modelos | Falta `make entrenar` (local) o `scripts/desplegar.sh modelos` (servidor); mientras, el paso 2 usa la regla |
 | `make sql` dice que `oracle23c` no está encendido | `docker start oracle23c` y espera a «healthy» |
 | DBeaver: *ORA-12514* | Elegiste SID en vez de **Service Name**, o no es `{{ e.ORACLE_SERVICE }}` |
 | DBeaver o SQL\*Plus: *ORA-01017* | Usuario o contraseña equivocados: revisa `ORACLE_READONLY_USER` y `ORACLE_READONLY_PASSWORD` |
@@ -170,7 +171,7 @@ Todo se hace desde tu computadora; el script entra por SSH. Necesita `deploy/ser
 
 | Comando | Qué hace |
 |---|---|
-| `scripts/desplegar.sh preparar` | **Una vez:** instala Docker en el servidor, clona el proyecto, crea su `.env` y lo enciende (20 a 30 minutos la primera vez) |
+| `scripts/desplegar.sh preparar` | **Una vez:** instala Docker en el servidor, clona el proyecto, crea su `.env` y lo enciende (de 10 a 30 minutos; casi todo es descarga) |
 | `scripts/desplegar.sh modelos` | Copia los modelos entrenados de tu computadora al servidor |
 | `scripts/desplegar.sh admin` | Crea la cuenta de administrador del servidor (te pide usuario y contraseña) |
 | `make desplegar` | Sube la última versión: el servidor baja de GitHub, reconstruye y se comprueba por HTTPS. **Antes haz `git push`** |

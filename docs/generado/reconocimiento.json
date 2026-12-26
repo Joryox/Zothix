@@ -1,1357 +1,3960 @@
 {
- "fecha": "2026-12-25",
+ "fecha": "2026-12-26",
  "semilla": 7,
  "modelo_segmentacion": "red_convolucional",
  "error_maximo_grados": 1.0,
  "simulados": {
   "casos": 300,
-  "reconocidos": 273,
-  "tasa": 0.91,
+  "reconocidos": 281,
+  "tasa": 0.9367,
   "equivocados": 0,
   "tasa_10": 1.0,
-  "casos_10": 262,
-  "error_px_medio": 0.472,
-  "segundos_medio": 0.938,
-  "segundos_max": 4.669,
+  "casos_10": 271,
+  "error_px_medio": 0.463,
   "por_estrellas": [
    {
     "desde": 0,
     "hasta": 4,
-    "casos": 13,
+    "casos": 8,
     "tasa": 0.0
    },
    {
     "desde": 5,
     "hasta": 9,
-    "casos": 25,
-    "tasa": 0.44
+    "casos": 21,
+    "tasa": 0.4762
    },
    {
     "desde": 10,
     "hasta": 19,
-    "casos": 56,
+    "casos": 54,
     "tasa": 1.0
    },
    {
     "desde": 20,
     "hasta": 39,
-    "casos": 62,
+    "casos": 61,
     "tasa": 1.0
    },
    {
     "desde": 40,
     "hasta": null,
-    "casos": 144,
+    "casos": 156,
     "tasa": 1.0
    }
   ]
  },
  "con_brujula": {
   "casos": 300,
-  "reconocidos": 280,
-  "tasa": 0.9333,
+  "reconocidos": 286,
+  "tasa": 0.9533,
   "equivocados": 0,
   "tasa_10": 1.0,
-  "casos_10": 262,
-  "error_px_medio": 0.479,
-  "segundos_medio": 0.446,
-  "segundos_max": 2.075
+  "casos_10": 271,
+  "error_px_medio": 0.467
  },
  "con_techos": {
   "casos": 150,
-  "reconocidos": 144,
-  "tasa": 0.96,
+  "reconocidos": 146,
+  "tasa": 0.9733,
   "equivocados": 0,
-  "tasa_10": 0.9862,
+  "tasa_10": 1.0,
   "casos_10": 145,
-  "error_px_medio": 0.495,
-  "segundos_medio": 0.894,
-  "segundos_max": 4.096,
-  "iou_cielo": 0.974
+  "error_px_medio": 0.507,
+  "iou_cielo": 0.976
+ },
+ "espejo": {
+  "simulados": {
+   "casos": 150,
+   "aceptados": 0,
+   "mayor_evidencia": 4.1,
+   "evidencias": [
+    2.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.9,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.9,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4,
+    0.9,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.3,
+    0.9,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.7,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.1,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.9,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    1.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.3
+   ]
+  },
+  "fotos": {
+   "casos": 215,
+   "aceptados": 0,
+   "mayor_evidencia": 1.8,
+   "evidencias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    1.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.8,
+    0.0,
+    0.0,
+    0.0,
+    0.8,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
  },
  "reales": {
   "fotos": 114,
-  "reconocidas": 53,
+  "reconocidas": 85,
   "con_constelacion_esperada": 31,
-  "constelacion_correcta": 18,
+  "constelacion_correcta": 25,
   "lista": [
    {
     "archivo": "atardecer.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 0.04,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "atardecer_cumulonimbo.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 0.03,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "dia_azul.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 0.03,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "dia_nubes.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 0.05,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "luna_arbol.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.04,
+    "reconocida": true,
+    "evidencia": 97.9,
+    "hipotesis": 56617,
+    "estrellas": 76,
+    "constelaciones": [
+     "Cáncer",
+     "Hidra",
+     "Géminis",
+     "Can Menor"
+    ],
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "luna_ciudad.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 134994,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 2.29,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "luna_nubes.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.03,
+    "reconocida": true,
+    "evidencia": 17.9,
+    "hipotesis": 61578,
+    "estrellas": 19,
+    "constelaciones": [
+     "Piscis",
+     "Ballena"
+    ],
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_arbol_josue.jpg",
     "reconocida": true,
-    "estrellas": 22,
+    "evidencia": 132.7,
+    "hipotesis": 72288,
+    "estrellas": 99,
     "constelaciones": [
      "Cefeo",
-     "Casiopea"
+     "Casiopea",
+     "Jirafa",
+     "Lagarto"
     ],
-    "segundos": 1.94,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_arboles.jpg",
     "reconocida": true,
-    "estrellas": 21,
+    "evidencia": 109.0,
+    "hipotesis": 41249,
+    "estrellas": 97,
     "constelaciones": [
      "Cisne",
      "Dragón",
      "Hércules",
      "Cefeo"
     ],
-    "segundos": 0.67,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_arboles_resplandor.jpg",
     "reconocida": true,
-    "estrellas": 28,
+    "evidencia": 67.1,
+    "hipotesis": 57313,
+    "estrellas": 79,
     "constelaciones": [
      "Hércules",
      "Dragón",
-     "Lira"
+     "Lira",
+     "Cisne"
     ],
-    "segundos": 0.61,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_casa.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 2.99,
+    "reconocida": true,
+    "evidencia": 37.8,
+    "hipotesis": 84691,
+    "estrellas": 45,
+    "constelaciones": [
+     "Lebreles",
+     "Cabellera de Berenice",
+     "Osa Mayor",
+     "León"
+    ],
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_edificios.jpg",
     "reconocida": false,
+    "evidencia": 1.8,
+    "hipotesis": 326250,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 3.69,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_estrellada.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.03,
+    "reconocida": true,
+    "evidencia": 273.8,
+    "hipotesis": 54247,
+    "estrellas": 199,
+    "constelaciones": [
+     "Perseo",
+     "Tauro",
+     "Cochero",
+     "Aries"
+    ],
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_osa_mayor.jpg",
     "reconocida": true,
-    "estrellas": 28,
+    "evidencia": 141.4,
+    "hipotesis": 40546,
+    "estrellas": 95,
     "constelaciones": [
      "Osa Mayor",
      "Boyero",
      "Lebreles"
     ],
-    "segundos": 0.46,
     "esperada": null,
     "correcta": null
    },
    {
     "archivo": "noche_rosa.jpg",
     "reconocida": true,
-    "estrellas": 17,
-    "constelaciones": [
-     "Cisne",
-     "Pegaso",
-     "Andrómeda",
-     "Lagarto"
-    ],
-    "segundos": 0.4,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "nublado_gris.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.04,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "tormenta.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.07,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "urbano_resplandor.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 1.95,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "urbano_resplandor_cactus.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.79,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "via_lactea.jpg",
-    "reconocida": true,
-    "estrellas": 26,
-    "constelaciones": [
-     "Orión",
-     "Tauro",
-     "Perro Mayor",
-     "Géminis"
-    ],
-    "segundos": 1.96,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "via_lactea_niebla.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.07,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm000.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.01,
-    "esperada": "Sco",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm002.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.92,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm017.jpg",
-    "reconocida": true,
-    "estrellas": 26,
-    "constelaciones": [
-     "Cochero",
-     "León",
-     "Géminis",
-     "Osa Mayor"
-    ],
-    "segundos": 1.54,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm020.jpg",
-    "reconocida": true,
-    "estrellas": 18,
-    "constelaciones": [
-     "Andrómeda",
-     "Pegaso",
-     "Perseo",
-     "Aries"
-    ],
-    "segundos": 5.25,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm021.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.73,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm022.jpg",
-    "reconocida": true,
-    "estrellas": 24,
-    "constelaciones": [
-     "Perseo",
-     "Andrómeda",
-     "Triángulo",
-     "Jirafa"
-    ],
-    "segundos": 0.51,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm023.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.09,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm028.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.12,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm029.jpg",
-    "reconocida": true,
-    "estrellas": 21,
-    "constelaciones": [
-     "Tauro",
-     "Conejo",
-     "Orión",
-     "Cochero"
-    ],
-    "segundos": 0.48,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm031.jpg",
-    "reconocida": true,
-    "estrellas": 19,
-    "constelaciones": [
-     "Orión"
-    ],
-    "segundos": 4.03,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm034.jpg",
-    "reconocida": true,
-    "estrellas": 26,
-    "constelaciones": [
-     "Orión",
-     "Tauro",
-     "Unicornio",
-     "Perro Menor"
-    ],
-    "segundos": 0.54,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm035.jpg",
-    "reconocida": true,
-    "estrellas": 19,
-    "constelaciones": [
-     "Orión",
-     "Conejo"
-    ],
-    "segundos": 1.59,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm036.jpg",
-    "reconocida": true,
-    "estrellas": 30,
-    "constelaciones": [
-     "Orión",
-     "Tauro",
-     "Unicornio",
-     "Erídano"
-    ],
-    "segundos": 2.81,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm037.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.09,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm039.jpg",
-    "reconocida": true,
+    "evidencia": 34.8,
+    "hipotesis": 60796,
     "estrellas": 29,
-    "constelaciones": [
-     "Perro Mayor",
-     "Orión",
-     "Conejo",
-     "Erídano"
-    ],
-    "segundos": 0.47,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm040.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.75,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm041.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.12,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm043.jpg",
-    "reconocida": true,
-    "estrellas": 29,
-    "constelaciones": [
-     "Orión",
-     "Conejo",
-     "Tauro",
-     "Unicornio"
-    ],
-    "segundos": 1.69,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm045.jpg",
-    "reconocida": true,
-    "estrellas": 17,
-    "constelaciones": [
-     "Orión",
-     "Tauro",
-     "Perro Mayor",
-     "Erídano"
-    ],
-    "segundos": 0.77,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm046.jpg",
-    "reconocida": true,
-    "estrellas": 11,
-    "constelaciones": [
-     "Orión",
-     "Unicornio",
-     "Tauro"
-    ],
-    "segundos": 4.1,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm047.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.55,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm048.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.09,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm049.jpg",
-    "reconocida": true,
-    "estrellas": 12,
-    "constelaciones": [
-     "Orión",
-     "Tauro"
-    ],
-    "segundos": 3.85,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm050.jpg",
-    "reconocida": true,
-    "estrellas": 28,
-    "constelaciones": [
-     "Orión",
-     "Conejo",
-     "Paloma",
-     "Carina"
-    ],
-    "segundos": 1.38,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm054.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.07,
-    "esperada": "Ori",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm057.jpg",
-    "reconocida": true,
-    "estrellas": 11,
-    "constelaciones": [
-     "Orión",
-     "Perro Menor",
-     "Perro Mayor",
-     "Tauro"
-    ],
-    "segundos": 4.5,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm058.jpg",
-    "reconocida": true,
-    "estrellas": 30,
-    "constelaciones": [
-     "Orión",
-     "Tauro",
-     "Perro Mayor",
-     "Conejo"
-    ],
-    "segundos": 0.46,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm061.jpg",
-    "reconocida": true,
-    "estrellas": 29,
-    "constelaciones": [
-     "Orión",
-     "Conejo",
-     "Tauro",
-     "Unicornio"
-    ],
-    "segundos": 1.17,
-    "esperada": "Ori",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm065.jpg",
-    "reconocida": true,
-    "estrellas": 28,
-    "constelaciones": [
-     "Osa Mayor",
-     "Dragón",
-     "Osa Menor",
-     "Lebreles"
-    ],
-    "segundos": 0.82,
-    "esperada": "UMa",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm066.jpg",
-    "reconocida": true,
-    "estrellas": 16,
-    "constelaciones": [
-     "Osa Mayor",
-     "Dragón",
-     "Osa Menor"
-    ],
-    "segundos": 1.71,
-    "esperada": "UMa",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm067.jpg",
-    "reconocida": true,
-    "estrellas": 16,
-    "constelaciones": [
-     "Hércules",
-     "Dragón",
-     "Osa Mayor",
-     "Serpiente"
-    ],
-    "segundos": 4.23,
-    "esperada": "UMa",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm071.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.09,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm074.jpg",
-    "reconocida": true,
-    "estrellas": 22,
-    "constelaciones": [
-     "Osa Mayor",
-     "Dragón",
-     "Osa Menor",
-     "Boyero"
-    ],
-    "segundos": 1.48,
-    "esperada": "UMa",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm075.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.66,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm079.jpg",
-    "reconocida": true,
-    "estrellas": 18,
-    "constelaciones": [
-     "Osa Mayor",
-     "Osa Menor",
-     "Dragón"
-    ],
-    "segundos": 1.13,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm080.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.1,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm081.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.23,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm082.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.08,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm084.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.08,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm085.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.08,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm086.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.9,
-    "esperada": "UMa",
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm087.jpg",
-    "reconocida": true,
-    "estrellas": 28,
-    "constelaciones": [
-     "Osa Mayor",
-     "Cefeo",
-     "Dragón",
-     "Osa Menor"
-    ],
-    "segundos": 2.67,
-    "esperada": "UMa",
-    "correcta": true
-   },
-   {
-    "archivo": "wikimedia/wm088.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.08,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm089.jpg",
-    "reconocida": true,
-    "estrellas": 21,
-    "constelaciones": [
-     "Cruz del Sur",
-     "Centauro",
-     "Mosca",
-     "Camaleón"
-    ],
-    "segundos": 0.94,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm092.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.3,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm094.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.34,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm097.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.72,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm099.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.08,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm102.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.45,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm103.jpg",
-    "reconocida": true,
-    "estrellas": 16,
-    "constelaciones": [
-     "Casiopea",
-     "Andrómeda",
-     "Cefeo",
-     "Jirafa"
-    ],
-    "segundos": 2.35,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm104.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.08,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm105.jpg",
-    "reconocida": true,
-    "estrellas": 15,
     "constelaciones": [
      "Cisne",
      "Pegaso",
      "Lagarto",
      "Andrómeda"
     ],
-    "segundos": 0.54,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm107.jpg",
+    "archivo": "nublado_gris.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 2.11,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm108.jpg",
+    "archivo": "tormenta.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "urbano_resplandor.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 139607,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "urbano_resplandor_cactus.jpg",
     "reconocida": true,
-    "estrellas": 19,
+    "evidencia": 13.0,
+    "hipotesis": 108256,
+    "estrellas": 23,
+    "constelaciones": [
+     "Dragón",
+     "Osa Menor"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "via_lactea.jpg",
+    "reconocida": true,
+    "evidencia": 132.4,
+    "hipotesis": 57141,
+    "estrellas": 117,
+    "constelaciones": [
+     "Tauro",
+     "Erídano",
+     "Orión",
+     "Can Mayor"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "via_lactea_niebla.jpg",
+    "reconocida": true,
+    "evidencia": 87.3,
+    "hipotesis": 124836,
+    "estrellas": 83,
     "constelaciones": [
      "Ofiuco",
-     "Libra",
-     "Virgo",
-     "Escorpio"
+     "Hércules",
+     "Zorro",
+     "Águila"
     ],
-    "segundos": 1.36,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm109.jpg",
-    "reconocida": true,
-    "estrellas": 22,
-    "constelaciones": [
-     "Andrómeda",
-     "Casiopea",
-     "Pegaso",
-     "Cefeo"
-    ],
-    "segundos": 0.38,
-    "esperada": null,
+    "archivo": "wm000.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 397329,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "Sco",
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm110.jpg",
+    "archivo": "wm002.jpg",
     "reconocida": true,
-    "estrellas": 28,
+    "evidencia": 22.3,
+    "hipotesis": 283766,
+    "estrellas": 45,
     "constelaciones": [
-     "Carina",
      "Centauro",
-     "Cruz del Sur",
-     "Vela"
-    ],
-    "segundos": 0.73,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm111.jpg",
-    "reconocida": true,
-    "estrellas": 25,
-    "constelaciones": [
-     "Acuario",
+     "Lobo",
      "Escorpio",
-     "Sagitario",
      "Ofiuco"
     ],
-    "segundos": 1.16,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm112.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.2,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm114.jpg",
+    "archivo": "wm017.jpg",
     "reconocida": true,
-    "estrellas": 26,
+    "evidencia": 231.5,
+    "hipotesis": 65076,
+    "estrellas": 161,
     "constelaciones": [
-     "Cisne",
+     "Cochero",
+     "León",
+     "Géminis",
+     "Lince"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm020.jpg",
+    "reconocida": true,
+    "evidencia": 116.4,
+    "hipotesis": 56702,
+    "estrellas": 97,
+    "constelaciones": [
      "Pegaso",
      "Andrómeda",
-     "Lagarto"
+     "Acuario",
+     "Piscis"
     ],
-    "segundos": 1.73,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm115.jpg",
+    "archivo": "wm021.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 408978,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm022.jpg",
     "reconocida": true,
-    "estrellas": 25,
+    "evidencia": 89.4,
+    "hipotesis": 103932,
+    "estrellas": 84,
+    "constelaciones": [
+     "Perseo",
+     "Jirafa",
+     "Andrómeda",
+     "Triángulo"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm023.jpg",
+    "reconocida": true,
+    "evidencia": 131.4,
+    "hipotesis": 62559,
+    "estrellas": 96,
+    "constelaciones": [
+     "Perseo",
+     "Cochero",
+     "Triángulo",
+     "Aries"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm028.jpg",
+    "reconocida": true,
+    "evidencia": 14.8,
+    "hipotesis": 164789,
+    "estrellas": 46,
     "constelaciones": [
      "Cisne",
-     "Cefeo",
+     "Zorro",
+     "Hércules",
+     "Lira"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm029.jpg",
+    "reconocida": true,
+    "evidencia": 145.4,
+    "hipotesis": 61231,
+    "estrellas": 112,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Liebre",
+     "Cochero"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm031.jpg",
+    "reconocida": true,
+    "evidencia": 46.9,
+    "hipotesis": 57655,
+    "estrellas": 42,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Unicornio"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm034.jpg",
+    "reconocida": true,
+    "evidencia": 226.6,
+    "hipotesis": 52356,
+    "estrellas": 154,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Unicornio",
+     "Can Mayor"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm035.jpg",
+    "reconocida": true,
+    "evidencia": 119.1,
+    "hipotesis": 54246,
+    "estrellas": 95,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Liebre",
+     "Tauro"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm036.jpg",
+    "reconocida": true,
+    "evidencia": 223.6,
+    "hipotesis": 53469,
+    "estrellas": 140,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Liebre"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm037.jpg",
+    "reconocida": true,
+    "evidencia": 147.8,
+    "hipotesis": 52689,
+    "estrellas": 100,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Erídano",
+     "Géminis"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm039.jpg",
+    "reconocida": true,
+    "evidencia": 261.8,
+    "hipotesis": 49308,
+    "estrellas": 178,
+    "constelaciones": [
+     "Orión",
+     "Can Mayor",
+     "Unicornio",
+     "Tauro"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm040.jpg",
+    "reconocida": true,
+    "evidencia": 18.8,
+    "hipotesis": 174846,
+    "estrellas": 77,
+    "constelaciones": [
+     "Orión",
+     "Géminis",
+     "Can Mayor",
+     "Tauro"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm041.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wm043.jpg",
+    "reconocida": true,
+    "evidencia": 213.8,
+    "hipotesis": 53329,
+    "estrellas": 140,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Liebre"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm045.jpg",
+    "reconocida": true,
+    "evidencia": 227.7,
+    "hipotesis": 54229,
+    "estrellas": 145,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Can Mayor"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm046.jpg",
+    "reconocida": true,
+    "evidencia": 74.4,
+    "hipotesis": 54992,
+    "estrellas": 71,
+    "constelaciones": [
+     "Orión",
+     "Unicornio",
+     "Tauro",
+     "Can Mayor"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm047.jpg",
+    "reconocida": true,
+    "evidencia": 14.1,
+    "hipotesis": 116398,
+    "estrellas": 39,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Erídano",
+     "Unicornio"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm048.jpg",
+    "reconocida": true,
+    "evidencia": 167.5,
+    "hipotesis": 54591,
+    "estrellas": 93,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Unicornio",
+     "Tauro"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm049.jpg",
+    "reconocida": false,
+    "evidencia": 6.4,
+    "hipotesis": 421286,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "Ori",
+    "correcta": null
+   },
+   {
+    "archivo": "wm050.jpg",
+    "reconocida": true,
+    "evidencia": 147.1,
+    "hipotesis": 50465,
+    "estrellas": 113,
+    "constelaciones": [
+     "Orión",
+     "Liebre",
+     "Paloma",
+     "Can Mayor"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm054.jpg",
+    "reconocida": true,
+    "evidencia": 14.4,
+    "hipotesis": 188811,
+    "estrellas": 39,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Géminis",
+     "Erídano"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm057.jpg",
+    "reconocida": true,
+    "evidencia": 24.7,
+    "hipotesis": 55475,
+    "estrellas": 22,
+    "constelaciones": [
+     "Orión",
+     "Can Mayor",
+     "Can Menor",
+     "Géminis"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm058.jpg",
+    "reconocida": true,
+    "evidencia": 231.7,
+    "hipotesis": 65378,
+    "estrellas": 155,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Liebre"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm061.jpg",
+    "reconocida": true,
+    "evidencia": 263.9,
+    "hipotesis": 54814,
+    "estrellas": 168,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Liebre"
+    ],
+    "esperada": "Ori",
+    "correcta": true
+   },
+   {
+    "archivo": "wm065.jpg",
+    "reconocida": true,
+    "evidencia": 202.0,
+    "hipotesis": 65571,
+    "estrellas": 126,
+    "constelaciones": [
      "Dragón",
+     "Osa Mayor",
+     "Osa Menor",
+     "Cefeo"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm066.jpg",
+    "reconocida": true,
+    "evidencia": 102.9,
+    "hipotesis": 69337,
+    "estrellas": 67,
+    "constelaciones": [
+     "Osa Mayor",
+     "Osa Menor",
+     "Dragón",
+     "Jirafa"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm067.jpg",
+    "reconocida": true,
+    "evidencia": 143.0,
+    "hipotesis": 51298,
+    "estrellas": 114,
+    "constelaciones": [
+     "Hércules",
+     "Dragón",
+     "Osa Mayor",
+     "Boyero"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm071.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 314033,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wm074.jpg",
+    "reconocida": true,
+    "evidencia": 195.6,
+    "hipotesis": 65454,
+    "estrellas": 119,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Lebreles",
+     "Boyero"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm075.jpg",
+    "reconocida": true,
+    "evidencia": 97.4,
+    "hipotesis": 57383,
+    "estrellas": 67,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Lebreles",
+     "Boyero"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm079.jpg",
+    "reconocida": true,
+    "evidencia": 90.5,
+    "hipotesis": 61699,
+    "estrellas": 72,
+    "constelaciones": [
+     "Osa Mayor",
+     "Cefeo",
+     "Osa Menor",
+     "Jirafa"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm080.jpg",
+    "reconocida": true,
+    "evidencia": 95.4,
+    "hipotesis": 60200,
+    "estrellas": 75,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Boyero",
+     "Hércules"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm081.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 431781,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm082.jpg",
+    "reconocida": true,
+    "evidencia": 79.4,
+    "hipotesis": 60834,
+    "estrellas": 69,
+    "constelaciones": [
+     "Osa Mayor",
+     "Lebreles",
+     "Dragón",
+     "Lince"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm084.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wm085.jpg",
+    "reconocida": true,
+    "evidencia": 20.0,
+    "hipotesis": 121197,
+    "estrellas": 33,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm086.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 368658,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": "UMa",
+    "correcta": null
+   },
+   {
+    "archivo": "wm087.jpg",
+    "reconocida": true,
+    "evidencia": 236.8,
+    "hipotesis": 68230,
+    "estrellas": 161,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Cefeo",
+     "Jirafa"
+    ],
+    "esperada": "UMa",
+    "correcta": true
+   },
+   {
+    "archivo": "wm088.jpg",
+    "reconocida": true,
+    "evidencia": 70.9,
+    "hipotesis": 58552,
+    "estrellas": 54,
+    "constelaciones": [
+     "Cáncer",
+     "León",
+     "Hidra",
+     "Sextante"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm089.jpg",
+    "reconocida": true,
+    "evidencia": 196.5,
+    "hipotesis": 55060,
+    "estrellas": 133,
+    "constelaciones": [
+     "Centauro",
+     "Mosca",
+     "Cruz del Sur",
+     "Compás"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm092.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 382670,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm094.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 341577,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm097.jpg",
+    "reconocida": true,
+    "evidencia": 15.1,
+    "hipotesis": 96936,
+    "estrellas": 24,
+    "constelaciones": [
+     "Sagitario",
+     "Ofiuco",
+     "Escorpio",
+     "Serpiente"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm099.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm102.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 396715,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm103.jpg",
+    "reconocida": true,
+    "evidencia": 136.5,
+    "hipotesis": 101859,
+    "estrellas": 97,
+    "constelaciones": [
+     "Casiopea",
+     "Cefeo",
+     "Andrómeda",
+     "Jirafa"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm104.jpg",
+    "reconocida": true,
+    "evidencia": 127.7,
+    "hipotesis": 61964,
+    "estrellas": 95,
+    "constelaciones": [
+     "Cisne",
+     "Águila",
+     "Zorro",
      "Delfín"
     ],
-    "segundos": 1.86,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm116.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.78,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm117.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.81,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm118.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.9,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm121.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.1,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm125.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.07,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm145.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.35,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm147.jpg",
+    "archivo": "wm105.jpg",
     "reconocida": true,
-    "estrellas": 14,
+    "evidencia": 283.1,
+    "hipotesis": 54647,
+    "estrellas": 177,
+    "constelaciones": [
+     "Pegaso",
+     "Cisne",
+     "Casiopea",
+     "Lagarto"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm107.jpg",
+    "reconocida": true,
+    "evidencia": 51.2,
+    "hipotesis": 200525,
+    "estrellas": 61,
+    "constelaciones": [
+     "Hércules",
+     "Ofiuco"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm108.jpg",
+    "reconocida": true,
+    "evidencia": 102.2,
+    "hipotesis": 49314,
+    "estrellas": 91,
+    "constelaciones": [
+     "Ofiuco",
+     "Cabellera de Berenice",
+     "Virgo",
+     "Serpiente"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm109.jpg",
+    "reconocida": true,
+    "evidencia": 169.7,
+    "hipotesis": 54789,
+    "estrellas": 118,
     "constelaciones": [
      "Andrómeda",
-     "Perseo",
-     "Triángulo",
-     "Pegaso"
+     "Pegaso",
+     "Casiopea",
+     "Lagarto"
     ],
-    "segundos": 1.39,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm148.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 2.58,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm150.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.12,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm151.jpg",
+    "archivo": "wm110.jpg",
     "reconocida": true,
-    "estrellas": 28,
+    "evidencia": 286.8,
+    "hipotesis": 50886,
+    "estrellas": 185,
+    "constelaciones": [
+     "Centauro",
+     "Vela",
+     "Carina",
+     "Mosca"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm111.jpg",
+    "reconocida": true,
+    "evidencia": 141.6,
+    "hipotesis": 60973,
+    "estrellas": 116,
+    "constelaciones": [
+     "Sagitario",
+     "Acuario",
+     "Escorpio",
+     "Capricornio"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm112.jpg",
+    "reconocida": true,
+    "evidencia": 99.7,
+    "hipotesis": 46295,
+    "estrellas": 85,
+    "constelaciones": [
+     "Lobo",
+     "Escuadra",
+     "Altar",
+     "Triángulo Austral"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm114.jpg",
+    "reconocida": true,
+    "evidencia": 186.4,
+    "hipotesis": 51252,
+    "estrellas": 120,
     "constelaciones": [
      "Cisne",
      "Lagarto",
-     "Águila",
-     "Pegaso"
+     "Pegaso",
+     "Zorro"
     ],
-    "segundos": 0.65,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm154.jpg",
+    "archivo": "wm115.jpg",
     "reconocida": true,
-    "estrellas": 28,
+    "evidencia": 226.2,
+    "hipotesis": 51408,
+    "estrellas": 158,
+    "constelaciones": [
+     "Cisne",
+     "Hércules",
+     "Zorro",
+     "Cefeo"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm116.jpg",
+    "reconocida": true,
+    "evidencia": 51.9,
+    "hipotesis": 59775,
+    "estrellas": 63,
+    "constelaciones": [
+     "Jirafa",
+     "Cefeo",
+     "Casiopea",
+     "Dragón"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm117.jpg",
+    "reconocida": true,
+    "evidencia": 64.3,
+    "hipotesis": 187832,
+    "estrellas": 65,
+    "constelaciones": [
+     "Osa Menor",
+     "Boyero",
+     "Cefeo",
+     "Osa Mayor"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm118.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 383130,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm121.jpg",
+    "reconocida": true,
+    "evidencia": 245.0,
+    "hipotesis": 59289,
+    "estrellas": 162,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Cochero",
+     "Perseo"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm125.jpg",
+    "reconocida": true,
+    "evidencia": 29.2,
+    "hipotesis": 219398,
+    "estrellas": 50,
+    "constelaciones": [
+     "Sagitario",
+     "Ofiuco",
+     "Serpiente",
+     "Escudo"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm145.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 392686,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm147.jpg",
+    "reconocida": true,
+    "evidencia": 60.2,
+    "hipotesis": 64741,
+    "estrellas": 59,
+    "constelaciones": [
+     "Andrómeda",
+     "Perseo",
+     "Pegaso",
+     "Piscis"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm148.jpg",
+    "reconocida": true,
+    "evidencia": 136.2,
+    "hipotesis": 52604,
+    "estrellas": 113,
+    "constelaciones": [
+     "Águila",
+     "Cisne",
+     "Ofiuco",
+     "Pegaso"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm150.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm151.jpg",
+    "reconocida": true,
+    "evidencia": 283.3,
+    "hipotesis": 57809,
+    "estrellas": 182,
+    "constelaciones": [
+     "Cisne",
+     "Zorro",
+     "Lagarto",
+     "Pegaso"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm154.jpg",
+    "reconocida": true,
+    "evidencia": 258.0,
+    "hipotesis": 57217,
+    "estrellas": 156,
     "constelaciones": [
      "Osa Mayor",
      "Boyero",
-     "Hércules",
+     "Dragón",
      "Lebreles"
     ],
-    "segundos": 0.56,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm157.jpg",
+    "archivo": "wm157.jpg",
     "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 389835,
     "estrellas": 0,
     "constelaciones": [],
-    "segundos": 4.97,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm159.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 5.03,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm160.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.13,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm161.jpg",
+    "archivo": "wm159.jpg",
     "reconocida": true,
-    "estrellas": 15,
+    "evidencia": 89.3,
+    "hipotesis": 66693,
+    "estrellas": 86,
     "constelaciones": [
-     "Flecha",
+     "Ofiuco",
+     "Sagitario",
+     "Serpiente",
+     "Escorpio"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm160.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 317679,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm161.jpg",
+    "reconocida": true,
+    "evidencia": 95.3,
+    "hipotesis": 56181,
+    "estrellas": 86,
+    "constelaciones": [
      "Escorpio",
+     "Águila",
+     "Ofiuco",
+     "Sagitario"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm162.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 371968,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm164.jpg",
+    "reconocida": true,
+    "evidencia": 226.2,
+    "hipotesis": 58110,
+    "estrellas": 147,
+    "constelaciones": [
+     "Águila",
+     "Ofiuco",
+     "Sagitario",
+     "Serpiente"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm167.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 387882,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm168.jpg",
+    "reconocida": true,
+    "evidencia": 142.0,
+    "hipotesis": 62436,
+    "estrellas": 103,
+    "constelaciones": [
+     "Cisne",
+     "Hércules",
+     "Lira",
+     "Ofiuco"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm169.jpg",
+    "reconocida": true,
+    "evidencia": 110.0,
+    "hipotesis": 56495,
+    "estrellas": 90,
+    "constelaciones": [
+     "Escorpio",
+     "Sagitario",
+     "Ofiuco",
+     "Serpiente"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm170.jpg",
+    "reconocida": true,
+    "evidencia": 56.5,
+    "hipotesis": 65236,
+    "estrellas": 58,
+    "constelaciones": [
+     "Ofiuco",
+     "Águila",
+     "Serpiente",
+     "Sagitario"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm171.jpg",
+    "reconocida": true,
+    "evidencia": 85.9,
+    "hipotesis": 64633,
+    "estrellas": 86,
+    "constelaciones": [
+     "Escorpio",
+     "Ofiuco",
+     "Lobo",
+     "Sagitario"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm173.jpg",
+    "reconocida": false,
+    "evidencia": 0.0,
+    "hipotesis": 335549,
+    "estrellas": 0,
+    "constelaciones": [],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm175.jpg",
+    "reconocida": true,
+    "evidencia": 138.8,
+    "hipotesis": 54511,
+    "estrellas": 114,
+    "constelaciones": [
+     "Cisne",
+     "Pegaso",
+     "Cefeo",
+     "Andrómeda"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm177.jpg",
+    "reconocida": true,
+    "evidencia": 173.1,
+    "hipotesis": 101035,
+    "estrellas": 134,
+    "constelaciones": [
+     "Hércules",
+     "Sagitario",
      "Águila",
      "Ofiuco"
     ],
-    "segundos": 1.6,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm162.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 3.8,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm164.jpg",
+    "archivo": "wm178.jpg",
     "reconocida": true,
-    "estrellas": 14,
+    "evidencia": 160.8,
+    "hipotesis": 51966,
+    "estrellas": 121,
+    "constelaciones": [
+     "Escorpio",
+     "Lobo",
+     "Sagitario",
+     "Ofiuco"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm181.jpg",
+    "reconocida": true,
+    "evidencia": 104.8,
+    "hipotesis": 62520,
+    "estrellas": 95,
+    "constelaciones": [
+     "Capricornio",
+     "Águila",
+     "Sagitario",
+     "Acuario"
+    ],
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm182.jpg",
+    "reconocida": true,
+    "evidencia": 100.4,
+    "hipotesis": 68704,
+    "estrellas": 92,
     "constelaciones": [
      "Águila",
      "Ofiuco",
-     "Capricornio",
-     "Sagitario"
+     "Hércules",
+     "Flecha"
     ],
-    "segundos": 1.13,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm167.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.69,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm168.jpg",
+    "archivo": "wm183.jpg",
     "reconocida": true,
-    "estrellas": 24,
+    "evidencia": 101.7,
+    "hipotesis": 57462,
+    "estrellas": 92,
     "constelaciones": [
-     "Cisne",
-     "Lira",
-     "Serpiente",
-     "Hércules"
-    ],
-    "segundos": 0.72,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm169.jpg",
-    "reconocida": true,
-    "estrellas": 15,
-    "constelaciones": [
-     "Escorpio",
-     "Ofiuco",
-     "Libra",
-     "Sagitario"
-    ],
-    "segundos": 0.66,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm170.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 6.9,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm171.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 4.64,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm173.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 5.11,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm175.jpg",
-    "reconocida": true,
-    "estrellas": 16,
-    "constelaciones": [
-     "Lira",
-     "Delfín",
-     "Cisne",
+     "Hércules",
+     "Pegaso",
+     "Acuario",
      "Zorro"
     ],
-    "segundos": 2.87,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm177.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 1.09,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm178.jpg",
+    "archivo": "wm184.jpg",
     "reconocida": true,
-    "estrellas": 22,
+    "evidencia": 167.9,
+    "hipotesis": 63422,
+    "estrellas": 122,
     "constelaciones": [
-     "Escorpio",
-     "Centauro",
-     "Triángulo Austral",
-     "Lobo"
-    ],
-    "segundos": 3.02,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm181.jpg",
-    "reconocida": true,
-    "estrellas": 25,
-    "constelaciones": [
-     "Dragón",
-     "Capricornio",
-     "Sagitario",
-     "Cefeo"
-    ],
-    "segundos": 1.09,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm182.jpg",
-    "reconocida": false,
-    "estrellas": 0,
-    "constelaciones": [],
-    "segundos": 0.06,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm183.jpg",
-    "reconocida": true,
-    "estrellas": 20,
-    "constelaciones": [
-     "Acuario",
+     "Cisne",
      "Lira",
-     "Hércules",
+     "Zorro",
      "Pegaso"
     ],
-    "segundos": 1.41,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm184.jpg",
+    "archivo": "wm189.jpg",
     "reconocida": true,
-    "estrellas": 22,
-    "constelaciones": [
-     "Cisne",
-     "Lira",
-     "Águila"
-    ],
-    "segundos": 0.44,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm189.jpg",
-    "reconocida": true,
-    "estrellas": 24,
+    "evidencia": 107.3,
+    "hipotesis": 65654,
+    "estrellas": 97,
     "constelaciones": [
      "Ofiuco",
-     "Serpiente",
-     "Águila",
+     "Sagitario",
+     "Libra",
      "Escorpio"
     ],
-    "segundos": 2.9,
     "esperada": null,
     "correcta": null
    },
    {
-    "archivo": "wikimedia/wm193.jpg",
+    "archivo": "wm193.jpg",
     "reconocida": true,
-    "estrellas": 20,
+    "evidencia": 105.7,
+    "hipotesis": 48293,
+    "estrellas": 98,
     "constelaciones": [
-     "Capricornio",
-     "Ofiuco",
-     "Águila",
-     "Microscopio"
-    ],
-    "segundos": 1.21,
-    "esperada": null,
-    "correcta": null
-   },
-   {
-    "archivo": "wikimedia/wm194.jpg",
-    "reconocida": true,
-    "estrellas": 21,
-    "constelaciones": [
+     "Sagitario",
      "Ofiuco",
      "Hércules",
-     "Delfín",
-     "Zorro"
+     "Escudo"
     ],
-    "segundos": 0.73,
+    "esperada": null,
+    "correcta": null
+   },
+   {
+    "archivo": "wm194.jpg",
+    "reconocida": true,
+    "evidencia": 157.2,
+    "hipotesis": 51350,
+    "estrellas": 108,
+    "constelaciones": [
+     "Hércules",
+     "Ofiuco",
+     "Zorro",
+     "Águila"
+    ],
     "esperada": null,
     "correcta": null
    }
   ]
  },
- "minutos": 13.7
+ "tiempos": {
+  "fotos": 43,
+  "medio": 1.95,
+  "maximo": 5.33
+ },
+ "examen": {
+  "fotos": 101,
+  "reconocidas": 63,
+  "correctas": 63,
+  "equivocadas": 0,
+  "aptas": {
+   "fotos": 64,
+   "reconocidas": 57,
+   "correctas": 57,
+   "equivocadas": 0
+  },
+  "no_aptas": {
+   "fotos": 37,
+   "reconocidas": 6,
+   "correctas": 6,
+   "equivocadas": 0
+  },
+  "celular": {
+   "fotos": 24,
+   "reconocidas": 24,
+   "correctas": 24,
+   "equivocadas": 0
+  },
+  "camara": {
+   "fotos": 40,
+   "reconocidas": 33,
+   "correctas": 33,
+   "equivocadas": 0
+  },
+  "lista": [
+   {
+    "archivo": "cel000.jpg",
+    "titulo": "Sailing the Celestial Seas (ann23043z)",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Vía Láctea y una lancha",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 237.2,
+    "hipotesis": 45118,
+    "estrellas": 153,
+    "constelaciones": [
+     "Escorpio",
+     "Lobo",
+     "Libra",
+     "Altar"
+    ],
+    "centro": [
+     251.295,
+     -27.47
+    ]
+   },
+   {
+    "archivo": "cel001.jpg",
+    "titulo": "The Geminid Fireball (ann23043v)",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Lago con las estrellas reflejadas y un meteoro",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 157.3,
+    "hipotesis": 65165,
+    "estrellas": 117,
+    "constelaciones": [
+     "Tauro",
+     "Erídano",
+     "Orión",
+     "Cochero"
+    ],
+    "centro": [
+     91.597,
+     -1.518
+    ]
+   },
+   {
+    "archivo": "cel002.jpg",
+    "titulo": "Stars and Silhouettes of Trees on the Horizon",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 137.6,
+    "hipotesis": 69838,
+    "estrellas": 101,
+    "constelaciones": [
+     "Jirafa",
+     "Cefeo",
+     "Osa Menor",
+     "Dragón"
+    ],
+    "centro": [
+     118.1,
+     68.965
+    ]
+   },
+   {
+    "archivo": "cel003.jpg",
+    "titulo": "Wynaad night sky 20211212 230741",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 193.0,
+    "hipotesis": 55703,
+    "estrellas": 132,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Liebre",
+     "Tauro"
+    ],
+    "centro": [
+     74.349,
+     -14.335
+    ]
+   },
+   {
+    "archivo": "cel004.jpg",
+    "titulo": "Taurus and Orion Constellation on a starry night sky with Milky Way",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Pocas estrellas sobre un cielo muy oscuro",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 45.1,
+    "hipotesis": 38321,
+    "estrellas": 37,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Géminis",
+     "Perseo"
+    ],
+    "centro": [
+     67.201,
+     25.393
+    ]
+   },
+   {
+    "archivo": "cel005.jpg",
+    "titulo": "Orion constellation in night sky",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Una rama",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 204.9,
+    "hipotesis": 54056,
+    "estrellas": 118,
+    "constelaciones": [
+     "Orión",
+     "Géminis",
+     "Tauro",
+     "Unicornio"
+    ],
+    "centro": [
+     102.269,
+     12.89
+    ]
+   },
+   {
+    "archivo": "cel006.jpg",
+    "titulo": "PXL 20201025 175727046.NIGHT",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Es una cueva: no se ve el cielo",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel007.jpg",
+    "titulo": "서울에서 촬영한 북두칠성",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Unas 10 estrellas sobre la ciudad; muro y árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 13.3,
+    "hipotesis": 58995,
+    "estrellas": 29,
+    "constelaciones": [
+     "Osa Mayor",
+     "Lebreles",
+     "Dragón",
+     "Boyero"
+    ],
+    "centro": [
+     183.89,
+     57.298
+    ]
+   },
+   {
+    "archivo": "cel009.jpg",
+    "titulo": "Venus,Moon,Orion",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Con la Luna y un planeta",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 278.2,
+    "hipotesis": 57421,
+    "estrellas": 185,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Géminis",
+     "Cochero"
+    ],
+    "centro": [
+     95.792,
+     10.977
+    ]
+   },
+   {
+    "archivo": "cel010.jpg",
+    "titulo": "Wadi Shawka night sky 03",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Cables y cerro",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 238.0,
+    "hipotesis": 61385,
+    "estrellas": 159,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Erídano",
+     "Liebre"
+    ],
+    "centro": [
+     68.341,
+     1.251
+    ]
+   },
+   {
+    "archivo": "cel011.jpg",
+    "titulo": "Wadi Shawka night sky 01",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Cerro",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 112.0,
+    "hipotesis": 60802,
+    "estrellas": 83,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Cochero",
+     "Erídano"
+    ],
+    "centro": [
+     85.296,
+     9.543
+    ]
+   },
+   {
+    "archivo": "cel012.jpg",
+    "titulo": "Be a witness in this beautiful night sky",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Cielo cubierto de nubes",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 289732,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel013.jpg",
+    "titulo": "Sky at night",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "De día",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel014.jpg",
+    "titulo": "Wynaad night sky 20211212 230907",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles y helechos",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 76.1,
+    "hipotesis": 61699,
+    "estrellas": 75,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Liebre",
+     "Unicornio"
+    ],
+    "centro": [
+     98.455,
+     -13.818
+    ]
+   },
+   {
+    "archivo": "cel015.jpg",
+    "titulo": "Wynaad night sky 20211212 230221",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 246.1,
+    "hipotesis": 59880,
+    "estrellas": 155,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Cochero",
+     "Unicornio"
+    ],
+    "centro": [
+     105.134,
+     19.047
+    ]
+   },
+   {
+    "archivo": "cel016.jpg",
+    "titulo": "Wynaad night sky 20211213 141548",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 237.1,
+    "hipotesis": 59670,
+    "estrellas": 153,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Cochero",
+     "Unicornio"
+    ],
+    "centro": [
+     101.456,
+     16.911
+    ]
+   },
+   {
+    "archivo": "cel017.jpg",
+    "titulo": "Wynaad night sky 20211212 230821",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 280.9,
+    "hipotesis": 42993,
+    "estrellas": 179,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Erídano",
+     "Unicornio"
+    ],
+    "centro": [
+     78.089,
+     -6.742
+    ]
+   },
+   {
+    "archivo": "cel018.jpg",
+    "titulo": "PXL 20211224 123726392.NIGHT",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "De día",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel019.jpg",
+    "titulo": "HK night 佐敦 Jordan 西貢街 Saigon Street night sky view July 2022 Px3 01",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Atardecer entre edificios: no se ven estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 343500,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel020.jpg",
+    "titulo": "Nights sight Gurkha Hut",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Una roca",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 149.1,
+    "hipotesis": 52094,
+    "estrellas": 115,
+    "constelaciones": [
+     "Popa",
+     "Vela",
+     "Hidra",
+     "Carina"
+    ],
+    "centro": [
+     151.954,
+     -45.405
+    ]
+   },
+   {
+    "archivo": "cel021.jpg",
+    "titulo": "Night and the sky",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Anochecer: no se ven estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 205544,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel022.jpg",
+    "titulo": "Night sky with beautiful moon",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "La Luna entre nubes: no se ven estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 384652,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel023.jpg",
+    "titulo": "Night Sky 2025-04-22",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Nubes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 239.2,
+    "hipotesis": 59912,
+    "estrellas": 149,
+    "constelaciones": [
+     "Hidra",
+     "León",
+     "Cáncer",
+     "Géminis"
+    ],
+    "centro": [
+     143.168,
+     12.739
+    ]
+   },
+   {
+    "archivo": "cel024.jpg",
+    "titulo": "Royal Night Sky",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Anochecer: solo se ve la Luna",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel025.jpg",
+    "titulo": "PXL 20241002 110953897.MP (54062297694)",
+    "equipo": "celular",
+    "apta": false,
+    "nota": "Un telescopio al atardecer: no se ven estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cel026.jpg",
+    "titulo": "Orion and Sirius in the Sky (Bali)",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Pocas estrellas y nubes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 31.6,
+    "hipotesis": 49989,
+    "estrellas": 29,
+    "constelaciones": [
+     "Orión",
+     "Liebre",
+     "Can Mayor",
+     "Erídano"
+    ],
+    "centro": [
+     85.358,
+     -11.712
+    ]
+   },
+   {
+    "archivo": "cel027.jpg",
+    "titulo": "Campomarino cielo stellato 2",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "La Luna y unas 15 estrellas; playa",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 27.9,
+    "hipotesis": 58405,
+    "estrellas": 17,
+    "constelaciones": [
+     "Sagitario",
+     "Capricornio",
+     "Escorpio",
+     "Corona Austral"
+    ],
+    "centro": [
+     288.374,
+     -33.798
+    ]
+   },
+   {
+    "archivo": "cel028.jpg",
+    "titulo": "Campomarino cielo stellato 1",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Playa",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 187.4,
+    "hipotesis": 60884,
+    "estrellas": 109,
+    "constelaciones": [
+     "Acuario",
+     "Capricornio",
+     "Piscis",
+     "Pez Austral"
+    ],
+    "centro": [
+     349.412,
+     -29.278
+    ]
+   },
+   {
+    "archivo": "cel029.jpg",
+    "titulo": "Night sky in Semion",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 157.5,
+    "hipotesis": 41560,
+    "estrellas": 102,
+    "constelaciones": [
+     "Boyero",
+     "Osa Mayor",
+     "Lebreles",
+     "Dragón"
+    ],
+    "centro": [
+     194.881,
+     44.818
+    ]
+   },
+   {
+    "archivo": "cel030.jpg",
+    "titulo": "Rasi Orion Di Waktu Subuh",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Techos y amanecer",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 146.4,
+    "hipotesis": 71416,
+    "estrellas": 114,
+    "constelaciones": [
+     "Erídano",
+     "Orión",
+     "Liebre",
+     "Unicornio"
+    ],
+    "centro": [
+     81.642,
+     -4.423
+    ]
+   },
+   {
+    "archivo": "cel031.jpg",
+    "titulo": "Orion Constellation 26-10-25",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Techo y postes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 162.8,
+    "hipotesis": 66467,
+    "estrellas": 116,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Erídano",
+     "Liebre"
+    ],
+    "centro": [
+     85.915,
+     -7.913
+    ]
+   },
+   {
+    "archivo": "cel032.jpg",
+    "titulo": "Orion constellation , Jupiter, and Aldebaran",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Casa, árboles y la fecha impresa",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 9.8,
+    "hipotesis": 118925,
+    "estrellas": 38,
+    "constelaciones": [
+     "Orión",
+     "Liebre",
+     "Can Mayor",
+     "Unicornio"
+    ],
+    "centro": [
+     100.919,
+     -20.466
+    ]
+   },
+   {
+    "archivo": "cel033.jpg",
+    "titulo": "Night starry sky",
+    "equipo": "celular",
+    "apta": true,
+    "nota": "Casas y árbol; la foto salió un poco movida",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 73.0,
+    "hipotesis": 61961,
+    "estrellas": 66,
+    "constelaciones": [
+     "Perseo",
+     "Tauro",
+     "Cochero",
+     "Andrómeda"
+    ],
+    "centro": [
+     54.455,
+     28.063
+    ]
+   },
+   {
+    "archivo": "cam034.jpg",
+    "titulo": "Orion the Hunter Watches Over ALMA",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Panorámica: varias fotos unidas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 18.5,
+    "hipotesis": 222473,
+    "estrellas": 35,
+    "constelaciones": [
+     "Orión",
+     "Liebre",
+     "Tauro"
+    ],
+    "centro": [
+     82.146,
+     -3.782
+    ]
+   },
+   {
+    "archivo": "cam035.jpg",
+    "titulo": "Santa Cruz, CA USA - Big Dipper 85th Anniversary - Santa Cruz Beach Boardwalk - panoramio (2)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Una feria de noche: no se ven estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 191677,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam036.jpg",
+    "titulo": "Stars over the mountain (Unsplash)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerros y resplandor",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 166.1,
+    "hipotesis": 53618,
+    "estrellas": 118,
+    "constelaciones": [
+     "Perseo",
+     "Jirafa",
+     "Aries",
+     "Andrómeda"
+    ],
+    "centro": [
+     54.164,
+     43.03
+    ]
+   },
+   {
+    "archivo": "cam037.jpg",
+    "titulo": "Cloaked in Stars",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "El edificio de un observatorio",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 397331,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam038.jpg",
+    "titulo": "Stars and Milky Way over Åbyfjorden 4",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Lago con las estrellas reflejadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 97.9,
+    "hipotesis": 54520,
+    "estrellas": 78,
+    "constelaciones": [
+     "Águila",
+     "Ofiuco",
+     "Capricornio",
+     "Serpiente"
+    ],
+    "centro": [
+     283.623,
+     -14.748
+    ]
+   },
+   {
+    "archivo": "cam039.jpg",
+    "titulo": "Yosemite cliff under stars (Unsplash)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerros y nubes delgadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 265.8,
+    "hipotesis": 62777,
+    "estrellas": 171,
+    "constelaciones": [
+     "Dragón",
+     "Cefeo",
+     "Casiopea",
+     "Osa Menor"
+    ],
+    "centro": [
+     31.478,
+     82.076
+    ]
+   },
+   {
+    "archivo": "cam040.jpg",
+    "titulo": "Sternenhimmel am Aussichtspunkt Eythra des Zwenkauer Sees -Zenitblick u. a. mit Sternbild Schwan bzw. Cygnus- September 2024",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cielo muy oscuro, con puntos defectuosos del sensor",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 315.0,
+    "hipotesis": 52220,
+    "estrellas": 196,
+    "constelaciones": [
+     "Cisne",
+     "Dragón",
+     "Cefeo",
+     "Zorro"
+    ],
+    "centro": [
+     297.504,
+     49.761
+    ]
+   },
+   {
+    "archivo": "cam041.jpg",
+    "titulo": "Sternen-Session I",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Solo cielo",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 225.4,
+    "hipotesis": 62761,
+    "estrellas": 148,
+    "constelaciones": [
+     "Cisne",
+     "Cefeo",
+     "Casiopea",
+     "Pegaso"
+    ],
+    "centro": [
+     331.996,
+     51.813
+    ]
+   },
+   {
+    "archivo": "cam042.jpg",
+    "titulo": "Big Dipper and wind farms 北斗七星と風力発電所 山口県下関市豊北町白滝山 - panoramio",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Molinos de viento",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 196.4,
+    "hipotesis": 52232,
+    "estrellas": 107,
+    "constelaciones": [
+     "Osa Mayor",
+     "Dragón",
+     "Jirafa",
+     "Osa Menor"
+    ],
+    "centro": [
+     172.891,
+     64.473
+    ]
+   },
+   {
+    "archivo": "cam043.jpg",
+    "titulo": "Sternenhimmel über dem Deutschordensschloss Bad Mergentheim. 03",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Lente ojo de pez",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 117.8,
+    "hipotesis": 178124,
+    "estrellas": 96,
+    "constelaciones": [
+     "Cefeo",
+     "Casiopea",
+     "Lagarto",
+     "Pegaso"
+    ],
+    "centro": [
+     330.598,
+     50.235
+    ]
+   },
+   {
+    "archivo": "cam044.jpg",
+    "titulo": "Сыктывкар. Полночь. Звездное небо, и, кажется, северное сияние у самого горизонта - panoramio",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Unas 15 estrellas sobre la ciudad",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 134.9,
+    "hipotesis": 61012,
+    "estrellas": 100,
+    "constelaciones": [
+     "Cisne",
+     "Dragón",
+     "Hércules",
+     "Lira"
+    ],
+    "centro": [
+     279.039,
+     41.148
+    ]
+   },
+   {
+    "archivo": "cam045.jpg",
+    "titulo": "MountainsWithStars",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerros y Vía Láctea",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 23.3,
+    "hipotesis": 177475,
+    "estrellas": 77,
+    "constelaciones": [
+     "Águila",
+     "Libra",
+     "Ofiuco",
+     "Escorpio"
+    ],
+    "centro": [
+     268.255,
+     -23.94
+    ]
+   },
+   {
+    "archivo": "cam047.jpg",
+    "titulo": "Constellation Orion, Pleiades Starfield 7244",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Solo cielo",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 324.0,
+    "hipotesis": 55495,
+    "estrellas": 194,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Erídano",
+     "Unicornio"
+    ],
+    "centro": [
+     74.995,
+     3.762
+    ]
+   },
+   {
+    "archivo": "cam048.jpg",
+    "titulo": "Big Dipper Ursa Major over Old Faithful geyser Yellowstone National Park Wyoming Astrophotography",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un géiser",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 95.5,
+    "hipotesis": 50995,
+    "estrellas": 69,
+    "constelaciones": [
+     "Osa Mayor",
+     "Boyero",
+     "Dragón",
+     "Lebreles"
+    ],
+    "centro": [
+     193.238,
+     49.714
+    ]
+   },
+   {
+    "archivo": "cam050.jpg",
+    "titulo": "036 Milky Way during Perseids seen from Oeschinensee with water reflections Photo by Giles Laurent",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Panorámica: varias fotos unidas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam051.jpg",
+    "titulo": "Chinese Constellations",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Es un dibujo",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam052.jpg",
+    "titulo": "Constelación de Orión en la Zona del Silencio",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un letrero",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 266.9,
+    "hipotesis": 56205,
+    "estrellas": 174,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Can Mayor"
+    ],
+    "centro": [
+     77.688,
+     0.887
+    ]
+   },
+   {
+    "archivo": "cam053.jpg",
+    "titulo": "Céu estrelado, Évora, 2012.08.09 (12880238413)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Trazos de estrellas (exposición larga)",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 370596,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam054.jpg",
+    "titulo": "Sternenhimmel über Haltern am See (inkl. Sternschnuppe) - panoramio",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Estrellas un poco alargadas; árboles",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 275.1,
+    "hipotesis": 53886,
+    "estrellas": 173,
+    "constelaciones": [
+     "Perseo",
+     "Cochero",
+     "Jirafa",
+     "Tauro"
+    ],
+    "centro": [
+     71.651,
+     33.02
+    ]
+   },
+   {
+    "archivo": "cam055.jpg",
+    "titulo": "Céu estrelado no topo de edifício abandonado (14697854856)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Azotea con dos personas; pocas estrellas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 65.7,
+    "hipotesis": 102426,
+    "estrellas": 63,
+    "constelaciones": [
+     "Ofiuco",
+     "Escorpio",
+     "Libra",
+     "Hércules"
+    ],
+    "centro": [
+     245.987,
+     2.899
+    ]
+   },
+   {
+    "archivo": "cam056.jpg",
+    "titulo": "Orion viewed from Patzer WPA (15477418552)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Montaje con las líneas dibujadas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam057.jpg",
+    "titulo": "Vecchio Pino Loricato e cielo stellato",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un árbol y un marco blanco",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam058.jpg",
+    "titulo": "Paisagem em composição com o céu",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Nubes y árboles",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 345583,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam059.jpg",
+    "titulo": "Orion constellation",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Orión sobre el horizonte",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 221.2,
+    "hipotesis": 65439,
+    "estrellas": 151,
+    "constelaciones": [
+     "Orión",
+     "Unicornio",
+     "Tauro",
+     "Can Mayor"
+    ],
+    "centro": [
+     85.66,
+     -7.661
+    ]
+   },
+   {
+    "archivo": "cam060.jpg",
+    "titulo": "Black and white photo of the Milky Way and a constellation of stars over snow-capped Wheeler Peak at Great Basin National Park. (0d575687-1dd8-b71b-0beb-5db03efaf04b)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerros y Vía Láctea",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 376140,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam061.jpg",
+    "titulo": "Stars Circle over the Residencia at Cerro Paranal",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Trazos de estrellas (exposición larga)",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 380170,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam062.jpg",
+    "titulo": "2012-09-18 05-35-02-orion-taurus-and-10c-22f-25d-30o",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Mosaico: varias fotos unidas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 3.0,
+    "hipotesis": 382483,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam063.jpg",
+    "titulo": "Starry night 2025",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Ramas desenfocadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 87.2,
+    "hipotesis": 50798,
+    "estrellas": 58,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Tauro",
+     "Liebre"
+    ],
+    "centro": [
+     85.086,
+     -2.373
+    ]
+   },
+   {
+    "archivo": "cam064.jpg",
+    "titulo": "008 Milky way aligned with the Matterhorn reflecting in Stellisee Photo by Giles Laurent",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Panorámica: varias fotos unidas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam065.jpg",
+    "titulo": "Starry sky over rough mountains (Unsplash)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerros y nubes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 88.5,
+    "hipotesis": 62111,
+    "estrellas": 74,
+    "constelaciones": [
+     "Dragón",
+     "Osa Menor",
+     "Boyero",
+     "Jirafa"
+    ],
+    "centro": [
+     211.723,
+     61.485
+    ]
+   },
+   {
+    "archivo": "cam066.jpg",
+    "titulo": "Starsinthesky",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Tomada con un telescopio",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam067.jpg",
+    "titulo": "2012-02-21 21-01-50-orion-78f-12d-11o",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Montaje con las líneas dibujadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 30.4,
+    "hipotesis": 55075,
+    "estrellas": 31,
+    "constelaciones": [
+     "Orión",
+     "Erídano"
+    ],
+    "centro": [
+     77.711,
+     -2.827
+    ]
+   },
+   {
+    "archivo": "cam068.jpg",
+    "titulo": "La constel·lació de Orió i l'estrella Betelgeuse",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Solo cielo",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 234.6,
+    "hipotesis": 64779,
+    "estrellas": 138,
+    "constelaciones": [
+     "Orión",
+     "Unicornio",
+     "Erídano",
+     "Liebre"
+    ],
+    "centro": [
+     84.058,
+     -0.561
+    ]
+   },
+   {
+    "archivo": "cam069.jpg",
+    "titulo": "Giovanni Battista Fontana, Allegory of the Starry Sky",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Es una pintura",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam070.jpg",
+    "titulo": "Sylter Ellenbogen Anfang Mai 2024; zwei Leuchttürme, Sternenhimmel Nordlichter",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un faro",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 383022,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam071.jpg",
+    "titulo": "2012-02-27 21-34-00-pano-orion-28f-41d-8o",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Mosaico con las líneas dibujadas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam072.jpg",
+    "titulo": "Night sky - Flickr - Joe Martin Photography",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Bosque y lago; estrellas un poco alargadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 33.3,
+    "hipotesis": 40429,
+    "estrellas": 35,
+    "constelaciones": [
+     "Hidra",
+     "Máquina Neumática",
+     "Cuervo",
+     "Brújula"
+    ],
+    "centro": [
+     161.247,
+     -40.542
+    ]
+   },
+   {
+    "archivo": "cam073.jpg",
+    "titulo": "The Sky at Night (4624115213)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Copas de árboles; pocas estrellas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 22.3,
+    "hipotesis": 120595,
+    "estrellas": 49,
+    "constelaciones": [
+     "Cabellera de Berenice",
+     "Virgo",
+     "Lebreles",
+     "Osa Mayor"
+    ],
+    "centro": [
+     178.417,
+     49.761
+    ]
+   },
+   {
+    "archivo": "cam074.jpg",
+    "titulo": "Orion Belt dual narrowband",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Tomada con un telescopio",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 419756,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam075.jpg",
+    "titulo": "Stars and Milky Way over Åbyfjorden 2",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Lago con las estrellas reflejadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 77.9,
+    "hipotesis": 23585,
+    "estrellas": 71,
+    "constelaciones": [
+     "Ofiuco",
+     "Capricornio",
+     "Escudo",
+     "Águila"
+    ],
+    "centro": [
+     285.481,
+     -22.953
+    ]
+   },
+   {
+    "archivo": "cam076.jpg",
+    "titulo": "Starry Starry Night...Now I Understand (In Explorer May 2020) - Flickr - G. Lamar",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Palmeras y luces",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 97.8,
+    "hipotesis": 37663,
+    "estrellas": 93,
+    "constelaciones": [
+     "Escorpio",
+     "Ofiuco",
+     "Altar",
+     "Telescopio"
+    ],
+    "centro": [
+     238.929,
+     -34.945
+    ]
+   },
+   {
+    "archivo": "cam077.jpg",
+    "titulo": "Starry Night by Jean-François Millet",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Es una pintura",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.3,
+    "hipotesis": 368263,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam078.jpg",
+    "titulo": "Romanian Orion (ann22042i)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Una cerca",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 240.2,
+    "hipotesis": 59989,
+    "estrellas": 164,
+    "constelaciones": [
+     "Tauro",
+     "Orión",
+     "Cochero",
+     "Erídano"
+    ],
+    "centro": [
+     84.706,
+     6.782
+    ]
+   },
+   {
+    "archivo": "cam079.jpg",
+    "titulo": "The Orion Constellation",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Solo cielo, con miles de estrellas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 62.1,
+    "hipotesis": 59362,
+    "estrellas": 47,
+    "constelaciones": [
+     "Orión",
+     "Erídano"
+    ],
+    "centro": [
+     83.755,
+     0.68
+    ]
+   },
+   {
+    "archivo": "cam080.jpg",
+    "titulo": "Stars and Milky Way over Åbyfjorden 6",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Lago con las estrellas reflejadas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 57.6,
+    "hipotesis": 54289,
+    "estrellas": 62,
+    "constelaciones": [
+     "Ofiuco",
+     "Águila",
+     "Escudo",
+     "Sagitario"
+    ],
+    "centro": [
+     277.48,
+     -23.327
+    ]
+   },
+   {
+    "archivo": "cam081.jpg",
+    "titulo": "050 Matterhorn with plane flying night sky Photo by Giles Laurent",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerro nevado y un avión",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam082.jpg",
+    "titulo": "2012-12-31 21-10-15-orion-taurus-5c-25im-21d-27o",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Mosaico: varias fotos unidas",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 131.5,
+    "hipotesis": 57549,
+    "estrellas": 96,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Erídano",
+     "Liebre"
+    ],
+    "centro": [
+     74.744,
+     8.032
+    ]
+   },
+   {
+    "archivo": "cam083.jpg",
+    "titulo": "Nebulosa de Orión y polvo interestelar",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Tomada con un telescopio",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 366337,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam084.jpg",
+    "titulo": "Cielo stellato ad Avezzano",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Son focos que imitan estrellas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 5.3,
+    "hipotesis": 149615,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam085.jpg",
+    "titulo": "OrionSouth",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Solo cielo",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 23.6,
+    "hipotesis": 51417,
+    "estrellas": 20,
+    "constelaciones": [
+     "Orión",
+     "Erídano",
+     "Unicornio"
+    ],
+    "centro": [
+     85.648,
+     -0.263
+    ]
+   },
+   {
+    "archivo": "cam086.jpg",
+    "titulo": "Sternenhimmel am Aussichtspunkt Eythra des Zwenkauer Sees -Nordblick u. a. mit Sternenzug Großer Wagen- September 2024",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Árboles; cielo muy oscuro",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 222.2,
+    "hipotesis": 57112,
+    "estrellas": 141,
+    "constelaciones": [
+     "Osa Mayor",
+     "Lebreles",
+     "Boyero",
+     "Jirafa"
+    ],
+    "centro": [
+     173.962,
+     52.722
+    ]
+   },
+   {
+    "archivo": "cam087.jpg",
+    "titulo": "Pedra Furada no sertão do Piauí com céu cheio de estrelas",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Trazos de estrellas (exposición larga)",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 137.5,
+    "hipotesis": 66229,
+    "estrellas": 96,
+    "constelaciones": [
+     "Centauro",
+     "Lobo",
+     "Hidra",
+     "Cruz del Sur"
+    ],
+    "centro": [
+     205.657,
+     -28.059
+    ]
+   },
+   {
+    "archivo": "cam088.jpg",
+    "titulo": "LeidenArateaFOlio48vOrion",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Es un dibujo",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 382539,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam089.jpg",
+    "titulo": "Day 4- Stars -2 (8431511862)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Lago, árboles y nubes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 30.0,
+    "hipotesis": 67680,
+    "estrellas": 54,
+    "constelaciones": [
+     "Perseo",
+     "Cochero",
+     "Tauro",
+     "Aries"
+    ],
+    "centro": [
+     92.793,
+     13.721
+    ]
+   },
+   {
+    "archivo": "cam090.jpg",
+    "titulo": "The Big Dipper over Poulnabrone Portal Tomb,",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Trazos de estrellas y un letrero",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam091.jpg",
+    "titulo": "Sirius, Orion and Venus (49788085662)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Amanecer con un planeta muy brillante",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 148.9,
+    "hipotesis": 60842,
+    "estrellas": 116,
+    "constelaciones": [
+     "Orión",
+     "Tauro",
+     "Unicornio",
+     "Can Mayor"
+    ],
+    "centro": [
+     83.91,
+     -0.569
+    ]
+   },
+   {
+    "archivo": "cam092.jpg",
+    "titulo": "Beach-night-stars-usa (24216497582)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Cerro y Vía Láctea",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 136.6,
+    "hipotesis": 55356,
+    "estrellas": 107,
+    "constelaciones": [
+     "Ofiuco",
+     "Águila",
+     "Hércules",
+     "Sagitario"
+    ],
+    "centro": [
+     271.762,
+     -11.598
+    ]
+   },
+   {
+    "archivo": "cam093.jpg",
+    "titulo": "Watchtower and Paddy Fields Under the Starry Sky (ann22042j)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Campo y una torre",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 271.0,
+    "hipotesis": 46072,
+    "estrellas": 175,
+    "constelaciones": [
+     "Orión",
+     "Can Mayor",
+     "Popa",
+     "Tauro"
+    ],
+    "centro": [
+     84.076,
+     -13.959
+    ]
+   },
+   {
+    "archivo": "cam094.jpg",
+    "titulo": "Wide-angle image showing the area of sky (noirlab2027d)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Tomada con un telescopio",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam095.jpg",
+    "titulo": "Starclouds (49829380866)",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Vía Láctea y nubes",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 100.4,
+    "hipotesis": 55290,
+    "estrellas": 67,
+    "constelaciones": [
+     "Escorpio",
+     "Corona Austral",
+     "Sagitario",
+     "Altar"
+    ],
+    "centro": [
+     262.332,
+     -40.053
+    ]
+   },
+   {
+    "archivo": "cam096.jpg",
+    "titulo": "Big Dipper - Signpost",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Captura de un planetario con líneas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam097.jpg",
+    "titulo": "Castelgrande - Osservatorio astronomico TT1 ed il cielo stellato",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un observatorio",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 155.3,
+    "hipotesis": 47315,
+    "estrellas": 124,
+    "constelaciones": [
+     "Sagitario",
+     "Ofiuco",
+     "Serpiente",
+     "Águila"
+    ],
+    "centro": [
+     259.488,
+     -20.552
+    ]
+   },
+   {
+    "archivo": "cam098.jpg",
+    "titulo": "Orion taken in New Taipei City,Taiwan October 21,2012",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Tiene dibujadas las líneas de la constelación",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 293.8,
+    "hipotesis": 61447,
+    "estrellas": 187,
+    "constelaciones": [
+     "Erídano",
+     "Tauro",
+     "Orión",
+     "Liebre"
+    ],
+    "centro": [
+     85.921,
+     -6.97
+    ]
+   },
+   {
+    "archivo": "cam099.jpg",
+    "titulo": "Landappbw 859229 4871 Nächtlicher Ausblick auf den Sternenhimmel vom Aussichtspunkt Aussichtspunkt am Skulpturenpfad Meßstetten",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Luces de un pueblo y Vía Láctea",
+    "reconocida": true,
+    "correcta": true,
+    "evidencia": 79.4,
+    "hipotesis": 97141,
+    "estrellas": 84,
+    "constelaciones": [
+     "Escorpio",
+     "Cisne",
+     "Zorro",
+     "Águila"
+    ],
+    "centro": [
+     281.395,
+     -6.443
+    ]
+   },
+   {
+    "archivo": "cam100.jpg",
+    "titulo": "1776 - John Flamsteed - L'Eridan, Orion et Le Lievre (Eridanus Orion and Lepus)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Es un mapa antiguo",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam101.jpg",
+    "titulo": "Most Brightest Stars of the Sky (ann22042ac)",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "Panorámica: varias fotos unidas",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 270558,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam102.jpg",
+    "titulo": "Pedra Azul Milky Way",
+    "equipo": "cámara",
+    "apta": true,
+    "nota": "Un cerro y Vía Láctea",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 372188,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   },
+   {
+    "archivo": "cam103.jpg",
+    "titulo": "Sternenhimmel (Robin Sager 2021) (Friedhof Brunnenwiese Wettingen – Kindergrabfeld) 02",
+    "equipo": "cámara",
+    "apta": false,
+    "nota": "De día",
+    "reconocida": false,
+    "correcta": null,
+    "evidencia": 0.0,
+    "hipotesis": 0,
+    "estrellas": 0,
+    "constelaciones": [],
+    "centro": null
+   }
+  ]
+ },
+ "minutos": 10.9
 }

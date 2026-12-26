@@ -75,9 +75,9 @@ class AnalisisAdmin(admin.ModelAdmin):
 
 @admin.register(m.FotoEntrenamiento)
 class FotoEntrenamientoAdmin(admin.ModelAdmin):
-    list_display = ("archivo", "fuente", "escena", "conjunto", "autor", "licencia", "revisada")
+    list_display = ("archivo", "fuente", "escena", "grupo", "conjunto", "licencia", "revisada")
     list_filter = ("fuente", "escena", "conjunto")
-    search_fields = ("archivo", "autor")
+    search_fields = ("archivo", "autor", "grupo")
     readonly_fields = ("archivo", "ancho", "alto", "subida", "subida_por", "revisada_por", "revisada")
 
 

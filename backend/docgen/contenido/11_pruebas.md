@@ -14,10 +14,10 @@ Se ejecutan con `make test`: pytest para el servidor (con la base Oracle real) y
 
 Algunas pruebas importantes:
 
-- **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto de día y un documento se rechazan con su motivo; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
-- **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas y con brújula; puntos puestos al azar **no** se reconocen y con pocas estrellas dice que no (el sistema no inventa).
-- **Los modelos** (`tests/test_segmentacion.py`): aprenden con fotos de ejemplo, se guardan en Oracle como bytes y se recuperan iguales.
-- **El servidor de AWS** (`tests/test_despliegue.py`): solo Caddy publica puertos, la API no corre como administrador, los secretos solo viven en `.env` y el orden de arranque es el correcto.
+- **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto real de un cielo totalmente negro también; una foto de día y un documento reciben el motivo por el que no sirven; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
+- **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas, con brújula y aunque la foto esté recortada; puntos puestos al azar y cielos **en espejo** (que no existen) **no** se reconocen, y con pocas estrellas dice que no: el sistema no inventa.
+- **Los modelos** (`tests/test_segmentacion.py` y `tests/test_api.py`): aprenden con fotos de ejemplo, se guardan como bytes y se recuperan iguales; al variar una foto para entrenar, cada cuadrito conserva su etiqueta; las fotos de un mismo grupo nunca se reparten entre entrenamiento y prueba, y si alguien las reparte a mano, el comando no entrena.
+- **El servidor de AWS** (`tests/test_despliegue.py`): solo Caddy publica puertos, la API no corre como administrador, los secretos solo viven en `.env`, los usuarios de Oracle se crean si faltan y el orden de arranque es el correcto.
 - **Los modelos viajan al servidor tal cual** (`tests/test_api.py`): exportar e importar un modelo conserva sus bytes y sus métricas.
 
 ## Mediciones
@@ -25,8 +25,22 @@ Algunas pruebas importantes:
 Las cifras del capítulo 8 salen de dos comandos que cualquiera puede repetir:
 
 - `make entrenar` (`python manage.py entrenar_segmentacion`): entrena los modelos del paso 2 y los mide con las fotografías de prueba. Escribe `docs/generado/segmentacion.json`.
-- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados y con las fotografías reales. Escribe `docs/generado/reconocimiento.json`.
+- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados, con las fotografías reales de examen y de desarrollo, y con todas ellas en espejo. Escribe `docs/generado/reconocimiento.json`.
 - `python -m docgen.servidor https://<dominio>`: mide el servidor en línea desde fuera. Escribe `docs/generado/servidor.json`.
+
+## El ensayo del despliegue
+
+Antes de usar AWS, el 26 de diciembre de 2026 se ensayó el despliegue completo en la computadora del equipo: los mismos scripts y contenedores, una base vacía y solo 2 procesadores, los mismos que tiene la máquina de AWS.
+
+| Qué se probó | Resultado |
+|---|---|
+| Encender todo desde cero (`scripts/desplegar.sh preparar`), con las imágenes ya descargadas | Responde por HTTPS en 2 min 31 s, con las tablas, el catálogo y las 93 fotos de entrenamiento ya cargados |
+| Analizar 21 fotografías por HTTPS | 2.1 s de promedio; 5.0 s la más lenta |
+| Subir una versión nueva (`make desplegar`) | 46 s; los datos quedan iguales |
+| Apagar y encender los tres contenedores | Vuelven a responder solos en 25 s |
+| Respaldar, borrar y cambiar datos a propósito, y restaurar | Las 19 tablas (9 del sistema y 10 de Django) quedaron como antes |
+
+El ensayo encontró dos fallas que no se veían en la computadora de desarrollo, porque ahí la base ya existía: en una base nueva no se creaban los usuarios de Oracle, y al usuario `SOTHIX` le faltaba el permiso para respaldar. Las dos se corrigieron en `deploy/oracle/01_usuarios.sh`.
 
 ## Los objetivos, medidos
 

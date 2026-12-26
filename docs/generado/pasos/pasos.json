@@ -5,35 +5,70 @@
  "alto": 800,
  "reconocida": true,
  "modo": "a ciegas",
- "mensaje": "Reconocí 26 estrellas de Orión, Tauro y Perro Mayor. La cámara apuntaba hacia Perro Mayor.",
- "segundos": 2.31,
+ "mensaje": "Reconocí 117 estrellas de Tauro, Erídano y Orión. La cámara apuntaba hacia Can Mayor.",
+ "segundos": 1.53,
  "modelo": "Red neuronal convolucional",
  "centro": {
-  "ra": 93.715,
-  "dec": -19.01,
+  "ra": 93.649,
+  "dec": -19.034,
   "constelacion": "CMa",
-  "constelacion_nombre": "Perro Mayor",
+  "constelacion_nombre": "Can Mayor",
   "angulo_norte": 317.0
  },
  "constelaciones": [
   {
-   "abreviatura": "Ori",
-   "nombre": "Orión",
-   "estrellas": 9
-  },
-  {
    "abreviatura": "Tau",
    "nombre": "Tauro",
-   "estrellas": 7
+   "estrellas": 36
+  },
+  {
+   "abreviatura": "Eri",
+   "nombre": "Erídano",
+   "estrellas": 21
+  },
+  {
+   "abreviatura": "Ori",
+   "nombre": "Orión",
+   "estrellas": 19
   },
   {
    "abreviatura": "CMa",
-   "nombre": "Perro Mayor",
-   "estrellas": 3
+   "nombre": "Can Mayor",
+   "estrellas": 9
+  },
+  {
+   "abreviatura": "Pup",
+   "nombre": "Popa",
+   "estrellas": 8
   },
   {
    "abreviatura": "Gem",
    "nombre": "Géminis",
+   "estrellas": 6
+  },
+  {
+   "abreviatura": "Lep",
+   "nombre": "Liebre",
+   "estrellas": 4
+  },
+  {
+   "abreviatura": "CMi",
+   "nombre": "Can Menor",
+   "estrellas": 3
+  },
+  {
+   "abreviatura": "Cet",
+   "nombre": "Ballena",
+   "estrellas": 3
+  },
+  {
+   "abreviatura": "Mon",
+   "nombre": "Unicornio",
+   "estrellas": 2
+  },
+  {
+   "abreviatura": "Col",
+   "nombre": "Paloma",
    "estrellas": 2
   },
   {
@@ -42,30 +77,25 @@
    "estrellas": 1
   },
   {
-   "abreviatura": "CMi",
-   "nombre": "Perro Menor",
+   "abreviatura": "Hya",
+   "nombre": "Hidra",
    "estrellas": 1
   },
   {
-   "abreviatura": "Aur",
-   "nombre": "Cochero",
+   "abreviatura": "Vel",
+   "nombre": "Vela",
    "estrellas": 1
   },
   {
-   "abreviatura": "Mon",
-   "nombre": "Unicornio",
-   "estrellas": 1
-  },
-  {
-   "abreviatura": "Pup",
-   "nombre": "Popa",
+   "abreviatura": "Cae",
+   "nombre": "Cincel",
    "estrellas": 1
   }
  ],
- "estrellas": 26,
+ "estrellas": 117,
  "calidad": {
   "categoria": "muy oscuro",
-  "indice": 0.877
+  "indice": 0.865
  },
  "pasos": [
   {
@@ -77,25 +107,25 @@
   {
    "n": 2,
    "titulo": "Separar el cielo",
-   "resumen": "El 84% de la foto es cielo; el resto se ignora para buscar estrellas (modelo: Red neuronal convolucional).",
+   "resumen": "El 85% de la foto es cielo; el resto se ignora para buscar estrellas (modelo: Red neuronal convolucional).",
    "imagen": "paso2.jpg"
   },
   {
    "n": 3,
    "titulo": "Encontrar las estrellas",
-   "resumen": "4409 puntos de luz con forma de estrella (se descartaron 2 grandes, 1 varios picos, 239 fuera del cielo).",
+   "resumen": "1990 puntos de luz con forma de estrella (se descartaron 1 alargadas, 72 fuera del cielo).",
    "imagen": "paso3.jpg"
   },
   {
    "n": 4,
    "titulo": "Reconocer las estrellas",
-   "resumen": "Reconocí 26 estrellas (Orión, Tauro y Perro Mayor). La respuesta es 10^28 veces más probable que una coincidencia por casualidad; error medio de 1.3 px.",
+   "resumen": "Reconocí 117 estrellas (Tauro, Erídano y Orión) con las más brillantes de la foto. La respuesta es 10^132 veces más probable que una coincidencia por casualidad; error medio de 0.5 px.",
    "imagen": "paso4.jpg"
   },
   {
    "n": 5,
    "titulo": "Dibujar y evaluar",
-   "resumen": "Dibujé 189 líneas de constelaciones. Cielo muy oscuro (índice 0.88 de 1).",
+   "resumen": "Dibujé 190 líneas de constelaciones. Cielo muy oscuro (índice 0.86 de 1).",
    "imagen": "paso5.jpg"
   }
  ]

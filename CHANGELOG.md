@@ -1,18 +1,22 @@
 # Historial de cambios
 
-## 6.0 · 26-ene-2027 · Reconocer el cielo en una fotografía
+## 6.0 · enero de 2027 · Reconocer el cielo en una fotografía
 - **Un solo tema:** el sistema reconoce estrellas, constelaciones y planetas en una foto del cielo nocturno. Se quitan las supernovas (ZTF, Rubin y ALeRCE), la ingesta, «En vivo» y el panel de candidatos; siguen en la etiqueta `v5.0-entrega`.
 - **Los 5 pasos** en `services/ia/`:
   1. leer la foto (`metadatos.py`);
   2. separar el cielo de techos, árboles y edificios con un modelo entrenado (`segmentacion.py`: regresión logística, bosque aleatorio y red convolucional, comparados contra una regla);
-  3. encontrar las estrellas (`deteccion.py`);
+  3. encontrar las estrellas con una diferencia de gaussianas (`deteccion.py`);
   4. reconocerlas con triángulos, árbol KD, Kabsch, Bayes y mínimos cuadrados (`reconocimiento.py`, `camara.py`);
   5. dibujar y evaluar la calidad del cielo con lógica difusa (`superposicion.py`, `calidad.py`).
 - **Funciona sin sensores:** reconoce «a ciegas», y si la foto trae brújula la usa como primera suposición. Si no hay estrellas suficientes lo dice y no inventa.
-- **Simulador** de cielos con respuesta conocida y `manage.py evaluar`, que mide el reconocimiento, los modelos y las fotos reales con semilla fija.
+- **Probado con fotos reales:** una estrella muy brillante ya no se descarta por «grande», las fotos recortadas se reconocen (se ajusta también el centro del lente), un cielo totalmente negro se analiza completo, una foto nocturna clara ya no se rechaza de entrada y se aceptan las fotos de celular con HDR (JPEG con una segunda imagen adentro).
+- **Mediciones honestas:** `manage.py evaluar` usa cielos simulados con respuesta conocida, fotos en espejo (ninguna se debe reconocer) y un examen con fotos que no se usaron ni para entrenar ni para corregir (`tests/fotos/examen`). Semilla fija.
+- **Sin fuga de datos:** cada foto de entrenamiento tiene un grupo (su autor o, si es del equipo, su noche) y todas las de un grupo van al mismo conjunto; si no, `entrenar_segmentacion` se niega a entrenar. El modelo activo se elige con validación cruzada de 4 partes, sin mirar las fotos de prueba.
+- **Revisión del equipo a la vista:** «Fotos de entrenamiento» distingue las marcas propuestas de las que ya revisó una persona, y `make guardar-marcas` pasa las correcciones a `fotos_entrenamiento/wikimedia`.
 - **Un solo ORM:** Django con 9 tablas en 3 grupos (catálogo, análisis, aprendizaje). Se quitan SQLAlchemy, Alembic y las 19 tablas del motor; `scripts/limpiar_v5.sh` borra las viejas de Oracle después de un respaldo.
 - **Interfaz de 5 pantallas:** Inicio, Analizar (la foto con capas, como un planetario), Planetario, Cómo funciona y Fotos de entrenamiento (con sesión, para subir fotos y corregir cuáles cuadritos son cielo).
 - **Servidor en AWS:** Docker Compose con Oracle, la API y Caddy (HTTPS automático con un dominio de DuckDNS), manejado con `scripts/desplegar.sh`. Sustituye a `make celular`.
+- **Despliegue ensayado desde cero** en una computadora, con los mismos scripts. El ensayo encontró y corrigió dos fallas: la imagen de Oracle ya trae la base creada y se salta la carpeta `setup`, así que los usuarios se crean ahora en `startup`, si faltan; y a una base nueva le faltaba el permiso para respaldar. La versión de Oracle queda fija (23.26.3.0) y `scripts/restaurar.sh` regresa la base a un respaldo.
 - **Documentación nueva:** 1 objetivo general y 4 específicos medibles; diagramas en PlantUML (entidad-relación con pata de gallo, en 3 grupos y sin cruces); imágenes de los 5 pasos generadas con una foto real; `make coherencia` revisa además los objetivos, las frases prohibidas y el número de páginas; la entrega incluye el respaldo SQL de las 9 tablas y los modelos entrenados.
 
 ## 5.0 · 10-dic-2026

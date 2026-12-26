@@ -37,7 +37,7 @@ skinparam NoteBackgroundColor #fff7e6
 node "Cliente: navegador (computadora o celular)" as cliente {
   component "Interfaz React\n(5 pantallas: solo pide y dibuja)" as UI
 }
-node "Servidor (AWS EC2)" as servidor {
+node "Servidor (AWS EC2)                                            " as servidor {
   component "Caddy\n(HTTPS e interfaz compilada)" as W
   component "API: Django + Django Ninja\n(sothix/routers)" as API
   component "Admin de Django\n(/api/admin)" as ADM
@@ -49,5 +49,5 @@ W --> API : /api/v1
 W --> ADM : /api/admin
 API --> IA : analizar(foto)
 API --> DB : ORM de Django
-ADM --> DB : ORM de Django
+ADM --> DB : ORM
 @enduml

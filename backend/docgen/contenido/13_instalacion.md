@@ -31,9 +31,9 @@ Para comprobar: `make test` corre las pruebas, `make evaluar` mide el reconocimi
 
 El servidor usa los mismos archivos del proyecto, en tres contenedores descritos en `deploy/docker-compose.yml`. El script `scripts/desplegar.sh` hace todo desde la computadora del equipo por SSH; lee la dirección del servidor y la llave de `deploy/servidor.env` (que tampoco se sube a git).
 
-1. **Crear la máquina** (una vez): cuenta de AWS con alerta de gastos de 5 USD, instancia EC2 m7i-flex.large con Ubuntu 24.04 y 30 GB, grupo de seguridad con los puertos 22 (solo la IP del equipo), 80 y 443, e IP elástica.
+1. **Crear la máquina** (una vez): cuenta de AWS con alerta de gastos de 5 USD, instancia EC2 m7i-flex.large con Ubuntu 24.04 y 40 GB de disco, grupo de seguridad con los puertos 22 (solo la IP del equipo), 80 y 443, e IP elástica.
 2. **Apuntar el dominio** (una vez): en DuckDNS, el subdominio a la IP elástica.
-3. **Preparar el servidor** (una vez): `scripts/desplegar.sh preparar` instala Docker, crea 2 GB de memoria de intercambio, clona el proyecto, genera el `.env` del servidor y enciende los contenedores. La primera vez Oracle tarda de 20 a 30 minutos en crear la base.
+3. **Preparar el servidor** (una vez): `scripts/desplegar.sh preparar` instala Docker, crea 2 GB de memoria de intercambio, clona el proyecto, genera el `.env` del servidor y enciende los contenedores. La primera vez todo esto tarda de 10 a 30 minutos: hay que bajar la imagen de Oracle (3.7 GB), armar las otras dos, crear las tablas y cargar el catálogo y las fotos.
 4. **Copiar los modelos:** `scripts/desplegar.sh modelos` exporta los modelos entrenados de la computadora y los importa en el servidor (no se entrena en el servidor).
 5. **Crear la cuenta de administrador:** `scripts/desplegar.sh admin`.
 6. **Comprobar:** abrir `https://<dominio>` desde un celular con datos móviles y ejecutar `python -m docgen.servidor https://<dominio>`.
@@ -42,7 +42,7 @@ El servidor usa los mismos archivos del proyecto, en tres contenedores descritos
 
 - `make desplegar`: sube la última versión (el servidor baja los cambios de GitHub, reconstruye los contenedores y se comprueba por HTTPS).
 - `scripts/desplegar.sh estado`: muestra los contenedores y lo último de la bitácora.
-- `make respaldo-servidor`: respaldo de Oracle copiado a `../Respaldos_Oracle`.
+- `make respaldo-servidor`: respaldo de Oracle copiado a `../Respaldos_Oracle`. `scripts/restaurar.sh <archivo>` regresa la base a ese respaldo.
 - `scripts/desplegar.sh tunel`: abre un túnel SSH para revisar la base con DBeaver en `127.0.0.1:15210`.
 
 **Costo y apagado.** La máquina cuesta unos 0.10 USD por hora, que se pagan con los créditos de la cuenta nueva. Después de la calificación se detiene (*Stop*) o se elimina (*Terminate*) desde la consola de AWS, y se libera la IP elástica.

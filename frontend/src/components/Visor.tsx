@@ -51,7 +51,7 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
 
   // Nombres sin encimarse: primero planetas y Luna, luego las constelaciones principales y al final las estrellas,
   // de la más brillante a la más débil. Un nombre que chocaría con otro ya puesto, o que cae fuera del cielo, no se
-  // escribe.
+  // escribe; uno que quedaría cortado por la orilla de la foto se recorre hacia adentro.
   const etiquetas = useMemo(() => {
     if (!k) return [];
     const esCielo = (x: number, y: number) => {
@@ -69,16 +69,18 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
       for (const e of k.estrellas.filter((e) => e.nombre).sort((a, b) => a.magnitud - b.magnitud)) lista.push({ x: e.x + 9 * u, y: e.y - 7 * u, texto: e.nombre as string, clase: "estrella", tam: letra, ancla: "start" });
     }
     const puestas: [number, number, number, number][] = [];
-    return lista.filter((t) => {
-      if (mascara && t.clase !== "planeta" && !esCielo(t.x, t.y - t.tam / 2)) return false;
-      const w = 0.6 * t.tam * t.texto.length, x0 = t.ancla === "middle" ? t.x - w / 2 : t.x, m = 3 * u;
-      const b: [number, number, number, number] = [x0 - m, t.y - t.tam - m, x0 + w + m, t.y + 0.25 * t.tam + m];
-      if (puestas.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false;
+    return lista.flatMap((t) => {
+      if (mascara && t.clase !== "planeta" && !esCielo(t.x, t.y - t.tam / 2)) return [];
+      const w = 0.6 * t.tam * t.texto.length, m = 3 * u;
+      const x0 = Math.max(m, Math.min(t.ancla === "middle" ? t.x - w / 2 : t.x, r.ancho - w - m));
+      const y = Math.max(t.tam + m, Math.min(t.y, r.alto - 0.25 * t.tam - m));
+      const b: [number, number, number, number] = [x0 - m, y - t.tam - m, x0 + w + m, y + 0.25 * t.tam + m];
+      if (puestas.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return [];
       puestas.push(b);
-      return true;
+      return [{ ...t, x: t.ancla === "middle" ? x0 + w / 2 : x0, y }];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [k, u, capas, fijas, mascara, paso2, bloque]);
+  }, [k, u, capas, fijas, mascara, paso2, bloque, r.ancho, r.alto]);
 
   const disponibles = (Object.keys(NOMBRES_CAPAS) as Capa[]).filter((c) =>
     c === "noCielo" || c === "soloCielo" ? !!paso2?.cielo && !!k : c === "detectadas" ? !!paso3?.detectadas?.length :

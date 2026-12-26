@@ -2,8 +2,7 @@
 # Respaldo completo del esquema SOTHIX con Oracle Data Pump (expdp), por si se cae el servidor o el disco.
 # Corre DENTRO del contenedor oracle23c, escribe en DATA_PUMP_DIR y copia el .dmp y su bitácora a
 # ../Respaldos_Oracle (fuera del repositorio). Uso: scripts/respaldo.sh [carpeta_destino]
-# Restaurar: docker cp <archivo>.dmp oracle23c:<ruta de DATA_PUMP_DIR>/ y luego, dentro del contenedor,
-#   impdp <usuario>@//localhost:1521/FREEPDB1 schemas=SOTHIX directory=DATA_PUMP_DIR dumpfile=<archivo>.dmp
+# Para regresar la base a como estaba en un respaldo: scripts/restaurar.sh <archivo.dmp>
 # La contraseña nunca va en la línea de comandos (se vería en `ps`): va en un archivo de parámetros
 # temporal, legible solo por su dueño, que se borra al terminar.
 set -euo pipefail

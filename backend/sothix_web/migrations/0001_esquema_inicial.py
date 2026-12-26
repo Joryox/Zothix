@@ -145,7 +145,7 @@ class Migration(migrations.Migration):
                 ('altura', models.FloatField(blank=True, null=True, verbose_name='inclinación (°)')),
                 ('giro', models.FloatField(blank=True, null=True, verbose_name='giro (°)')),
                 ('subida', models.DateTimeField(auto_now_add=True)),
-                ('revisada', models.DateTimeField(blank=True, null=True, verbose_name='revisada a mano')),
+                ('revisada', models.DateTimeField(blank=True, null=True, verbose_name='cuándo se revisaron sus marcas')),
                 ('revisada_por', models.ForeignKey(blank=True, db_column='revisada_por', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='fotos_revisadas', to=settings.AUTH_USER_MODEL)),
                 ('subida_por', models.ForeignKey(blank=True, db_column='subida_por', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='fotos_subidas', to=settings.AUTH_USER_MODEL)),
             ],

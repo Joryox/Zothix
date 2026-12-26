@@ -16,7 +16,7 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 
 **Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
 
-**Si dice «No pude reconocer las estrellas»:** la foto tiene muy pocas estrellas o están movidas. Conviene usar el modo noche del celular, apoyarlo para que no se mueva y apuntar a una zona con al menos 8 estrellas visibles, lejos de focos.
+**Si dice «No pude reconocer las estrellas»:** la foto tiene muy pocas estrellas o están movidas. Conviene usar el modo noche del celular, apoyarlo para que no se mueva y apuntar a una zona con al menos 10 estrellas visibles, lejos de focos.
 
 **Para mejores fotos:** de noche, lejos del alumbrado, con el celular apoyado o en un tripié, el modo noche activado y apuntando hacia arriba (que el cielo ocupe la mayor parte de la foto).
 
@@ -34,10 +34,10 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 ## Subir y marcar fotos de entrenamiento (equipo)
 
 1. Abrir **Fotos de entrenamiento** y pulsar «Entrar» para iniciar sesión.
-2. En «Agregar una foto», subir o tomar una foto y elegir su tipo de escena. Se guarda reducida a 1 024 px y sin el GPS; el modelo activo propone qué cuadritos son cielo.
+2. En «Agregar una foto», subir o tomar una foto y elegir su tipo de escena. Se guarda reducida a 1 024 px y sin el GPS; el modelo activo propone qué cuadritos son cielo. El sistema decide solo si la foto es para entrenar o para probar: las de una misma noche van siempre juntas.
 3. Corregir las marcas: arrastrar sobre la foto cambia los cuadritos (si se empieza sobre cielo se pinta «no es cielo», y al revés). El pincel puede ser de 1 cuadrito, 3 × 3 o 5 × 5. También hay «Deshacer», «Todo es cielo», «Nada es cielo» y «Que lo proponga el modelo».
-4. Pulsar «Guardar» o «Guardar y seguir» (pasa a la siguiente foto por revisar). El filtro «Por revisar» muestra las que faltan.
-5. Cuando haya fotos nuevas revisadas, el operador ejecuta `make entrenar` para volver a entrenar los modelos.
+4. Pulsar «Guardar» o «Guardar y seguir» (pasa a la siguiente foto por revisar). Queda anotado quién la revisó. El filtro «Por revisar» muestra las que ninguna persona del equipo ha visto, primero las de prueba.
+5. Cuando haya fotos nuevas o marcas corregidas, el operador ejecuta `make guardar-marcas` (guarda las correcciones de las fotos de Wikimedia en la carpeta del proyecto) y `make entrenar` (vuelve a entrenar y a comparar los modelos).
 
 Tras 5 intentos de contraseña fallidos, la cuenta espera 15 minutos.
 
