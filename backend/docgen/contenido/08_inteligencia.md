@@ -19,7 +19,9 @@ Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué té
 
 **Qué resuelve.** Para dibujar planetas, Luna y horizonte hay que saber cuándo y dónde se tomó la foto; para reconocer más rápido conviene saber hacia dónde apuntaba.
 
-**Cómo.** El celular guarda dentro de cada foto unos datos llamados **EXIF**: la fecha y la hora, la ubicación del GPS, la marca de la cámara y la distancia focal del lente (de ella sale cuánto cielo abarca la foto). Cuando la foto se toma con el botón de cámara del sistema, el navegador agrega la hora y el lugar. Si el usuario toca «Fijar dirección», agrega también lo que miden los sensores: hacia dónde apuntaba (brújula), qué tan arriba (inclinación) y qué tan girado estaba el celular (giro). Lo que el usuario escribe en el formulario manda sobre el EXIF.
+**Cómo.** El celular guarda dentro de cada foto unos datos llamados **EXIF**: la fecha y la hora, la ubicación del GPS, la marca de la cámara y la distancia focal del lente (de ella sale cuánto cielo abarca la foto). Cuando la foto se toma con «Apuntar al cielo», el navegador agrega lo que medía el celular en ese instante: la hora, el lugar, hacia dónde apuntaba (brújula), qué tan arriba (inclinación) y qué tan ladeado estaba (giro). Lo que el usuario escribe en el formulario manda sobre el EXIF.
+
+La brújula no señala el norte verdadero, sino el magnético: en Huixquilucan se aparta unos 4° y en Tijuana, 11°. El servidor calcula esa diferencia para cada lugar con un modelo del campo magnético de la Tierra (`declinacion_magnetica`, en `backend/sothix/services/ia/camara.py`) y el navegador la suma.
 
 Después la foto se endereza según el EXIF y **se reduce a 1 024 píxeles de lado largo**. Al reducir, cada píxel nuevo promedia varios de la foto original: el ruido baja y las estrellas débiles se distinguen mejor. Se aceptan JPEG (también los de celular con HDR, que traen una segunda imagen adentro), PNG y WebP de hasta 60 millones de píxeles; las fotos HEIC del iPhone se rechazan con un mensaje que dice cómo cambiar el formato.
 

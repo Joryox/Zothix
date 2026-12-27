@@ -85,7 +85,7 @@ CU2 .> CU1 : "                      <<extend>>"
 
 COMPONENTES = _uml("componentes", """
 node "Cliente: navegador (computadora o celular)" as cliente {
-  component "Interfaz React\\n(5 pantallas: solo pide y dibuja)" as UI
+  component "Interfaz React\\n(6 pantallas: solo pide y dibuja)" as UI
 }
 node "Servidor (AWS EC2)                                            " as servidor {
   component "Caddy\\n(HTTPS e interfaz compilada)" as W

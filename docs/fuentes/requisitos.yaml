@@ -73,8 +73,8 @@
   prioridad: Alta
   paso: 4
   objetivo: E2
-  texto: "Con los sensores del celular, el sistema debe usar la brújula como primera suposición y corregir su error; si la brújula falla, debe buscar sin ella."
-  verificacion: "Con la brújula desviada de 5 a 20° reconoce; con la brújula a más de 60°, reconoce buscando a ciegas."
+  texto: "La dirección de la cámara se debe medir en el instante de la foto y contra el norte verdadero. El sistema la usa como primera suposición y corrige su error; si la brújula falla, busca sin ella."
+  verificacion: "Con la brújula desviada de 5 a 20° reconoce; con la brújula a más de 60°, reconoce buscando a ciegas. La foto tomada en «Apuntar» lleva la dirección, la hora y el lugar de ese instante."
   historia: {id: HU-07, texto: "Como usuario de celular quiero que el reconocimiento aproveche la brújula sin depender de ella.", criterios: ["Corrige un error de 5 a 20°.", "Si la brújula falla, busca a ciegas."]}
   caso_uso: CU-02
   componente: backend/sothix/services/ia/analisis.py
@@ -240,6 +240,17 @@
   caso_uso: CU-01
   componente: backend/sothix/services/ia/cuerpos.py
   prueba: tests/test_cuerpos.py::test_la_luna_en_una_foto_simulada
+- id: RF-22
+  tipo: funcional
+  prioridad: Alta
+  paso: null
+  objetivo: E3
+  texto: "El sistema debe mostrar en vivo, sobre la imagen de la cámara del celular, cómo se llama lo que hay en el cielo hacia donde apunta: la Luna, los planetas y las 15 estrellas más brillantes. El video no sale del celular."
+  verificacion: "En una pantalla de 360 × 800, con la hora, el lugar y la dirección conocidos, la Luna, Júpiter y Marte quedan a 5 píxeles o menos de su lugar. Al salir, la cámara queda apagada."
+  historia: {id: HU-22, texto: "Como usuario quiero levantar mi celular y saber cómo se llama lo que estoy viendo.", criterios: ["Lo que queda en el centro dice qué es, hacia dónde está y qué tan alto.", "Si un nombre no coincide, se corrige con «Ajustar».", "Si falta la cámara, la brújula o la ubicación, lo dice y ofrece otra salida."]}
+  caso_uso: CU-02
+  componente: frontend/src/pages/Apuntar.tsx
+  prueba: frontend/src/__tests__/apuntar.test.tsx::cada_cosa_cae_en_su_lugar_en_una_pantalla_de_360_por_800
 - id: RNF-01
   tipo: no funcional
   prioridad: Alta

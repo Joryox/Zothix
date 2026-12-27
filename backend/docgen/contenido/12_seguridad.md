@@ -5,7 +5,8 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 ## Privacidad de los usuarios
 
 - **La fotografía no se guarda.** Se recibe, se analiza en memoria y se descarta. En Oracle queda solo el resultado (números y nombres de estrellas).
-- **El lugar, solo con permiso.** El navegador pide permiso para usar el GPS; aun así, el lugar se guarda solo si el usuario marca «Guardar el lugar aproximado», y redondeado a 0.1° (unos 11 km).
+- **El lugar exacto no sale del celular.** El navegador pide permiso para usar el GPS y redondea el lugar a 0.1° (unos 11 km) antes de enviarlo. Hace lo mismo con el que viene dentro de una foto JPEG. Se guarda solo si el usuario marca «Guardar el lugar aproximado», y no queda en los registros del servidor.
+- **El video no sale del celular.** En «Apuntar», la cámara se enciende después de tocar «Empezar», sin sonido, y se apaga al salir. Al servidor solo llega la foto que el usuario decide tomar.
 - **Las fotos de entrenamiento** se guardan reducidas a 1 024 píxeles y **sin sus metadatos**: se vuelven a codificar sin el EXIF, así que se borra el GPS.
 - **No hay cuentas para los usuarios** ni rastreadores: analizar una foto no pide ningún dato personal.
 
@@ -33,4 +34,5 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 - Catálogo de estrellas y figuras de constelaciones: d3-celestial (BSD-3).
 - Fotografías de entrenamiento y de ejemplo: Wikimedia Commons, cada una con su autor y su licencia (CC BY, CC BY-SA o dominio público) guardados en la tabla `foto_entrenamiento` y en `frontend/public/ejemplos/CREDITOS.md`.
 - Planetas y Luna: astropy (BSD-3), sin conexión a internet.
+- Norte verdadero: pygeomag (MIT), que trae el Modelo Magnético Mundial (WMM) y tampoco necesita internet.
 - No se usa código de Stellarium (licencia GPL): se reprodujo su idea con datos abiertos.

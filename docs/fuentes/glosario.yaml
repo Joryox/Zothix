@@ -14,6 +14,7 @@
 - {t: "Constelación", d: "Una de las 88 regiones oficiales del cielo y la figura que forman sus estrellas más brillantes (por ejemplo, Orión)."}
 - {t: "Contenedor (Docker)", d: "Programa empaquetado con todo lo que necesita para correr igual en cualquier computadora. SothiX usa tres: oracle, api y web."}
 - {t: "Cuadrito", d: "Cada bloque de 32 × 32 píxeles en que se divide la fotografía para decidir si es cielo o no."}
+- {t: "Declinación magnética", d: "Los grados que hay entre el norte que señala la brújula y el norte verdadero: unos 4° en Huixquilucan y 11° en Tijuana. El sistema los suma. No es la declinación de una estrella."}
 - {t: "Diferencia de gaussianas", d: "Restar dos copias de la foto con distinto desenfoque. Lo que cambia despacio (resplandor, nubes) se cancela y los puntos de luz quedan resaltados."}
 - {t: "Distancia focal", d: "Qué tanto «acerca» el lente. Junto con el tamaño de la foto dice cuántos grados del cielo caben en ella (el campo)."}
 - {t: "DuckDNS", d: "Servicio gratuito que da un nombre (dominio) para la dirección IP del servidor."}

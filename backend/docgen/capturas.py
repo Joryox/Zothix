@@ -1,4 +1,5 @@
-"""Toma capturas reales de las 5 pantallas (Firefox sin ventana) en modo oscuro, claro y celular.
+"""Toma capturas reales de las pantallas (Firefox sin ventana) en modo oscuro, claro y celular. Son todas menos
+«Apuntar», que necesita la cámara y la brújula de un celular.
 
 Necesita la API (make api) y la interfaz (make web) encendidas. Con ?captura=1 la interfaz quita las animaciones y
 una imagen lenta retiene el evento «load» (?espera=ms) para fotografiar la pantalla ya con datos.

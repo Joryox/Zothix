@@ -17,6 +17,8 @@ Algunas pruebas importantes:
 - **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto real de un cielo totalmente negro también; una foto de día y un documento reciben el motivo por el que no sirven; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
 - **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas, con brújula y aunque la foto esté recortada; puntos puestos al azar y cielos **en espejo** (que no existen) **no** se reconocen, y con pocas estrellas dice que no: el sistema no inventa.
 - **La Luna** (`tests/test_cuerpos.py`): cada regla responde lo que debe; se encuentra dibujada en distintas fases, con zoom, quemada, junto a un techo y partida por una nube; una nube, una ventana y un letrero no pasan por ella; y si la brújula falla, la Luna la corrige.
+- **Apuntar** (`frontend/src/__tests__/apuntar.test.tsx` y `frontend/src/__tests__/sensores.test.ts`): la Luna, Júpiter y Marte caen en su lugar en una pantalla de celular; nada brinca al pasar de 359° a 0°; la flecha nunca lleva hacia el Sol; la foto lleva la dirección y la hora de ese instante; y la cámara se apaga al salir.
+- **La ubicación** (`frontend/src/__tests__/foto.test.ts` y `tests/test_api.py`): el lugar que trae la foto se redondea antes de enviarla y no queda en los registros del servidor.
 - **Los modelos** (`tests/test_segmentacion.py` y `tests/test_api.py`): aprenden con fotos de ejemplo, se guardan como bytes y se recuperan iguales; al variar una foto para entrenar, cada cuadrito conserva su etiqueta; las fotos de un mismo grupo nunca se reparten entre entrenamiento y prueba, y si alguien las reparte a mano, el comando no entrena.
 - **El servidor de AWS** (`tests/test_despliegue.py`): solo Caddy publica puertos, la API no corre como administrador, los secretos solo viven en `.env`, los usuarios de Oracle se crean si faltan y el orden de arranque es el correcto.
 - **Los modelos viajan al servidor tal cual** (`tests/test_api.py`): exportar e importar un modelo conserva sus bytes y sus métricas.
@@ -61,5 +63,5 @@ El ensayo encontró dos fallas que no se veían en la computadora de desarrollo,
 - Cada ruta de la API aparece en el documento, y cada ruta que nombran los diagramas de secuencia existe.
 - Cada archivo que cita el documento existe, y cada requisito tiene su archivo y su prueba.
 - Hay exactamente un objetivo general y cuatro específicos, y cada requisito apunta a uno de ellos.
-- Hay captura de las 5 pantallas.
+- Hay captura de las 5 pantallas que se fotografían solas. «Apuntar» necesita la cámara y la brújula de un celular.
 - No aparecen las frases confusas de la lista `PROHIBIDAS` (por ejemplo, decir que cada persona tiene «un cielo» propio, o usar «web» como sustantivo).

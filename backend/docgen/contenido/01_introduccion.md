@@ -39,6 +39,7 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 - Separa el cielo de techos, árboles, edificios, nubes y focos con el modelo de aprendizaje automático que mejor resultó de tres comparados.
 - Reconoce la Luna aunque no se vean estrellas. Dice qué tan seguro está («Es», «Casi seguro es» o «Parece»), cómo lo supo y, si no es ella, por qué.
 - Dibuja planetas, horizonte y puntos cardinales cuando sabe la fecha y el lugar. Si con esos datos la Luna debía estar en otra parte, avisa que la fecha o el lugar no cuadran con la foto.
+- Muestra en vivo, sobre la imagen de la cámara del celular, cómo se llama lo que hay en el cielo hacia donde apunta.
 - Estima la calidad del cielo (urbano, suburbano, rural o muy oscuro).
 - Muestra un planetario con el cielo de cualquier momento, visto desde una ciudad de México o desde la ubicación del usuario.
 - Permite al equipo subir y marcar fotos de entrenamiento, entrenar los modelos y comparar sus resultados.

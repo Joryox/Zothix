@@ -29,7 +29,9 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - No todas las fotos buenas se reconocen: en el examen quedaron sin responder {{ rec.examen.aptas.fotos - rec.examen.aptas.reconocidas }} de {{ rec.examen.aptas.fotos }} aptas.
 {% if rec.get("luna") %}{% set x = rec.luna.examen %}- No siempre encuentra la Luna: en el examen, con solo la foto, la encontró en {{ x.solo_foto.reconocidas }} de {{ x.lunas }}. Falla si es un hilo muy delgado, si está entre hojas o con neblina.
 - Un foco lejano puede verse igual que la Luna. En el examen dijo «Parece la Luna» de {{ x.solo_foto.focos_parece }} de {{ x.focos }} focos, y nunca «Es» ni «Casi seguro». Para estar seguro necesita las estrellas o la dirección de la cámara.
-{% endif %}- La calidad del cielo es una estimación que depende de la cámara.
+{% endif %}- En «Apuntar», los nombres dependen de la brújula: si falla, salen corridos hasta que se toca «Ajustar». Lejos del centro se separan un poco más, porque el sistema supone el mismo lente para todos los celulares.
+- «Apuntar» se probó con una cámara y una brújula simuladas. Falta medir cuántos grados falla en celulares de verdad.
+- La calidad del cielo es una estimación que depende de la cámara.
 - No reconoce objetos que no están en el catálogo (satélites, aviones, galaxias débiles).
 
 ## Trabajo futuro
@@ -52,4 +54,5 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - Takagi, T. y Sugeno, M. (1985). Fuzzy identification of systems and its applications to modeling and control. *IEEE Transactions on Systems, Man, and Cybernetics*, 15(1), 116–132.
 - Astropy Collaboration (2022). The Astropy Project: Sustaining and growing a community-oriented open-source project. *The Astrophysical Journal*, 935(2), 167.
 - Frohn, O. (2015–2024). *d3-celestial: Celestial map with D3.js* (licencia BSD-3). https://github.com/ofrohn/d3-celestial
+- Myers, J. (2024). *pygeomag: A Python port of the World Magnetic Model* (versión 1.1.0, licencia MIT). https://github.com/boxpet/pygeomag
 - Documentación oficial de Django, Django Ninja, Oracle Database Free, Caddy y Amazon EC2.

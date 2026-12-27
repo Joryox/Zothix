@@ -4,10 +4,10 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 
 ## Analizar una fotografía
 
-1. En **Inicio**, pulsar «Analizar una foto del cielo» (o abrir **Analizar** en el menú).
+1. En **Inicio**, pulsar «Subir una foto» (o abrir **Analizar** en el menú).
 2. Elegir la foto de una de tres formas:
    - **«Elige o arrastra una foto»:** una foto guardada (JPEG, PNG o WebP, hasta 15 MB). En el iPhone, las fotos HEIC se deben cambiar antes a JPEG en *Ajustes → Cámara → Formatos → Más compatible*.
-   - **«Tomar foto con la cámara»** (en el celular): el navegador pide permiso para la cámara, la brújula y la ubicación. Con la hora y el lugar se reconoce mejor la Luna y se dibujan los planetas y el horizonte. Para ayudar a la búsqueda, se puede apuntar otra vez a donde se tomó la foto y tocar «Fijar dirección».
+   - **«Apuntar al cielo»** (en el celular): se toma ahí mismo, y así el sistema sabe la hora, el lugar y hacia dónde miraba la cámara. Se explica en la sección siguiente.
    - **Un ejemplo:** «Orión y la Vía Láctea», «Cielo con árboles», «Un árbol y la Luna» o «Una foto de día».
 3. Esperar unos segundos mientras aparece «El servidor está analizando la foto…».
 4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo). Un círculo lleno marca lo que el sistema vio; uno punteado, lo que solo calculó.
@@ -16,7 +16,7 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 
 **Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
 
-**Si la foto es de la Luna**, el sistema la encierra y dice cómo lo supo. Si pregunta cuándo y dónde se tomó, escribirlo ahí mismo. Si pide la dirección, tomar la foto con «Tomar foto con la cámara», apuntar otra vez a la Luna y tocar «Fijar dirección»: así puede decir «Es la Luna». Si dice que la brújula no coincide, mover el celular dibujando un ocho y tomar otra foto.
+**Si la foto es de la Luna**, el sistema la encierra y dice cómo lo supo. Si pregunta cuándo y dónde se tomó, escribirlo ahí mismo. Si pide la dirección, tomar otra foto con «Apuntar al cielo»: así puede decir «Es la Luna». Si dice que la brújula no coincide, tocar antes «Ajustar» con la Luna en el centro.
 
 **Si dice que la fecha o el lugar no cuadran con la foto:** corregirlos y volver a analizar. Mientras tanto dibuja las constelaciones, pero no la Luna ni los planetas.
 
@@ -25,6 +25,19 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 **Si dice que se cortó la conexión o que el sistema se está actualizando:** el sistema ya lo intentó dos veces. La foto sigue ahí: tocar «Intentar otra vez».
 
 **Para mejores fotos:** de noche, lejos del alumbrado, con el celular apoyado o en un tripié, el modo noche activado y apuntando hacia arriba (que el cielo ocupe la mayor parte de la foto).
+
+## Apuntar al cielo (en el celular)
+
+1. En **Inicio**, tocar «Apuntar al cielo» y después «Empezar». El navegador pide permiso para usar la brújula, la ubicación y la cámara.
+2. Levantar el celular hacia el cielo. Sobre la imagen salen los nombres de la Luna, los planetas y las estrellas más brillantes. Abajo se lee qué es lo que quedó en el centro. Si no hay nada cerca, una flecha dice hacia dónde girar.
+3. Si un nombre no cae sobre su luz, tocar «¿No coincide? Ajustar», poner en el círculo algo que se reconozca (la Luna es lo más fácil) y tocar su nombre.
+4. Tocar «Tomar foto». El servidor la analiza y dice qué se ve.
+
+**Para estrellas débiles:** usar el modo noche de la cámara del celular y subir esa foto. La cámara dentro del navegador no tiene modo noche.
+
+**Si falta algo:** sin ubicación, se elige una ciudad; sin cámara, el fondo es el mapa del cielo; sin brújula (como en una computadora), se puede subir una foto.
+
+**El Sol no se debe mirar directo**, ni a simple vista ni con la cámara. Si está cerca de donde se apunta, el sistema avisa.
 
 ## Ver el planetario
 

@@ -109,6 +109,6 @@ Antes de subir un cambio:
 | Puerto 1521, 8000 o 5173 ocupado | Cierra lo que lo use (`scripts/apagar.sh`) o `fuser -k 8000/tcp`. |
 | Scripts con `\r: command not found` (Windows) | Clonaste fuera de WSL. Vuelve a clonar dentro de Ubuntu (`cd ~`). |
 | `ORA-00942` o «no such table» | Faltan las tablas: corre `make migrate` otra vez (es repetible). En `make sql`, corre antes `make db-lector`. |
-| «No pude reconocer» con una foto buena | Necesita unas 10 estrellas visibles. Usa el modo noche con el celular apoyado, apunta lejos de focos y edificios, o toma la foto con el botón de cámara para enviar también la brújula. |
+| «No pude reconocer» con una foto buena | Necesita unas 10 estrellas visibles. Usa el modo noche con el celular apoyado, apunta lejos de focos y edificios, o toma la foto con «Apuntar al cielo», en el celular, para enviar también la dirección. |
 | La separación del cielo confunde techos o árboles | Sin un modelo entrenado se usa la regla escrita a mano («Cómo funciona» dice cuál está activo). Corre `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` y `make entrenar`. |
 | Mac con chip Apple: Oracle no arranca | La imagen de Oracle es para Intel/AMD. Usa Linux/WSL o conéctate a la base de otra persona. |

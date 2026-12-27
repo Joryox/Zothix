@@ -255,7 +255,7 @@ def contexto() -> dict:
     ctx["hoy"] = FECHA_ENTREGA
     ctx["fecha_larga"] = fecha_larga(FECHA_ENTREGA)
     ctx["versiones"] = {n: v for n in ("django", "django-ninja", "uvicorn", "oracledb", "torch", "scikit-learn",
-                                       "astropy", "numpy", "scipy", "pillow", "weasyprint") if (v := _version(n))}
+                                       "astropy", "numpy", "scipy", "pillow", "pygeomag", "weasyprint") if (v := _version(n))}
     pkg = carga_json(RAIZ / "frontend" / "package.json")
     deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
     ctx["versiones_web"] = {n: deps[n].lstrip("^~") for n in ("react", "react-router-dom", "vite", "typescript")

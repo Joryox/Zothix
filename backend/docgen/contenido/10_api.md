@@ -14,7 +14,7 @@ Todas empiezan con `/api/v1/`. Esta lista se lee de la propia API al generar el 
 
 - `foto` (obligatoria): la fotografía, JPEG, PNG o WebP.
 - `fecha`, `lat`, `lon` o `lugar` (opcionales): cuándo y dónde se tomó, si la foto no lo trae.
-- `rumbo`, `altura`, `giro`, `campo` (opcionales): lo que midieron los sensores del celular y el campo del lente.
+- `rumbo`, `altura`, `giro`, `campo` (opcionales): hacia dónde apuntaba la cámara (el rumbo, contra el norte verdadero) y el campo del lente.
 - `compartir_lugar` (opcional, falso si no se envía): si se guarda el lugar redondeado.
 
 Responde con un JSON que trae:
@@ -29,6 +29,10 @@ Responde con un JSON que trae:
 - `id`: el número del registro guardado en la tabla `analisis`.
 
 Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si pesa más de 15 MB, con el 413; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.
+
+## La ruta del cielo
+
+`GET /api/v1/cielo` recibe `lat`, `lon` y, si no es para ahora, `fecha`. Responde dónde están el Sol, la Luna y los planetas; `local_a_cielo`, la rotación con la que el navegador coloca las estrellas del catálogo; y `declinacion`, los grados que hay que sumar a la brújula para tener el norte verdadero. La usan el planetario y «Apuntar».
 
 ## Sesión
 

@@ -32,7 +32,7 @@ analisis:
   lat: "Latitud del lugar, redondeada a 0.1° (unos 11 km). Solo si el usuario lo permite."
   lon: "Longitud del lugar, redondeada a 0.1°. Solo si el usuario lo permite."
   origen: "De dónde salieron la fecha y el lugar: exif, formulario, sensores, mixto o ninguno."
-  rumbo: "Hacia dónde apuntaba la cámara según la brújula (0° = norte, 90° = este)."
+  rumbo: "Hacia dónde apuntaba la cámara según la brújula, contra el norte verdadero (0° = norte, 90° = este)."
   altura: "Inclinación de la cámara sobre el horizonte (0° = horizonte, 90° = arriba)."
   giro: "Cuánto estaba girado el celular sobre su propio eje (0° = el borde de arriba de la foto apunta hacia el cielo)."
   ancho: "Ancho, en píxeles, de la foto analizada (reducida a 1024 px de lado mayor)."
