@@ -3,8 +3,8 @@
 93 fotos de cielo nocturno con licencia libre (CC BY, CC BY-SA, CC0 o dominio público), bajadas de Wikimedia
 Commons y reducidas a 1024 px de lado largo, sin metadatos (no llevan GPS ni datos de la cámara). Se usan para entrenar
 y probar el paso 2 del sistema, «Separar el cielo». Cada foto lleva en `fotos.json` sus marcas: qué cuadritos de 32 px son
-cielo (1) y cuáles no (0). Un programa las propuso y un asistente de inteligencia artificial las corrigió foto por foto;
-en la pantalla «Fotos de entrenamiento» se pueden revisar y corregir.
+cielo (1) y cuáles no (0). Un programa las propuso y después se corrigieron foto por foto;
+en la pantalla «Fotos de entrenamiento» el equipo las puede revisar.
 
 21 fotos se apartan para la **prueba** y nunca se usan para entrenar. Las de un mismo autor están todas del mismo lado
 (campo `grupo` de `fotos.json`; las del observatorio ESO cuentan como un solo autor), porque suelen ser del mismo lugar o de

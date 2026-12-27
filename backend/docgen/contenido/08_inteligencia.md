@@ -35,7 +35,7 @@ Después la foto se endereza según el EXIF y **se reduce a 1 024 píxeles de la
 
 **Cómo se evita la fuga de datos.** Dos fotos del mismo bosque y la misma noche son casi iguales. Si una estuviera en entrenamiento y la otra en prueba, el modelo «reconocería» el lugar en vez de aprender qué es el cielo, y la medición saldría inflada. Por eso cada foto pertenece a un **grupo** (columna `grupo` de la tabla `foto_entrenamiento`): el de su autor o, si la tomó el equipo, el de su noche. Todas las fotos de un grupo van al mismo conjunto, y el comando de entrenamiento no arranca si encuentra un grupo repartido entre los dos.
 
-**Quién marcó las fotos.** Un programa propuso por dónde pasa el borde del cielo, a partir de la textura y los puntos de luz, y un asistente de inteligencia artificial corrigió las marcas foto por foto, mirando cada imagen. En la pantalla «Fotos de entrenamiento» el equipo puede revisarlas y corregirlas pintando sobre la foto; la columna `revisada_por` guarda quién lo hizo{% if fotos.revisadas_equipo %} (hasta ahora, {{ fotos.revisadas_equipo }} de {{ fotos.total }}){% endif %}.
+**Quién marcó las fotos.** Un programa propuso por dónde pasa el borde del cielo, a partir de la textura y los puntos de luz. Después se corrigieron las marcas foto por foto, mirando cada imagen. En la pantalla «Fotos de entrenamiento» el equipo puede revisarlas pintando sobre la foto, y la columna `revisada_por` guarda quién lo hizo. Hasta ahora el equipo ha revisado {{ fotos.revisadas_equipo }} de {{ fotos.total }}.
 
 **Los cuatro modelos comparados:**
 
