@@ -67,6 +67,16 @@ constelacion_reconocida:
   analisis: "Análisis al que pertenece."
   constelacion: "Constelación que aparece."
   estrellas: "Cuántas estrellas de esa constelación se reconocieron en la foto."
+cuerpo_reconocido:
+  _: "La Luna, el Sol y los planetas que se marcaron en cada análisis: los que se vieron y los que solo se calcularon."
+  id: "Identificador."
+  analisis: "Análisis al que pertenece."
+  cuerpo: "Qué es: Luna, Sol, Mercurio, Venus, Marte, Júpiter, Saturno, Urano o Neptuno. No se repite en un mismo análisis."
+  x: "Posición horizontal en la foto analizada (px). Si se vio, es donde está la luz; si no, donde debía estar."
+  y: "Posición vertical en la foto analizada (px)."
+  visto: "Si el sistema lo vio en la foto (1) o solo lo calculó (0)."
+  certeza: "Qué tan seguro está de lo que vio: es, casi seguro o parece. Vacío si solo se calculó."
+  separacion: "A cuántos grados quedó lo que se vio de lo que se calculó. Vacío si no se sabía hacia dónde apuntaba la foto."
 foto_entrenamiento:
   _: "Las fotos del conjunto de datos con las que aprende el paso 2. El archivo vive en datos/entrenamiento/, sin GPS."
   id: "Identificador de la foto."

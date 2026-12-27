@@ -542,7 +542,7 @@
    }
   ],
   "unicas": [],
-  "filas": 13
+  "filas": 36
  },
  "estrella_reconocida": {
   "columnas": [
@@ -626,7 +626,7 @@
   ],
   "checks": [],
   "unicas": [],
-  "filas": 607
+  "filas": 2535
  },
  "constelacion_reconocida": {
   "columnas": [
@@ -712,7 +712,115 @@
     "constelacion"
    ]
   ],
-  "filas": 135
+  "filas": 375
+ },
+ "cuerpo_reconocido": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "cuerpo",
+    "tipo": "NVARCHAR2(10)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "x",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "y",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "visto",
+    "tipo": "NUMBER(1)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "certeza",
+    "tipo": "NVARCHAR2(12)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "separacion",
+    "tipo": "FLOAT(126)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "analisis",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "analisis",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "cuerpo_rec_analisis_f0466e06",
+    "unico": false,
+    "columnas": [
+     "analisis"
+    ]
+   },
+   {
+    "nombre": "cuerpo_unico",
+    "unico": true,
+    "columnas": [
+     "analisis",
+     "cuerpo"
+    ]
+   },
+   {
+    "nombre": "sys_c0010198",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010197",
+    "sql": "\"VISTO\" IN (0,1)"
+   }
+  ],
+  "unicas": [
+   [
+    "analisis",
+    "cuerpo"
+   ]
+  ],
+  "filas": 0
  },
  "foto_entrenamiento": {
   "columnas": [

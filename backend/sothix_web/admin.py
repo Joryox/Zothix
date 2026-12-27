@@ -1,4 +1,4 @@
-"""Admin de Django (/api/admin/): las 9 tablas de Oracle vistas desde el navegador.
+"""Admin de Django (/api/admin/): las 10 tablas de Oracle vistas desde el navegador.
 
 El catálogo y los resultados son de solo lectura (los escriben `cargar_catalogo` y el análisis); las fotos de
 entrenamiento y sus cuadritos se pueden corregir; los modelos solo se pueden activar o desactivar."""
@@ -59,12 +59,28 @@ class ConstelacionReconocidaEnLinea(admin.TabularInline):
         return False
 
 
+class CuerpoReconocidoEnLinea(admin.TabularInline):
+    model = m.CuerpoReconocido
+    extra = 0
+    can_delete = False
+    readonly_fields = ("cuerpo", "visto", "certeza", "separacion", "x", "y")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(m.CuerpoReconocido)
+class CuerpoReconocidoAdmin(SoloLectura):
+    list_display = ("analisis", "cuerpo", "visto", "certeza", "separacion", "x", "y")
+    list_filter = ("cuerpo", "visto", "certeza")
+
+
 @admin.register(m.Analisis)
 class AnalisisAdmin(admin.ModelAdmin):
     list_display = ("id", "creado", "modo", "reconocida", "estrellas_detectadas", "estrellas_reconocidas",
                     "fraccion_cielo", "calidad", "segundos")
     list_filter = ("reconocida", "modo", "calidad")
-    inlines = [ConstelacionReconocidaEnLinea, EstrellaReconocidaEnLinea]
+    inlines = [CuerpoReconocidoEnLinea, ConstelacionReconocidaEnLinea, EstrellaReconocidaEnLinea]
 
     def get_readonly_fields(self, request, obj=None):
         return [f.name for f in self.model._meta.fields]

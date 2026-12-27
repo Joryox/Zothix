@@ -1,7 +1,8 @@
 """Rutas del análisis de una fotografía del cielo nocturno (los 5 pasos de sothix/services/ia/analisis.py).
 
 Aquí solo se valida la petición, se le pasan a la inteligencia el catálogo y el modelo leídos de Oracle
-(sothix_web/datos.py) y se guarda el resultado en las tablas analisis, estrella_reconocida y constelacion_reconocida.
+(sothix_web/datos.py) y se guarda el resultado en las tablas analisis, estrella_reconocida, constelacion_reconocida y
+cuerpo_reconocido.
 La foto se lee en memoria y nunca se escribe en disco ni en la base de datos."""
 from __future__ import annotations
 
@@ -63,6 +64,9 @@ def _guardar(reg: dict, request: HttpRequest, modelo_id: int | None, compartir_l
         m.ConstelacionReconocida.objects.bulk_create([
             m.ConstelacionReconocida(analisis=a, constelacion_id=c["abreviatura"], estrellas=c["estrellas"])
             for c in reg["constelaciones"]])
+        m.CuerpoReconocido.objects.bulk_create([
+            m.CuerpoReconocido(analisis=a, cuerpo=c["nombre"], x=c["x"], y=c["y"], visto=c["visto"],
+                               certeza=c["certeza"], separacion=c["separacion"]) for c in reg["cuerpos"]])
     return a
 
 
@@ -133,10 +137,11 @@ def detalle(request: HttpRequest, aid: int):
                  for e in a.estrellas.select_related("estrella")]
     constelaciones = [dict(abreviatura=c.constelacion_id, nombre=c.constelacion.nombre, estrellas=c.estrellas)
                       for c in a.constelaciones.select_related("constelacion")]
+    cuerpos = list(a.cuerpos.values("cuerpo", "x", "y", "visto", "certeza", "separacion"))
     campos = {f.name: getattr(a, f.attname) for f in m.Analisis._meta.fields if f.name not in ("usuario",)}
     campos["creado"] = a.creado.isoformat()
     campos["fecha_foto"] = a.fecha_foto.isoformat() if a.fecha_foto else None
-    return dict(**campos, estrellas=estrellas, constelaciones=constelaciones)
+    return dict(**campos, estrellas=estrellas, constelaciones=constelaciones, cuerpos=cuerpos)
 
 
 @router.get("/lugares", summary="Ciudades de México para cuando la foto no trae GPS")

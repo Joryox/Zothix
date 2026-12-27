@@ -1,8 +1,9 @@
 """Las tablas de SothiX en Oracle, descritas con el ORM de Django (python manage.py migrate las crea).
 
-Son 9 tablas propias en 3 grupos, más las de cuentas que trae Django (auth_user):
+Son 10 tablas propias en 3 grupos, más las de cuentas que trae Django (auth_user):
 - Catálogo: lo que el sistema sabe del cielo (constelacion, estrella, linea_constelacion).
-- Análisis: lo que salió de cada fotografía analizada (analisis, estrella_reconocida, constelacion_reconocida).
+- Análisis: lo que salió de cada fotografía analizada (analisis, estrella_reconocida, constelacion_reconocida,
+  cuerpo_reconocido).
   Nunca se guarda la foto; el lugar solo se guarda si el usuario lo permite, y redondeado a 0.1° (unos 11 km).
 - Aprendizaje: las fotos con las que se entrena el modelo que separa el cielo, sus cuadritos marcados a mano y los
   modelos entrenados con sus métricas (foto_entrenamiento, bloque_etiquetado, modelo).
@@ -181,7 +182,7 @@ class Analisis(models.Model):
     estrellas_detectadas = models.PositiveIntegerField()
     estrellas_reconocidas = models.PositiveIntegerField()
     reconocida = models.BooleanField("se reconocieron las estrellas")
-    modo = models.CharField(max_length=30)  # a ciegas, con brújula, estimada con la brújula, sin reconocer
+    modo = models.CharField(max_length=30)  # a ciegas, con brújula, corregida con la Luna, estimada con la brújula…
     centro_ra = models.FloatField("ascensión recta del centro (°)", null=True, blank=True)
     centro_dec = models.FloatField("declinación del centro (°)", null=True, blank=True)
     angulo_norte = models.FloatField("dónde queda el norte en la foto (°)", null=True, blank=True)
@@ -234,3 +235,26 @@ class ConstelacionReconocida(models.Model):
 
     def __str__(self) -> str:
         return f"análisis {self.analisis_id}: {self.constelacion_id} ({self.estrellas})"
+
+
+class CuerpoReconocido(models.Model):
+    """La Luna, el Sol o un planeta marcado en la foto. `visto` separa lo que el sistema vio de lo que solo calculó."""
+
+    CERTEZAS = [("es", "Es"), ("casi seguro", "Casi seguro"), ("parece", "Parece")]
+    analisis = models.ForeignKey(Analisis, on_delete=models.CASCADE, related_name="cuerpos", db_column="analisis")
+    cuerpo = models.CharField("qué es (la Luna, el Sol o un planeta)", max_length=10)
+    x = models.FloatField("x en la foto (px)")
+    y = models.FloatField("y en la foto (px)")
+    visto = models.BooleanField("se vio en la foto (si no, solo se calculó)")
+    certeza = models.CharField("qué tan seguro está el sistema de lo que vio", max_length=12, choices=CERTEZAS,
+                               null=True, blank=True)
+    separacion = models.FloatField("grados entre lo que se vio y lo que se calculó", null=True, blank=True)
+
+    class Meta:
+        db_table = "cuerpo_reconocido"
+        verbose_name = "cuerpo reconocido"
+        verbose_name_plural = "cuerpos reconocidos"
+        constraints = [models.UniqueConstraint(fields=["analisis", "cuerpo"], name="cuerpo_unico")]
+
+    def __str__(self) -> str:
+        return f"análisis {self.analisis_id}: {self.cuerpo} ({'visto' if self.visto else 'calculado'})"
