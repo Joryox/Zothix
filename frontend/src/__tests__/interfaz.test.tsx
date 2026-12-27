@@ -12,7 +12,7 @@ import Analizar from "../pages/Analizar";
 import ComoFunciona from "../pages/ComoFunciona";
 import Entrenamiento from "../pages/Entrenamiento";
 import Inicio from "../pages/Inicio";
-import { RESULTADO, fetchFalso } from "./datos";
+import { RESULTADO, SOLO_LUNA, fetchFalso } from "./datos";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -46,6 +46,25 @@ describe("visor", () => {
     expect(container.querySelectorAll(".capa-no-cielo rect").length).toBe(0);
     fireEvent.click(screen.getByLabelText("Lo que no es cielo"));
     expect(container.querySelectorAll(".capa-no-cielo rect").length).toBe(1);
+  });
+
+  it("circulo_lleno_lo_que_vio_y_punteado_lo_que_calculo", () => {
+    const { container } = render(<Visor r={RESULTADO} />);
+    expect(container.querySelectorAll(".capa-planetas circle.visto").length).toBe(1);
+    expect(container.querySelectorAll(".capa-planetas circle.calculado").length).toBe(1);
+    expect(screen.getByText(/Marte: debería estar aquí, pero no se ve/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Planetas y Luna"));
+    expect(container.querySelector(".capa-planetas")).toBeNull();
+    expect(screen.queryByText(/debería estar aquí/)).toBeNull();
+  });
+
+  it("la_luna_se_marca_aunque_no_se_reconozcan_estrellas", () => {
+    const { container } = render(<Visor r={SOLO_LUNA} />);
+    const c = container.querySelector(".capa-planetas circle.moon.visto") as SVGCircleElement;
+    expect([c.getAttribute("cx"), c.getAttribute("cy")]).toEqual(["500", "300"]);
+    expect(Number(c.getAttribute("r"))).toBeGreaterThan(30);                    // la rodea, no la tapa
+    expect(screen.getByText("¿Luna?")).toBeTruthy();                            // «parece» no es «es»
+    expect(screen.queryByText(/debería estar aquí/)).toBeNull();
   });
 
   it("los_nombres_junto_a_la_orilla_no_salen_cortados", () => {
@@ -85,6 +104,20 @@ describe("analizar", () => {
     expect(screen.getByText(/se exige 10\^9 a ciegas/)).toBeTruthy();       // paso 4: la regla de Bayes
     expect(screen.getByText(/fuerza 0[.,]70/)).toBeTruthy();                      // paso 5: la regla difusa que disparó
     expect(screen.getByText(/análisis n.º 41 guardado/)).toBeTruthy();
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("si_es_la_luna_dice_como_lo_supo_y_pregunta_lo_que_falta", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/lugares": LUGARES, "/api/v1/analisis": SOLO_LUNA })));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    Element.prototype.scrollIntoView = () => undefined;
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "luna.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Parece la Luna"));
+    expect(screen.getByText(/es la única luz grande rodeada de puro cielo/)).toBeTruthy();
+    expect(screen.getByText(/¿Cuándo y dónde la tomaste\?/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Escribir la fecha y el lugar" }));
+    expect(document.activeElement).toBe(screen.getByLabelText(/Fecha y hora en que se tomó/));
     expect(await sinViolaciones(container)).toEqual([]);
   });
 
@@ -193,7 +226,8 @@ describe("páginas", () => {
     const ex = (fotos: number, reconocidas: number) => ({ fotos, reconocidas, correctas: reconocidas, equivocadas: 0 });
     const REC = { fecha: "2026-12-26", semilla: 7, simulados: { ...g, por_estrellas: [{ desde: 5, hasta: 9, casos: 20, tasa: 0.9 }] }, con_brujula: g, con_techos: { ...g, iou_cielo: 0.9 }, espejo: { simulados: { casos: 50, aceptados: 0, mayor_evidencia: 3 }, fotos: { casos: 25, aceptados: 0, mayor_evidencia: 2 } },
       reales: { fotos: 15, reconocidas: 6 }, tiempos: { fotos: 5, medio: 1.4, maximo: 4.2 },
-      examen: { aptas: ex(8, 6), no_aptas: ex(2, 0), celular: ex(8, 6), camara: ex(0, 0) } };
+      examen: { aptas: ex(8, 6), no_aptas: ex(2, 0), celular: ex(8, 6), camara: ex(0, 0) },
+      luna: { examen: { lunas: 20, focos: 15, solo_foto: { reconocidas: 13, otra_luz: 0, focos_parece: 4, focos_seguro: 0 }, con_fecha: { reconocidas: 14, otra_luz: 0, focos_parece: 5, focos_seguro: 0 } } } };
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/modelos": MODELOS, "/metricas/reconocimiento.json": REC,
       "/api/v1/salud/detalle": { estrellas: 5044, constelaciones: 88, analisis: 3, fotos_entrenamiento: 40, cuadritos: 30720, modelo: { id: 3, nombre: "Bosque aleatorio", exactitud: 0.93, version: 1 } },
@@ -207,6 +241,7 @@ describe("páginas", () => {
     await waitFor(() => expect(screen.getByText("Cielos simulados, a ciegas")).toBeTruthy());
     expect(screen.getByText("6 (75.0 %)")).toBeTruthy();                       // el examen con fotos nuevas
     expect(screen.queryByText(/nuevas aptas, de cámara/)).toBeNull();        // un grupo sin fotos no se muestra
+    for (const t of ["13 de 20", "14 de 20", "4 de 15", "5 de 15"]) expect(screen.getByText(t)).toBeTruthy();   // la Luna y los focos
     expect(screen.getByText(/Aceptó 0 de 50 cielos simulados en espejo y 0 de 25 fotos reales/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/5.044 estrellas|5,044 estrellas|5 044 estrellas/)).toBeTruthy());
     expect(await sinViolaciones(container)).toEqual([]);

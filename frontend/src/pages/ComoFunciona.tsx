@@ -12,6 +12,8 @@ interface Detalle {
 interface Grupo { casos: number; reconocidos: number; tasa: number; equivocados: number; tasa_10: number | null; casos_10: number; error_px_medio: number | null }
 interface Espejo { casos: number; aceptados: number; mayor_evidencia: number }
 interface Examen { fotos: number; reconocidas: number; correctas: number; equivocadas: number }
+interface CuentaLuna { reconocidas: number; otra_luz: number; focos_parece: number; focos_seguro: number }
+interface GrupoLuna { lunas: number; focos: number; solo_foto: CuentaLuna; con_fecha: CuentaLuna }
 /** Lo que escribe `python manage.py evaluar` en frontend/public/metricas/reconocimiento.json. */
 interface MetricasReconocimiento {
   fecha: string; semilla: number;
@@ -20,6 +22,7 @@ interface MetricasReconocimiento {
   espejo: { simulados: Espejo; fotos?: Espejo };
   reales?: { fotos: number; reconocidas: number };
   examen?: { aptas: Examen; no_aptas: Examen; celular: Examen; camara: Examen };
+  luna?: { ajuste: GrupoLuna; examen: GrupoLuna };
   tiempos?: { fotos: number; medio: number; maximo: number };
 }
 
@@ -30,9 +33,9 @@ const pct = (n: number) => `${fmt(n * 100)} %`;
 const QUE_HACE: Record<number, string> = {
   1: "Lee la fecha, la hora, el lugar y la cámara guardados dentro de la foto (EXIF). Si la foto se tomó con el botón de cámara, usa además el GPS del celular y, si se toca «Fijar dirección», su brújula y su inclinación. Nada de esto es obligatorio: sin fecha no se dibujan los planetas, y sin lugar no se dibuja el horizonte.",
   2: "Divide la foto en cuadritos de 32 × 32 píxeles y decide cuáles son cielo y cuáles son techo, árbol, edificio o suelo. Lo decide un modelo que aprendió de fotos ya marcadas. Así las luces de una casa no se confunden con estrellas.",
-  3: "Dentro del cielo, resta dos copias borrosas de la foto: lo que cambia despacio (el resplandor de la ciudad, una nube) se cancela y los puntos de luz quedan resaltados. Se queda con los que sobresalen al menos 5 veces el ruido y descarta las manchas grandes o alargadas (la Luna, focos, aviones). De cada estrella guarda su centro y su brillo.",
-  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad. Si no alcanza, lo intenta con las estrellas de otras partes de la foto; y si nada alcanza, dice que no pudo.",
-  5: "Con la orientación encontrada proyecta sobre la foto las líneas de las constelaciones, los nombres, los planetas, la Luna y el horizonte. Además estima qué tan oscuro es el cielo con lógica difusa: «si se ven estrellas débiles y el fondo es oscuro, el cielo es rural».",
+  3: "Dentro del cielo, resta dos copias borrosas de la foto: lo que cambia despacio (el resplandor de la ciudad, una nube) se cancela y los puntos de luz quedan resaltados. Se queda con los que sobresalen al menos 5 veces el ruido y descarta lo alargado (cables, aviones). De cada estrella guarda su centro y su brillo. Las luces grandes van aparte, porque pueden ser la Luna o un foco.",
+  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad. Si no alcanza, lo intenta con las estrellas de otras partes de la foto; y si nada alcanza, dice que no pudo. Después revisa las luces grandes con 9 reglas: calcula dónde estaba la Luna a esa hora en ese lugar y lo compara con la luz de la foto. Por eso puede responder «Es la Luna», «Casi seguro», «Parece» o «No es», y decir cómo lo supo.",
+  5: "Con la orientación encontrada proyecta sobre la foto las líneas de las constelaciones, los nombres y el horizonte. La Luna y los planetas llevan un círculo: lleno si se ven en la foto y punteado si solo se calculó dónde deberían estar. Además estima qué tan oscuro es el cielo con lógica difusa: «si se ven estrellas débiles y el fondo es oscuro, el cielo es rural».",
 };
 
 function Matriz({ m }: { m: Metricas }) {
@@ -125,6 +128,17 @@ function Reconocimiento() {
               <tr key={nombre}><td>{nombre}</td><td className="mono">{g.fotos}</td><td className="mono">{g.reconocidas} ({pct(g.reconocidas / g.fotos)})</td><td className="mono">{g.equivocadas}</td></tr>
             ))}
             {m.reales && <tr><td>De desarrollo: con ellas se corrigió el programa, así que no valen como examen</td><td className="mono">{m.reales.fotos}</td><td className="mono">{m.reales.reconocidas}</td><td className="mono">—</td></tr>}
+          </tbody>
+        </table>
+      )}
+      {m.luna && (
+        <table>
+          <caption className="pista">La Luna: {m.luna.examen.lunas} fotos nuevas con ella y {m.luna.examen.focos} con focos encendidos y sin Luna</caption>
+          <thead><tr><th>Qué se sabe</th><th>Encontró la Luna</th><th>Dijo «parece la Luna» de un foco</th><th>Dijo «es» o «casi seguro» de un foco</th></tr></thead>
+          <tbody>
+            {([["Solo la foto", m.luna.examen.solo_foto], ["También la fecha y el lugar", m.luna.examen.con_fecha]] as [string, CuentaLuna][]).map(([nombre, g]) => (
+              <tr key={nombre}><td>{nombre}</td><td className="mono">{g.reconocidas} de {m.luna!.examen.lunas}</td><td className="mono">{g.focos_parece} de {m.luna!.examen.focos}</td><td className="mono">{g.focos_seguro}</td></tr>
+            ))}
           </tbody>
         </table>
       )}

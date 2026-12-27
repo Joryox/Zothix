@@ -99,9 +99,6 @@ export interface Capas {
   lineas: { constelacion: string; tramos: Punto[][] }[];
   constelaciones: { abreviatura: string; nombre: string; x: number; y: number; rango: number }[];
   estrellas: EstrellaCapa[];
-  planetas: { nombre: string; x: number; y: number; magnitud: number }[];
-  luna: { nombre: string; x: number; y: number; iluminacion: number; fase_lunar: string } | null;
-  sol: { nombre: string; x: number; y: number } | null;
   horizonte: Punto[][] | null;
   cardinales: { texto: string; x: number; y: number }[];
 }
@@ -123,11 +120,22 @@ export interface Cuerpos {
   luna: { iluminacion: number; fase_lunar: string; alt?: number; direccion?: string; sobre_horizonte?: boolean; constelacion: string };
   sol: { alt?: number };
 }
+/** La Luna, el Sol o un planeta: `visto` separa lo que el sistema vio en la foto de lo que solo calculó. */
+export interface Astro {
+  clave: string; nombre: string; visto: boolean; certeza: string | null; x: number; y: number; radio: number | null;
+  separacion: number | null;
+}
+/** Qué es la luz grande de la foto y cómo lo supo (sothix/services/ia/cuerpos.py). */
+export interface RespuestaLuna {
+  regla: number; respuesta: "es" | "casi seguro" | "parece" | "no es" | "no cuadra"; titulo: string; detalle: string | null;
+  porque: string; pregunta: string | null;
+}
 export interface EstrellaReconocida { hip: number; nombre: string; constelacion: string; magnitud: number; x: number; y: number; error_px: number }
 export interface Resultado {
   id: number; imagen: string; ancho: number; alto: number; metadatos: Metadatos; pasos: Paso[];
   reconocida: boolean; modo: string; mensaje: string; capas: Capas | null; calidad: Calidad | null;
-  cuerpos: Cuerpos | null; constelaciones: { abreviatura: string; nombre: string; estrellas: number }[];
+  cuerpos: Cuerpos | null; luna: RespuestaLuna | null; astros: Astro[];
+  constelaciones: { abreviatura: string; nombre: string; estrellas: number }[];
   estrellas: EstrellaReconocida[];
   centro: { ra: number; dec: number; constelacion: string; constelacion_nombre: string; angulo_norte: number } | null;
   segundos: number;

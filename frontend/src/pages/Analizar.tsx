@@ -36,6 +36,7 @@ export default function Analizar() {
   const [error, setError] = useState<string | null>(null);
   const [r, setR] = useState<Resultado | null>(null);
   const resultado = useRef<HTMLDivElement>(null);
+  const campoFecha = useRef<HTMLInputElement>(null);
   const lista = useRef<{ de: File; foto: Promise<File> } | null>(null);   // la foto ya reducida, para no repetirlo
 
   useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
@@ -149,10 +150,10 @@ export default function Analizar() {
           {EJEMPLOS.map((x) => <button key={x.archivo} className="btn chico" onClick={() => void ejemplo(x)} disabled={esperando}>{x.texto}</button>)}
         </div>
         <details className="tecnico" open={!!(sinFecha || sinLugar)}>
-          <summary>Fecha y lugar (opcional: para dibujar planetas, Luna y horizonte)</summary>
+          <summary>Fecha y lugar (opcional: para reconocer mejor la Luna y dibujar los planetas y el horizonte)</summary>
           <div className="grid dos">
             <label className="campo">Fecha y hora en que se tomó (hora del lugar)
-              <input type="datetime-local" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+              <input ref={campoFecha} type="datetime-local" value={fecha} onChange={(e) => setFecha(e.target.value)} />
             </label>
             <label className="campo">Lugar
               <select value={lugar} onChange={(e) => setLugar(e.target.value)}>
@@ -191,9 +192,21 @@ export default function Analizar() {
         <div ref={resultado} className="resultado">
           <section className="glass card">
             <p className="grande" role="status">{r.mensaje}</p>
-            {r.capas ? <Visor r={r} /> : <img src={r.imagen} alt="La foto analizada" className="figura" />}
+            {r.capas || r.astros.length ? <Visor r={r} /> : <img src={r.imagen} alt="La foto analizada" className="figura" />}
             {credito && <p className="pista">{credito}</p>}
-            {(sinFecha || sinLugar) && r.reconocida && (
+            {r.luna && (   // las reglas 6 y 8 piden la dirección de la cámara; las demás, la fecha y el lugar
+              <>
+                {r.luna.detalle && <p>{r.luna.detalle}</p>}
+                <p><strong>Cómo lo supe:</strong> {r.luna.porque}</p>
+                {r.luna.pregunta && (
+                  <p className="aviso">
+                    {r.luna.pregunta}{" "}
+                    {![6, 8].includes(r.luna.regla) && <button className="btn chico" onClick={() => campoFecha.current?.focus()}>Escribir la fecha y el lugar</button>}
+                  </p>
+                )}
+              </>
+            )}
+            {(sinFecha || sinLugar) && r.reconocida && !r.luna?.pregunta && (
               <p className="aviso">
                 {sinFecha ? "La foto no trae la fecha" : "La foto no trae el lugar"}: escríbelo en «Fecha y lugar» y vuelve a
                 analizar para dibujar {sinFecha ? "los planetas, la Luna y el horizonte" : "el horizonte y los puntos cardinales"}.
@@ -221,12 +234,12 @@ export default function Analizar() {
               </section>
               <section className="glass card">
                 <h2>Planetas, Luna y calidad</h2>
-                {r.capas && (r.capas.planetas.length || r.capas.luna) ? (
+                {r.astros.length ? (
                   <ul className="lista-simple">
-                    {r.capas.planetas.map((p) => <li key={p.nombre}><span>{p.nombre}</span><span className="pista">magnitud {fmt(p.magnitud)}</span></li>)}
-                    {r.capas.luna && <li><span>Luna</span><span className="pista">{r.capas.luna.fase_lunar}</span></li>}
+                    {r.astros.map((a) => <li key={a.clave}><span>{a.nombre}</span><span className="pista">{a.visto ? "se ve en la foto" : "solo se calculó"}</span></li>)}
                   </ul>
-                ) : <p className="pista">{r.cuerpos ? "Ningún planeta ni la Luna caen dentro de la foto." : "Sin fecha no se pueden calcular los planetas ni la Luna."}</p>}
+                ) : <p className="pista">{r.luna?.respuesta === "no cuadra" ? "No los dibujo: la fecha o el lugar no cuadran con la foto."
+                  : r.cuerpos ? "Ningún planeta ni la Luna caen dentro de la foto." : "Sin fecha no se pueden calcular los planetas ni la Luna."}</p>}
                 {r.calidad?.aplica && r.calidad.indice != null && (
                   <>
                     <p>Cielo <strong>{r.calidad.categoria}</strong></p>

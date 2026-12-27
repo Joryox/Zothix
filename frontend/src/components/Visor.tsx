@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { Resultado } from "../api";
+import type { Astro, Resultado } from "../api";
 
 /** Las capas que se dibujan sobre la foto. El servidor ya calculó en qué píxel va cada cosa; aquí solo se dibuja. */
 export type Capa = "lineas" | "nombres" | "reconocidas" | "estrellas" | "planetas" | "horizonte" | "soloCielo" | "noCielo" | "detectadas";
@@ -47,13 +47,13 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
   const bloque = paso2?.bloque ?? 32;
   const estimada = r.modo === "estimada con la brújula";
   const k = r.capas;
+  const radio = (a: Astro) => Math.max(1.25 * (a.radio ?? 0), (a.clave === "moon" ? 16 : 10) * u);
   const mascara = ver("soloCielo") && !!paso2?.cielo;
 
   // Nombres sin encimarse: primero planetas y Luna, luego las constelaciones principales y al final las estrellas,
   // de la más brillante a la más débil. Un nombre que chocaría con otro ya puesto, o que cae fuera del cielo, no se
   // escribe; uno que quedaría cortado por la orilla de la foto se recorre hacia adentro.
   const etiquetas = useMemo(() => {
-    if (!k) return [];
     const esCielo = (x: number, y: number) => {
       const fila = paso2?.cielo?.[Math.floor(y / bloque)];
       return !fila || fila[Math.floor(x / bloque)] !== 0;
@@ -61,10 +61,13 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
     const letra = 13 * u;
     const lista: Etiqueta[] = [];
     if (ver("planetas")) {
-      for (const p of k.planetas) lista.push({ x: p.x + 13 * u, y: p.y + 5 * u, texto: p.nombre, clase: "planeta", tam: letra * 1.1, ancla: "start" });
-      if (k.luna) lista.push({ x: k.luna.x + 20 * u, y: k.luna.y + 5 * u, texto: `Luna (${Math.round(k.luna.iluminacion * 100)} %)`, clase: "planeta", tam: letra * 1.1, ancla: "start" });
+      for (const a of r.astros) {
+        const texto = a.certeza === "parece" ? `¿${a.nombre}?` : a.nombre, tam = letra * 1.1;
+        const w = 0.6 * tam * texto.length, lejos = radio(a) + 4 * u;
+        lista.push({ x: a.x + lejos + w > r.ancho ? a.x - lejos - w : a.x + lejos, y: a.y + 5 * u, texto, clase: "planeta", tam, ancla: "start" });
+      }
     }
-    if (ver("nombres")) {
+    if (k && ver("nombres")) {
       for (const c of [...k.constelaciones].sort((a, b) => a.rango - b.rango)) lista.push({ x: c.x, y: c.y, texto: c.nombre, clase: "constelacion", tam: letra * (c.rango === 1 ? 1.3 : 1.15), ancla: "middle" });
       for (const e of k.estrellas.filter((e) => e.nombre).sort((a, b) => a.magnitud - b.magnitud)) lista.push({ x: e.x + 9 * u, y: e.y - 7 * u, texto: e.nombre as string, clase: "estrella", tam: letra, ancla: "start" });
     }
@@ -80,11 +83,12 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
       return [{ ...t, x: t.ancla === "middle" ? x0 + w / 2 : x0, y }];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [k, u, capas, fijas, mascara, paso2, bloque, r.ancho, r.alto]);
+  }, [k, r.astros, u, capas, fijas, mascara, paso2, bloque, r.ancho, r.alto]);
 
   const disponibles = (Object.keys(NOMBRES_CAPAS) as Capa[]).filter((c) =>
     c === "noCielo" || c === "soloCielo" ? !!paso2?.cielo && !!k : c === "detectadas" ? !!paso3?.detectadas?.length :
-      c === "planetas" ? !!k && (k.planetas.length > 0 || !!k.luna) : c === "horizonte" ? !!k?.horizonte : !!k);
+      c === "planetas" ? r.astros.length > 0 : c === "horizonte" ? !!k?.horizonte : !!k);
+  const calculados = r.astros.filter((a) => !a.visto);
   return (
     <figure className="visor">
       <div ref={caja} className={`visor-lienzo ${estimada ? "estimada" : ""}`}
@@ -136,10 +140,9 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
               {r.estrellas.map((e) => <circle key={e.hip} cx={e.x} cy={e.y} r={9 * u} vectorEffect="non-scaling-stroke" />)}
             </g>
           )}
-          {ver("planetas") && k && (
+          {ver("planetas") && (
             <g className="capa-planetas">
-              {k.planetas.map((p) => <circle key={p.nombre} cx={p.x} cy={p.y} r={10 * u} vectorEffect="non-scaling-stroke" />)}
-              {k.luna && <circle className="luna" cx={k.luna.x} cy={k.luna.y} r={16 * u} vectorEffect="non-scaling-stroke" />}
+              {r.astros.map((a) => <circle key={a.clave} className={`${a.clave} ${a.visto ? "visto" : "calculado"}`} cx={a.x} cy={a.y} r={radio(a)} vectorEffect="non-scaling-stroke" />)}
             </g>
           )}
           <g className="capa-nombres">
@@ -147,7 +150,14 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
           </g>
         </svg>
         {estimada && <span className="sello">Posición estimada con la brújula (puede fallar 10–20°)</span>}
+        {r.modo === "corregida con la Luna" && !!k && <span className="sello">Dibujado con la brújula, corregida con la Luna</span>}
       </div>
+      {ver("planetas") && r.astros.length > 0 && (
+        <figcaption className="leyenda pista">
+          {calculados.length < r.astros.length && <span><i className="marca visto" />Lo que vi en la foto</span>}
+          {calculados.length > 0 && <span><i className="marca calculado" />{calculados.map((a) => a.nombre).join(", ")}: debería estar aquí, pero no se ve. Solo lo calculé.</span>}
+        </figcaption>
+      )}
       {controles && (
         <fieldset className="capas">
           <legend className="sr-only">Capas del dibujo</legend>

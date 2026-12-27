@@ -216,7 +216,11 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
 .capa-detectadas circle { fill: none; stroke: #e9c46a; stroke-width: 1.2px; }
 .capa-estrellas circle { opacity: .9; }
 .capa-planetas circle { fill: none; stroke: #ffb38a; stroke-width: 2px; }
-.capa-planetas circle.luna { stroke: #f2f0e6; }
+.capa-planetas circle.moon { stroke: #f2f0e6; }
+.capa-planetas circle.calculado { stroke-dasharray: 1 6; stroke-linecap: round; }
+.leyenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s1); }
+.leyenda .marca { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; vertical-align: -2px; }
+.leyenda .marca.calculado { border-style: dotted; }
 .capa-nombres .planeta { fill: #ffd2b8; font-weight: 600; }
 .capa-horizonte polyline { fill: none; stroke: #e9c46a; stroke-width: 2px; stroke-dasharray: 6 4; }
 .capa-horizonte text { fill: #e9c46a; font-weight: 600; }

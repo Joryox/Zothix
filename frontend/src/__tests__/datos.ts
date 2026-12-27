@@ -21,12 +21,12 @@ export const RESULTADO: Resultado = {
     lineas: [{ constelacion: "Ori", tramos: [[[10, 10], [20, 30]], [[20, 30], [50, 40]]] }],
     constelaciones: [{ abreviatura: "Ori", nombre: "Orión", x: 30, y: 25, rango: 1 }],
     estrellas: [{ hip: 27989, x: 200, y: 150, magnitud: 0.5, color_bv: 1.8, nombre: "Betelgeuse", designacion: "α Ori" }],
-    planetas: [{ nombre: "Júpiter", x: 300, y: 200, magnitud: -2.5 }],
-    luna: null, sol: null,
     horizonte: [[[0, 700], [1024, 690]]],
     cardinales: [{ texto: "E", x: 500, y: 695 }],
   },
-  calidad: null, cuerpos: null,
+  calidad: null, cuerpos: null, luna: null,
+  astros: [{ clave: "jupiter", nombre: "Júpiter", visto: true, certeza: "es", x: 300, y: 200, radio: null, separacion: 0.2 },
+    { clave: "mars", nombre: "Marte", visto: false, certeza: null, x: 600, y: 300, radio: null, separacion: null }],
   constelaciones: [{ abreviatura: "Ori", nombre: "Orión", estrellas: 3 }],
   estrellas: [
     { hip: 27989, nombre: "Betelgeuse", constelacion: "Ori", magnitud: 0.5, x: 10, y: 10, error_px: 0.5 },
@@ -35,6 +35,15 @@ export const RESULTADO: Resultado = {
   ],
   centro: { ra: 83.8, dec: -1.2, constelacion: "Ori", constelacion_nombre: "Orión", angulo_norte: 12 },
   segundos: 2.3,
+};
+/** Una foto en la que solo se reconoció la Luna, sin saber cuándo ni dónde se tomó. */
+export const SOLO_LUNA: Resultado = {
+  ...RESULTADO, id: 42, reconocida: false, modo: "sin reconocer", capas: null, calidad: null, centro: null, constelaciones: [], estrellas: [],
+  metadatos: { ...RESULTADO.metadatos, fecha: null, lat: null, lon: null, rumbo: null, altura: null, giro: null, origen: "ninguno" },
+  mensaje: "Parece la Luna, el satélite de la Tierra. No reconocí estrellas en esta foto.",
+  luna: { regla: 9, respuesta: "parece", titulo: "Parece la Luna, el satélite de la Tierra.", detalle: null,
+    porque: "es la única luz grande rodeada de puro cielo. Un foco lejano podría verse igual.", pregunta: "¿Cuándo y dónde la tomaste? Así lo compruebo." },
+  astros: [{ clave: "moon", nombre: "Luna", visto: true, certeza: "parece", x: 500, y: 300, radio: 30, separacion: null }],
 };
 RESULTADO.calidad = (RESULTADO.pasos[4].datos as { calidad: Resultado["calidad"] }).calidad;
 
