@@ -33,9 +33,9 @@ web-celular: ## Interfaz por HTTPS en tu red local para probar el celular (brúj
 demo: ## API en segundo plano + interfaz (apagar: scripts/apagar.sh)
 	scripts/demo.sh
 test: ## Pruebas de backend y frontend
-	$(PY) pytest -q && cd frontend && npm test
+	$(PY) pytest -q && cd ../frontend && npm test
 lint: ## ruff y ESLint
-	$(PY) ruff check sothix sothix_web docgen ../tests && cd frontend && npm run lint
+	$(PY) ruff check sothix sothix_web docgen ../tests && cd ../frontend && npm run lint
 entrenar: ## Entrena y compara los modelos que separan el cielo; activa el mejor
 	$(MANAGE) entrenar_segmentacion
 evaluar: ## Mide el reconocimiento (cielos simulados y fotos reales) y guarda las métricas del documento
