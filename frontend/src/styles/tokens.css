@@ -1,6 +1,6 @@
 /* Tokens de diseño: una sola paleta oscura, un solo acento (el azul del logo) y vidrio esmerilado.
-   El tema claro existe para quien lo prefiera; las pruebas comprueban contraste AA (4.5:1) en los dos. */
-:root, :root[data-theme="dark"] {
+   El tema claro existe para quien lo prefiera («Apuntar» siempre es oscura, para no deslumbrar de noche); las pruebas comprueban contraste AA (4.5:1) en los dos. */
+:root, :root[data-theme="dark"], .apuntar {
   --bg: #05070a;
   --surface: rgba(255, 255, 255, 0.045);
   --surface-strong: rgba(255, 255, 255, 0.09);

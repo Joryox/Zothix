@@ -4,7 +4,7 @@ import { ESCENAS, ErrorApi, enviarArchivos, obtener, type FotoEntrenamiento } fr
 import { Etiquetador } from "../components/Etiquetador";
 import { useSesion } from "../components/Sesion";
 import { Titulo } from "../components/ui";
-import { direccion, useSensores } from "../sensores";
+import { angulos, direccion, useSensores } from "../sensores";
 
 interface Lista {
   resumen: { total: number; revisadas: number; prueba: number; escenas: Record<string, number> };
@@ -20,14 +20,12 @@ function Subir({ subida }: { subida: (f: FotoEntrenamiento) => void }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sens = useSensores();
+  const hacia = sens.marco && angulos(sens.marco);
   const enviarFoto = async (archivo: File | null, conSensores: boolean) => {
     if (!archivo) return;
     const datos = new FormData();
     datos.append("foto", archivo); datos.append("escena", escena);
-    if (conSensores && sens.rumbo != null && sens.altura != null) {
-      datos.append("rumbo", String(sens.rumbo)); datos.append("altura", String(sens.altura));
-      if (sens.giro != null) datos.append("giro", String(sens.giro));
-    }
+    if (conSensores && hacia) for (const [dato, grados] of Object.entries(hacia)) datos.append(dato, String(grados));
     setOcupado(true); setError(null);
     try { subida(await enviarArchivos<FotoEntrenamiento>("/entrenamiento/fotos", datos)); }
     catch (e) { setError(e instanceof ErrorApi ? e.message : "No se pudo subir la foto."); }
@@ -48,13 +46,13 @@ function Subir({ subida }: { subida: (f: FotoEntrenamiento) => void }) {
           <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={ocupado}
             onChange={(e) => { void enviarFoto(e.target.files?.[0] ?? null, false); e.target.value = ""; }} />
         </label>
-        <label className="btn primary camara-linea" onClick={() => { void sens.activar(); }}>
+        <label className="btn primary con-brujula" onClick={() => { void sens.activar(); }}>
           Tomar con la cámara
           <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={ocupado}
             onChange={(e) => { void enviarFoto(e.target.files?.[0] ?? null, true); e.target.value = ""; }} />
         </label>
       </div>
-      {sens.activos && <p className="pista">{sens.rumbo != null ? `Brújula: ${sens.rumbo}° (${direccion(sens.rumbo)}), ${sens.altura}° hacia arriba` : "Buscando la brújula…"}</p>}
+      {sens.activos && <p className="pista">{hacia ? `Brújula: ${Math.round(hacia.rumbo)}° (${direccion(hacia.rumbo)}), ${Math.round(hacia.altura)}° hacia arriba` : "Buscando la brújula…"}</p>}
       {ocupado && <p className="pista" role="status">Subiendo y proponiendo las marcas…</p>}
       {error && <p className="mal" role="alert">{error}</p>}
     </section>

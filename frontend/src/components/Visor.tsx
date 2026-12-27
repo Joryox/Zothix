@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Astro, Resultado } from "../api";
+import { colorEstrella } from "../cielo";
 
 /** Las capas que se dibujan sobre la foto. El servidor ya calculó en qué píxel va cada cosa; aquí solo se dibuja. */
 export type Capa = "lineas" | "nombres" | "reconocidas" | "estrellas" | "planetas" | "horizonte" | "soloCielo" | "noCielo" | "detectadas";
@@ -12,15 +13,6 @@ const INICIALES: Record<Capa, boolean> = {
   lineas: true, nombres: true, reconocidas: true, estrellas: false, planetas: true, horizonte: true, soloCielo: true,
   noCielo: false, detectadas: false,
 };
-
-/** Color aproximado de una estrella según su índice B−V (negativo azul, positivo rojo). */
-function colorEstrella(bv: number): string {
-  if (bv < 0) return "#b5d0ff";
-  if (bv < 0.4) return "#f4f7ff";
-  if (bv < 0.8) return "#fff3d1";
-  if (bv < 1.3) return "#ffd9a8";
-  return "#ffbb88";
-}
 
 const puntos = (t: [number, number][]) => t.map(([x, y]) => `${x},${y}`).join(" ");
 interface Etiqueta { x: number; y: number; texto: string; clase: string; tam: number; ancla: "middle" | "start" }

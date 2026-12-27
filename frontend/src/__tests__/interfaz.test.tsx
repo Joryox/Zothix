@@ -171,30 +171,6 @@ describe("cuando algo falla", () => {
     await expect(conReintento(pedir, () => undefined, 0)).rejects.toThrow();
     expect(pedir).toHaveBeenCalledTimes(1);
   });
-
-  it("la_brujula_no_se_manda_si_no_se_fija_la_direccion", async () => {
-    const enviados: FormData[] = [];
-    vi.stubGlobal("fetch", vi.fn(fetchFalso({
-      "/api/v1/lugares": LUGARES,
-      "/api/v1/analisis": (init?: RequestInit) => { enviados.push(init?.body as FormData); return { estado: 200, cuerpo: RESULTADO }; },
-    })));
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
-    vi.stubGlobal("isSecureContext", true);
-    Element.prototype.scrollIntoView = () => undefined;
-    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
-    fireEvent.click(screen.getByText("Tomar foto con la cámara"));
-    const girar = (alpha: number, beta: number) => fireEvent(window, Object.assign(new Event("deviceorientationabsolute"), { alpha, beta, gamma: 0 }));
-    await waitFor(() => { girar(300, 24); expect(screen.getByText(/Brújula:/)).toBeTruthy(); });   // el celular, hacia el piso
-    fireEvent.change(container.querySelector("input[capture]") as HTMLInputElement, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
-    await waitFor(() => expect(enviados.length).toBe(1));
-    expect(enviados[0].get("rumbo")).toBeNull();
-    expect(enviados[0].get("fecha")).toBeTruthy();                             // la hora sí es la de la foto
-    await waitFor(() => expect((screen.getByRole("button", { name: "Fijar dirección" }) as HTMLButtonElement).disabled).toBe(false));
-    girar(277, 128);
-    fireEvent.click(screen.getByRole("button", { name: "Fijar dirección" }));
-    await waitFor(() => expect(enviados.length).toBe(2));
-    expect(enviados[1].get("altura")).toBe("38");
-  });
 });
 
 describe("páginas", () => {
@@ -211,7 +187,8 @@ describe("páginas", () => {
 
   it("inicio_tiene_una_sola_accion_principal_y_los_5_pasos", async () => {
     const { container } = render(<MemoryRouter><Inicio /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: "Analizar una foto del cielo" })).toBeTruthy();
+    expect(container.querySelectorAll(".btn.primary").length).toBe(1);
+    expect(screen.getByRole("link", { name: "Subir una foto" }).getAttribute("href")).toBe("/analizar");   // una computadora no tiene brújula
     expect(container.querySelectorAll(".pasos-inicio li").length).toBe(5);
     expect(await sinViolaciones(container)).toEqual([]);
   });

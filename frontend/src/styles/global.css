@@ -192,10 +192,9 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
   border: 1px dashed var(--border); border-radius: var(--radius-sm); transition: border-color .2s, background .2s;
 }
 .zona-foto:hover, .zona-foto.encima, .zona-foto:focus-within { border-color: var(--accent); background: var(--surface); }
-/* Botones de cámara: solo en celulares (pantalla táctil o angosta); en la computadora basta elegir el archivo. */
-.card > .camara { display: none; justify-self: stretch; }
-.camara-linea { display: none; }
-@media (pointer: coarse), (max-width: 760px) { .card > .camara { display: flex; } .btn.camara-linea { display: inline-flex; } }
+/* Lo que necesita la brújula, solo en celulares (pantalla táctil o angosta). */
+.con-brujula { display: none; }
+@media (pointer: coarse), (max-width: 760px) { .btn.con-brujula { display: inline-flex; } .card > .btn.con-brujula { display: flex; justify-self: stretch; } }
 .ejemplos { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
 .consentimiento { display: flex; gap: var(--s1); align-items: center; font-size: .92rem; margin-top: var(--s2); }
 .consentimiento input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
@@ -251,6 +250,32 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
 .esfera:active { cursor: grabbing; }
 .planetario-barra { position: absolute; top: var(--s1); left: var(--s1); right: var(--s1); display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; padding: var(--s1); border-radius: var(--radius-sm); background: var(--bar); }
 .planetario-barra select, .planetario-barra input { min-height: 32px; padding: 0 var(--s1); }
+
+/* ---- Apuntar: la cámara a pantalla completa, siempre oscura, con los nombres encima ---- */
+.apuntar {
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; gap: var(--s1); overflow: hidden; background: #000; color: var(--text); outline: none;
+  padding: max(var(--s1), env(safe-area-inset-top)) max(var(--s1), env(safe-area-inset-right)) max(var(--s1), env(safe-area-inset-bottom)) max(var(--s1), env(safe-area-inset-left));
+}
+.apuntar > video, .apuntar > canvas, .apuntar > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.apuntar > svg circle { fill: none; stroke: #f4f7ff; stroke-width: 2px; stroke-dasharray: 1 6; stroke-linecap: round; }   /* punteado: lo que se calculó */
+.apuntar > svg .mira { stroke-width: 1.5px; stroke-dasharray: none; opacity: .75; }
+.apuntar > svg text { font-family: var(--font); font-size: 15px; fill: #f4f7ff; paint-order: stroke; stroke: rgba(0, 0, 0, .75); stroke-width: 3px; stroke-linejoin: round; }
+.apuntar .planeta circle { stroke: #ffb38a; }
+.apuntar .planeta text, .apuntar .moon text { fill: #ffd2b8; font-weight: 600; }
+.apuntar .sun circle { stroke: #ffd75e; }
+.apuntar .elegido circle { stroke-width: 3px; }
+.apuntar .elegido text { font-weight: 600; }
+.apuntar header, .apuntar .sol, .apuntar .ficha { position: relative; }
+.apuntar header { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.apuntar header span, .apuntar .cerrar { padding: 0 var(--s2); min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--bar); font-size: .88rem; }
+.apuntar .sol { padding: var(--s1) var(--s2); border-radius: var(--radius-sm); background: #ffd75e; color: #1a1400; font-weight: 600; text-align: center; }
+.apuntar .ficha { display: grid; gap: var(--s2); margin-top: auto; max-width: 560px; width: 100%; align-self: center; padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bar); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); }
+.apuntar .ficha h1 { font-size: 1.25rem; }
+.apuntar .ficha .btn.primary { margin-left: auto; }
+.apuntar .ficha > .btn.primary { margin: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .apuntar .ficha { align-self: flex-start; max-width: 330px; } }   /* celular acostado: el centro y los nombres quedan libres */
+.guia { display: flex; align-items: center; gap: var(--s2); }
+.guia svg { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Ventanas y pantalla de carga ---- */
 .modal-fondo { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--s2); background: rgba(0, 0, 0, .6); }

@@ -2,6 +2,9 @@ import { Link } from "react-router-dom";
 import { PASOS } from "../components/ComoLoHizo";
 import { Materia } from "../components/ui";
 
+// Una computadora no tiene brújula: ahí la acción principal es subir una foto.
+const CELULAR = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+
 export default function Inicio() {
   return (
     <>
@@ -11,7 +14,8 @@ export default function Inicio() {
           Toma una foto del cielo de noche con el celular. SothiX encuentra las estrellas, reconoce cuáles son y dibuja
           encima las constelaciones, los planetas y la Luna.
         </p>
-        <Link className="btn primary grande" to="/analizar">Analizar una foto del cielo</Link>
+        {CELULAR && <Link className="btn primary grande" to="/apuntar">Apuntar al cielo</Link>}
+        <Link className={`btn grande ${CELULAR ? "" : "primary"}`} to="/analizar">Subir una foto</Link>
       </section>
 
       <section className="glass card" aria-labelledby="pasos-inicio">

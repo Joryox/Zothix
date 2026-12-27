@@ -27,12 +27,12 @@ def test_la_barra_fija_no_tapa_lo_que_se_lee():
     assert len(libre) == 2 and libre[0] >= 113 and libre[1] >= 67
 
 
-def test_son_5_pantallas_y_ninguna_de_la_version_5():
-    """Inicio, Analizar, Planetario, Cómo funciona y Fotos de entrenamiento (más el admin de Django)."""
+def test_son_6_pantallas_y_ninguna_de_la_version_5():
+    """Inicio, Apuntar, Analizar, Planetario, Cómo funciona y Fotos de entrenamiento (más el admin de Django)."""
     paginas = sorted(f.stem for f in (R / "frontend/src/pages").glob("*.tsx"))
-    assert paginas == ["Analizar", "ComoFunciona", "Entrenamiento", "Inicio", "Planetario"]
+    assert paginas == ["Analizar", "Apuntar", "ComoFunciona", "Entrenamiento", "Inicio", "Planetario"]
     app = (R / "frontend/src/App.tsx").read_text()
-    for ruta in ("/analizar", "/planetario", "/como-funciona", "/entrenamiento"):
+    for ruta in ("/apuntar", "/analizar", "/planetario", "/como-funciona", "/entrenamiento"):
         assert f'path="{ruta}"' in app
     for f in (R / "frontend/src").rglob("*.ts*"):
         txt = f.read_text().lower()

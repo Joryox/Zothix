@@ -1,27 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Lugar } from "../api";
+import { aLocal, colorEstrella, cruz, deAltAz, deRaDec, fechaDeLaDireccion, punto, RAD, type Catalogo, type CieloAhora, type V3 } from "../cielo";
 import { Titulo } from "../components/ui";
 import { useApi } from "../hooks";
-import { direccion, useSensores } from "../sensores";
+import { angulos, corregir, direccion, redondearLugar, useSensores } from "../sensores";
 
-interface EstrellaCat { hip: number; ra: number; dec: number; magnitud: number; color_bv: number; nombre: string | null; constelacion: string }
-interface ConstCat { abreviatura: string; nombre: string; ra_etiqueta: number; dec_etiqueta: number; rango: number }
-interface Catalogo { estrellas: EstrellaCat[]; constelaciones: ConstCat[]; lineas: [string, number, number][] }
-interface Cuerpo { nombre: string; alt: number; az: number; magnitud?: number; iluminacion?: number; fase_lunar?: string; sobre_horizonte?: boolean }
-/** Respuesta de GET /cielo: el Sol, la Luna y los planetas, y la matriz que pasa del marco del lugar (este, norte,
- *  arriba) al del cielo. Con ella el navegador calcula la altura y el azimut de cada estrella del catálogo. */
-interface CieloAhora { momento: string; fase: string | null; fase_clave: string | null; sol: Cuerpo; luna: Cuerpo; planetas: Cuerpo[]; local_a_cielo: number[][] }
-
-type V3 = [number, number, number];
-const R = Math.PI / 180;
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const deRaDec = (ra: number, dec: number): V3 => [Math.cos(dec * R) * Math.cos(ra * R), Math.cos(dec * R) * Math.sin(ra * R), Math.sin(dec * R)];
-/** Del cielo al lugar: l = Mᵀ·s (M tiene como columnas el este, el norte y el «arriba» del lugar). */
-const aLocal = (M: number[][], s: V3): V3 => [
-  M[0][0] * s[0] + M[1][0] * s[1] + M[2][0] * s[2], M[0][1] * s[0] + M[1][1] * s[1] + M[2][1] * s[2], M[0][2] * s[0] + M[1][2] * s[1] + M[2][2] * s[2]];
-const deAltAz = (alt: number, az: number): V3 => [Math.sin(az * R) * Math.cos(alt * R), Math.cos(az * R) * Math.cos(alt * R), Math.sin(alt * R)];
-const colorBV = (bv: number) => (bv < 0 ? "#b5d0ff" : bv < 0.4 ? "#f4f7ff" : bv < 0.8 ? "#fff3d1" : bv < 1.3 ? "#ffd9a8" : "#ffbb88");
 const CARDINALES: [number, string][] = [[0, "N"], [45, "NE"], [90, "E"], [135, "SE"], [180, "S"], [225, "SO"], [270, "O"], [315, "NO"]];
 const COLOR_PLANETA: Record<string, string> = { Mercurio: "#c9b79c", Venus: "#fff1c4", Marte: "#ff8a5c", Júpiter: "#f2d4a6", Saturno: "#e8d08a", Urano: "#a8e3f0", Neptuno: "#7fa6ff" };
 
@@ -33,19 +16,13 @@ function sumarHoras(local: string, h: number) {
   return d.toISOString().slice(0, 16);
 }
 
-/** /planetario?fecha=2026-12-28T21:00 abre el cielo de ese momento (hora del lugar); sin fecha, el de ahora. */
-function deLaDireccion(): string | null {
-  const f = new URLSearchParams(window.location.search).get("fecha");
-  return f && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(f) ? f : null;
-}
-
 export default function Planetario() {
   const lugares = useApi<Lugar[]>("/lugares");
   const catalogo = useApi<Catalogo>("/catalogo?magnitud=5.5");
   const sens = useSensores();
   const [lugar, setLugar] = useState("tesh");
   const [gps, setGps] = useState<{ lat: number; lon: number } | null>(null);
-  const [fecha, setFecha] = useState<string | null>(deLaDireccion);      // null = ahora
+  const [fecha, setFecha] = useState<string | null>(fechaDeLaDireccion); // null = ahora
   const [cielo, setCielo] = useState<CieloAhora | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [vista, setVista] = useState({ az: 135, alt: 35, campo: 100 });
@@ -83,8 +60,10 @@ export default function Planetario() {
   }, [cielo, catalogo.datos]);
 
   useEffect(() => {
-    if (conSensores && sens.rumbo != null && sens.altura != null) setVista((v) => ({ ...v, az: sens.rumbo as number, alt: sens.altura as number }));
-  }, [conSensores, sens.rumbo, sens.altura]);
+    if (!conSensores || !sens.marco) return;
+    const { rumbo, altura } = angulos(corregir(sens.marco, cielo?.declinacion ?? 0));   // de la brújula al norte verdadero
+    setVista((v) => ({ ...v, az: rumbo, alt: altura }));
+  }, [conSensores, sens.marco, cielo?.declinacion]);
 
   const dibujar = useCallback(() => {
     const c = lienzo.current;
@@ -102,15 +81,15 @@ export default function Planetario() {
     if (!locales || !cielo) return;
     // Proyección estereográfica centrada en la dirección a la que se mira (conserva las formas, como Stellarium).
     const d = deAltAz(vista.alt, vista.az);
-    const der: V3 = [Math.cos(vista.az * R), -Math.sin(vista.az * R), 0];
-    const arr = cross(der, d);
-    const escala = W / 2 / (2 * Math.tan((vista.campo * R) / 4));
+    const der: V3 = [Math.cos(vista.az * RAD), -Math.sin(vista.az * RAD), 0];
+    const arr = cruz(der, d);
+    const escala = W / 2 / (2 * Math.tan((vista.campo * RAD) / 4));
     const cx = W / 2, cy = H / 2;
     const P = (l: V3, limite = -0.3): [number, number] | null => {
-      const z = dot(l, d);
+      const z = punto(l, d);
       if (z < limite) return null;
       const k = 2 / (1 + Math.max(z, -0.9999));
-      return [cx + k * dot(l, der) * escala, cy - k * dot(l, arr) * escala];
+      return [cx + k * punto(l, der) * escala, cy - k * punto(l, arr) * escala];
     };
     const zoom = Math.min(2.4, Math.max(0.8, 90 / vista.campo));
     // Líneas de las constelaciones
@@ -129,7 +108,7 @@ export default function Planetario() {
       if (e.magnitud > limiteMag) continue;
       const p = P(l, 0);
       if (!p || p[0] < -10 || p[0] > W + 10 || p[1] < -10 || p[1] > H + 10) continue;
-      ctx.fillStyle = colorBV(e.color_bv);
+      ctx.fillStyle = colorEstrella(e.color_bv);
       ctx.globalAlpha = fase === "dia" ? 0.25 : Math.min(1, 0.45 + (5 - e.magnitud) * 0.18);
       ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.7, (5.6 - e.magnitud) * 0.62) * zoom, 0, 7); ctx.fill();
     }
@@ -189,7 +168,7 @@ export default function Planetario() {
   };
   const acercar = (f: number) => setVista((v) => ({ ...v, campo: Math.max(15, Math.min(160, v.campo * f)) }));
   const miUbicacion = () => {
-    navigator.geolocation?.getCurrentPosition((p) => { setGps({ lat: p.coords.latitude, lon: p.coords.longitude }); setLugar("gps"); },
+    navigator.geolocation?.getCurrentPosition((p) => { setGps({ lat: redondearLugar(p.coords.latitude), lon: redondearLugar(p.coords.longitude) }); setLugar("gps"); },
       () => setError("No hay permiso para la ubicación: elige una ciudad."), { timeout: 15000 });
   };
   const apuntar = async () => { await sens.activar(); setConSensores(true); };
@@ -227,7 +206,7 @@ export default function Planetario() {
           <button className="btn chico" onClick={() => acercar(1 / 1.3)} aria-label="Acercar">+</button>
           <button className="btn chico" onClick={() => acercar(1.3)} aria-label="Alejar">−</button>
           <button className="btn chico" aria-pressed={nombres} onClick={() => setNombres(!nombres)}>Nombres</button>
-          <button className="btn chico camara-linea" aria-pressed={conSensores} onClick={() => void apuntar()}>Apuntar con el celular</button>
+          <button className="btn chico con-brujula" aria-pressed={conSensores} onClick={() => void apuntar()}>Apuntar con el celular</button>
         </div>
       </div>
       {error && <p className="mal" role="alert">{error}</p>}

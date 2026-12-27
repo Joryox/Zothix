@@ -8,8 +8,9 @@ import { T } from "./textos";
 
 const CAPTURA = new URLSearchParams(window.location.search).has("captura"); // modo para fotografiar sin animaciones
 
-// Las 5 pantallas. Cada una se descarga del servidor solo cuando se abre.
+// Las 6 pantallas. Cada una se descarga del servidor solo cuando se abre.
 const Inicio = lazy(() => import("./pages/Inicio"));
+const Apuntar = lazy(() => import("./pages/Apuntar"));
 const Analizar = lazy(() => import("./pages/Analizar"));
 const Planetario = lazy(() => import("./pages/Planetario"));
 const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
@@ -93,6 +94,7 @@ function Rutas() {
         <Suspense fallback={<p className="muted">{T.cargando}</p>}>
           <Routes location={loc}>
             <Route path="/" element={<Inicio />} />
+            <Route path="/apuntar" element={<Apuntar />} />
             <Route path="/analizar" element={<Analizar />} />
             <Route path="/planetario" element={<Planetario />} />
             <Route path="/como-funciona" element={<ComoFunciona />} />

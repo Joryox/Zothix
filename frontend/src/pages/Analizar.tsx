@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { conReintento, enviarArchivos, explicarFalla, type Lugar, type Resultado } from "../api";
 import { ComoLoHizo, PASOS } from "../components/ComoLoHizo";
 import { Medidor, Titulo } from "../components/ui";
 import { Visor } from "../components/Visor";
-import { MAX_MB, prepararFoto } from "../foto";
+import { MAX_MB, prepararFoto, recogerFoto } from "../foto";
 import { useApi } from "../hooks";
-import { direccion, useSensores, type Lectura } from "../sensores";
+import { direccion, type Lectura } from "../sensores";
 
 /** Fotos de ejemplo (Wikimedia Commons, licencias libres; créditos en public/ejemplos/CREDITOS.md). */
 const EJEMPLOS = [
@@ -15,18 +15,14 @@ const EJEMPLOS = [
   { archivo: "luna_arbol.jpg", texto: "Un árbol y la Luna", credito: "Chibi Medako, CC BY 3.0" },
   { archivo: "dia_azul.jpg", texto: "Una foto de día", credito: "Yowan christo, CC BY-SA 4.0" },
 ];
-const ahoraLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const fmt = (n: number, d = 1) => n.toLocaleString("es-MX", { maximumFractionDigits: d, minimumFractionDigits: d });
-
-type Fijada = Lectura & { momento: string };
 
 export default function Analizar() {
   const lugares = useApi<Lugar[]>("/lugares");
-  const sens = useSensores();
   const [archivo, setArchivo] = useState<File | null>(null);
   const [vista, setVista] = useState<string | null>(null);    // la foto elegida, para verla mientras se analiza
   const [credito, setCredito] = useState<string | null>(null);
-  const [lectura, setLectura] = useState<Fijada | null>(null); // hora y lugar al tomar la foto; la dirección, solo si se fija
+  const [lectura, setLectura] = useState<Lectura | null>(null); // lo que medía el celular al tomarla en «Apuntar»
   const [fecha, setFecha] = useState("");
   const [lugar, setLugar] = useState("");                      // id de /lugares, "gps" o "" (lo de la foto)
   const [compartir, setCompartir] = useState(false);
@@ -49,7 +45,14 @@ export default function Analizar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido]);
 
-  const analizar = async (f: File | null = archivo, l: Fijada | null = lectura) => {
+  // La foto que se acaba de tomar en «Apuntar» llega con su dirección, su hora y su lugar.
+  useEffect(() => {
+    const tomada = recogerFoto();
+    if (tomada) elegir(tomada.archivo, tomada.lectura);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const analizar = async (f: File | null = archivo, l: Lectura | null = lectura) => {
     if (!f || esperando) return;
     setEsperando(true); setReintentando(false); setError(null); setR(null);
     if (lista.current?.de !== f) lista.current = { de: f, foto: prepararFoto(f) };
@@ -69,7 +72,7 @@ export default function Analizar() {
     if (lugar && lugar !== "gps") datos.append("lugar", lugar);
     else if ((lugar === "gps" || !lugar) && gps && l) { datos.append("lat", String(l.lat)); datos.append("lon", String(l.lon)); }
     if (fecha) datos.append("fecha", fecha);
-    else if (l) datos.append("fecha", l.momento);   // foto recién tomada: la hora es ahora
+    else if (l) datos.append("fecha", l.momento);
     datos.append("compartir_lugar", compartir ? "true" : "false");
     try {
       const res = await conReintento((corte) => enviarArchivos<Resultado>("/analisis", datos, corte), () => setReintentando(true));
@@ -81,20 +84,10 @@ export default function Analizar() {
     setEsperando(false);
   };
 
-  const elegir = (f: File | null, l: Fijada | null = null, c: string | null = null) => {
+  const elegir = (f: File | null, l: Lectura | null = null, c: string | null = null) => {
     setArchivo(f); setR(null); setError(null); setLectura(l); setCredito(c);
     setVista(f ? URL.createObjectURL(f) : null);
     if (f) void analizar(f, l);
-  };
-  const deCamara = (f: File | null) => {
-    // La brújula no se lee aquí: la cámara ya se cerró y el celular va hacia abajo. Vale solo si se toca «Fijar dirección».
-    const l = f && sens.activos ? { rumbo: null, altura: null, giro: null, lat: sens.lat, lon: sens.lon, precision: sens.precision, momento: ahoraLocal() } : null;
-    elegir(f, l);
-  };
-  const fijar = () => {
-    if (!lectura || sens.rumbo == null) return;
-    const l = { ...lectura, rumbo: sens.rumbo, altura: sens.altura, giro: sens.giro };
-    setLectura(l); void analizar(archivo, l);
   };
   const soltar = (e: DragEvent) => { e.preventDefault(); setArrastrando(false); elegir(e.dataTransfer.files?.[0] ?? null); };
   const ejemplo = async (x: typeof EJEMPLOS[number]) => {
@@ -110,7 +103,7 @@ export default function Analizar() {
   return (
     <>
       <Titulo titulo="Analizar una foto del cielo">
-        Sube o toma una foto del cielo de noche. El servidor reconoce las estrellas y dibuja encima las constelaciones,
+        Sube una foto del cielo de noche o apunta al cielo con tu celular. El servidor reconoce las estrellas y dibuja encima las constelaciones,
         los planetas y la Luna. La foto no se guarda.
       </Titulo>
 
@@ -122,28 +115,9 @@ export default function Analizar() {
           <strong>{archivo ? archivo.name : "Elige o arrastra una foto"}</strong>
           <span className="pista">JPEG, PNG o WebP (no HEIC), hasta 15 MB</span>
         </label>
-        <label className="btn primary camara" onClick={() => { void sens.activar(); }}>
-          Tomar foto con la cámara
-          <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={esperando}
-            onChange={(e) => { deCamara(e.target.files?.[0] ?? null); e.target.value = ""; }} />
-        </label>
-        {sens.activos && (
-          <p className="pista" aria-live="polite">
-            {sens.rumbo != null ? `Brújula: ${sens.rumbo}° (${direccion(sens.rumbo)}), ${sens.altura}° sobre el horizonte` : "Buscando la brújula…"}
-            {" · "}{sens.lat != null ? `GPS ±${sens.precision} m` : "buscando el GPS…"}
-          </p>
-        )}
-        {sens.error && <p className="pista">{sens.error}</p>}
-        {lectura && (
-          <div className="aviso">
-            <p>
-              {lectura.rumbo != null ? `Dirección fijada: hacia el ${direccion(lectura.rumbo)} (${lectura.rumbo}°), a ${lectura.altura}° sobre el horizonte.` : "La foto se reconoce solo con sus estrellas, sin la brújula."}
-            </p>
-            {sens.rumbo != null && (
-              <p>Para ayudar a la búsqueda, apunta otra vez a donde tomaste la foto y toca{" "}
-                <button className="btn chico" onClick={fijar} disabled={esperando}>Fijar dirección</button></p>
-            )}
-          </div>
+        <Link className="btn primary con-brujula" to="/apuntar">Apuntar al cielo</Link>
+        {lectura?.rumbo != null && lectura.altura != null && (
+          <p className="pista">Apuntabas al {direccion(lectura.rumbo)} ({Math.round(lectura.rumbo)}°), a {Math.round(lectura.altura)}° sobre el horizonte.</p>
         )}
         <div className="ejemplos">
           <span className="pista">Ejemplos:</span>
@@ -194,14 +168,15 @@ export default function Analizar() {
             <p className="grande" role="status">{r.mensaje}</p>
             {r.capas || r.astros.length ? <Visor r={r} /> : <img src={r.imagen} alt="La foto analizada" className="figura" />}
             {credito && <p className="pista">{credito}</p>}
-            {r.luna && (   // las reglas 6 y 8 piden la dirección de la cámara; las demás, la fecha y el lugar
+            {r.luna && (   // las reglas 6 y 8 piden la dirección, que sale de «Apuntar al cielo»; las demás, la fecha y el lugar
               <>
                 {r.luna.detalle && <p>{r.luna.detalle}</p>}
                 <p><strong>Cómo lo supe:</strong> {r.luna.porque}</p>
                 {r.luna.pregunta && (
                   <p className="aviso">
                     {r.luna.pregunta}{" "}
-                    {![6, 8].includes(r.luna.regla) && <button className="btn chico" onClick={() => campoFecha.current?.focus()}>Escribir la fecha y el lugar</button>}
+                    {[6, 8].includes(r.luna.regla) ? <Link className="btn chico con-brujula" to="/apuntar">Apuntar al cielo</Link>
+                      : <button className="btn chico" onClick={() => campoFecha.current?.focus()}>Escribir la fecha y el lugar</button>}
                   </p>
                 )}
               </>
