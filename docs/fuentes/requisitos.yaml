@@ -304,8 +304,7 @@
   prioridad: Media
   paso: null
   objetivo: E4
-  falta: etapa 5
-  texto: "El servidor debe limitar cuántas fotos por minuto analiza desde una misma dirección de internet, con espacio para un salón completo."
+  texto: "El servidor debe analizar como máximo 60 fotos por minuto desde una misma dirección de internet, para que nadie lo sature. Alcanza para un salón completo."
   verificacion: "Al pasar el límite responde 429 con un mensaje claro."
   caso_uso: CU-08
   componente: backend/sothix/routers/analisis.py

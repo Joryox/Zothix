@@ -24,6 +24,7 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 - **Los secretos** (contraseñas de Oracle, clave de Django) viven solo en el archivo `.env` del servidor. No están en git, ni en las imágenes de Docker (`.dockerignore` los excluye), ni en este documento.
 - **La API corre sin privilegios:** el contenedor usa un usuario sin permisos de administrador (`sothix`, uid 10001).
 - **Límite de tamaño:** Caddy rechaza peticiones de más de 16 MB; la API, fotos de más de 15 MB o de más de 60 millones de píxeles.
+- **Límite de fotos:** como máximo 60 por minuto desde una misma dirección de internet (`backend/sothix/core/seguridad.py`). Al pasarse, responde con error 429 y pide esperar un minuto.
 - **Dos usuarios de Oracle:** `SOTHIX`, dueño de las tablas, que usa la API; y `SOTHIX_LECTOR`, que solo puede leer, para consultar con DBeaver o SQL*Plus sin riesgo de borrar algo.
 - **Respaldos:** `make respaldo-servidor` hace un respaldo de Oracle con Data Pump en el servidor y lo copia a la computadora del equipo; `scripts/restaurar.sh` regresa la base a ese respaldo. Se probó borrando y cambiando datos a propósito: al restaurar, todas las tablas quedaron como antes.
 

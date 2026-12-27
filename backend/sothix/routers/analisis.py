@@ -14,6 +14,7 @@ from ninja import File, Form
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
+from sothix.core.seguridad import demasiadas_fotos
 from sothix.services.ia import analisis as srv
 from sothix.services.ia import metadatos
 from sothix.utils.auth import CABECERA
@@ -74,6 +75,8 @@ def analizar(request: HttpRequest, foto: UploadedFile = File(...), fecha: str | 
     `fecha` (hora local, AAAA-MM-DDThh:mm), el lugar (`lugar` de /lugares, o `lat` y `lon`), los sensores del
     celular (`rumbo` 0–360°, `altura` −90 a 90°, `giro` −180 a 180°) y `campo` (grados del lado largo).
     Con `compartir_lugar=true` se guarda el lugar redondeado a 0.1°."""
+    if demasiadas_fotos(request.META.get("REMOTE_ADDR", "")):
+        raise HttpError(429, "Hay muchas fotos en espera. Intenta otra vez en un minuto.")
     contenido = leer_foto(foto)
     zona, alt_m = None, None
     if lugar:

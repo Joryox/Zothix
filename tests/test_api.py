@@ -195,6 +195,21 @@ def test_limite_de_intentos(cli):
                     headers=H).status_code == 429
 
 
+def test_limite_de_analisis_por_minuto(cli, monkeypatch):
+    from sothix.core import seguridad
+
+    monkeypatch.setattr(seguridad, "MAX_FOTOS", 2)
+    monkeypatch.setattr(seguridad, "_fotos", seguridad.defaultdict(list))
+
+    def subir():
+        return cli.post("/api/v1/analisis", files={"foto": ("x.txt", b"no es una foto", "text/plain")}, headers=H)
+    assert [subir().status_code for _ in range(3)] == [415, 415, 429]
+    assert "un minuto" in subir().json()["detail"]
+    for lista in seguridad._fotos.values():   # pasa el minuto: se puede otra vez
+        lista[:] = [t - seguridad.VENTANA_FOTOS_S for t in lista]
+    assert subir().status_code == 415
+
+
 def test_modelos_y_admin(cli):
     from django.contrib.auth.models import User
     from django.test import Client
