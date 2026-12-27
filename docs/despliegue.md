@@ -79,7 +79,7 @@ En tu computadora, desde la carpeta del proyecto:
 ```bash
 cp deploy/servidor.env.example deploy/servidor.env   # este archivo no va a git
 nano deploy/servidor.env                             # SERVIDOR, LLAVE, DOMINIO y RAMA
-git push -u origin v6                                # el servidor baja el código de GitHub
+git push -u origin v7                                # el servidor baja el código de GitHub
 scripts/desplegar.sh preparar
 ```
 
@@ -139,6 +139,7 @@ No la copies a ningún archivo del proyecto.
 ## 6. Costo y cómo apagarlo
 
 - **Costo:** la m7i-flex.large cuesta unos **0.10 USD por hora** (unos 70 USD al mes), pagados con los créditos de la cuenta nueva. El disco y la IP elástica suman unos centavos al día.
+- **Cuánto duran los créditos:** la cuenta nueva trae 100 USD. Con la máquina siempre encendida se gastan unos 2.50 USD al día, así que alcanzan para unos 39 días. El plan gratuito termina a los 6 meses o cuando se acaban los créditos, lo que pase primero ([preguntas frecuentes de AWS](https://aws.amazon.com/free/faqs/)). Revisa cuánto queda en *Billing* → *Credits*.
 - **Después de la calificación:**
   - *EC2* → la máquina → *Instance state* → **Stop**. Deja de cobrar por hora; la base se conserva.
   - Si ya no la vas a usar, haz **Terminate** y libera la IP elástica (*Release*).
