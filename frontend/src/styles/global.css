@@ -103,6 +103,10 @@ label.campo { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0
 .fila-botones { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
 .chip { display: inline-block; margin-left: var(--s1); padding: 0 var(--s1); line-height: 1.7; font-size: .72rem; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
 
+/* La barra de arriba se queda fija. Cuando la página baja sola (al resultado, o al campo que se elige con el teclado), se
+   deja libre su alto para que no tape lo que se quiere leer. */
+html { scroll-padding-top: 128px; }
+
 /* ---- Barra superior: en el celular, dos renglones (logo y «Más»; luego las tres pantallas principales) ---- */
 .topbar {
   position: sticky; top: var(--s1); z-index: 50; width: calc(100% - 2 * var(--s2)); max-width: calc(1080px - 2 * var(--s2));
@@ -263,6 +267,7 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
 
 /* ---- Computadora ---- */
 @media (min-width: 761px) {
+  html { scroll-padding-top: 84px; }
   .card { padding: var(--s3); }
   .topbar { flex-wrap: nowrap; gap: var(--s2); padding: var(--s1) var(--s2); }
   .marca { padding-left: 0; }

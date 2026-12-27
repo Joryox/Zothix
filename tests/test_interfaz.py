@@ -19,6 +19,14 @@ def test_es_responsiva():
     assert re.search(r"@media \(max-width: \d+px\)", css) and "minmax(" in css
 
 
+def test_la_barra_fija_no_tapa_lo_que_se_lee():
+    """Al terminar el análisis la página baja sola al resultado: sin este espacio, la barra tapaba el mensaje (en un
+    celular de 360 px, 96 px). La barra mide 113 px de alto en el celular y 67 en la computadora, con su margen."""
+    css = (R / "frontend/src/styles/global.css").read_text(encoding="utf-8")
+    libre = [int(v) for v in re.findall(r"html \{ scroll-padding-top: (\d+)px; \}", css)]
+    assert len(libre) == 2 and libre[0] >= 113 and libre[1] >= 67
+
+
 def test_son_5_pantallas_y_ninguna_de_la_version_5():
     """Inicio, Analizar, Planetario, Cómo funciona y Fotos de entrenamiento (más el admin de Django)."""
     paginas = sorted(f.stem for f in (R / "frontend/src/pages").glob("*.tsx"))
