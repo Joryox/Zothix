@@ -24,3 +24,6 @@ guia_personal/
 deploy/servidor.env
 *.pem
 backend/static_build/
+# Se crean solos al generar el documento
+docs/generado/documento.html
+docs/generado/capturas_compuestas/
