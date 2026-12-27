@@ -157,7 +157,9 @@ def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
                       if ex else ""),
                      s["tasa_10"] >= 0.95 and mal == 0)
         error = s["error_px_medio"] / 1024
-        out["E3"] = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados", error < 0.01)
+        # La meta de E3 tiene tres partes. Solo se da por cumplida cuando las tres están medidas.
+        out["E3"] = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados. Pendiente: "
+                     "los datos sin respaldo y la prueba con personas", None if error < 0.01 else False)
     else:
         out["E2"] = out["E3"] = ("Pendiente: falta make evaluar (300 cielos)", None)
     if servidor.get("fotos"):
@@ -173,6 +175,10 @@ def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
 def trazabilidad(req: list[dict]) -> list[list]:
     filas, faltan = [], []
     for r in req:
+        if r.get("falta"):   # aún no está hecho como dice el requisito: se dice, no se da por cumplido
+            filas.append([r["id"], r["objetivo"], f"Paso {r['paso']}" if r.get("paso") else "—", r["caso_uso"], "—", "—",
+                          "Falta"])
+            continue
         comp_ok = (RAIZ / r["componente"]).exists()
         arch, _, nombre = r["prueba"].partition("::")
         prueba_ok = (RAIZ / arch).exists() and nombre in (RAIZ / arch).read_text(encoding="utf-8")

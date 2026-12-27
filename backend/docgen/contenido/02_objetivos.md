@@ -1,12 +1,18 @@
 # Objetivos
 
+## Propósito
+
+**{{ obj.proposito }}**
+
+{{ obj.para_quien }}
+
 ## Objetivo general
 
 {{ obj.general }}
 
 ## Objetivos específicos
 
-Son cuatro. Cada uno corresponde a uno o más de los 5 pasos, tiene una meta que se puede medir y dice dónde se comprueba.
+Son cuatro. Los tres primeros son los tres verbos del sistema: **Ve**, **Reconoce** y **Explica**. El cuarto es el servidor. Cada uno tiene una meta que se puede medir y dice dónde se comprueba.
 
 {% for o in obj.especificos %}
 **{{ o.id }}. {{ o.titulo }}** (paso{{ "s" if o.pasos|length > 1 }} {{ o.pasos|join(", ") }}). {{ o.texto }}

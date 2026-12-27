@@ -63,10 +63,10 @@ actor "Equipo\\n(con sesión)" as E
 actor "Operador" as O
 E -up-|> U
 rectangle "SothiX" {
-  usecase "CU-01 Analizar una\\nfotografía del cielo" as CU1
+  usecase "CU-01 Descubrir qué hay\\nen una foto" as CU1
   usecase "CU-02 Tomar la fotografía\\ncon el celular" as CU2
-  usecase "CU-03 Ver el planetario" as CU3
-  usecase "CU-04 Consultar cómo\\nfunciona y las métricas" as CU4
+  usecase "CU-03 Saber qué buscar\\nesta noche" as CU3
+  usecase "CU-04 Ver cómo lo supo" as CU4
   usecase "CU-05 Subir y marcar\\nfotos de entrenamiento" as CU5
   usecase "CU-06 Entrenar y\\ncomparar los modelos" as CU6
   usecase "CU-07 Consultar la base\\nen el admin de Django" as CU7

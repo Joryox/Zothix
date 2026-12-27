@@ -1,10 +1,12 @@
-# Requisitos de SothiX 6 con su trazabilidad: cada uno dice a qué paso y objetivo pertenece, qué archivo lo cumple y
+# Requisitos de SothiX 7 con su trazabilidad: cada uno dice a qué paso y objetivo pertenece, qué archivo lo cumple y
 # qué prueba lo comprueba. docgen revisa que el archivo y la prueba existan antes de armar la matriz.
+# «falta: etapa N» = todavía no está hecho como dice el texto. La matriz lo muestra como «Falta» y make coherencia
+# falla mientras quede alguno. La línea se quita al terminar, cuando la prueba de verdad lo comprueba.
 - id: RF-01
   tipo: funcional
   prioridad: Alta
   paso: 1
-  objetivo: E2
+  objetivo: E1
   texto: "El sistema debe leer de la fotografía su fecha, hora y lugar (EXIF) y aceptar los datos de los sensores del celular; lo que escribe el usuario manda sobre lo que trae la foto."
   verificacion: "Una foto con EXIF da su fecha y lugar; si el formulario trae otra fecha, se usa la del formulario."
   historia: {id: HU-01, texto: "Como usuario quiero que el sistema sepa cuándo y dónde tomé la foto sin tener que escribirlo.", criterios: ["Se leen fecha y GPS del EXIF.", "Lo escrito en el formulario manda."]}
@@ -15,7 +17,7 @@
   tipo: funcional
   prioridad: Alta
   paso: 1
-  objetivo: E2
+  objetivo: E1
   texto: "El sistema debe responder con un mensaje claro cuando la imagen no es una fotografía del cielo nocturno: archivos dañados, fotos de día y capturas de pantalla o documentos."
   verificacion: "Una foto de día y una imagen con rectas perfectas (captura o documento) reciben un mensaje que dice por qué no sirven."
   historia: {id: HU-02, texto: "Como usuario quiero saber por qué no se pudo analizar mi archivo.", criterios: ["El mensaje dice qué falló.", "Nunca se inventa un resultado; un archivo que no es imagen ni siquiera se guarda."]}
@@ -104,8 +106,9 @@
   prioridad: Alta
   paso: 5
   objetivo: E3
-  texto: "El sistema debe guardar en Oracle el resultado de cada análisis (estrellas y constelaciones reconocidas, calidad, tiempo), nunca la fotografía; el lugar solo con permiso y redondeado."
-  verificacion: "Tras analizar, la tabla analisis tiene el resultado sin la foto; sin permiso no guarda el lugar y con permiso lo redondea."
+  falta: etapa 7
+  texto: "El sistema debe guardar en Oracle el resultado de cada análisis (estrellas y constelaciones reconocidas, calidad, recomendaciones y tiempo). Nunca guarda la foto. El lugar, solo con permiso y redondeado."
+  verificacion: "Tras analizar, la tabla analisis tiene el resultado sin la foto y la tabla recomendacion, lo que se recomendó; sin permiso no guarda el lugar y con permiso lo redondea."
   historia: {id: HU-10, texto: "Como usuario quiero que mi foto y mi ubicación exacta no se guarden.", criterios: ["La foto nunca se escribe en disco.", "El lugar se redondea a 0.1° y solo con permiso."]}
   caso_uso: CU-01
   componente: backend/sothix/routers/analisis.py
@@ -135,11 +138,12 @@
 - id: RF-13
   tipo: funcional
   prioridad: Media
-  paso: 5
+  paso: 6
   objetivo: E3
-  texto: "El sistema debe mostrar el cielo de un momento y un lugar (planetario) con constelaciones, planetas y Luna."
-  verificacion: "La API da la posición del Sol, la Luna y los planetas para una fecha y un lugar."
-  historia: {id: HU-13, texto: "Como usuario quiero ver qué hay en el cielo ahora o a otra hora.", criterios: ["Se elige la hora.", "En el celular se mueve al apuntar."]}
+  falta: etapa 9
+  texto: "La pantalla «Esta noche» debe decir, sin necesidad de una foto, hasta tres cosas que se ven esta noche desde un lugar, y enseñar en un mapa del cielo dónde están."
+  verificacion: "Para una fecha y un lugar, la API da las recomendaciones y la posición de los planetas y la Luna."
+  historia: {id: HU-13, texto: "Como usuario quiero saber qué buscar esta noche y hacia dónde mirar.", criterios: ["Cada cosa dice hacia dónde está y si es fácil de ver.", "El mapa marca esas tres cosas; en el celular se mueve al apuntar."]}
   caso_uso: CU-03
   componente: backend/sothix/routers/cielo.py
   prueba: tests/test_api.py::test_cielo_para_el_planetario
@@ -148,9 +152,10 @@
   prioridad: Alta
   paso: 5
   objetivo: E3
-  texto: "La pantalla del resultado debe mostrar la foto con capas que se prenden y se apagan: constelaciones, nombres, planetas y Luna, horizonte, lo que no es cielo y puntos detectados."
-  verificacion: "Cada capa se dibuja y desaparece al apagarla."
-  historia: {id: HU-14, texto: "Como usuario quiero elegir qué ver encima de mi foto.", criterios: ["Hay un interruptor por capa.", "Lo estimado con la brújula se marca como tal."]}
+  falta: etapa 8
+  texto: "El resultado debe mostrar la foto con las constelaciones dibujadas y un botón para verla sin líneas. Las demás capas (horizonte, puntos detectados y lo que no es cielo) están en «Ver por dentro»."
+  verificacion: "Las líneas y cada capa se dibujan y desaparecen al apagarlas."
+  historia: {id: HU-14, texto: "Como usuario quiero elegir qué ver encima de mi foto.", criterios: ["Un botón quita y pone las líneas.", "Lo estimado con la brújula se marca como tal."]}
   caso_uso: CU-01
   componente: frontend/src/components/Visor.tsx
   prueba: frontend/src/__tests__/interfaz.test.tsx::dibuja_las_capas_y_se_prenden_y_apagan
@@ -176,6 +181,54 @@
   caso_uso: CU-07
   componente: backend/sothix_web/admin.py
   prueba: tests/test_api.py::test_modelos_y_admin
+- id: RF-17
+  tipo: funcional
+  prioridad: Alta
+  paso: 6
+  objetivo: E3
+  falta: etapa 7
+  texto: "El sistema debe explicar con dos o tres frases sencillas qué se ve en la foto y qué tan oscuro estaba el cielo, usando solo lo que midió, el catálogo y fichas revisadas por una persona."
+  verificacion: "En todas las fotos de desarrollo, cada nombre y cada número de la explicación está en los hechos, en el catálogo o en una ficha revisada."
+  historia: {id: HU-17, texto: "Como usuario quiero que me expliquen lo que estoy viendo con palabras que entienda.", criterios: ["Lo principal se dice primero.", "No aparece ningún dato sin respaldo."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/explicacion.py
+  prueba: tests/test_explicacion.py::test_no_hay_datos_sin_respaldo
+- id: RF-18
+  tipo: funcional
+  prioridad: Alta
+  paso: 6
+  objetivo: E3
+  falta: etapa 7
+  texto: "El sistema debe recomendar hasta tres cosas que se vean esta noche desde ese lugar y que no salgan en la foto, y decir por qué: la regla que más pesó."
+  verificacion: "La misma foto, con la misma fecha y lugar, da siempre las mismas recomendaciones, y cada una guarda su puntaje y su regla."
+  historia: {id: HU-18, texto: "Como usuario quiero saber qué buscar después y por qué me lo recomiendan.", criterios: ["Son tres o menos y ninguna sale en la foto.", "Si no se conoce el lugar, se usa Ciudad de México y se dice."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/recomendacion.py
+  prueba: tests/test_recomendacion.py::test_recomienda_y_dice_por_que
+- id: RF-19
+  tipo: funcional
+  prioridad: Alta
+  paso: null
+  objetivo: E3
+  falta: etapa 8
+  texto: "Con «Ver por dentro», el sistema debe enseñar qué hizo con esa foto en cada verbo (Ve, Reconoce y Explica): la imagen, la técnica, el tiempo, el archivo del código y qué se guardó en Oracle."
+  verificacion: "La pantalla muestra los tres verbos con los datos que respondió el servidor para esa foto."
+  historia: {id: HU-19, texto: "Como profesor quiero ver qué hizo la inteligencia artificial con esta foto y dónde está en el código.", criterios: ["Está apagado al inicio.", "Los nombres de archivos y tablas vienen del servidor."]}
+  caso_uso: CU-04
+  componente: frontend/src/components/VerPorDentro.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::ver_por_dentro_muestra_los_tres_verbos
+- id: RF-20
+  tipo: funcional
+  prioridad: Media
+  paso: null
+  objetivo: E3
+  falta: etapa 8
+  texto: "El usuario debe poder escuchar la explicación en español y guardar la foto con las líneas y los nombres, sin datos de ubicación."
+  verificacion: "El botón «Escuchar» solo aparece si el aparato tiene voz en español, y la foto guardada no lleva metadatos."
+  historia: {id: HU-20, texto: "Como usuario quiero escuchar la explicación y guardar la foto para compartirla.", criterios: ["Sin voz en español, el botón no aparece.", "La foto guardada no dice dónde se tomó."]}
+  caso_uso: CU-01
+  componente: frontend/src/pages/Descubrir.tsx
+  prueba: frontend/src/__tests__/interfaz.test.tsx::escuchar_y_guardar_la_foto
 - id: RNF-01
   tipo: no funcional
   prioridad: Alta
@@ -246,3 +299,14 @@
   caso_uso: CU-05
   componente: backend/sothix/routers/cuentas.py
   prueba: tests/test_api.py::test_limite_de_intentos
+- id: RNF-08
+  tipo: no funcional
+  prioridad: Media
+  paso: null
+  objetivo: E4
+  falta: etapa 5
+  texto: "El servidor debe limitar cuántas fotos por minuto analiza desde una misma dirección de internet, con espacio para un salón completo."
+  verificacion: "Al pasar el límite responde 429 con un mensaje claro."
+  caso_uso: CU-08
+  componente: backend/sothix/routers/analisis.py
+  prueba: tests/test_api.py::test_limite_de_analisis_por_minuto

@@ -88,15 +88,19 @@ def revisar_objetivos(req: list[dict]) -> list[str]:
 def revisar_requisitos(req: list[dict]) -> list[str]:
     fallas = []
     casos = {c["id"] for c in yaml.safe_load((FUENTES / "casos_uso.yaml").read_text(encoding="utf-8"))}
+    if pendientes := [f"{r['id']} ({r['falta']})" for r in req if r.get("falta")]:
+        fallas.append("Requisitos sin terminar: " + ", ".join(pendientes))
     for r in req:
+        if r["caso_uso"] not in casos:
+            fallas.append(f"{r['id']}: caso de uso inexistente {r['caso_uso']}")
+        if r.get("falta"):
+            continue
         arch, _, nombre = r["prueba"].partition("::")
         if not (RAIZ / r["componente"]).exists():
             fallas.append(f"{r['id']}: componente inexistente {r['componente']}")
         if not (RAIZ / arch).exists() or f"{nombre}(" not in (RAIZ / arch).read_text(encoding="utf-8") \
                 and f"{nombre}\"" not in (RAIZ / arch).read_text(encoding="utf-8"):
             fallas.append(f"{r['id']}: prueba inexistente {r['prueba']}")
-        if r["caso_uso"] not in casos:
-            fallas.append(f"{r['id']}: caso de uso inexistente {r['caso_uso']}")
     sin_requisito = casos - {r["caso_uso"] for r in req}
     fallas += [f"El caso de uso {c} no tiene requisitos" for c in sorted(sin_requisito)]
     return fallas

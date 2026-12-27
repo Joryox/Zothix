@@ -4,6 +4,7 @@
 - {t: "Ascensión recta y declinación", d: "Las dos coordenadas de una estrella en el cielo, como la longitud y la latitud en la Tierra. Se miden en grados."}
 - {t: "Aumento de datos", d: "Dar al modelo versiones distintas de cada foto (volteada, recortada, más clara o más oscura) para que aprenda lo general y no se aprenda las fotos de memoria."}
 - {t: "AWS EC2", d: "Servicio de Amazon que renta computadoras en internet. SothiX corre en una de ellas (m7i-flex.large)."}
+- {t: "Base de conocimientos", d: "Lo que el sistema experto sabe antes de ver la foto: las fichas y las reglas para recomendar."}
 - {t: "Bayes (teorema de)", d: "Regla de probabilidad para decidir entre dos explicaciones: aquí, si las estrellas coinciden con el catálogo de verdad o por casualidad."}
 - {t: "Bosque aleatorio", d: "Modelo de aprendizaje automático que junta las respuestas de muchos árboles de decisión."}
 - {t: "Caddy", d: "Servidor web que entrega la interfaz, reenvía /api a Django y obtiene solo el certificado HTTPS."}
@@ -19,7 +20,9 @@
 - {t: "Época", d: "Una vuelta completa del entrenamiento: la red ve una vez cada foto. La red del paso 2 se entrena 40 épocas."}
 - {t: "Exactitud", d: "Parte de los cuadritos de prueba que el modelo clasificó bien."}
 - {t: "EXIF", d: "Datos que la cámara guarda dentro de la foto: fecha, hora, lugar (GPS) y lente."}
+- {t: "Ficha", d: "Texto corto sobre una constelación, un planeta o la Luna: qué es, cómo encontrarlo y un dato curioso. Solo se muestra si la revisó una persona."}
 - {t: "Fuga de datos", d: "Cuando el modelo ve al entrenar algo de las fotos con las que se le va a medir (por ejemplo, otra foto del mismo lugar y la misma noche). La medición sale mejor de lo que es."}
+- {t: "Hechos", d: "Lo que se sabe de una foto: qué se reconoció, cuántas estrellas hay, qué tan oscuro estaba el cielo y, si se conocen, la fecha y el lugar."}
 - {t: "Hipótesis", d: "Una orientación posible de la cámara, propuesta por un triángulo de la foto que se parece a uno del catálogo. Se prueban decenas de miles en cada intento y se acepta, si acaso, una."}
 - {t: "HTTPS", d: "Conexión cifrada entre el navegador y el servidor. El celular solo permite usar la cámara, la brújula y el GPS con HTTPS."}
 - {t: "IoU (intersección sobre unión)", d: "Qué tanto coincide el cielo que marcó el modelo con el cielo real: 1 = idénticos, 0 = nada en común."}
@@ -30,13 +33,15 @@
 - {t: "Magnitud", d: "Medida del brillo de una estrella: más pequeña = más brillante. A simple vista se llega a unos 6."}
 - {t: "Mínimos cuadrados", d: "Método para ajustar un modelo a mediciones haciendo lo más pequeña posible la suma de los errores al cuadrado."}
 - {t: "Modelo (de aprendizaje automático)", d: "Programa que aprende, con ejemplos ya marcados, a responder una pregunta; aquí, si un cuadrito es cielo."}
+- {t: "Motor de reglas", d: "La parte del sistema experto que compara los hechos con las reglas y decide cuánto pesa cada una. En SothiX usa lógica difusa."}
 - {t: "Oracle", d: "El gestor de base de datos donde SothiX guarda el catálogo, los análisis, las fotos de entrenamiento y los modelos."}
 - {t: "ORM", d: "Parte de Django que convierte las tablas de la base en clases de Python, para no escribir SQL a mano."}
 - {t: "Pérdida", d: "Número que dice cuánto se equivoca la red mientras entrena; entrenar es ir bajándolo."}
-- {t: "Planetario", d: "Pantalla que dibuja el cielo de un momento y un lugar, con constelaciones, planetas y Luna."}
+- {t: "Planetario", d: "Mapa del cielo de un momento y un lugar, con constelaciones, planetas y Luna. En SothiX es el mapa de «Esta noche»."}
 - {t: "Precisión y sensibilidad", d: "De lo que el modelo llamó cielo, qué parte lo era (precisión); de lo que era cielo, qué parte encontró (sensibilidad)."}
 - {t: "Red neuronal convolucional", d: "Modelo que aprende a reconocer patrones en imágenes mirando pequeñas ventanas de píxeles."}
 - {t: "Regresión logística", d: "Modelo sencillo que calcula una probabilidad a partir de una suma ponderada de medidas."}
 - {t: "Sensores del celular", d: "La brújula (rumbo), el acelerómetro (inclinación y giro) y el GPS (lugar), que el navegador entrega con permiso."}
+- {t: "Sistema experto", d: "Programa que da consejos como lo haría alguien que sabe del tema. Tiene tres partes: hechos, base de conocimientos y motor. En SothiX es el paso 6."}
 - {t: "Sobreajuste", d: "Cuando un modelo se aprende de memoria los ejemplos y falla con fotos nuevas (mucho mejor en entrenamiento que en prueba)."}
 - {t: "Validación cruzada", d: "Forma de comparar modelos sin gastar las fotos de prueba: las de entrenamiento se reparten en partes, se entrena con todas menos una, se mide con esa y se repite hasta que cada parte sirvió para medir."}
