@@ -12,12 +12,14 @@
 
 ## Objetivos específicos
 
-Son cuatro. Los tres primeros son los tres verbos del sistema: **Ve**, **Reconoce** y **Explica**. El cuarto es el servidor. Cada uno tiene una meta que se puede medir y dice dónde se comprueba.
+Son cuatro. Los tres primeros son los tres verbos del sistema: **Ve**, **Reconoce** y **Explica**. El cuarto es el servidor. Cada uno tiene una o más metas que se pueden medir y dice dónde se comprueban.
 
 {% for o in obj.especificos %}
 **{{ o.id }}. {{ o.titulo }}** (paso{{ "s" if o.pasos|length > 1 }} {{ o.pasos|join(", ") }}). {{ o.texto }}
 
-- *Meta:* {{ o.meta }}.
+{% for m in o.metas %}
+- *Meta{{ " " ~ loop.index if o.metas|length > 1 }}:* {{ m }}.
+{% endfor %}
 - *Dónde se comprueba:* {{ o.donde }}.
 
 {% endfor %}
@@ -29,7 +31,11 @@ La tabla compara cada meta con lo medido. La columna «Medido» se llena sola al
 {{ tabla("Metas de los objetivos específicos y lo medido", ["Id", "Objetivo", "Meta", "Medido", "Resultado"], filas_obj(), clase="obj compacta") }}
 
 {% if rec.get("simulados") and rec.simulados.tasa < 0.95 %}
-{{ nota("La meta de E2 se refiere a cielos con 10 o más estrellas visibles. Con menos estrellas el reconocimiento es más difícil: de 5 a 9 estrellas apenas hay triángulos para comparar, y el sistema prefiere decir «no pude reconocer» antes que arriesgar una respuesta equivocada. Contando también esos cielos, la tasa es " ~ pct(rec.simulados.tasa) ~ ". Lo importante es que ninguno de los " ~ rec.simulados.casos ~ " cielos se reconoció con la orientación equivocada.", "Sobre la meta de E2") }}
+{{ nota("La primera meta de E2 se refiere a cielos con 10 o más estrellas visibles. Con menos estrellas el reconocimiento es más difícil: de 5 a 9 estrellas apenas hay triángulos para comparar, y el sistema prefiere decir «no pude reconocer» antes que arriesgar una respuesta equivocada. Contando también esos cielos, la tasa es " ~ pct(rec.simulados.tasa) ~ ". Lo importante es que ninguno de los " ~ rec.simulados.casos ~ " cielos se reconoció con la orientación equivocada.", "Sobre la primera meta de E2") }}
 {% endif %}
+
+{% if rec.get("luna") %}{% set x = rec.luna.examen %}{% if not logros.E2[1][1] %}
+{{ nota("La meta se fijó antes de medir: encontrarla en 18 de 20 fotos. La encontró en " ~ x.solo_foto.reconocidas ~ ", así que <strong>no se alcanzó</strong>. Falló con neblina, muy cerca del horizonte, cuando era un hilo muy delgado y entre las hojas de un árbol. El programa no se corrigió con esas fotos, porque entonces dejarían de servir como examen. La otra parte sí se cumplió: a ningún foco le aseguró que fuera la Luna. El detalle está en el capítulo 8, paso 4.", "Sobre la meta de la Luna") }}
+{% endif %}{% endif %}
 
 Cada requisito del capítulo 4 dice a qué objetivo pertenece, y la matriz de trazabilidad (anexo B) une cada objetivo con su requisito, su archivo y su prueba automática.

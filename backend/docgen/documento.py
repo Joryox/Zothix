@@ -138,37 +138,49 @@ def lectura(seg: dict) -> dict:
                 peor_activo=(ESCENAS_TEXTO[peor[seg["activo"]]], escenas[seg["activo"]][peor[seg["activo"]]]))
 
 
+META_LUNAS = 18   # de las 20 fotos del examen; se fijó antes de medir (está escrita en objetivos.yaml)
+
+
 def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
-    """Lo medido para cada objetivo específico y si cumple la meta (None = aún no se mide)."""
+    """Lo medido para cada meta de cada objetivo específico, en el orden de objetivos.yaml, y si se cumple (None = aún no
+    se mide)."""
     out = {}
     if seg.get("modelos"):
         m = seg["modelos"][seg["activo"]]
-        out["E1"] = (f"{pct(m['exactitud'])} con {CON_ARTICULO[seg['activo']]} en {seg['fotos_prueba']} fotografías de prueba "
-                     f"({num(m['cuadritos'])} cuadritos); IoU {m['iou']:.3f}", m["exactitud"] >= 0.90)
+        out["E1"] = [(f"{pct(m['exactitud'])} con {CON_ARTICULO[seg['activo']]} en {seg['fotos_prueba']} fotografías de prueba "
+                      f"({num(m['cuadritos'])} cuadritos); IoU {m['iou']:.3f}", m["exactitud"] >= 0.90)]
     else:
-        out["E1"] = ("Pendiente: falta make entrenar", None)
+        out["E1"] = [("Falta make entrenar", None)]
     s, b = rec.get("simulados"), rec.get("con_brujula")
     if s and s["casos"] >= 100:
         mal = s["equivocados"] + (b["equivocados"] if b else 0) + sum(g["aceptados"] for g in rec["espejo"].values())
         ex = rec.get("examen", {}).get("aptas")
-        out["E2"] = (f"{pct(s['tasa_10'])} de {s['casos_10']} cielos con 10 o más estrellas "
+        estrellas = (f"{pct(s['tasa_10'])} de {s['casos_10']} cielos con 10 o más estrellas "
                      f"({pct(s['tasa'])} de los {s['casos']}, contando los que tienen menos); {mal} equivocados aceptados" +
                      (f". En fotos reales nuevas: {ex['reconocidas']} de {ex['fotos']}, con {ex['equivocadas']} equivocadas"
                       if ex else ""),
                      s["tasa_10"] >= 0.95 and mal == 0)
         error = s["error_px_medio"] / 1024
-        # La meta de E3 tiene tres partes. Solo se da por cumplida cuando las tres están medidas.
-        out["E3"] = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados. Pendiente: "
-                     "los datos sin respaldo y la prueba con personas", None if error < 0.01 else False)
+        dibujo = (f"{s['error_px_medio']:.2f} px de 1 024 ({pct(error, 2)} del ancho) en cielos simulados", error < 0.01)
     else:
-        out["E2"] = out["E3"] = ("Pendiente: falta make evaluar (300 cielos)", None)
+        estrellas = dibujo = ("Falta make evaluar (300 cielos)", None)
+    if x := rec.get("luna", {}).get("examen"):
+        solo, con = x["solo_foto"], x["con_fecha"]
+        seguros, parece = (max(solo[k], con[k]) for k in ("focos_seguro", "focos_parece"))
+        lunas = (f"Encontró la Luna en {solo['reconocidas']} de {x['lunas']} con solo la foto, y en {con['reconocidas']} con "
+                 "una fecha y un lugar de prueba", solo["reconocidas"] >= META_LUNAS)
+        focos = (f"Dijo «Es» o «Casi seguro» de {seguros} de {x['focos']} focos, y «Parece» de {parece}", seguros == 0)
+    else:
+        lunas = focos = ("Falta make evaluar", None)
+    out["E2"] = [estrellas, lunas, focos]
+    out["E3"] = [dibujo, ("Falta terminar las explicaciones", None), ("Falta la prueba con personas", None)]
     if servidor.get("fotos"):
-        out["E4"] = (f"En línea por HTTPS (certificado de {servidor['certificado']['emisor']}); el análisis más lento "
-                     f"tardó {servidor['segundos_max']:.1f} s; el puerto 1521 "
-                     f"{'responde' if servidor['puertos']['1521'] else 'no responde'} desde internet",
-                     servidor["cumple"])
+        out["E4"] = [(f"En línea por HTTPS (certificado de {servidor['certificado']['emisor']}); el análisis más lento "
+                      f"tardó {servidor['segundos_max']:.1f} s; el puerto 1521 "
+                      f"{'responde' if servidor['puertos']['1521'] else 'no responde'} desde internet",
+                      servidor["cumple"])]
     else:
-        out["E4"] = ("Pendiente: se mide en el servidor con `python -m docgen.servidor`", None)
+        out["E4"] = [("Se mide en el servidor con `python -m docgen.servidor`", None)]
     return out
 
 
@@ -524,9 +536,10 @@ def construir(salida: Path) -> dict:
             f'<li><strong>Flujo:</strong> ' + " ".join(f"({i}) {html.escape(x)}" for i, x in enumerate(c["flujo"], 1)) +
             f'</li><li><strong>Si algo falla:</strong> {html.escape(c["alterno"])}</li>'
             f'<li><strong>Después:</strong> {html.escape(c["post"])}</li></ul>' for c in ctx["cu"]),
-        filas_obj=lambda: [[o["id"], o["titulo"], o["meta"], ctx["logros"][o["id"]][0],
-                            {True: "Cumple", False: "No cumple", None: "Pendiente"}[ctx["logros"][o["id"]][1]]]
-                           for o in ctx["obj"]["especificos"]],
+        filas_obj=lambda: [[o["id"], "" if n else o["titulo"], meta, medido,
+                            {True: "Cumple", False: "No cumple", None: "Pendiente"}[cumple]]
+                           for o in ctx["obj"]["especificos"]
+                           for n, (meta, (medido, cumple)) in enumerate(zip(o["metas"], ctx["logros"][o["id"]], strict=True))],
         filas_ind=lambda: [[tb, i["nombre"], ", ".join(i["columnas"]), "Único" if i["unico"] else "No único"]
                            for tb, v in ctx["esquema"].items() for i in v["indices"]],
         filas_tablas=lambda: [[g, tb, ctx["desc"][tb]["_"], num(ctx["esquema"][tb]["filas"])]

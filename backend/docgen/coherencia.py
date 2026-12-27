@@ -75,8 +75,8 @@ def revisar_objetivos(req: list[dict]) -> list[str]:
     if ids != ["E1", "E2", "E3", "E4"]:
         fallas.append(f"Los objetivos específicos deben ser E1–E4 y son {ids}")
     for o in obj.get("especificos", []):
-        if not (o.get("meta") and o.get("donde")):
-            fallas.append(f"{o['id']}: le falta la meta o dónde se comprueba")
+        if not (o.get("metas") and o.get("donde")):
+            fallas.append(f"{o['id']}: le faltan las metas o dónde se comprueban")
     for r in req:
         if r.get("objetivo") not in ids:
             fallas.append(f"{r['id']}: apunta al objetivo {r.get('objetivo')}, que no existe")

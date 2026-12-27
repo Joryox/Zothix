@@ -1,7 +1,7 @@
 # Propósito y objetivos de SothiX 7: uno general y cuatro específicos. Los tres primeros son los tres verbos del sistema
-# (Ve, Reconoce, Explica); el cuarto es el servidor. Cada uno tiene una meta medible y dice dónde se comprueba. El
-# documento calcula «lo medido» desde docs/generado/*.json (nunca se escribe a mano) y coherencia.py revisa que haya
-# exactamente 1 + 4 y que cada requisito apunte a uno de ellos.
+# (Ve, Reconoce, Explica); el cuarto es el servidor. Cada uno tiene una o más metas medibles y dice dónde se comprueban.
+# El documento calcula «lo medido» de cada meta desde docs/generado/*.json (nunca se escribe a mano; función logros, en
+# documento.py) y coherencia.py revisa que haya exactamente 1 + 4 y que cada requisito apunte a uno de ellos.
 proposito: "Toma una foto del cielo y descubre qué estás viendo."
 para_quien: >-
   Para quien mira el cielo de noche y no sabe qué está viendo: una niña de primaria, su abuelo o una maestra que quiere
@@ -19,17 +19,22 @@ especificos:
     texto: >-
       Separar el cielo de lo que no es cielo, como techos, árboles y edificios. Lo hace un modelo de aprendizaje
       automático que aprendió con fotos ya marcadas.
-    meta: "90 % o más de cuadritos correctos en fotos que el modelo nunca vio"
+    metas:
+      - "90 % o más de cuadritos correctos en fotos que el modelo nunca vio"
     donde: "Pantalla «Cómo funciona», tabla de modelos; comando `make entrenar`; `backend/sothix/services/ia/segmentacion.py`"
   - id: E2
     verbo: Reconoce
-    titulo: "Reconoce: encontrar y reconocer las estrellas"
+    titulo: "Reconoce: encontrar y reconocer las estrellas y la Luna"
     pasos: [3, 4]
     texto: >-
       Encontrar los puntos de luz que hay en el cielo y saber qué estrella es cada uno. Para eso compara los triángulos
-      que forman con un catálogo de 5 044 estrellas. Si no está seguro, lo dice.
-    meta: "95 % o más de los cielos simulados con 10 estrellas o más, y 0 equivocados"
-    donde: "Pantalla «Cómo funciona»; comando `make evaluar`; `backend/sothix/services/ia/deteccion.py` y `backend/sothix/services/ia/reconocimiento.py`"
+      que forman con un catálogo de 5 044 estrellas. Además, encontrar la Luna y no confundirla con un foco. Si
+      no está seguro, lo dice.
+    metas:
+      - "95 % o más de los cielos simulados con 10 estrellas o más, y 0 equivocados"
+      - "encontrar la Luna en 18 de 20 fotos nuevas"
+      - "a ningún foco decirle «Es la Luna» ni «Casi seguro»"
+    donde: "Pantalla «Cómo funciona»; comando `make evaluar`; `backend/sothix/services/ia/deteccion.py`, `reconocimiento.py` y `cuerpos.py`"
   - id: E3
     verbo: Explica
     titulo: "Explica: dibujar, explicar y recomendar"
@@ -37,7 +42,10 @@ especificos:
     texto: >-
       Dibujar sobre la foto lo que se reconoció, explicarlo con palabras sencillas y recomendar qué buscar después,
       diciendo por qué.
-    meta: "error menor que 1 % del ancho de la foto, 0 datos sin respaldo en las explicaciones y al menos 4 de cada 5 personas lo usan sin ayuda"
+    metas:
+      - "error menor que 1 % del ancho de la foto"
+      - "0 datos sin respaldo en las explicaciones"
+      - "al menos 4 de cada 5 personas lo usan sin ayuda"
     donde: "Resultado de una foto y «Ver por dentro»; `backend/sothix/services/ia/superposicion.py`, `calidad.py`, `explicacion.py` y `recomendacion.py`"
   - id: E4
     verbo: null
@@ -46,5 +54,6 @@ especificos:
     texto: >-
       Poner el sistema en un servidor de AWS, con HTTPS y con Oracle sin salida a internet, para usarlo desde el navegador
       de cualquier celular o computadora.
-    meta: "en línea con HTTPS y menos de 10 segundos por foto"
+    metas:
+      - "en línea con HTTPS y menos de 10 segundos por foto"
     donde: "La dirección pública del servidor; `deploy/docker-compose.yml`; `scripts/desplegar.sh`"

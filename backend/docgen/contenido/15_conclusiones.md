@@ -5,7 +5,8 @@
 SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías del cielo nocturno, como lo hace un planetario de computadora, pero a partir de **lo que hay en la foto** y no solo de la hora y la brújula. {% if servidor.get("fotos") %}El sistema está desplegado como cliente-servidor: un servidor en AWS hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% else %}El sistema es cliente-servidor y está preparado para desplegarse en AWS: un servidor hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% endif %}
 
 {% for o in obj.especificos %}
-- **{{ o.id }}. {{ o.titulo }}:** {{ logros[o.id][0] }}. {{ {True: "Meta cumplida.", False: "Meta no alcanzada.", None: "Pendiente de medir."}[logros[o.id][1]] }}
+- **{{ o.id }}. {{ o.titulo }}:** {% for medido, cumple in logros[o.id] %}{{ medido }}. {{ {True: "Meta cumplida.", False: "**Meta no alcanzada.**", None: "Pendiente de medir."}[cumple] }} {% endfor %}
+
 {% endfor %}
 
 ## Lo que se aprendió
@@ -27,7 +28,7 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - No reconoce fotos hechas con telescopio o con mucho acercamiento (menos de {{ ia.campo_min }}° de cielo). Con lente «ojo de pez», o cuando las estrellas salen como rayas por una exposición muy larga, casi siempre falla; y si reconoce una de ojo de pez, las líneas se separan de las estrellas en las orillas.
 - {% if fotos.por_fuente.get("propia") %}La mayoría de las{% else %}Las{% endif %} fotos de entrenamiento son de Wikimedia Commons; hacen falta más fotos de celular tomadas en México, con techos y alumbrado reales, para que el modelo del paso 2 conozca mejor esas escenas.
 - No todas las fotos buenas se reconocen: en el examen quedaron sin responder {{ rec.examen.aptas.fotos - rec.examen.aptas.reconocidas }} de {{ rec.examen.aptas.fotos }} aptas.
-{% if rec.get("luna") %}{% set x = rec.luna.examen %}- No siempre encuentra la Luna: en el examen, con solo la foto, la encontró en {{ x.solo_foto.reconocidas }} de {{ x.lunas }}. Falla si es un hilo muy delgado, si está entre hojas o con neblina.
+{% if rec.get("luna") %}{% set x = rec.luna.examen %}- No siempre encuentra la Luna: en el examen, con solo la foto, la encontró en {{ x.solo_foto.reconocidas }} de {{ x.lunas }} (la meta era 18). Falla si es un hilo muy delgado, si está entre hojas o con neblina.
 - Un foco lejano puede verse igual que la Luna. En el examen dijo «Parece la Luna» de {{ x.solo_foto.focos_parece }} de {{ x.focos }} focos, y nunca «Es» ni «Casi seguro». Para estar seguro necesita las estrellas o la dirección de la cámara.
 {% endif %}- En «Apuntar», los nombres dependen de la brújula: si falla, salen corridos hasta que se toca «Ajustar». Lejos del centro se separan un poco más, porque el sistema supone el mismo lente para todos los celulares.
 - «Apuntar» se probó con una cámara y una brújula simuladas. Falta medir cuántos grados falla en celulares de verdad.

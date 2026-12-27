@@ -185,6 +185,8 @@ Una luz **se ve como la Luna** si la rodea puro cielo, o si es redonda y tiene c
 
 {{ tabla("El examen de la Luna: fotos que no se usaron para corregir el programa", ["Qué se sabe", "Encontró la Luna", "De un foco dijo «Parece»", "De un foco dijo «Es» o «Casi seguro»"], filas_luna(), clase="compacta") }}
 
+La meta se fijó antes de medir: encontrar la Luna en 18 de 20 fotos y no decirle nunca «Es» ni «Casi seguro» a un foco. La primera parte {{ "se cumplió" if logros.E2[1][1] else "no se alcanzó" }}; la segunda, {{ "sí" if logros.E2[2][1] else "no" }}.
+
 {{ luna_fallas() }}
 {% endif %}
 
