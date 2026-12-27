@@ -1,7 +1,7 @@
 {
-  "name": "SothiX · Space Object Detection",
+  "name": "SothiX · Descubre qué estás viendo en el cielo",
   "short_name": "SothiX",
-  "description": "Toma una foto del cielo: SothiX te dice qué hay arriba y qué tan oscuro está.",
+  "description": "Toma una foto del cielo y descubre qué estás viendo: estrellas, constelaciones, planetas y la Luna.",
   "lang": "es-MX",
   "start_url": "/",
   "scope": "/",

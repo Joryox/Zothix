@@ -10,11 +10,13 @@ La interfaz es lo que el usuario ve en el navegador. Está hecha con React y Typ
 | Analizar | `/analizar` | Subir o tomar la foto y ver el resultado con sus capas | Usuario |
 | Planetario | `/planetario` | El cielo de cualquier momento, desde una ciudad de México o desde la ubicación del usuario | Usuario |
 | Cómo funciona | `/como-funciona` | Los 5 pasos con un ejemplo, el reparto cliente-servidor y las métricas medidas | Usuario |
-| Fotos de entrenamiento | `/entrenamiento` | Subir fotos y marcar qué cuadritos son cielo | Equipo (con sesión) |
+| Fotos de entrenamiento | `/entrenamiento` | Subir fotos y marcar qué cuadritos son cielo | Equipo (con sesión). Se llega por «Zona del equipo», al pie de cada pantalla |
 
 {{ captura("inicio", "Inicio: modo oscuro, modo claro y celular") }}
 
 {{ captura("analizar", "Analizar: el resultado de la fotografía de ejemplo con sus capas") }}
+
+El sistema se usa **sin registro**: no pide cuenta, correo ni edad. Solo el equipo tiene cuenta, para marcar las fotos con las que aprende la red. Una dirección que no existe lo dice y ofrece volver al inicio.
 
 La pantalla **Analizar** es la principal. Arriba se elige la foto (o se toma con la cámara, o se usa un ejemplo); abajo aparece el resultado:
 

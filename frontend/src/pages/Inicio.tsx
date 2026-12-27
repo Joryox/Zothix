@@ -1,12 +1,8 @@
 import { Link } from "react-router-dom";
 import { PASOS } from "../components/ComoLoHizo";
 import { Materia } from "../components/ui";
-import { useApi } from "../hooks";
-
-interface Totales { total: number; reconocidos: number }
 
 export default function Inicio() {
-  const tot = useApi<Totales>("/analisis?n=1");
   return (
     <>
       <section className="glass hero">
@@ -16,9 +12,6 @@ export default function Inicio() {
           encima las constelaciones, los planetas y la Luna.
         </p>
         <Link className="btn primary grande" to="/analizar">Analizar una foto del cielo</Link>
-        {tot.datos && tot.datos.total > 0 && (
-          <p className="pista">{tot.datos.total.toLocaleString("es-MX")} fotos analizadas · {tot.datos.reconocidos.toLocaleString("es-MX")} reconocidas</p>
-        )}
       </section>
 
       <section className="glass card" aria-labelledby="pasos-inicio">

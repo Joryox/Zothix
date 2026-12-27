@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { conReintento, ErrorApi, explicarFalla } from "../api";
 import { Etiquetador } from "../components/Etiquetador";
 import { Modal } from "../components/Modal";
 import { ProveedorSesion } from "../components/Sesion";
@@ -98,13 +100,86 @@ describe("analizar", () => {
   });
 });
 
+describe("cuando algo falla", () => {
+  it("si_se_corta_la_red_reintenta_una_vez_con_la_misma_foto", async () => {
+    let veces = 0;
+    const servidor = fetchFalso({ "/api/v1/lugares": LUGARES, "/api/v1/analisis": RESULTADO });
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.startsWith("/api/v1/analisis") && ++veces === 1) throw new TypeError("Failed to fetch");
+      return servidor(url, init);
+    }));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    Element.prototype.scrollIntoView = () => undefined;
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByText(/Lo intento otra vez/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Reconocí 3 estrellas"), { timeout: 5000 });
+    expect(veces).toBe(2);
+  }, 8000);
+
+  it("si_vuelve_a_fallar_conserva_la_foto_y_ofrece_otro_intento", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/lugares": LUGARES, "/api/v1/analisis": () => ({ estado: 502, cuerpo: null }) })));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("se está actualizando"), { timeout: 5000 });
+    expect(screen.getByRole("button", { name: "Intentar otra vez" })).toBeTruthy();
+    expect(screen.getByText("a.jpg")).toBeTruthy();
+  }, 8000);
+
+  it("dice_que_paso_y_no_repite_lo_que_no_tiene_remedio", async () => {
+    expect(explicarFalla(new ErrorApi(413, "Error 413", null))).toContain("15 MB");
+    expect(explicarFalla(new ErrorApi(500, "Error 500", null))).toContain("Algo falló en el servidor");
+    expect(explicarFalla(new ErrorApi(415, "Sube una foto JPEG", null))).toBe("Sube una foto JPEG");
+    expect(explicarFalla(new TypeError("Failed to fetch"))).toContain("Se cortó la conexión");
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    expect(explicarFalla(new TypeError("Failed to fetch"))).toContain("No hay internet");
+    const pedir = vi.fn(async () => { throw new ErrorApi(413, "x", null); });
+    await expect(conReintento(pedir, () => undefined, 0)).rejects.toThrow();
+    expect(pedir).toHaveBeenCalledTimes(1);
+  });
+
+  it("la_brujula_no_se_manda_si_no_se_fija_la_direccion", async () => {
+    const enviados: FormData[] = [];
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({
+      "/api/v1/lugares": LUGARES,
+      "/api/v1/analisis": (init?: RequestInit) => { enviados.push(init?.body as FormData); return { estado: 200, cuerpo: RESULTADO }; },
+    })));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    vi.stubGlobal("isSecureContext", true);
+    Element.prototype.scrollIntoView = () => undefined;
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.click(screen.getByText("Tomar foto con la cámara"));
+    const girar = (alpha: number, beta: number) => fireEvent(window, Object.assign(new Event("deviceorientationabsolute"), { alpha, beta, gamma: 0 }));
+    await waitFor(() => { girar(300, 24); expect(screen.getByText(/Brújula:/)).toBeTruthy(); });   // el celular, hacia el piso
+    fireEvent.change(container.querySelector("input[capture]") as HTMLInputElement, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(enviados.length).toBe(1));
+    expect(enviados[0].get("rumbo")).toBeNull();
+    expect(enviados[0].get("fecha")).toBeTruthy();                             // la hora sí es la de la foto
+    await waitFor(() => expect((screen.getByRole("button", { name: "Fijar dirección" }) as HTMLButtonElement).disabled).toBe(false));
+    girar(277, 128);
+    fireEvent.click(screen.getByRole("button", { name: "Fijar dirección" }));
+    await waitFor(() => expect(enviados.length).toBe(2));
+    expect(enviados[1].get("altura")).toBe("38");
+  });
+});
+
 describe("páginas", () => {
+  it("una_direccion_que_no_existe_lo_dice_y_entrar_no_esta_en_el_menu", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({})));
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addListener: () => undefined, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    window.history.pushState({}, "", "/no-hay-nada");
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Esta página no existe")).toBeTruthy());
+    expect(screen.getByRole("link", { name: "Volver al inicio" }).getAttribute("href")).toBe("/");
+    expect(screen.queryByText("Entrar")).toBeNull();
+    expect(screen.getByRole("link", { name: "Zona del equipo" }).getAttribute("href")).toBe("/entrenamiento");
+  });
+
   it("inicio_tiene_una_sola_accion_principal_y_los_5_pasos", async () => {
-    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/analisis": { total: 12, reconocidos: 9, analisis: [] } })));
     const { container } = render(<MemoryRouter><Inicio /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Analizar una foto del cielo" })).toBeTruthy();
     expect(container.querySelectorAll(".pasos-inicio li").length).toBe(5);
-    await waitFor(() => expect(screen.getByText(/12 fotos analizadas/)).toBeTruthy());
     expect(await sinViolaciones(container)).toEqual([]);
   });
 
@@ -158,6 +233,25 @@ describe("páginas", () => {
     fireEvent.click(screen.getByRole("button", { name: /Por revisar/ }));
     expect([...container.querySelectorAll(".galeria a")].map((a) => a.getAttribute("href"))).toEqual(["/entrenamiento/5", "/entrenamiento/7"]);
     expect(await sinViolaciones(container)).toEqual([]);
+  });
+});
+
+describe("iniciar sesión", () => {
+  it("se_escribe_letra_por_letra_sin_perder_el_foco", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/auth/yo": () => ({ estado: 401, cuerpo: { detail: "Inicia sesión para continuar" } }) })));
+    render(<MemoryRouter><ProveedorSesion><Entrenamiento /></ProveedorSesion></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: "Entrar" }));
+    const usuario = screen.getByLabelText("Usuario") as HTMLInputElement;
+    await waitFor(() => expect(document.activeElement).toBe(usuario));          // al abrir, listo para escribir
+    for (const campo of [usuario, screen.getByLabelText("Contraseña") as HTMLInputElement]) {
+      campo.focus();
+      for (const letra of "abcdefghijkl") {
+        fireEvent.change(campo, { target: { value: campo.value + letra } });
+        await new Promise((r) => setTimeout(r, 30));                            // el foco se movía 20 ms después
+        expect(document.activeElement).toBe(campo);
+      }
+      expect(campo.value).toBe("abcdefghijkl");
+    }
   });
 });
 

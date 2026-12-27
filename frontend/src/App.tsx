@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Splash } from "./components/Cargando";
 import { ProveedorSesion, useSesion } from "./components/Sesion";
 import { Logo, ProveedorTema, useTema } from "./components/Tema";
@@ -15,11 +15,12 @@ const Planetario = lazy(() => import("./pages/Planetario"));
 const ComoFunciona = lazy(() => import("./pages/ComoFunciona"));
 const Entrenamiento = lazy(() => import("./pages/Entrenamiento"));
 
-/** Menú «Más»: las fotos de entrenamiento, el admin y los ajustes. Se cierra al elegir algo, al tocar fuera o con Esc. */
+/** Menú «Más» del equipo, con sesión: el admin, los ajustes y salir. Sin sesión, que es lo normal, queda solo el botón de
+ *  modo claro u oscuro. Se cierra al elegir algo, al tocar fuera o con Esc. */
 function MenuMas() {
   const [abierto, setAbierto] = useState(false);
   const { modo, alternar } = useTema();
-  const { usuario, abrir, salir } = useSesion();
+  const { usuario, salir } = useSesion();
   const loc = useLocation();
   const caja = useRef<HTMLDivElement>(null);
   useEffect(() => { setAbierto(false); }, [loc.pathname]);
@@ -31,6 +32,8 @@ function MenuMas() {
     return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
   }, [abierto]);
   const y = (accion: () => void) => () => { setAbierto(false); accion(); };
+  const otroModo = modo === "dark" ? "Modo claro" : "Modo oscuro";
+  if (!usuario) return <div className="mas"><button className="btn" onClick={alternar}>{otroModo}</button></div>;
   return (
     <div className="mas" ref={caja}>
       <button className="btn" aria-expanded={abierto} aria-controls="menu-mas" onClick={() => setAbierto(!abierto)}>Más ▾</button>
@@ -38,11 +41,11 @@ function MenuMas() {
         <div id="menu-mas" className="glass mas-menu">
           <nav aria-label="Más páginas">
             <NavLink to="/entrenamiento">Fotos de entrenamiento</NavLink>
-            {usuario?.admin && <a href="/api/admin/">Administración (Django)</a>}
+            {usuario.admin && <a href="/api/admin/">Administración (Django)</a>}
           </nav>
           <hr />
-          <button onClick={y(alternar)}>{modo === "dark" ? "Modo claro" : "Modo oscuro"}</button>
-          <button onClick={y(usuario ? salir : abrir)}>{usuario ? `Salir (${usuario.nombre})` : "Entrar"}</button>
+          <button onClick={y(alternar)}>{otroModo}</button>
+          <button onClick={y(salir)}>Salir ({usuario.nombre})</button>
         </div>
       )}
     </div>
@@ -63,6 +66,21 @@ function Barra() {
   );
 }
 
+/** El sistema se usa sin cuenta. Solo el equipo entra, para marcar las fotos con las que aprende la red. */
+function Pie() {
+  return <footer className="pie"><Link to="/entrenamiento">Zona del equipo</Link></footer>;
+}
+
+function NoExiste() {
+  return (
+    <section className="glass hero">
+      <h1>Esta página no existe</h1>
+      <p className="muted">Revisa la dirección o vuelve al inicio.</p>
+      <Link className="btn primary grande" to="/">Volver al inicio</Link>
+    </section>
+  );
+}
+
 function Rutas() {
   const loc = useLocation();
   return (
@@ -80,7 +98,7 @@ function Rutas() {
             <Route path="/como-funciona" element={<ComoFunciona />} />
             <Route path="/entrenamiento" element={<Entrenamiento />} />
             <Route path="/entrenamiento/:id" element={<Entrenamiento />} />
-            <Route path="*" element={<Navigate to="/" replace />} />  {/* una dirección que no existe → portada */}
+            <Route path="*" element={<NoExiste />} />
           </Routes>
         </Suspense>
       </motion.main>
@@ -96,7 +114,7 @@ export default function App() {
       <ProveedorTema>
         <AnimatePresence>{!listo && <motion.div key="s" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}><Splash /></motion.div>}</AnimatePresence>
         <ProveedorSesion>
-          <BrowserRouter><Barra /><Rutas /></BrowserRouter>
+          <BrowserRouter><Barra /><Rutas /><Pie /></BrowserRouter>
         </ProveedorSesion>
       </ProveedorTema>
     </MotionConfig>

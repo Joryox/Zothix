@@ -31,6 +31,12 @@ def test_son_5_pantallas_y_ninguna_de_la_version_5():
         assert "supernova" not in txt and "alerce" not in txt and "rubin" not in txt, f
 
 
+def test_se_llama_sothix_en_espanol():
+    for archivo in ("frontend/index.html", "frontend/public/manifest.webmanifest"):
+        txt = (R / archivo).read_text(encoding="utf-8")
+        assert "SothiX · Descubre qué estás viendo en el cielo" in txt and "Space Object" not in txt
+
+
 def test_el_servidor_calcula_y_el_navegador_solo_dibuja():
     """La interfaz no reconoce estrellas: solo envía la foto a /analisis y dibuja la respuesta."""
     for f in (R / "frontend/src").rglob("*.ts*"):
