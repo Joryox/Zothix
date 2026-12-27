@@ -229,6 +229,17 @@
   caso_uso: CU-01
   componente: frontend/src/pages/Descubrir.tsx
   prueba: frontend/src/__tests__/interfaz.test.tsx::escuchar_y_guardar_la_foto
+- id: RF-21
+  tipo: funcional
+  prioridad: Alta
+  paso: 4
+  objetivo: E2
+  texto: "El sistema debe reconocer la Luna y los planetas que salen en la foto, decir qué tan seguro está y cómo lo supo, y separar lo que vio de lo que solo calculó."
+  verificacion: "Una luz grande recibe «Es», «Casi seguro es», «Parece» o «No es la Luna» según lo que se sepa: la fecha, el lugar, la brújula o las estrellas. Si la fecha no cuadra con la foto, lo dice y no dibuja la Luna ni los planetas."
+  historia: {id: HU-21, texto: "Como usuario quiero saber si lo que brilla en mi foto es la Luna, un planeta o un foco.", criterios: ["Un círculo lleno marca lo que se vio y uno punteado, lo que solo se calculó.", "Siempre dice cómo lo supo."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/cuerpos.py
+  prueba: tests/test_cuerpos.py::test_la_luna_en_una_foto_simulada
 - id: RNF-01
   tipo: no funcional
   prioridad: Alta

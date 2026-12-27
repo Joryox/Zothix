@@ -7,14 +7,18 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 1. En **Inicio**, pulsar «Analizar una foto del cielo» (o abrir **Analizar** en el menú).
 2. Elegir la foto de una de tres formas:
    - **«Elige o arrastra una foto»:** una foto guardada (JPEG, PNG o WebP, hasta 15 MB). En el iPhone, las fotos HEIC se deben cambiar antes a JPEG en *Ajustes → Cámara → Formatos → Más compatible*.
-   - **«Tomar foto con la cámara»** (en el celular): el navegador pide permiso para la cámara, la brújula y la ubicación. Con la hora y el lugar se dibujan planetas, Luna y horizonte. Para ayudar a la búsqueda, se puede apuntar otra vez a donde se tomó la foto y tocar «Fijar dirección».
+   - **«Tomar foto con la cámara»** (en el celular): el navegador pide permiso para la cámara, la brújula y la ubicación. Con la hora y el lugar se reconoce mejor la Luna y se dibujan los planetas y el horizonte. Para ayudar a la búsqueda, se puede apuntar otra vez a donde se tomó la foto y tocar «Fijar dirección».
    - **Un ejemplo:** «Orión y la Vía Láctea», «Cielo con árboles», «Un árbol y la Luna» o «Una foto de día».
 3. Esperar unos segundos mientras aparece «El servidor está analizando la foto…».
-4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo).
+4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo). Un círculo lleno marca lo que el sistema vio; uno punteado, lo que solo calculó.
 5. Prender o apagar las capas con sus casillas: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, planetas y Luna, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados.
 6. Abrir **«¿Cómo lo hizo?»** para ver la imagen de cada uno de los 5 pasos con esa foto.
 
 **Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
+
+**Si la foto es de la Luna**, el sistema la encierra y dice cómo lo supo. Si pregunta cuándo y dónde se tomó, escribirlo ahí mismo. Si pide la dirección, tomar la foto con «Tomar foto con la cámara», apuntar otra vez a la Luna y tocar «Fijar dirección»: así puede decir «Es la Luna». Si dice que la brújula no coincide, mover el celular dibujando un ocho y tomar otra foto.
+
+**Si dice que la fecha o el lugar no cuadran con la foto:** corregirlos y volver a analizar. Mientras tanto dibuja las constelaciones, pero no la Luna ni los planetas.
 
 **Si dice «No pude reconocer las estrellas»:** la foto tiene muy pocas estrellas o están movidas. Conviene usar el modo noche del celular, apoyarlo para que no se mueva y apuntar a una zona con al menos 10 estrellas visibles, lejos de focos.
 
@@ -45,4 +49,4 @@ Tras 5 intentos de contraseña fallidos, la cuenta espera 15 minutos.
 
 ## Revisar la base en el admin de Django (operador)
 
-Abrir `/api/admin/` en el servidor e iniciar sesión con la cuenta de administrador. Ahí se pueden consultar las tablas: análisis (con sus estrellas y constelaciones reconocidas), fotos de entrenamiento, cuadritos, modelos (y cuál está activo) y el catálogo, que es de solo lectura.
+Abrir `/api/admin/` en el servidor e iniciar sesión con la cuenta de administrador. Ahí se pueden consultar las tablas: análisis (con sus estrellas, constelaciones, Luna y planetas), fotos de entrenamiento, cuadritos, modelos (y cuál está activo) y el catálogo, que es de solo lectura.

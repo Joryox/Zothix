@@ -230,7 +230,7 @@ def contexto() -> dict:
                             hipotesis=round(sum(probadas) / len(probadas), -4) if probadas else None)
     ctx["api"] = rutas_api()
     ctx["traz"] = trazabilidad(ctx["req"])
-    from sothix.services.ia import calidad, reconocimiento, segmentacion
+    from sothix.services.ia import calidad, cuerpos, deteccion, reconocimiento, segmentacion
     ctx["ia"] = dict(
         bloque=segmentacion.BLOQUE, min_cielo=segmentacion.MIN_CIELO, medidas=len(segmentacion.MEDIDAS),
         parametros_red=sum(p.numel() for p in segmentacion._red().parameters()),
@@ -241,6 +241,9 @@ def contexto() -> dict:
         campo_max=round(reconocimiento.CAMPO_MAX),
         mag_indice=reconocimiento.MAG_INDICE, distancia_pista=reconocimiento.DISTANCIA_PISTA,
         conj_alcance=calidad.CONJ_ALCANCE, conj_fondo=calidad.CONJ_FONDO, valor=calidad.VALOR, reglas=calidad.REGLAS)
+    ctx["luna"] = dict(reglas=[[n, *r] for n, r in enumerate(cuerpos.REGLAS, 1)], error_altura=cuerpos.ERROR_ALTURA,
+                       error_rumbo=cuerpos.ERROR_RUMBO, camino=cuerpos.CAMINO_DE_LA_LUNA,
+                       cerca_planeta=cuerpos.CERCA_DE_UN_PLANETA, arco=deteccion.ARCO)
     from sothix_web import datos
     cat = datos.catalogo()
     ctx["catalogo"] = dict(estrellas=len(cat.hip), constelaciones=len(cat.constelaciones), lineas=len(cat.lineas),
@@ -321,6 +324,7 @@ def _api_grupos(api) -> str:
 ARCHIVOS_PRUEBA = {
     "analisis": ("los 5 pasos y el análisis completo", "tests/test_analisis.py"),
     "reconocimiento": ("el reconocimiento de estrellas y la cámara", "tests/test_reconocimiento.py"),
+    "cuerpos": ("la Luna, los planetas y los focos", "tests/test_cuerpos.py"),
     "segmentacion": ("la separación del cielo y los modelos", "tests/test_segmentacion.py"),
     "api": ("la API, Oracle, las cuentas y el admin", "tests/test_api.py"),
     "despliegue": ("los archivos del servidor de AWS", "tests/test_despliegue.py"),
@@ -442,6 +446,33 @@ def _examen_no_reconocidas(rec: dict) -> str:
         f"`{f['archivo']}` ({f['nota'][0].lower() + f['nota'][1:]})" for f in faltan) + "."
 
 
+def _filas_luna(rec: dict) -> list[list]:
+    """El examen de la Luna: cada foto se analizó dos veces, con más o menos datos."""
+    x = rec["luna"]["examen"]
+    return [[nombre, f"{x[k]['reconocidas']} de {x['lunas']}", f"{x[k]['focos_parece']} de {x['focos']}",
+             f"{x[k]['focos_seguro']} de {x['focos']}"]
+            for k, nombre in (("solo_foto", "Solo la foto"), ("con_fecha", "También la fecha y el lugar"))]
+
+
+def _luna_fallas(rec: dict) -> str:
+    """Qué tenían las fotos del examen de la Luna en las que falló sin saber nada más (la nota describe la foto, y se
+    escribió después de medir), y en cuáles se dio cuenta de que la fecha de la prueba no era la suya."""
+    notas = {f["archivo"]: f for f in carga_json(RAIZ / "tests" / "fotos" / "luna" / "luna.json", [])}
+    examen = [f for f in rec["luna"]["lista"] if f["grupo"] == "examen"]
+
+    def cuales(clase, fallo):
+        return "; ".join(f"`{f['archivo']}` ({notas[f['archivo']]['nota']})" for f in examen
+                         if notas[f["archivo"]]["clase"] == clase and fallo(f["solo_foto"]))
+    no_vio = cuales("luna", lambda r: not r["en_su_lugar"])
+    confundio = cuales("foco", lambda r: r["respuesta"] is not None)
+    otra_noche = ", ".join(f"`{f['archivo']}`" for f in examen if f["con_fecha"]["respuesta"] == "no cuadra")
+    return (f"Con solo la foto no encontró la Luna en: {no_vio}. " if no_vio else "") + \
+        (f"Los focos que tomó por ella: {confundio}." if confundio else "") + \
+        (f"\n\nLa fecha y el lugar de la segunda fila son los de la prueba, no los de cada foto. En {otra_noche} el sistema "
+         "reconoció las estrellas y con ellas lo notó: respondió «La fecha o el lugar no cuadran con la foto». Es lo "
+         "correcto, aunque aquí cuenta como que no la encontró." if otra_noche else "")
+
+
 def _examen_autores_repetidos(rec: dict, autores) -> dict:
     """Las fotos aptas del examen cuyo autor también tiene fotos en el conjunto del paso 2, y el resultado sin ellas."""
     def llave(autor: str) -> str:
@@ -506,6 +537,7 @@ def construir(salida: Path) -> dict:
         examen_no_aptas=lambda: _examen_no_aptas(ctx["rec"]),
         filas_rec=lambda: _filas_rec(ctx["rec"]), filas_por_estrellas=lambda: _filas_por_estrellas(ctx["rec"]),
         filas_examen=lambda: _filas_examen(ctx["rec"]), examen_no_reconocidas=lambda: _examen_no_reconocidas(ctx["rec"]),
+        filas_luna=lambda: _filas_luna(ctx["rec"]), luna_fallas=lambda: _luna_fallas(ctx["rec"]),
         filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")]
                               for k in _tokens()["oscuro"]
                               if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],

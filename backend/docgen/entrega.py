@@ -1,5 +1,5 @@
 """make entrega: arma Entrega_SothiX/ (fuera de git) con todo lo que se entrega junto al PDF: diagramas, casos de uso e
-historias, capturas de las pantallas, la base de datos (diagrama, diccionario y respaldo SQL de las 9 tablas), los
+historias, capturas de las pantallas, la base de datos (diagrama, diccionario y respaldo SQL de las 10 tablas), los
 modelos con sus métricas y el código fuente. Nunca incluye secretos: ni .env, ni la tabla auth_user (huellas de
 contraseñas), ni la guía personal."""
 from __future__ import annotations
@@ -53,7 +53,7 @@ def _sql(v) -> str:
 
 
 def respaldo_sql(salida: Path) -> int:
-    """El DDL real de Oracle (DBMS_METADATA) y los datos como INSERT, de las 9 tablas del sistema, en orden de
+    """El DDL real de Oracle (DBMS_METADATA) y los datos como INSERT, de las 10 tablas del sistema, en orden de
     dependencias. Para restaurar la base completa (con los modelos) se usa el respaldo de Data Pump (make respaldo)."""
     esq = esquema_db()
     orden: list[str] = []
@@ -69,7 +69,7 @@ def respaldo_sql(salida: Path) -> int:
         visita(t)
     n = 0
     with connection.cursor() as c, salida.open("w", encoding="utf-8") as f:
-        f.write("-- Respaldo lógico de las 9 tablas de SothiX (Oracle), generado por backend/docgen/entrega.py.\n"
+        f.write("-- Respaldo lógico de las 10 tablas de SothiX (Oracle), generado por backend/docgen/entrega.py.\n"
                 "-- No incluye auth_user ni las tablas internas de Django. La columna modelo.parametros (BLOB) va\n"
                 "-- vacía: los modelos están en 5_Modelos_y_resultados/modelos.zip (python manage.py importar_modelos).\n\n")
         c.execute("begin dbms_metadata.set_transform_param(dbms_metadata.session_transform, 'SQLTERMINATOR', true); "

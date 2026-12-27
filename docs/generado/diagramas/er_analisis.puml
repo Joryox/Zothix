@@ -89,6 +89,17 @@ entity "constelacion_reconocida" as constelacion_reconocida {
   * analisis : number(19) <<FK>>
   * constelacion : nvarchar2(3) <<FK>>
 }
+entity "cuerpo_reconocido" as cuerpo_reconocido {
+  * id : number(19) <<PK>>
+  --
+  cuerpo : nvarchar2(10)
+  * x : float(126)
+  * y : float(126)
+  * visto : number(1)
+  certeza : nvarchar2(12)
+  separacion : float(126)
+  * analisis : number(19) <<FK>>
+}
 }
 entity "auth_user (Django)" as auth_user {
   * id : number(11) <<PK>>
@@ -108,4 +119,5 @@ estrella_reconocida }o--|| analisis
 estrella ||--o{ estrella_reconocida
 constelacion_reconocida }o--|| analisis
 constelacion ||--o{ constelacion_reconocida
+cuerpo_reconocido }o--|| analisis
 @enduml

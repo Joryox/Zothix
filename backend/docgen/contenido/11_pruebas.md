@@ -16,6 +16,7 @@ Algunas pruebas importantes:
 
 - **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto real de un cielo totalmente negro también; una foto de día y un documento reciben el motivo por el que no sirven; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
 - **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas, con brújula y aunque la foto esté recortada; puntos puestos al azar y cielos **en espejo** (que no existen) **no** se reconocen, y con pocas estrellas dice que no: el sistema no inventa.
+- **La Luna** (`tests/test_cuerpos.py`): cada regla responde lo que debe; se encuentra dibujada en distintas fases, con zoom, quemada, junto a un techo y partida por una nube; una nube, una ventana y un letrero no pasan por ella; y si la brújula falla, la Luna la corrige.
 - **Los modelos** (`tests/test_segmentacion.py` y `tests/test_api.py`): aprenden con fotos de ejemplo, se guardan como bytes y se recuperan iguales; al variar una foto para entrenar, cada cuadrito conserva su etiqueta; las fotos de un mismo grupo nunca se reparten entre entrenamiento y prueba, y si alguien las reparte a mano, el comando no entrena.
 - **El servidor de AWS** (`tests/test_despliegue.py`): solo Caddy publica puertos, la API no corre como administrador, los secretos solo viven en `.env`, los usuarios de Oracle se crean si faltan y el orden de arranque es el correcto.
 - **Los modelos viajan al servidor tal cual** (`tests/test_api.py`): exportar e importar un modelo conserva sus bytes y sus métricas.
@@ -25,7 +26,7 @@ Algunas pruebas importantes:
 Las cifras del capítulo 8 salen de dos comandos que cualquiera puede repetir:
 
 - `make entrenar` (`python manage.py entrenar_segmentacion`): entrena los modelos del paso 2 y los mide con las fotografías de prueba. Escribe `docs/generado/segmentacion.json`.
-- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados, con las fotografías reales de examen y de desarrollo, y con todas ellas en espejo. Escribe `docs/generado/reconocimiento.json`.
+- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados, con las fotografías reales de examen y de desarrollo, y con todas ellas en espejo. Mide también si encuentra la Luna y si la confunde con un foco. Escribe `docs/generado/reconocimiento.json`.
 - `python -m docgen.servidor https://<dominio>`: mide el servidor en línea desde fuera. Escribe `docs/generado/servidor.json`.
 
 ## El ensayo del despliegue

@@ -17,6 +17,7 @@
 - {t: "Diferencia de gaussianas", d: "Restar dos copias de la foto con distinto desenfoque. Lo que cambia despacio (resplandor, nubes) se cancela y los puntos de luz quedan resaltados."}
 - {t: "Distancia focal", d: "Qué tanto «acerca» el lente. Junto con el tamaño de la foto dice cuántos grados del cielo caben en ella (el campo)."}
 - {t: "DuckDNS", d: "Servicio gratuito que da un nombre (dominio) para la dirección IP del servidor."}
+- {t: "Eclíptica", d: "El camino que sigue el Sol en el cielo durante el año. La Luna y los planetas siempre andan cerca de él; por eso sirve para saber si una luz puede ser la Luna."}
 - {t: "Época", d: "Una vuelta completa del entrenamiento: la red ve una vez cada foto. La red del paso 2 se entrena 40 épocas."}
 - {t: "Exactitud", d: "Parte de los cuadritos de prueba que el modelo clasificó bien."}
 - {t: "EXIF", d: "Datos que la cámara guarda dentro de la foto: fecha, hora, lugar (GPS) y lente."}
@@ -44,4 +45,5 @@
 - {t: "Sensores del celular", d: "La brújula (rumbo), el acelerómetro (inclinación y giro) y el GPS (lugar), que el navegador entrega con permiso."}
 - {t: "Sistema experto", d: "Programa que da consejos como lo haría alguien que sabe del tema. Tiene tres partes: hechos, base de conocimientos y motor. En SothiX es el paso 6."}
 - {t: "Sobreajuste", d: "Cuando un modelo se aprende de memoria los ejemplos y falla con fotos nuevas (mucho mejor en entrenamiento que en prueba)."}
+- {t: "Umbral de Otsu", d: "Forma de separar lo claro de lo oscuro en una imagen: prueba muchos cortes de brillo y escoge el que deja los dos grupos lo más distintos entre sí."}
 - {t: "Validación cruzada", d: "Forma de comparar modelos sin gastar las fotos de prueba: las de entrenamiento se reparten en partes, se entrena con todas menos una, se mide con esa y se repite hasta que cada parte sirvió para medir."}

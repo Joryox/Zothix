@@ -56,6 +56,14 @@ class Deteccion <<deteccion.py>> {
   xy, flujo, snr
   brillo_fondo
 }
+class LuzGrande <<deteccion.py>> {
+  x, y, diametro
+  redonda, rodeada
+}
+class Respuesta <<cuerpos.py>> {
+  regla, respuesta
+  porque, pregunta
+}
 class Catalogo <<catalogo.py>> {
   hip, magnitud, vec
   constelaciones, lineas
@@ -80,6 +88,8 @@ Resultado ..> Metadatos : "      paso 1"
 Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
+Resultado ..> Respuesta : "   paso 4 (Luna)"
+Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"
 Solucion *-- Camara

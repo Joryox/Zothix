@@ -12,7 +12,7 @@ Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué té
 | 1. Leer la foto | — | Metadatos EXIF y sensores | `metadatos.py` |
 | 2. Separar el cielo | Visión por computadora y aprendizaje automático | Clasificación supervisada: regresión logística, bosque aleatorio, red convolucional | `segmentacion.py` |
 | 3. Encontrar las estrellas | Visión por computadora | Diferencia de gaussianas, umbral, componentes conexas, centroides | `deteccion.py` |
-| 4. Reconocer las estrellas | Inteligencia artificial | Búsqueda con árbol KD, rotación por SVD, decisión con Bayes, mínimos cuadrados | `reconocimiento.py` |
+| 4. Reconocer las estrellas | Inteligencia artificial | Búsqueda con árbol KD, rotación por SVD, decisión con Bayes, mínimos cuadrados; reglas para la Luna y los planetas | `reconocimiento.py`, `cuerpos.py` |
 | 5. Dibujar y evaluar | Visión por computadora e inteligencia artificial | Proyección de cámara y lógica difusa | `superposicion.py`, `calidad.py` |
 
 ## Paso 1 · Leer la foto
@@ -83,8 +83,13 @@ La regla escrita a mano toma por cielo casi todo lo liso y oscuro, aunque sea un
 1. **Resaltar los puntos.** Se hacen dos copias borrosas de la foto: una apenas desenfocada (filtro gaussiano de 1 píxel) y otra un poco más (3 píxeles). Al restarlas, lo que cambia despacio —el resplandor de la ciudad, una nube, la Vía Láctea— sale casi igual en las dos y se cancela; un punto de luz no, y queda resaltado. Se llama **diferencia de gaussianas** y es la misma idea con la que el algoritmo SIFT encuentra puntos de interés en una imagen. Lo que el paso 2 marcó como «no es cielo» no entra en el promedio: así, un techo oscuro no hace parecer brillante al cielo que tiene al lado.
 2. **Ruido.** Se mide con la MAD (mediana de las desviaciones absolutas): σ ≈ 1.4826 · MAD. A diferencia de la desviación estándar, unas cuantas estrellas brillantes no la inflan.
 3. **Umbral.** Todo píxel que sobresale más de 5σ es candidato; los vecinos se agrupan en manchas (componentes conexas).
-4. **Filtro.** Una estrella es una mancha pequeña, redonda y con un solo pico. Se descartan las alargadas (cables, orillas de techos, rastros de aviones), las de varios picos (nubes iluminadas) y las que caen fuera del cielo que marcó el paso 2. A una mancha grande se le mira el **núcleo**: si es pequeño y redondo, es una estrella muy brillante con su resplandor (Sirio, Júpiter) y se acepta; si no, es la Luna o un foco grande y se descarta.
+4. **Filtro.** Una estrella es una mancha pequeña, redonda y con un solo pico. Se descartan las alargadas (cables, orillas de techos, rastros de aviones), las de varios picos (nubes iluminadas) y las que caen fuera del cielo que marcó el paso 2. A una mancha grande se le mira el **núcleo**: si es pequeño y redondo, es una estrella muy brillante con su resplandor (Sirio, Júpiter) y se acepta; si no, no es una estrella y no entra a los triángulos.
 5. **Medida.** El centro de cada estrella es el centro de masa de su brillo y su brillo es la suma de lo que sobresale. Se ordenan de la más brillante a la más débil.
+6. **Luces grandes.** La Luna y los focos se buscan aparte. Se desenfoca la foto un poco (filtro gaussiano de 2 píxeles) para que las estrellas, que son puntos, casi se borren. Lo que sigue claro es una luz grande, y hay de dos clases:
+   - **Redonda y de orilla nítida,** como la Luna con zoom. Se separa del cielo con el **umbral de Otsu**: prueba muchos cortes de brillo y se queda con el que deja la parte clara y la oscura lo más distintas entre sí. Luego le ajusta un círculo por mínimos cuadrados. La orilla iluminada de la Luna siempre es medio círculo, en cualquier fase; por eso basta con que siga el círculo {{ luna.arco }}° seguidos.
+   - **Quemada:** casi blanca y con resplandor, como salen la Luna y los focos en la foto de un celular. Basta con que sea una mancha compacta.
+
+   De cada luz se mide qué tan redonda es y cuánto cielo la rodea. Todavía no se sabe si es la Luna; eso lo decide el paso 4.
 
 {% if p %}<div class="pasos">{{ paso_img(3, "Paso 3: los puntos de luz encontrados dentro del cielo (se muestran los 300 más brillantes)", alto="9.4cm") }}{{ paso_img(4, "Paso 4: las " ~ p.estrellas ~ " estrellas reconocidas, con el nombre de las más brillantes", alto="9.4cm") }}</div>{% endif %}
 
@@ -149,6 +154,38 @@ Con 10 o más estrellas el reconocimiento es casi seguro. Con 5 a 9 hay pocos tr
 *El tiempo.* El análisis completo de una foto tarda en promedio {{ "%.1f"|format(rec.tiempos.medio) }} segundos en la computadora del equipo, y {{ "%.1f"|format(rec.tiempos.maximo) }} la más lenta (medido con {{ rec.tiempos.fotos }} fotos, una a la vez). Las más lentas son las que no se reconocen, porque se agotan todos los intentos.
 {% endif %}
 
+### La Luna y los planetas
+
+**Qué resuelve.** Lo primero que casi todos fotografían es la Luna. En la foto de un celular sale como una luz grande y blanca, sin dibujo ni manchas, porque brilla muchísimo más que las estrellas. Un foco sale igual. Hay que decir cuál es cuál y explicar cómo se supo.
+
+**Cómo.** Con {{ luna.reglas|length }} reglas (`cuerpos.py`). Cada una junta lo que se ve en la foto (las luces grandes del paso 3) con lo que se puede calcular: dónde estaba la Luna a esa hora, vista desde ese lugar. Ese cálculo lo hace la biblioteca astropy, sin internet. Las reglas se prueban en orden y vale la primera que se cumple. Si no se cumple ninguna, el sistema no menciona la luz.
+
+{{ tabla("Las reglas para reconocer la Luna, en el orden en que se prueban", ["", "Qué se sabe", "Qué se exige", "Qué responde"], luna.reglas, clase="compacta") }}
+
+Una luz **se ve como la Luna** si la rodea puro cielo, o si es redonda y tiene cielo arriba, aunque abajo haya un techo o una torre. Un farol pegado a su poste no cumple ninguna de las dos.
+
+**Por qué así:**
+
+- **Son reglas y no otra red neuronal** porque así el sistema puede decir por qué lo decidió, y no hacen falta miles de fotos.
+- **Sin estrellas ni brújula, lo más que dice es «Parece».** Un foco lejano se puede ver idéntico a la Luna. Al ajustar las reglas, a un foco lo tomó por ella aun con la fecha y el lugar. Por eso la regla 8 responde «Parece» y pide la dirección.
+- **La altura y el rumbo no se exigen igual.** La altura del celular es confiable, porque sale de la gravedad: puede fallar {{ luna.error_altura|int }}°. El rumbo sale de la brújula, que se equivoca cerca de metales: puede fallar {{ luna.error_rumbo|int }}°.
+- **El camino de la Luna.** La eclíptica es el camino que sigue el Sol en el cielo durante el año. Vista desde la Tierra, la Luna nunca se aleja de él más de {{ luna.camino }}°. En la foto de ejemplo «Un árbol y la Luna» está a 5.6°. Una luz fuera de esa franja no puede ser la Luna.
+- **No se descarta por verse grande.** En esa misma foto la Luna debería medir 8 píxeles y mide 59, porque sale quemada. Con nubes tampoco sale redonda. Solo se descarta si es más chica que la Luna.
+- **De día no se dice nada de ninguna luz,** porque puede ser el Sol.
+
+**La Luna corrige la brújula.** Si se reconoció con la regla 5, se sabe con exactitud dónde está. El sistema gira la orientación que dio el celular hasta que la luz queda en su lugar, y con esa orientación corregida vuelve a calcular los planetas y las constelaciones.
+
+**Los planetas** se ven como puntos, igual que las estrellas. El sistema dice que vio uno solo si se cumplen dos cosas: la dirección es segura (viene de las estrellas, o ya se corrigió con la Luna) y hay un punto brillante a {{ luna.cerca_planeta|int }}° o menos de donde debía estar, que no sea una estrella del catálogo. Si no, lo marca como calculado. Urano y Neptuno nunca se dan por vistos: sin telescopio parecen una estrella débil más.
+
+{% if rec.get("luna") %}
+{% set x = rec.luna.examen %}
+**Cómo se midió.** Con 60 fotos de noche de Wikimedia Commons, todas de autores distintos (`tests/fotos/luna`): 30 con la Luna, y 30 con focos y sin Luna. Con 20 se corrigió el programa; las otras {{ x.lunas + x.focos }} son el examen y solo califican. Antes de correr el programa se marcó a ojo dónde está la Luna, y acierta si la encierra ahí. Cada foto se analiza dos veces: sin saber nada más, y con la fecha y el lugar de una noche en que la Luna estaba arriba. Lo segundo es lo más difícil para un foco, porque entonces sí podría ser ella.
+
+{{ tabla("El examen de la Luna: fotos que no se usaron para corregir el programa", ["Qué se sabe", "Encontró la Luna", "De un foco dijo «Parece»", "De un foco dijo «Es» o «Casi seguro»"], filas_luna(), clase="compacta") }}
+
+{{ luna_fallas() }}
+{% endif %}
+
 ## Paso 5 · Dibujar y evaluar
 
 **Qué resuelve.** Mostrar sobre la foto lo que hay en ella, en su lugar exacto, y decir qué tan bueno es el cielo de la foto para observar.
@@ -157,7 +194,7 @@ Con 10 o más estrellas el reconocimiento es casi seguro. Con 5 a 9 hay pocos tr
 
 - Las líneas de las constelaciones, partidas en tramos de medio grado para que se curven igual que la imagen del lente.
 - Los nombres de las constelaciones y de las estrellas más brillantes.
-- Los planetas y la Luna, si se sabe la fecha (los calcula astropy con su efeméride interna, sin internet).
+- La Luna y los planetas, si se sabe la fecha. Un círculo lleno marca lo que se vio y uno punteado, lo que solo se calculó («debería estar aquí, pero no se ve»). Lo que estaba debajo del horizonte no se dibuja.
 - El horizonte y los puntos cardinales, si se saben la fecha y el lugar.
 
 El servidor manda todo en píxeles y el navegador solo traza. El error medio de lo dibujado se mide con los cielos simulados (columna «Error medio» de la tabla del paso 4) y con las estrellas reconocidas de cada foto real. Es el error cuadrático medio: los errores grandes pesan más que en un promedio simple.
@@ -189,5 +226,7 @@ Las reglas son: *si el fondo es claro, el cielo es urbano*; *si el alcance es ba
 | Procesamiento de imágenes (diferencia de gaussianas, umbral, componentes conexas) | Visión por computadora | `deteccion.py` | Encontrar las estrellas |
 | Búsqueda en espacio de hipótesis con índice (árbol KD) | Inteligencia artificial | `reconocimiento.py` | Proponer orientaciones a partir de triángulos |
 | Razonamiento probabilístico (teorema de Bayes) | Inteligencia artificial | `reconocimiento.py` | Aceptar o rechazar cada orientación |
+| Umbral de Otsu y ajuste de un círculo | Visión por computadora | `deteccion.py` | Encontrar la Luna y medir qué tan redonda es |
+| Reglas de decisión | Inteligencia artificial | `cuerpos.py` | Decir si una luz grande es la Luna, y cómo se supo |
 | Optimización (SVD, mínimos cuadrados) | Visión por computadora | `reconocimiento.py`, `camara.py` | Calcular y afinar la orientación y el lente |
 | Lógica difusa | Inteligencia artificial | `calidad.py` | Calificar la calidad del cielo |

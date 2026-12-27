@@ -21,7 +21,7 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 - **Caddy,** `deploy/Caddyfile`. El servidor de páginas: entrega los archivos de la interfaz, reenvía todo lo que empieza con `/api/` a Django y obtiene solo el certificado HTTPS de Let's Encrypt.
 - **API (Django y Django Ninja),** `backend/sothix/api.py` y `backend/sothix/routers/`. Recibe las peticiones, valida los datos, llama a los 5 pasos y guarda el resultado con el ORM de Django. También ofrece el admin de Django en `/api/admin/` y la documentación de la API en `/api/docs`.
 - **Los 5 pasos,** `backend/sothix/services/ia/`. Python puro (NumPy, SciPy, scikit-learn, PyTorch y astropy): no sabe nada de Django ni de Oracle; recibe el catálogo y el modelo ya cargados y devuelve la respuesta.
-- **Oracle Database 26ai Free (versión 23.26),** con las 9 tablas del sistema y las de Django. El catálogo se lee una sola vez y se queda en memoria; el modelo activo también, hasta que se activa otro.
+- **Oracle Database 26ai Free (versión 23.26),** con las 10 tablas del sistema y las de Django. El catálogo se lee una sola vez y se queda en memoria; el modelo activo también, hasta que se activa otro.
 
 ## Despliegue en AWS
 
@@ -54,7 +54,7 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 1. El usuario elige la foto en «Analizar». Si es un JPEG de más de 2 048 px, el navegador la reduce a ese tamaño y conserva sus datos (`frontend/src/foto.ts`): una foto de varios MB queda en unos cientos de kB. Después la envía por HTTPS a `POST /api/v1/analisis` junto con los datos que tenga (fecha, lugar, brújula). Si se corta la conexión, lo intenta otra vez con la misma foto.
 2. Caddy recibe la petición, comprueba que no pase de 16 MB y la reenvía a Django por la red interna de Docker.
 3. Django valida el archivo y llama a `analisis.analizar`, que hace los 5 pasos con el catálogo y el modelo activo que ya están en memoria.
-4. Django guarda el resultado en la tabla `analisis` (con sus estrellas y constelaciones reconocidas) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
+4. Django guarda el resultado en la tabla `analisis` (con las estrellas, las constelaciones, la Luna y los planetas reconocidos) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
 5. El navegador dibuja la foto y las capas. El usuario puede prender y apagar cada capa sin volver a preguntar al servidor.
 
 {% if servidor.get("fotos") %}

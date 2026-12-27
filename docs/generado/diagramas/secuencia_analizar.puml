@@ -49,7 +49,7 @@ API -> DB : modelo activo y catálogo\n(se guardan en memoria)
 API -> IA : analizar(foto, catálogo, modelo)
 IA -> IA : pasos 1 a 5
 IA --> API : respuesta (capas, resumen, pasos)\ny registro
-API -> DB : INSERT analisis, estrella_reconocida,\nconstelacion_reconocida (sin la foto)
+API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida\ny cuerpo_reconocido (sin la foto)
 API --> W : JSON
 W --> UI : JSON por HTTPS
 UI -> U : dibuja la foto con las capas

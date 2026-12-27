@@ -59,6 +59,8 @@ else (sí)
   partition "3. Encontrar las estrellas" {
     :Resaltar los puntos de luz que hay dentro del cielo
 y quedarse solo con los que parecen estrellas;
+    :Apartar las luces grandes
+(la Luna o un foco);
   }
   partition "4. Reconocer las estrellas" {
     :Comparar triángulos con el
@@ -76,11 +78,16 @@ mínimos cuadrados;
         «el cielo es muy claro»;
       endif
     endif
+    :Decidir con reglas si una luz
+grande es la Luna, y con ella
+corregir la brújula;
   }
   partition "5. Dibujar y evaluar" {
     :Constelaciones, planetas, Luna y horizonte
-    (si se conoce la orientación de la cámara);
-    :Calidad del cielo con lógica difusa;
+    (si se conoce la orientación de la cámara),
+    separando lo visto de lo calculado;
+    :Calidad del cielo con lógica difusa
+    (si se reconocieron las estrellas);
   }
 endif
 :Guardar el resultado en Oracle (nunca la foto);

@@ -81,6 +81,12 @@ entity "constelacion_reconocida" as constelacion_reconocida {
   * constelacion <<FK>>
   (1 columna más)
 }
+entity "cuerpo_reconocido" as cuerpo_reconocido {
+  * id : number(19) <<PK>>
+  --
+  * analisis <<FK>>
+  (6 columnas más)
+}
 }
 package "Aprendizaje" {
 entity "foto_entrenamiento" as foto_entrenamiento {
@@ -113,6 +119,7 @@ estrella_reconocida }o--|| analisis
 estrella ||--o{ estrella_reconocida
 constelacion_reconocida }o--|| analisis
 constelacion ||--o{ constelacion_reconocida
+cuerpo_reconocido }o--|| analisis
 auth_user |o--o{ foto_entrenamiento : "  revisada_por"
 auth_user |o--o{ foto_entrenamiento : "  subida_por"
 foto_entrenamiento ||--o{ bloque_etiquetado

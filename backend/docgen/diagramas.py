@@ -91,8 +91,8 @@ node "Servidor (AWS EC2)                                            " as servido
   component "Caddy\\n(HTTPS e interfaz compilada)" as W
   component "API: Django + Django Ninja\\n(sothix/routers)" as API
   component "Admin de Django\\n(/api/admin)" as ADM
-  component "Inteligencia: los 5 pasos (sothix/services/ia)\\n1 metadatos · 2 segmentacion · 3 deteccion\\n4 reconocimiento · 5 superposicion y calidad" as IA
-  database "Oracle\\n(9 tablas)" as DB
+  component "Inteligencia: los 5 pasos (sothix/services/ia)\\n1 metadatos · 2 segmentacion · 3 deteccion\\n4 reconocimiento y cuerpos · 5 superposicion y calidad" as IA
+  database "Oracle\\n(10 tablas)" as DB
 }
 UI --> W : HTTPS
 W --> API : /api/v1
@@ -151,6 +151,8 @@ else (sí)
   partition "3. Encontrar las estrellas" {
     :Resaltar los puntos de luz que hay dentro del cielo
 y quedarse solo con los que parecen estrellas;
+    :Apartar las luces grandes
+(la Luna o un foco);
   }
   partition "4. Reconocer las estrellas" {
     :Comparar triángulos con el
@@ -168,10 +170,14 @@ mínimos cuadrados;
         «el cielo es muy claro»;
       endif
     endif
+    :Decidir con reglas si una luz
+grande es la Luna, y con ella
+corregir la brújula;
   }
   partition "5. Dibujar y evaluar" {
     :Constelaciones, planetas, Luna y horizonte
-    (si se conoce la orientación de la cámara);
+    (si se conoce la orientación de la cámara),
+    separando lo visto de lo calculado;
     :Calidad del cielo con lógica difusa
     (si se reconocieron las estrellas);
   }
@@ -196,7 +202,7 @@ API -> DB : modelo activo y catálogo\\n(se guardan en memoria)
 API -> IA : analizar(foto, catálogo, modelo)
 IA -> IA : pasos 1 a 5
 IA --> API : respuesta (capas, resumen, pasos)\\ny registro
-API -> DB : INSERT analisis, estrella_reconocida,\\nconstelacion_reconocida (sin la foto)
+API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida\\ny cuerpo_reconocido (sin la foto)
 API --> W : JSON
 W --> UI : JSON por HTTPS
 UI -> U : dibuja la foto con las capas
@@ -270,7 +276,7 @@ Recibida --> Leida : paso 1
 Leida --> CieloSeparado : paso 2
 CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
-EstrellasEncontradas --> Reconocida : paso 4, respuesta segura
+EstrellasEncontradas --> Reconocida : paso 4, estrellas\\no Luna reconocidas
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
@@ -305,6 +311,14 @@ class Deteccion <<deteccion.py>> {
   xy, flujo, snr
   brillo_fondo
 }
+class LuzGrande <<deteccion.py>> {
+  x, y, diametro
+  redonda, rodeada
+}
+class Respuesta <<cuerpos.py>> {
+  regla, respuesta
+  porque, pregunta
+}
 class Catalogo <<catalogo.py>> {
   hip, magnitud, vec
   constelaciones, lineas
@@ -329,6 +343,8 @@ Resultado ..> Metadatos : "      paso 1"
 Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
+Resultado ..> Respuesta : "   paso 4 (Luna)"
+Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"
 Solucion *-- Camara
@@ -344,12 +360,12 @@ SECUENCIAS = {"secuencia_analizar": SECUENCIA_ANALIZAR, "secuencia_reconocer": S
 # arriba las líneas de las constelaciones, luego el catálogo, lo reconocido, el análisis y, abajo, el aprendizaje
 # con las cuentas de Django.
 COLUMNA_ER = {"linea_constelacion": 0, "constelacion": 1, "estrella": 1, "constelacion_reconocida": 2,
-              "estrella_reconocida": 2, "analisis": 3, "modelo": 4, "auth_user": 4, "foto_entrenamiento": 5,
+              "estrella_reconocida": 2, "cuerpo_reconocido": 2, "analisis": 3, "modelo": 4, "auth_user": 4, "foto_entrenamiento": 5,
               "bloque_etiquetado": 6}
 
 
 def er(esq: dict, grupo: str | None = None) -> str:
-    """Entidad-relación con pata de gallo desde el esquema real de Oracle. Sin `grupo`: la vista general con las 9
+    """Entidad-relación con pata de gallo desde el esquema real de Oracle. Sin `grupo`: la vista general con las 10
     tablas en sus 3 grupos y solo sus llaves. Con `grupo`: el detalle de ese grupo con todas sus columnas y tipos; las
     tablas de otros grupos a las que apunta aparecen solo con su llave. auth_user es la tabla de cuentas de Django.
     «*» = la columna no puede quedar vacía."""

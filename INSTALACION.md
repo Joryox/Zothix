@@ -49,7 +49,7 @@ make env            # crea tu .env con contraseñas aleatorias (solo tuyas, nunc
 make oracle-up      # enciende Oracle en Docker (la 1.ª vez descarga 3.7 GB)
 make install        # dependencias de Python y de Node
 make db-init        # crea los usuarios SOTHIX y SOTHIX_LECTOR
-make migrate        # crea las 9 tablas (migraciones de Django)
+make migrate        # crea las 10 tablas (migraciones de Django)
 make db-lector      # permisos de solo lectura para SOTHIX_LECTOR
 make catalogo       # carga 5 044 estrellas, 88 constelaciones y 741 líneas
 make admin          # crea TU usuario del admin de Django (te pide nombre y contraseña)

@@ -8,9 +8,9 @@ Este capítulo dice quién usa el sistema, qué puede hacer cada quien y cómo s
 |---|---|---|---|---|
 | 1. Leer la foto | Fecha, hora, lugar y hacia dónde apuntaba; la imagen reducida a 1 024 px | Metadatos EXIF; brújula, inclinación y giro del celular | — | `metadatos.py` |
 | 2. Separar el cielo | Marca cada cuadrito de {{ ia.bloque }} × {{ ia.bloque }} px como cielo o no cielo | Regresión logística, bosque aleatorio y red convolucional, comparados contra una regla | Visión y aprendizaje automático | `segmentacion.py` |
-| 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo | Diferencia de gaussianas, umbral de 5σ, manchas y centroides | Visión por computadora | `deteccion.py` |
-| 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara | Triángulos con árbol KD, rotación de Kabsch, teorema de Bayes y mínimos cuadrados | Inteligencia artificial | `reconocimiento.py`, `camara.py` |
-| 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Visión por computadora e inteligencia artificial | `superposicion.py`, `astronomia.py`, `calidad.py` |
+| 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo; aparte, las luces grandes | Diferencia de gaussianas, umbral de 5σ, manchas y centroides | Visión por computadora | `deteccion.py` |
+| 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara; cuál luz es la Luna o un planeta | Triángulos con árbol KD, rotación de Kabsch, teorema de Bayes y mínimos cuadrados; reglas para la Luna | Inteligencia artificial | `reconocimiento.py`, `camara.py`, `cuerpos.py`, `astronomia.py` |
+| 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Visión por computadora e inteligencia artificial | `superposicion.py`, `calidad.py` |
 
 El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desde Oracle y `simulador.py` dibuja cielos de prueba con respuesta conocida. El capítulo 8 explica cada paso con las imágenes reales de una fotografía de ejemplo.
 
@@ -28,8 +28,10 @@ El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desd
 
 ## Cómo se comporta en cada situación
 
-- **Foto subida sin datos** (por ejemplo, llegó por mensajería): reconoce las estrellas «a ciegas», solo con los triángulos. Dibuja constelaciones y estrellas, y pide la fecha y el lugar para poner planetas, Luna y horizonte.
+- **Foto subida sin datos** (por ejemplo, llegó por mensajería): reconoce las estrellas «a ciegas», solo con los triángulos. Dibuja constelaciones y estrellas, y pide la fecha y el lugar para poner planetas y horizonte.
+- **Foto de la Luna:** la encierra en un círculo y dice cómo lo supo, aunque no se vea ninguna estrella. Sin estrellas ni brújula lo más que dice es «Parece la Luna», porque un foco se puede ver igual, y pregunta lo que falta: cuándo y dónde se tomó, o hacia dónde apuntaba el celular. Con todo eso y la luz en su lugar, dice «Es la Luna». Si a esa hora la Luna no había salido, dice «No es la Luna. Puede ser un foco».
+- **Fecha o lugar equivocados:** si las estrellas dicen que la luz grande de la foto no está donde la Luna debía estar ese día, avisa que la fecha o el lugar no cuadran y no dibuja ni la Luna ni los planetas.
 - **Foto tomada con el botón de cámara del sistema:** el navegador envía la hora y el lugar. La brújula, la inclinación y el giro se envían solo si el usuario apunta otra vez al cielo y toca «Fijar dirección», porque al cerrar la cámara el celular va hacia abajo. La brújula sirve como primera suposición y la búsqueda corrige su error. Si la brújula está muy equivocada (cerca de metales o sin calibrar), se busca también a ciegas.
 - **Pocas estrellas** (menos de {{ ia.min_estrellas }} o sin coincidencias suficientes): dice «no pude reconocer», nunca inventa. Si hay sensores, dibuja la posición *estimada con la brújula* y lo marca así. Tampoco califica qué tan oscuro es el cielo.
-- **Foto que no sirve:** si es una captura de pantalla o un documento, o si casi no tiene cielo (menos del {{ pct(ia.min_cielo, 0) }}), lo dice y explica por qué. Si el cielo se ve muy claro (de día o al atardecer), busca de todos modos, porque una foto nocturna de larga exposición también sale clara; si no reconoce nada, explica que el cielo es muy claro.
+- **Foto que no sirve:** si es una captura de pantalla o un documento, o si casi no tiene cielo (menos del {{ pct(ia.min_cielo, 0) }}), lo dice y explica por qué. Si el cielo se ve muy claro (de día o al atardecer), busca de todos modos, porque una foto nocturna de larga exposición también sale clara; si no reconoce nada, explica que el cielo es muy claro. Si sabe la fecha y el lugar, dice también hacia dónde estaba la Luna, si ya había salido.
 - **Archivo que no es imagen** (o en formato HEIC sin convertir): responde con error 415 y no guarda nada.

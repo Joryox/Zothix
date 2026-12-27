@@ -96,7 +96,7 @@ def paso4(foto: Image.Image, respuesta: dict) -> Image.Image:
     return img
 
 
-def paso5(foto: Image.Image, capas: dict) -> Image.Image:
+def paso5(foto: Image.Image, capas: dict, astros: list[dict]) -> Image.Image:
     img = foto.copy()
     d = ImageDraw.Draw(img)
     for linea in capas["lineas"]:
@@ -113,13 +113,12 @@ def paso5(foto: Image.Image, capas: dict) -> Image.Image:
             _texto(d, (e["x"] + 7, e["y"] + 2), e["nombre"], (230, 230, 230), 13)
     for c in capas["constelaciones"]:
         _texto(d, (c["x"] - 5 * len(c["nombre"]), c["y"]), c["nombre"].upper(), NOMBRE, 16, True)
-    for p in capas["planetas"]:
-        _circulo(d, p["x"], p["y"], 8, PLANETA, 3)
-        _texto(d, (p["x"] + 11, p["y"] - 8), p["nombre"], PLANETA, 15, True)
-    if capas["luna"]:
-        lu = capas["luna"]
-        _circulo(d, lu["x"], lu["y"], 14, LUNA, 3)
-        _texto(d, (lu["x"] + 17, lu["y"] - 8), "Luna", LUNA, 15, True)
+    for a in astros:   # círculo lleno: lo que se vio; punteado: lo que solo se calculó
+        color, r = (LUNA, 14) if a["clave"] == "moon" else (PLANETA, 8)
+        r = max(r, round(1.25 * (a["radio"] or 0)))
+        for t in [(0, 360)] if a["visto"] else [(g, g + 12) for g in range(0, 360, 30)]:
+            d.arc([a["x"] - r, a["y"] - r, a["x"] + r, a["y"] + r], *t, fill=color, width=3)
+        _texto(d, (a["x"] + r + 3, a["y"] - 8), a["nombre"], color, 15, True)
     for c in capas["cardinales"]:
         _texto(d, (c["x"] - 6, c["y"] - 22), c["texto"], HORIZONTE, 20, True)
     return img
@@ -135,7 +134,7 @@ def generar(foto_ejemplo: Path = EJEMPLO, salida: Path = SALIDA) -> dict:
     if r["reconocida"]:
         imagenes[4] = paso4(foto, r)
     if r["capas"]:
-        imagenes[5] = paso5(foto, r["capas"])
+        imagenes[5] = paso5(foto, r["capas"], r["astros"])
     for n, img in imagenes.items():
         img.save(salida / f"paso{n}.jpg", "JPEG", quality=88)
     resumen = dict(foto=foto_ejemplo.name, credito=CREDITO, ancho=r["ancho"], alto=r["alto"],

@@ -41,8 +41,8 @@ node "Servidor (AWS EC2)                                            " as servido
   component "Caddy\n(HTTPS e interfaz compilada)" as W
   component "API: Django + Django Ninja\n(sothix/routers)" as API
   component "Admin de Django\n(/api/admin)" as ADM
-  component "Inteligencia: los 5 pasos (sothix/services/ia)\n1 metadatos · 2 segmentacion · 3 deteccion\n4 reconocimiento · 5 superposicion y calidad" as IA
-  database "Oracle\n(9 tablas)" as DB
+  component "Inteligencia: los 5 pasos (sothix/services/ia)\n1 metadatos · 2 segmentacion · 3 deteccion\n4 reconocimiento y cuerpos · 5 superposicion y calidad" as IA
+  database "Oracle\n(10 tablas)" as DB
 }
 UI --> W : HTTPS
 W --> API : /api/v1
