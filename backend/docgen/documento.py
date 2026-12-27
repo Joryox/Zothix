@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
 DIAG = GEN / "diagramas"
 FUENTES = RAIZ / "docs" / "fuentes"
-FECHA_ENTREGA = dt.date(2027, 1, 26)
+FECHA_ENTREGA = dt.date(2027, 1, 6)
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
          "noviembre", "diciembre"]
 MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
