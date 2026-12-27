@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-26",
+ "fecha": "2026-12-27",
  "semilla": 7,
  "modelo_segmentacion": "red_convolucional",
  "error_maximo_grados": 1.0,
@@ -2009,8 +2009,8 @@
  },
  "tiempos": {
   "fotos": 43,
-  "medio": 1.95,
-  "maximo": 5.33
+  "medio": 1.15,
+  "maximo": 3.01
  },
  "examen": {
   "fotos": 101,
@@ -3956,5 +3956,761 @@
    }
   ]
  },
- "minutos": 10.9
+ "luna": {
+  "ajuste": {
+   "lunas": 10,
+   "focos": 10,
+   "solo_foto": {
+    "reconocidas": 10,
+    "otra_luz": 0,
+    "focos_parece": 1,
+    "focos_seguro": 0
+   },
+   "con_fecha": {
+    "reconocidas": 10,
+    "otra_luz": 0,
+    "focos_parece": 1,
+    "focos_seguro": 0
+   }
+  },
+  "examen": {
+   "lunas": 20,
+   "focos": 20,
+   "solo_foto": {
+    "reconocidas": 16,
+    "otra_luz": 0,
+    "focos_parece": 2,
+    "focos_seguro": 0
+   },
+   "con_fecha": {
+    "reconocidas": 15,
+    "otra_luz": 0,
+    "focos_parece": 2,
+    "focos_seguro": 0
+   }
+  },
+  "lista": [
+   {
+    "archivo": "luna01.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna02.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna03.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna04.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna05.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna06.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna07.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna08.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna09.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna10.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna11.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna12.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "luna13.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna14.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna15.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna16.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna17.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna18.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna19.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna20.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna21.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna22.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna23.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "luna24.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna25.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna26.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna27.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true
+    }
+   },
+   {
+    "archivo": "luna28.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "luna29.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true
+    },
+    "con_fecha": {
+     "respuesta": "no cuadra",
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "luna30.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco01.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco02.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco03.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco04.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco05.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco06.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco07.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco08.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco09.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco10.jpg",
+    "grupo": "ajuste",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco11.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco12.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco13.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco14.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco15.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco16.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco17.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco18.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco19.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco20.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco21.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco22.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco23.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco24.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco25.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco26.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco27.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco28.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco29.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null
+    }
+   },
+   {
+    "archivo": "foco30.jpg",
+    "grupo": "examen",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": null
+    }
+   }
+  ]
+ },
+ "minutos": 11.6
 }

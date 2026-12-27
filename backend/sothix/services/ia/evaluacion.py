@@ -1,4 +1,4 @@
-"""Cómo se mide el reconocimiento de estrellas. Lo usa `python manage.py evaluar`.
+"""Cómo se mide el reconocimiento de las estrellas y de la Luna. Lo usa `python manage.py evaluar`.
 
 Cada función mide un solo caso y no depende de los demás: así se reparten entre varios procesos y, con la misma
 semilla, siempre dan lo mismo. Todas usan el catálogo y el modelo que `iniciar` deja listos en cada proceso."""
@@ -11,12 +11,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from sothix.services.ia import analisis, deteccion, metadatos, reconocimiento, segmentacion, simulador
+from sothix.services.ia import analisis, cuerpos, deteccion, metadatos, reconocimiento, segmentacion, simulador
 from sothix.services.ia.camara import angulo_entre, rotacion
 from sothix.services.ia.catalogo import Catalogo
 
 ANCHO, ALTO = 1024, 768
 ERROR_MAXIMO = 1.0        # grados: más que esto es un reconocimiento equivocado
+# Una noche en que la Luna estaba arriba. Darle estos datos a la foto de un foco es lo más difícil: podría ser la Luna.
+NOCHE_CON_LUNA = dict(fecha="2026-12-27T00:10", lat=19.36, lon=-99.35)
+SEGURAS = (cuerpos.ES, cuerpos.CASI)
 _cat: Catalogo | None = None
 _modelo: segmentacion.Modelo | None = None
 
@@ -98,6 +101,19 @@ def foto_en_espejo(ruta: Path, campo: float | None = None) -> dict:
     return dict(aceptada=r["reconocida"], **_paso4(r))
 
 
+def luna(ruta: Path, marca: list[float] | None = None) -> dict:
+    """Una foto de noche, con la Luna o con focos, por los 5 pasos y dos veces: sin saber nada más, y con la fecha y el
+    lugar de NOCHE_CON_LUNA. `marca` es dónde está la Luna (x, y, radio), marcado a ojo; en un foco no hay."""
+    salida = {}
+    for nombre, datos in (("solo_foto", {}), ("con_fecha", NOCHE_CON_LUNA)):
+        r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, **datos).respuesta
+        vista = next((a for a in r["astros"] if a["clave"] == "moon" and a["visto"]), None)
+        en_su_lugar = None if vista is None or not marca else \
+            math.hypot(vista["x"] - marca[0], vista["y"] - marca[1]) <= max(1.5 * marca[2], 15)
+        salida[nombre] = dict(respuesta=r["luna"]["respuesta"] if r["luna"] else None, en_su_lugar=en_su_lugar)
+    return salida
+
+
 def separacion(a: list[float], b: list[float]) -> float:
     """Grados entre dos direcciones del cielo dadas como [ascensión recta, declinación]."""
     (ra1, de1), (ra2, de2) = np.radians(a), np.radians(b)
@@ -120,3 +136,16 @@ def resumen_espejo(casos: list[dict]) -> dict:
     return dict(casos=len(casos), aceptados=sum(c["aceptada"] for c in casos),
                 mayor_evidencia=round(max(c["evidencia"] for c in casos), 1),
                 evidencias=[round(c["evidencia"], 1) for c in casos])
+
+
+def resumen_luna(fotos: list[dict], casos: list[dict]) -> dict:
+    """En cuántas fotos con la Luna la encontró, y a cuántos focos los confundió con ella y qué tan seguro estaba."""
+    lunas = [c for f, c in zip(fotos, casos, strict=True) if f["clase"] == "luna"]
+    focos = [c for f, c in zip(fotos, casos, strict=True) if f["clase"] == "foco"]
+    salida = dict(lunas=len(lunas), focos=len(focos))
+    for dato in ("solo_foto", "con_fecha"):
+        salida[dato] = dict(reconocidas=sum(c[dato]["en_su_lugar"] is True for c in lunas),
+                            otra_luz=sum(c[dato]["en_su_lugar"] is False for c in lunas),
+                            focos_parece=sum(c[dato]["respuesta"] == cuerpos.PARECE for c in focos),
+                            focos_seguro=sum(c[dato]["respuesta"] in SEGURAS for c in focos))
+    return salida
