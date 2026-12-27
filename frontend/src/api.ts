@@ -29,10 +29,58 @@ export async function enviar<T>(ruta: string, cuerpo?: unknown, metodo = "POST")
 }
 
 /** Envío de archivos (multipart). Sin Content-Type: el navegador pone el separador. */
-export async function enviarArchivos<T>(ruta: string, datos: FormData): Promise<T> {
+export async function enviarArchivos<T>(ruta: string, datos: FormData, corte?: AbortSignal): Promise<T> {
   return respuesta<T>(await fetch(`/api/v1${ruta}`, {
-    method: "POST", credentials: "same-origin", headers: { "X-SothiX": "1" }, body: datos,
+    method: "POST", credentials: "same-origin", headers: { "X-SothiX": "1" }, body: datos, signal: corte,
   }));
+}
+
+// ---------------------------------------------------------------- cuando algo falla
+
+const SIN_SERVICIO = [502, 503, 504];   // lo que responde Caddy mientras la API se enciende o se actualiza
+/** ¿Vale la pena volver a pedirlo? Sí, si se cortó la red (fetch no trae respuesta) o el sistema se está actualizando. */
+const esPasajera = (e: unknown) => !(e instanceof ErrorApi) || SIN_SERVICIO.includes(e.estado);
+
+/** Espera unos segundos; si el aparato se quedó sin internet, hasta que vuelva (medio minuto como máximo). */
+function esperarRed(ms: number): Promise<void> {
+  return new Promise((listo) => {
+    if (navigator.onLine !== false) { setTimeout(listo, ms); return; }
+    const fin = () => { clearTimeout(limite); window.removeEventListener("online", fin); setTimeout(listo, ms); };
+    const limite = setTimeout(fin, 30000);
+    window.addEventListener("online", fin);
+  });
+}
+
+/** Hace la petición, pero la suelta si el aparato se queda sin señal: si no, el navegador esperaría sin decir nada. */
+async function mientrasHayaRed<T>(pedir: (corte: AbortSignal) => Promise<T>): Promise<T> {
+  const corte = new AbortController();
+  const soltar = () => corte.abort();
+  window.addEventListener("offline", soltar);
+  try { return await pedir(corte.signal); }
+  finally { window.removeEventListener("offline", soltar); }
+}
+
+/** Hace la petición y, si falla por algo pasajero, la repite una vez sin preguntar. */
+export async function conReintento<T>(pedir: (corte: AbortSignal) => Promise<T>, avisar: () => void, ms = 3000): Promise<T> {
+  try { return await mientrasHayaRed(pedir); }
+  catch (e) {
+    if (!esPasajera(e)) throw e;
+    avisar();
+    await esperarRed(ms);
+    return mientrasHayaRed(pedir);
+  }
+}
+
+/** Qué pasó, en palabras. */
+export function explicarFalla(e: unknown): string {
+  if (!(e instanceof ErrorApi)) {
+    return navigator.onLine === false ? "No hay internet. Tu foto sigue aquí: cuando vuelva la señal, toca «Intentar otra vez»."
+      : "Se cortó la conexión. Tu foto sigue aquí: toca «Intentar otra vez».";
+  }
+  if (e.estado === 413) return "La foto pesa más de 15 MB. Elige una más ligera.";
+  if (SIN_SERVICIO.includes(e.estado)) return "El sistema se está actualizando. Tu foto sigue aquí: espera un minuto y toca «Intentar otra vez».";
+  if (e.estado >= 500) return "Algo falló en el servidor. Tu foto sigue aquí: toca «Intentar otra vez».";
+  return e.message;
 }
 
 /** Las dos materias del proyecto: Inteligencia artificial y Visión por computadora y machine learning. */
@@ -60,7 +108,7 @@ export interface Capas {
 export interface Regla { regla: string; conclusion: string; fuerza: number }
 export interface Calidad {
   aplica: boolean; indice: number | null; categoria: string | null; mensaje: string; notas: string[];
-  entrada: { brillo_fondo: number; magnitud_limite: number | null; estrellas: number; metodo: string };
+  entrada: { brillo_fondo: number; magnitud_limite: number };
   pertenencias: { alcance: Record<string, number>; fondo: Record<string, number> }; reglas: Regla[];
   calibracion: { magnitud: number; cero: number; dispersion: number; estrellas_calibracion: number } | null;
 }

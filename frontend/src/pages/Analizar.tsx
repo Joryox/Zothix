@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ErrorApi, enviarArchivos, type Lugar, type Resultado } from "../api";
+import { conReintento, enviarArchivos, explicarFalla, type Lugar, type Resultado } from "../api";
 import { ComoLoHizo, PASOS } from "../components/ComoLoHizo";
 import { Medidor, Titulo } from "../components/ui";
 import { Visor } from "../components/Visor";
+import { MAX_MB, prepararFoto } from "../foto";
 import { useApi } from "../hooks";
 import { direccion, useSensores, type Lectura } from "../sensores";
 
@@ -11,7 +12,7 @@ import { direccion, useSensores, type Lectura } from "../sensores";
 const EJEMPLOS = [
   { archivo: "via_lactea.jpg", texto: "Orión y la Vía Láctea", credito: "Pulperm Phungprachit, CC BY-SA 4.0" },
   { archivo: "noche_arboles.jpg", texto: "Cielo con árboles", credito: "U.S. Marine Corps, dominio público" },
-  { archivo: "luna_arbol.jpg", texto: "Junto a un lago, con la Luna", credito: "Chibi Medako, CC BY 3.0" },
+  { archivo: "luna_arbol.jpg", texto: "Un árbol y la Luna", credito: "Chibi Medako, CC BY 3.0" },
   { archivo: "dia_azul.jpg", texto: "Una foto de día", credito: "Yowan christo, CC BY-SA 4.0" },
 ];
 const ahoraLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -25,15 +26,17 @@ export default function Analizar() {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [vista, setVista] = useState<string | null>(null);    // la foto elegida, para verla mientras se analiza
   const [credito, setCredito] = useState<string | null>(null);
-  const [lectura, setLectura] = useState<Fijada | null>(null); // lo que dijeron los sensores al tomar la foto
+  const [lectura, setLectura] = useState<Fijada | null>(null); // hora y lugar al tomar la foto; la dirección, solo si se fija
   const [fecha, setFecha] = useState("");
   const [lugar, setLugar] = useState("");                      // id de /lugares, "gps" o "" (lo de la foto)
   const [compartir, setCompartir] = useState(false);
   const [arrastrando, setArrastrando] = useState(false);
   const [esperando, setEsperando] = useState(false);
+  const [reintentando, setReintentando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [r, setR] = useState<Resultado | null>(null);
   const resultado = useRef<HTMLDivElement>(null);
+  const lista = useRef<{ de: File; foto: Promise<File> } | null>(null);   // la foto ya reducida, para no repetirlo
 
   useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
   // /analizar?ejemplo=via_lactea.jpg abre directamente un ejemplo (para la presentación y las capturas).
@@ -47,8 +50,16 @@ export default function Analizar() {
 
   const analizar = async (f: File | null = archivo, l: Fijada | null = lectura) => {
     if (!f || esperando) return;
+    setEsperando(true); setReintentando(false); setError(null); setR(null);
+    if (lista.current?.de !== f) lista.current = { de: f, foto: prepararFoto(f) };
+    const foto = await lista.current.foto;
+    if (foto.size > MAX_MB * 1024 * 1024) {
+      setError(`La foto pesa ${fmt(foto.size / 1024 / 1024, 0)} MB y el máximo son ${MAX_MB}. Elige una más ligera.`);
+      setEsperando(false);
+      return;
+    }
     const datos = new FormData();
-    datos.append("foto", f);
+    datos.append("foto", foto, f.name);
     if (l?.rumbo != null && l.altura != null) {
       datos.append("rumbo", String(l.rumbo)); datos.append("altura", String(l.altura));
       if (l.giro != null) datos.append("giro", String(l.giro));
@@ -59,13 +70,12 @@ export default function Analizar() {
     if (fecha) datos.append("fecha", fecha);
     else if (l) datos.append("fecha", l.momento);   // foto recién tomada: la hora es ahora
     datos.append("compartir_lugar", compartir ? "true" : "false");
-    setEsperando(true); setError(null); setR(null);
     try {
-      const res = await enviarArchivos<Resultado>("/analisis", datos);
+      const res = await conReintento((corte) => enviarArchivos<Resultado>("/analisis", datos, corte), () => setReintentando(true));
       setR(res);
       if (!window.location.search.includes("captura")) setTimeout(() => resultado.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (e) {
-      setError(e instanceof ErrorApi ? e.message : "No se pudo conectar con el servidor.");
+      setError(explicarFalla(e));
     }
     setEsperando(false);
   };
@@ -76,7 +86,8 @@ export default function Analizar() {
     if (f) void analizar(f, l);
   };
   const deCamara = (f: File | null) => {
-    const l = f && sens.activos ? { rumbo: sens.rumbo, altura: sens.altura, giro: sens.giro, lat: sens.lat, lon: sens.lon, precision: sens.precision, momento: ahoraLocal() } : null;
+    // La brújula no se lee aquí: la cámara ya se cerró y el celular va hacia abajo. Vale solo si se toca «Fijar dirección».
+    const l = f && sens.activos ? { rumbo: null, altura: null, giro: null, lat: sens.lat, lon: sens.lon, precision: sens.precision, momento: ahoraLocal() } : null;
     elegir(f, l);
   };
   const fijar = () => {
@@ -91,6 +102,7 @@ export default function Analizar() {
       elegir(new File([b], x.archivo, { type: "image/jpeg" }), null, `Foto de ejemplo: ${x.credito} (Wikimedia Commons).`);
     } catch { setError("No pude cargar la foto de ejemplo."); }
   };
+  const errorMedio = r?.pasos.find((p) => p.n === 4)?.datos.error_px as number | undefined;   // el mismo del paso 4 y de Oracle
   const sinFecha = r && !r.metadatos.fecha;
   const sinLugar = r && r.metadatos.lat == null;
 
@@ -124,7 +136,7 @@ export default function Analizar() {
         {lectura && (
           <div className="aviso">
             <p>
-              {lectura.rumbo != null ? `Al volver de la cámara, el celular apuntaba al ${direccion(lectura.rumbo)} (${lectura.rumbo}°) y ${lectura.altura}° hacia arriba.` : "El celular no dio la brújula: se reconoce solo con las estrellas."}
+              {lectura.rumbo != null ? `Dirección fijada: hacia el ${direccion(lectura.rumbo)} (${lectura.rumbo}°), a ${lectura.altura}° sobre el horizonte.` : "La foto se reconoce solo con sus estrellas, sin la brújula."}
             </p>
             {sens.rumbo != null && (
               <p>Para ayudar a la búsqueda, apunta otra vez a donde tomaste la foto y toca{" "}
@@ -158,13 +170,18 @@ export default function Analizar() {
         </details>
       </section>
 
-      {error && <p className="aviso mal" role="alert">{error}</p>}
+      {error && (
+        <div className="aviso" role="alert">
+          <p className="mal">{error}</p>
+          {archivo && <button className="btn" onClick={() => void analizar()} disabled={esperando}>Intentar otra vez</button>}
+        </div>
+      )}
 
       {esperando && (
         <section className="glass card analizando" aria-live="polite">
           {vista && <img src={vista} alt="La foto que se está analizando" className="previa" />}
           <div>
-            <p><strong>El servidor está analizando la foto…</strong> (unos segundos)</p>
+            <p><strong>{reintentando ? "Se cortó la conexión. Lo intento otra vez…" : "El servidor está analizando la foto…"}</strong> (unos segundos)</p>
             <ol className="lista-pasos-corta">{PASOS.map((p) => <li key={p.n}>{p.titulo}</li>)}</ol>
           </div>
         </section>
@@ -200,7 +217,7 @@ export default function Analizar() {
                     <li key={e.hip}><span>{e.nombre}</span><span className="pista">magnitud {fmt(e.magnitud)}</span></li>
                   ))}
                 </ul>
-                <p className="pista">{r.estrellas.length} reconocidas; error medio {fmt(r.estrellas.reduce((s, e) => s + e.error_px, 0) / Math.max(1, r.estrellas.length))} px.</p>
+                <p className="pista">{r.estrellas.length} reconocidas; error medio {fmt(errorMedio ?? 0, 2)} px.</p>
               </section>
               <section className="glass card">
                 <h2>Planetas, Luna y calidad</h2>

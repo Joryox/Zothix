@@ -8,7 +8,7 @@ Este capítulo responde «¿dónde corre cada parte?». SothiX reparte el trabaj
 |---|---|---|
 | Qué es | Chrome, Firefox, Safari… en cualquier dispositivo | Una computadora de Amazon EC2 con Ubuntu 24.04 |
 | Qué programa corre | La interfaz en React (JavaScript), descargada del servidor | Caddy, Django con Django Ninja, y Oracle, en contenedores de Docker |
-| Qué hace | Toma o elige la foto, lee los sensores del celular (con permiso), envía la foto y dibuja las capas que recibe | Los 5 pasos: lee la foto, separa el cielo, encuentra y reconoce las estrellas, calcula las capas y la calidad del cielo |
+| Qué hace | Toma o elige la foto, lee los sensores del celular (con permiso), reduce la foto para que viaje rápido, la envía y dibuja las capas que recibe | Los 5 pasos: lee la foto, separa el cielo, encuentra y reconoce las estrellas, calcula las capas y la calidad del cielo |
 | Qué datos tiene | Solo la foto mientras se envía (y si el usuario prefiere el modo claro u oscuro) | El catálogo de estrellas, los modelos entrenados, las fotos de entrenamiento y los resultados, en Oracle |
 
 La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ejemplo, el navegador no sabe qué es Orión: recibe una lista de líneas en píxeles y las traza sobre la foto. Así cualquier celular, aunque sea sencillo, obtiene el mismo resultado.
@@ -51,7 +51,7 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 
 {{ figura("secuencia_analizar", "Secuencia: analizar una fotografía, del navegador al servidor y de regreso") }}
 
-1. El usuario elige la foto en «Analizar». El navegador la envía por HTTPS a `POST /api/v1/analisis` junto con los datos que tenga (fecha, lugar, brújula).
+1. El usuario elige la foto en «Analizar». Si es un JPEG de más de 2 048 px, el navegador la reduce a ese tamaño y conserva sus datos (`frontend/src/foto.ts`): una foto de varios MB queda en unos cientos de kB. Después la envía por HTTPS a `POST /api/v1/analisis` junto con los datos que tenga (fecha, lugar, brújula). Si se corta la conexión, lo intenta otra vez con la misma foto.
 2. Caddy recibe la petición, comprueba que no pase de 16 MB y la reenvía a Django por la red interna de Docker.
 3. Django valida el archivo y llama a `analisis.analizar`, que hace los 5 pasos con el catálogo y el modelo activo que ya están en memoria.
 4. Django guarda el resultado en la tabla `analisis` (con sus estrellas y constelaciones reconocidas) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
