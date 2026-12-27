@@ -107,7 +107,7 @@ def test_la_luna_corrige_la_brujula():
 
 def test_si_la_brujula_no_coincide_no_se_dibuja_con_ella():
     r = _comprobar(_luna_simulada(), *CASOS[2])
-    assert r["capas"] is None and r["modo"] == "sin reconocer" and "brújula" in r["luna"]["pregunta"]
+    assert r["capas"] is None and r["modo"] == "sin reconocer" and "«Ajustar»" in r["luna"]["pregunta"]
 
 
 @pytest.mark.parametrize("datos", [{}, dict(fecha=NOCHE, **CDMX), dict(fecha=NOCHE)])

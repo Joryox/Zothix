@@ -185,7 +185,7 @@ def _con_brujula(luces: list[LuzGrande], camara: Camara, sensores: np.ndarray, l
         return Respuesta(6, PARECE, "Parece la Luna, pero la brújula no coincide.",
                          f"está a la altura que le toca a la Luna, pero no hacia el mismo lado: a esa hora la Luna estaba "
                          f"{donde(luna)}.", luces[k],
-                         pregunta="Ajusta la brújula: mueve el celular dibujando un ocho y toma otra foto.")
+                         pregunta="Toma otra con «Apuntar al cielo»: antes, toca «Ajustar» con la Luna en el centro.")
     parecidas = _parecidas(luces)
     return Respuesta(7, NO_ES, "No es la Luna. Puede ser un foco.",
                      f"a esa hora la Luna estaba {donde(luna)}, y esta luz está a {alturas[luces.index(parecidas[0])]:.0f}°.") \
@@ -213,8 +213,8 @@ def luna(luces: list[LuzGrande], camara: Camara, R: np.ndarray | None = None, ci
     if hay_lugar:
         return Respuesta(8, PARECE, TITULOS[PARECE], f"{_como_es(luz)}, y a esa hora la Luna estaba arriba, "
                          f"{donde(cielo['luna'])}. Un foco podría verse igual.", luz,
-                         pregunta="Para estar seguro necesito saber hacia dónde apuntabas: tómala con «Tomar foto con la "
-                         "cámara» y toca «Fijar dirección».")
+                         pregunta="Para estar seguro necesito saber hacia dónde apuntabas: tómala con «Apuntar al cielo», "
+                         "en el celular.")
     falta = "Dónde" if cielo is not None else "Cuándo y dónde"
     return Respuesta(9, PARECE, TITULOS[PARECE], f"{_como_es(luz)}. Un foco lejano podría verse igual.", luz,
                      pregunta=f"¿{falta} la tomaste? Así lo compruebo.")

@@ -2,6 +2,7 @@
 y el admin de Django. Lo que estas pruebas escriben lo borran al terminar."""
 import io
 import json
+import logging
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -92,6 +93,17 @@ def test_analisis_valida_la_peticion(cli):
 def test_cielo_para_el_planetario(cli):
     c = cli.get("/api/v1/cielo?lat=19.36&lon=-99.35&fecha=2026-12-28T21:00").json()
     assert c["fase_clave"] == "noche" and len(c["planetas"]) == 7 and len(c["local_a_cielo"]) == 3
+    # La brújula no señala el norte verdadero: en Huixquilucan se aparta unos 4° hacia el este y en Tijuana, unos 11°.
+    assert c["declinacion"] == pytest.approx(3.9, abs=0.3)
+    assert cli.get("/api/v1/cielo?lat=32.53&lon=-117.02").json()["declinacion"] == pytest.approx(10.8, abs=0.3)
+
+
+def test_el_lugar_no_queda_en_los_registros_del_servidor(cli):
+    from sothix_web.asgi import sin_parametros
+    r = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
+                          ("127.0.0.1:1", "GET", "/api/v1/cielo?lat=19.4&lon=-99.4", "1.1", 200), None)
+    assert sin_parametros in logging.getLogger("uvicorn.access").filters
+    assert sin_parametros(r) and r.getMessage() == '127.0.0.1:1 - "GET /api/v1/cielo HTTP/1.1" 200'
 
 
 def test_fotos_de_entrenamiento_piden_sesion(cli):

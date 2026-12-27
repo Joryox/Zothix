@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from datetime import datetime
 
 import numpy as np
 
@@ -140,6 +141,16 @@ def local_a_cielo(fecha, lat: float, lon: float, alt_m: float = 0.0) -> np.ndarr
     # exactamente perpendiculares; se toma la rotación más cercana (SVD).
     U, _, Vt = np.linalg.svd(M)
     return U @ Vt
+
+
+def declinacion_magnetica(lat: float, lon: float) -> float:
+    """Cuántos grados se aparta hoy la brújula del norte verdadero en ese lugar (positivos hacia el este): 4° cerca de la
+    Ciudad de México y 11° en Tijuana. Sale del Modelo Magnético Mundial, que viene dentro de pygeomag y no necesita
+    internet. El modelo se renueva cada cinco años; pasado 2029 sigue respondiendo, con un error que crece muy despacio."""
+    from pygeomag import GeoMag, calculate_decimal_year
+
+    hoy = calculate_decimal_year(datetime.now())
+    return round(GeoMag().calculate(glat=lat, glon=lon, alt=0, time=hoy, allow_date_outside_lifespan=True).d, 2)
 
 
 def orientacion_desde_sensores(rumbo: float, altura: float, giro: float, fecha, lat: float, lon: float,
