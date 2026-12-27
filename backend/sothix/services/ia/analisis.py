@@ -2,9 +2,10 @@
 
 1. Leer la foto              (metadatos.py)       → fecha, lugar y sensores; la imagen de 1024 px
 2. Separar el cielo          (segmentacion.py)    → qué cuadritos son cielo y cuáles techo, árbol o edificio
-3. Encontrar las estrellas   (deteccion.py)       → los puntos de luz que hay dentro del cielo
+3. Encontrar las estrellas   (deteccion.py)       → los puntos de luz que hay dentro del cielo y las luces grandes
 4. Reconocer las estrellas   (reconocimiento.py)  → qué estrella es cada punto y hacia dónde apuntaba la cámara
-5. Dibujar y evaluar         (superposicion.py, astronomia.py, calidad.py) → las capas y la calidad del cielo
+                             (cuerpos.py)         → la Luna y los planetas, con la hora y el lugar (astronomia.py)
+5. Dibujar y evaluar         (superposicion.py, calidad.py) → las capas y la calidad del cielo
 
 Python puro: no sabe nada de Django ni de Oracle. Recibe el catálogo y el modelo ya cargados y devuelve la respuesta
 para el navegador y el registro que la capa web guarda en Oracle (nunca la foto).
@@ -15,7 +16,7 @@ import base64
 import io
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 
 import numpy as np
@@ -23,6 +24,7 @@ import numpy as np
 from sothix.services.ia import (
     astronomia,
     calidad,
+    cuerpos,
     deteccion,
     metadatos,
     reconocimiento,
@@ -108,13 +110,13 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
                            f"(modelo: {segmentacion.NOMBRES[sep.modelo]})."), **sep.como_dict())
     respuesta = dict(imagen=_jpeg(foto.imagen), ancho=foto.ancho, alto=foto.alto, metadatos=md.como_dict(),
                      pasos=[paso1, paso2], reconocida=False, modo="sin reconocer", capas=None, calidad=None,
-                     cuerpos=None, constelaciones=[], estrellas=[], segundos=0.0)
+                     cuerpos=None, luna=None, astros=[], constelaciones=[], estrellas=[], segundos=0.0)
     registro = dict(fecha_foto=md.fecha, lat=md.lat, lon=md.lon, origen=md.origen, rumbo=md.rumbo, altura=md.altura,
                     giro=md.giro, ancho=foto.ancho, alto=foto.alto, fraccion_cielo=round(sep.fraccion, 3),
                     estrellas_detectadas=0, estrellas_reconocidas=0, reconocida=False, modo="sin reconocer",
                     centro_ra=None, centro_dec=None, angulo_norte=None, campo_ancho=None, campo_alto=None,
                     error_px=None, confianza_log10=None, indice_calidad=None, calidad=None, estrellas=[],
-                    constelaciones=[])
+                    constelaciones=[], cuerpos=[])
     fondo = float(np.median(gris[sep.mascara])) if sep.mascara.any() else 0.0
     azul = float(np.median(foto.rgb[..., 2][sep.mascara])) if sep.mascara.any() else 0.0
     motivo = None
@@ -128,18 +130,22 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
 
     # 3 · Encontrar las estrellas (solo dentro del cielo)
     det = deteccion.detectar(gris, sep.mascara)
+    luces = deteccion.luces_grandes(gris, sep.mascara)
     rech = det.rechazadas
     descartes = ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in rech.items() if v)
+    aparte = "" if not luces else (" Aparte hay una luz grande: puede ser la Luna o un foco." if len(luces) == 1 else
+                                   f" Aparte hay {len(luces)} luces grandes: pueden ser la Luna o focos.")
     respuesta["pasos"].append(_paso(
-        3, f"{len(det)} puntos de luz dentro del cielo" + (f" (se descartaron {descartes})." if descartes else "."),
+        3, f"{len(det)} puntos de luz dentro del cielo" + (f" (se descartaron {descartes})." if descartes else ".") + aparte,
         detectadas=det.como_lista(MAX_DETECCIONES), total=len(det), ruido=round(det.sigma, 4),
-        umbral=round(det.umbral, 4), brillo_fondo=round(det.brillo_fondo, 3), rechazadas=rech))
+        umbral=round(det.umbral, 4), brillo_fondo=round(det.brillo_fondo, 3), rechazadas=rech,
+        luces_grandes=[asdict(luz) for luz in luces]))
     registro["estrellas_detectadas"] = len(det)
 
-    # 4 · Reconocer las estrellas
+    # 4 · Reconocer las estrellas, la Luna y los planetas
     local = local_a_cielo(md.fecha, md.lat, md.lon, md.alt_m or 0.0) if hay_lugar else None
-    pista = local @ ejes_locales(md.rumbo, md.altura, md.giro or 0.0) if local is not None and md.tiene_sensores() \
-        else None
+    sensores = ejes_locales(md.rumbo, md.altura, md.giro or 0.0) if md.tiene_sensores() else None
+    pista = local @ sensores if local is not None and sensores is not None else None
     sol = reconocimiento.reconocer(det.xy, det.flujo, foto.ancho, foto.alto, cat, campo=md.campo_deg(), pista=pista)
     if not sol.exito and pista is not None:
         # La brújula del celular puede estar muy equivocada (cerca de metales o sin calibrar): se busca también a
@@ -149,21 +155,30 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         ciegas.hipotesis += sol.hipotesis
         if ciegas.exito:
             sol = ciegas
-    if not sol.exito and (fondo >= MAX_FONDO or azul >= MAX_AZUL):
+    # ¿Alguna luz grande es la Luna? Si no se reconocieron estrellas, se supone el lente de un celular.
+    cielo = astronomia.cielo(md.fecha, md.lat, md.lon, md.alt_m or 0.0) if md.fecha is not None else None
+    claro = fondo >= MAX_FONDO or azul >= MAX_AZUL
+    supuesta = Camara.con_campo(foto.ancho, foto.alto, md.campo_deg() or CAMPO_POR_OMISION)
+    luna = cuerpos.luna(luces, sol.camara if sol.exito else supuesta, sol.R if sol.exito else None, cielo, sensores,
+                        de_noche=not claro)
+    if not sol.exito and claro and not (luna and luna.es_la_luna):
         # Un cielo claro no se descarta de entrada (una foto nocturna de larga exposición también sale clara), pero si
-        # además no se reconoce ninguna estrella, lo más probable es que no se vean: se explica así y se termina.
+        # además no se reconoce nada, lo más probable es que no se vean estrellas: se explica así y se termina.
         respuesta["pasos"] = [paso1, paso2]
         registro["estrellas_detectadas"] = 0
-        respuesta.update(segundos=round(time.perf_counter() - inicio, 2), mensaje=(
+        arriba = hay_lugar and cielo["luna"]["sobre_horizonte"]
+        respuesta.update(cuerpos=cielo, segundos=round(time.perf_counter() - inicio, 2), mensaje=(
             f"El cielo de la foto es muy claro (brillo {fondo:.2f} de 1) y no reconocí ninguna estrella: parece de día, "
-            f"del atardecer o con nubes iluminadas."))
+            f"del atardecer o con nubes iluminadas." +
+            (f" A esa hora la Luna ya había salido: estaba {cuerpos.donde(cielo['luna'])}." if arriba else "")))
         return Resultado(respuesta, registro)
     R, cam, modo = None, None, "sin reconocer"
     if sol.exito:
         R, cam, modo = sol.R, sol.camara, sol.modo
-    elif pista is not None:
-        R, modo = pista, "estimada con la brújula"
-        cam = Camara.con_campo(foto.ancho, foto.alto, md.campo_deg() or CAMPO_POR_OMISION)
+    elif luna and luna.regla == 5:   # la Luna dice cuánto se equivocó la brújula
+        R, cam, modo = local @ cuerpos.corregir(sensores, luna.luz, supuesta, cielo["luna"]), supuesta, "corregida con la Luna"
+    elif pista is not None and not (luna and luna.regla == 6):   # si la Luna desmiente a la brújula, no se dibuja con ella
+        R, cam, modo = pista, supuesta, "estimada con la brújula"
 
     pares = sol.pares if sol.exito else []
     estrellas, por_constelacion = [], {}
@@ -187,33 +202,38 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         resumen4 = "No pude reconocer las estrellas: " + sol.motivo[0].lower() + sol.motivo[1:]
         if modo == "estimada con la brújula":
             resumen4 += " Se dibuja la posición estimada con la brújula del celular (puede fallar de 10 a 20°)."
+        elif modo == "corregida con la Luna":
+            resumen4 += " Se dibuja lo que dice la brújula del celular, corregida con la Luna."
+    if luna:
+        resumen4 += f" {luna.titulo} Cómo lo supe: {luna.porque}"
     respuesta["pasos"].append(_paso(
         4, resumen4, exito=sol.exito, modo=modo, intento=sol.intento, pares=[[int(i), int(j)] for i, j in pares],
         hipotesis=sol.hipotesis, confianza_log10=log10, error_px=sol.error_px,
         campo=None if cam is None else [round(c, 1) for c in cam.campo()], k1=None if cam is None else round(cam.k1, 4),
-        segundos=round(sol.segundos, 2)))
+        segundos=round(sol.segundos, 2), regla_luna=luna.regla if luna else None))
 
     # 5 · Dibujar y evaluar
-    cuerpos = astronomia.cielo(md.fecha, md.lat, md.lon, md.alt_m or 0.0) if md.fecha is not None else None
-    capas = superposicion.capas(R, cam, cat, cuerpos, local) if R is not None else None
     lim = calidad.magnitud_limite(det.flujo, [det.flujo[i] for i, _ in pares],
                                   [cat.magnitud[j] for _, j in pares]) if pares else None
+    no_cuadra = luna is not None and luna.respuesta == cuerpos.NO_CUADRA
+    capas = superposicion.capas(R, cam, cat, None if no_cuadra else local) if R is not None else None
+    astros = cuerpos.astros(luna, det, cam, R, cielo, segura=modo != "estimada con la brújula",
+                            usados={i for i, _ in pares}, cero=lim["cero"] if lim else None)
     # Sin estrellas reconocidas no se califica el cielo: los puntos de luz pueden ser nubes iluminadas o ruido.
     q = None
     if lim:
-        q = calidad.evaluar(det.brillo_fondo, lim["magnitud"], cuerpos["fase_clave"] if cuerpos else None,
-                            cuerpos["luna"] if cuerpos else None)
+        q = calidad.evaluar(det.brillo_fondo, lim["magnitud"], cielo["fase_clave"] if cielo else None,
+                            cielo["luna"] if cielo else None)
         q["calibracion"] = lim
     dibujado = []
     if capas:
         dibujado.append(f"{len(capas['lineas'])} líneas de constelaciones")
-        if capas["planetas"]:
-            dibujado.append("planetas: " + _lista([p["nombre"] for p in capas["planetas"]]))
-        if capas["luna"]:
-            dibujado.append("la Luna")
         if capas["horizonte"]:
             dibujado.append("el horizonte")
+    vistos, calculados = ([cuerpos.con_articulo(a["nombre"]) for a in astros if a["visto"] == v] for v in (True, False))
     resumen5 = (("Dibujé " + _lista(dibujado) + ". " if dibujado else "") +
+                (f"Con círculo lleno, lo que vi: {_lista(vistos)}. " if vistos else "") +
+                (f"Con círculo punteado, lo que solo calculé: {_lista(calculados)}. " if calculados else "") +
                 (q["mensaje"] if q else "No califico qué tan oscuro es el cielo porque no reconocí sus estrellas."))
     respuesta["pasos"].append(_paso(5, resumen5, calidad=q))
 
@@ -228,13 +248,21 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
     if sol.exito:
         mensaje = (f"Reconocí {len(pares)} estrellas de {_lista([c['nombre'] for c in constelaciones[:3]])}. "
                    f"La cámara apuntaba hacia {centro['constelacion_nombre']}.")
+    elif modo == "corregida con la Luna":
+        mensaje = "No reconocí estrellas; muestro lo que debería verse según la brújula, corregida con la Luna."
     elif modo == "estimada con la brújula":
         mensaje = "No reconocí suficientes estrellas; muestro lo que debería verse según la brújula del celular."
+    elif luna and luna.es_la_luna:
+        mensaje = "No reconocí estrellas en esta foto."
     else:
         mensaje = ("No pude reconocer las estrellas. Prueba con una foto más oscura y nítida (modo noche, celular "
                    "apoyado) que muestre al menos 10 estrellas.")
+    if luna:   # lo primero que se dice es qué es la luz grande, que es lo que más llama la atención
+        mensaje = f"{luna.titulo} {mensaje}"
+        respuesta["luna"] = dict(luna.como_dict(), detalle=cuerpos.describir(cielo["luna"])
+                                 if cielo and luna.es_la_luna else None)
     segundos = round(time.perf_counter() - inicio, 2)
-    respuesta.update(reconocida=sol.exito, modo=modo, mensaje=mensaje, capas=capas, calidad=q, cuerpos=cuerpos,
+    respuesta.update(reconocida=sol.exito, modo=modo, mensaje=mensaje, capas=capas, calidad=q, cuerpos=cielo, astros=astros,
                      constelaciones=constelaciones, estrellas=estrellas, centro=centro, segundos=segundos)
     registro.update(
         estrellas_reconocidas=len(pares), reconocida=sol.exito, modo=modo,
@@ -242,6 +270,6 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         angulo_norte=centro["angulo_norte"] if centro else None,
         campo_ancho=round(cam.campo()[0], 1) if cam else None, campo_alto=round(cam.campo()[1], 1) if cam else None,
         error_px=sol.error_px, confianza_log10=log10,
-        indice_calidad=q["indice"] if q else None, calidad=q["categoria"] if q else None, estrellas=estrellas, constelaciones=constelaciones,
-        segundos=segundos)
+        indice_calidad=q["indice"] if q else None, calidad=q["categoria"] if q else None, estrellas=estrellas,
+        constelaciones=constelaciones, cuerpos=astros, segundos=segundos)
     return Resultado(respuesta, registro)

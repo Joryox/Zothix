@@ -5,8 +5,8 @@ Así se arman las capas, como en un planetario:
 - Líneas de las constelaciones. Cada línea une dos estrellas por el camino más corto en el cielo (un arco); se parte
   en tramos de medio grado para que se curve igual que la imagen del lente.
 - Nombres de las constelaciones y de las estrellas más brillantes.
-- Planetas y Luna, si se sabe la fecha (astronomia.py).
 - Horizonte y puntos cardinales, si se saben la fecha y el lugar.
+La Luna y los planetas los pone cuerpos.py, porque de ellos hay que decir si se vieron o solo se calcularon.
 Todas las coordenadas están en píxeles de la imagen analizada (1024 px de lado largo).
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import math
 import numpy as np
 
 from sothix.services.ia.camara import Camara, proyectar
-from sothix.services.ia.catalogo import Catalogo, vector
+from sothix.services.ia.catalogo import Catalogo
 
 PASO_ARCO = 0.5          # grados entre puntos de cada arco
 MARGEN = 0.25            # se conservan puntos hasta un 25 % fuera del cuadro (el navegador recorta en la orilla)
@@ -64,15 +64,9 @@ def _cerca_del_eje(R: np.ndarray, camara: Camara, vecs: np.ndarray, extra_deg: f
     return vecs @ R[:, 2] >= math.cos(math.radians(min(179.0, media_diagonal + extra_deg)))
 
 
-def _punto(R: np.ndarray, camara: Camara, ra: float, dec: float) -> tuple[float, float] | None:
-    xy, dentro = proyectar(R, camara, vector(ra, dec))
-    return (round(float(xy[0, 0]), 1), round(float(xy[0, 1]), 1)) if dentro[0] else None
-
-
-def capas(R: np.ndarray, camara: Camara, cat: Catalogo, cuerpos: dict | None = None,
-          local: np.ndarray | None = None) -> dict:
-    """Todo lo que se dibuja sobre la foto. `cuerpos` viene de astronomia.cielo (Sol, Luna y planetas) y `local` es la
-    rotación del marco del lugar (este, norte, arriba) al cielo, para el horizonte y los puntos cardinales."""
+def capas(R: np.ndarray, camara: Camara, cat: Catalogo, local: np.ndarray | None = None) -> dict:
+    """Las líneas, los nombres, las estrellas y el horizonte que se dibujan sobre la foto. `local` es la rotación del
+    marco del lugar (este, norte, arriba) al cielo; con ella salen el horizonte y los puntos cardinales."""
     # Líneas de constelaciones (solo las cercanas a la foto, para no calcular las 741).
     cerca = _cerca_del_eje(R, camara, cat.vec)
     lineas, vertices = [], {}
@@ -107,20 +101,7 @@ def capas(R: np.ndarray, camara: Camara, cat: Catalogo, cuerpos: dict | None = N
                                   magnitud=round(float(cat.magnitud[k]), 2), color_bv=round(float(cat.color_bv[k]), 2),
                                   nombre=nombre, designacion=cat.designacion[k] or None))
 
-    salida: dict = dict(lineas=lineas, constelaciones=constelaciones, estrellas=estrellas, planetas=[], luna=None,
-                        sol=None, horizonte=None, cardinales=[])
-    if cuerpos:
-        for p in cuerpos["planetas"]:
-            punto = _punto(R, camara, p["ra"], p["dec"])
-            if punto:
-                salida["planetas"].append(dict(nombre=p["nombre"], x=punto[0], y=punto[1], magnitud=p["magnitud"]))
-        for clave in ("luna", "sol"):
-            c = cuerpos[clave]
-            punto = _punto(R, camara, c["ra"], c["dec"])
-            if punto:
-                salida[clave] = dict(nombre=c["nombre"], x=punto[0], y=punto[1],
-                                     **({"iluminacion": c["iluminacion"], "fase_lunar": c["fase_lunar"]}
-                                        if clave == "luna" else {}))
+    salida: dict = dict(lineas=lineas, constelaciones=constelaciones, estrellas=estrellas, horizonte=None, cardinales=[])
     if local is not None:
         az = np.radians(np.arange(0, 361, 1.0))
         horizonte = np.stack([np.sin(az), np.cos(az), np.zeros_like(az)], axis=1) @ local.T  # (este, norte, arriba) → cielo

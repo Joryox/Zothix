@@ -14,17 +14,41 @@ Visión por computadora clásica, sin red neuronal:
    resplandor (Sirio, Júpiter); si no, es la Luna o un foco y se descarta.
 5. Medida. El centro de cada estrella es el centro de masa de su brillo (con precisión de una fracción de píxel) y su
    brillo es la suma de lo que sobresale. Se ordenan de la más brillante a la más débil.
+
+Las luces grandes se entregan aparte (`luces_grandes`) y no entran a los triángulos del paso 4. Hay de dos clases:
+- Las de orilla nítida y redonda: la Luna con zoom o detrás de una nube delgada. Se separan de lo que las rodea con el
+  umbral de Otsu y se comprueba que su orilla siga un círculo. La orilla iluminada de la Luna siempre es medio círculo,
+  en cualquier fase; por eso también sirve para un creciente.
+- Las quemadas: casi blancas y con resplandor, como salen la Luna y los focos en una foto normal.
+Qué es cada una lo decide cuerpos.py.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import ConvexHull, QhullError
 
 SIGMA_FINA, SIGMA_ANCHA = 1.0, 3.0   # píxeles: los dos desenfoques que se restan
 ORILLA = 6                           # píxeles: no se aceptan puntos tan cerca de un techo o un árbol
 ALARGADA = 3.0                       # largo entre ancho a partir del cual una mancha no es una estrella
+# --- luces grandes (la Luna o un foco)
+SUAVE_LUZ = 2.0                      # píxeles: con este desenfoque una estrella, que es un punto, ya no llega a blanca
+CLARO = 0.2                          # una luz grande es al menos así de más clara que el cielo
+LUZ_MINIMA = 8                       # píxeles: lo que mide la Luna en la foto de un celular, sin zoom
+EN_EL_CIELO = 0.5                    # la mitad o más de lo que hay arriba de la luz debe ser cielo
+# las de orilla nítida
+REDONDA_MINIMA = 16                  # píxeles: en algo más chico no se distingue si es redondo
+ARCO = 120                           # grados seguidos en que su orilla sigue un círculo (un creciente pierde las puntas)
+MEDIA_VUELTA = 170                   # los que se piden si el círculo sale solo de una mitad de la orilla
+HOLGURA = 0.05                       # qué tanto se puede apartar la orilla del círculo, en partes de su radio
+SALTO = 0.15                         # en la orilla el brillo cae de golpe; en una nube o un resplandor, poco a poco
+# las quemadas
+CASI_BLANCA = 0.9                    # su centro es casi blanco
+CORTE_LUZ = 0.6                      # su orilla: al 60 % del camino entre el cielo y el blanco
+COMPACTA = 0.5                       # lado corto entre lado largo: con nubes, la Luna quemada tampoco sale redonda
 
 
 @dataclass
@@ -45,6 +69,17 @@ class Deteccion:
     def como_lista(self, maximo: int = 300) -> list[dict]:
         return [dict(x=round(float(x), 2), y=round(float(y), 2), flujo=round(float(f), 4), snr=round(float(s), 1))
                 for (x, y), f, s in zip(self.xy[:maximo], self.flujo[:maximo], self.snr[:maximo], strict=True)]
+
+
+@dataclass(frozen=True)
+class LuzGrande:
+    """Una luz grande dentro del cielo: la Luna o un foco."""
+    x: float
+    y: float
+    diametro: float   # el del círculo con la misma área (píxeles)
+    brillo: float     # su parte más brillante (0–1)
+    redonda: float    # qué tanto se parece a un círculo completo (1 = círculo perfecto)
+    rodeada: float    # qué parte de lo que la rodea es cielo (0–1)
 
 
 def gris(rgb: np.ndarray) -> np.ndarray:
@@ -124,3 +159,125 @@ def detectar(imagen: np.ndarray, cielo: np.ndarray | None = None, k_sigma: float
     xy = centros[orden][:, ::-1] if len(orden) else np.empty((0, 2))   # (fila, columna) → (x, y)
     return Deteccion(xy=xy, flujo=flujos[orden], pico=maximos[orden], snr=maximos[orden] / sigma, sigma=sigma,
                      umbral=umbral, brillo_fondo=brillo_fondo, manchas=int(n), rechazadas=rechazadas)
+
+
+def _umbral_de_otsu(valores: np.ndarray) -> float:
+    """El brillo que mejor separa la parte clara de la oscura (método de Otsu, 1979): prueba 128 cortes y se queda con el
+    que deja los dos grupos lo más distintos entre sí."""
+    cuantos, bordes = np.histogram(valores, bins=128)
+    medios = (bordes[:-1] + bordes[1:]) / 2
+    oscuros, suma = np.cumsum(cuantos)[:-1], np.cumsum(cuantos * medios)[:-1]
+    claros, total = valores.size - oscuros, float((cuantos * medios).sum())
+    valido = (oscuros > 0) & (claros > 0)
+    entre = np.zeros(len(oscuros))
+    entre[valido] = (total * oscuros[valido] / valores.size - suma[valido]) ** 2 / (oscuros[valido] * claros[valido])
+    return float(bordes[1 + int(np.argmax(entre))])
+
+
+def _circulo(mancha: np.ndarray) -> tuple[float, float, float] | None:
+    """El círculo que sigue la orilla de una mancha (fila y columna de su centro, y radio), si alguno la sigue. Se ajusta
+    por mínimos cuadrados a toda la orilla de afuera y a cada una de sus mitades, una cada 20°, porque una Luna que no
+    está llena solo es redonda del lado iluminado. Vale el que la sigue por más grados seguidos."""
+    orilla = np.argwhere(mancha & ~ndimage.binary_erosion(mancha)).astype(float)
+    try:
+        afuera = orilla[ConvexHull(orilla).vertices]
+    except QhullError:   # son muy pocos puntos o están en línea recta
+        return None
+    desde = afuera - orilla.mean(axis=0)
+    mitades = [afuera[desde @ (math.sin(a), math.cos(a)) >= 0] for a in np.radians(range(0, 360, 20))]
+    mejor, mas_grados = None, 0
+    for lado, minimo in [(afuera, ARCO), *((mitad, MEDIA_VUELTA) for mitad in mitades)]:
+        if len(lado) < 3:
+            continue
+        (fila, columna, k), *_ = np.linalg.lstsq(np.c_[2 * lado, np.ones(len(lado))], (lado ** 2).sum(axis=1), rcond=None)
+        radio = math.sqrt(max(0.0, k + fila ** 2 + columna ** 2))
+        lejos, holgura = np.hypot(*(orilla - (fila, columna)).T) - radio, max(1.0, HOLGURA * radio)
+        sobre = orilla[np.abs(lejos) <= holgura] - (fila, columna)
+        faltan = np.setdiff1d(np.arange(36), (np.degrees(np.arctan2(*sobre.T)) // 10).astype(int) % 36)   # de 10 en 10°
+        seguidos = 10 * (int(np.diff(np.append(faltan, faltan[0] + 36)).max()) - 1) if len(faltan) else 360
+        cabe = lado is afuera or lejos.max() <= holgura     # con una mitad, además, nada se debe salir del círculo
+        if seguidos >= minimo and cabe and seguidos > mas_grados:
+            mejor, mas_grados = (float(fila), float(columna), radio), seguidos
+    return mejor
+
+
+def _redondez(mancha: np.ndarray) -> float:
+    """Cuánto se parece una mancha a un círculo completo (1 = círculo perfecto; un cuadrado da 0.79)."""
+    corto, largo = sorted(mancha.shape)
+    llena = mancha.sum() / (math.pi * (largo / 2) ** 2)      # su área entre la del círculo que mide lo mismo de largo
+    return float(min(corto / largo, llena, 1 / llena))
+
+
+def _nitida(imagen: np.ndarray, suave: np.ndarray, mancha: np.ndarray, caja: tuple[slice, slice]):
+    """Si esta mancha clara es parte de una luz redonda y de orilla nítida, dónde está y cuánto mide. Se separa de lo que
+    la rodea con el umbral de Otsu y se rellenan sus partes oscuras (los mares de la Luna)."""
+    margen = max(10, max(mancha.shape) // 2)
+    zona = tuple(slice(max(0, c.start - margen), min(lado, c.stop + margen)) for c, lado in zip(caja, imagen.shape, strict=True))
+    partes, _ = ndimage.label(suave[zona] > _umbral_de_otsu(suave[zona]))
+    aqui = partes[tuple(slice(c.start - z.start, c.stop - z.start) for c, z in zip(caja, zona, strict=True))]
+    cual = aqui[np.unravel_index(np.argmax(np.where(mancha, suave[caja], -1)), mancha.shape)]
+    luz = ndimage.binary_fill_holes(partes == cual)
+    circulo = _circulo(luz) if cual else None
+    if circulo is None or 2 * circulo[2] < REDONDA_MINIMA:
+        return None
+    # Dos franjas, a cada lado de la orilla y sin tocarla (en un creciente muy delgado, la de adentro es todo él).
+    adentro, afuera = ndimage.distance_transform_edt(luz), ndimage.distance_transform_edt(~luz)
+    franja = (adentro > min(2, adentro.max() / 2)) & (adentro <= 6)
+    if np.median(imagen[zona][franja]) - np.median(imagen[zona][(afuera > 2) & (afuera <= 6)]) < SALTO:
+        return None
+    fila, columna, radio = circulo
+    recorte = luz[ndimage.find_objects(luz.astype(np.uint8))[0]]
+    return fila + zona[0].start, columna + zona[1].start, radio, 2 * radio, float(suave[zona][luz].max()), _redondez(recorte)
+
+
+def _quemadas(suave: np.ndarray, mancha: np.ndarray, caja: tuple[slice, slice], corte: float):
+    """Las luces casi blancas y compactas que hay dentro de una mancha clara."""
+    partes, _ = ndimage.label(mancha & (suave[caja] > corte))
+    for k, dentro in enumerate(ndimage.find_objects(partes), start=1):
+        luz = partes[dentro] == k
+        brillo, (corto, largo) = float(suave[caja][dentro][luz].max()), sorted(luz.shape)
+        if brillo >= CASI_BLANCA and largo >= LUZ_MINIMA and corto >= COMPACTA * largo:
+            fila, columna = (c + a.start + b.start for c, a, b in zip(ndimage.center_of_mass(luz), caja, dentro, strict=True))
+            yield fila, columna, largo / 2, 2 * math.sqrt(luz.sum() / math.pi), brillo, _redondez(luz)
+
+
+def _rodeada(cielo: np.ndarray, fila: float, columna: float, r: float) -> tuple[float, float]:
+    """Qué parte de un anillo alrededor de la luz, sin tocarla, es cielo y no un poste, un techo o un árbol: en toda la
+    vuelta y solo en la mitad de arriba."""
+    a, b = max(0, int(fila - 2 * r - 12)), max(0, int(columna - 2 * r - 12))
+    zona = cielo[a:max(a, int(fila + 2 * r + 13)), b:max(b, int(columna + 2 * r + 13))]
+    y, x = np.ogrid[a:a + zona.shape[0], b:b + zona.shape[1]]
+    lejos = np.hypot(x - columna, y - fila)
+    anillo = (lejos > 1.3 * r) & (lejos <= 2 * r + 12)
+    if not anillo.any():     # la luz llena la foto: no hay con qué saberlo
+        return 0.0, 0.0
+    arriba = anillo & (y < fila)
+    return float(zona[anillo].mean()), float(zona[arriba if arriba.any() else anillo].mean())
+
+
+def luces_grandes(imagen: np.ndarray, cielo: np.ndarray | None = None) -> list[LuzGrande]:
+    """Las luces grandes que hay dentro del cielo, de la más grande a la más chica. Nada flota en el aire: si el paso 2
+    dejó fuera un pedazo rodeado de cielo por todos lados, también es cielo. Suele ser la propia Luna con su
+    resplandor."""
+    if cielo is None or not cielo.any():
+        cielo = np.ones(imagen.shape, dtype=bool)
+    cielo = ndimage.binary_fill_holes(cielo)
+    suave = ndimage.gaussian_filter(imagen, SUAVE_LUZ)
+    fondo = float(np.median(imagen[cielo]))
+    corte = fondo + CORTE_LUZ * (1 - fondo)
+    manchas, _ = ndimage.label(suave > min(fondo + CLARO, corte))
+    luces = []
+    for k, caja in enumerate(ndimage.find_objects(manchas), start=1):
+        mancha = manchas[caja] == k
+        if max(mancha.shape) < LUZ_MINIMA:
+            continue
+        nitida = _nitida(imagen, suave, mancha, caja)
+        for fila, columna, r, diametro, brillo, redonda in [nitida] if nitida else _quemadas(suave, mancha, caja, corte):
+            rodeada, arriba = _rodeada(cielo, fila, columna, r)
+            if arriba >= EN_EL_CIELO:
+                luces.append(LuzGrande(x=round(float(columna), 1), y=round(float(fila), 1), diametro=round(diametro, 1),
+                                       brillo=round(brillo, 2), redonda=round(redonda, 2), rodeada=round(rodeada, 2)))
+    luces.sort(key=lambda luz: -luz.diametro)
+    # Dos pedazos claros de la misma Luna (los separa una mancha oscura o una nube) llevan al mismo círculo: es una sola.
+    return [luz for k, luz in enumerate(luces)
+            if not any(math.hypot(luz.x - otra.x, luz.y - otra.y) < otra.diametro / 2 for otra in luces[:k])]
