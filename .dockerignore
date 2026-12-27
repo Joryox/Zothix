@@ -3,7 +3,6 @@
 deploy/servidor.env
 *.pem
 .git
-.claude
 .run
 **/.venv
 **/node_modules

@@ -24,6 +24,3 @@ guia_personal/
 deploy/servidor.env
 *.pem
 backend/static_build/
-
-# Carpetas de trabajo locales de Claude Code (worktrees de agentes)
-.claude/

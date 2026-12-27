@@ -22,8 +22,7 @@ from docgen.esquema import esquema_db  # también prepara Django
 RAIZ = Path(__file__).resolve().parents[2]
 GEN = RAIZ / "docs" / "generado"
 DEST = RAIZ / "Entrega_SothiX"
-EXCLUIR_ZIP = (".env", "deploy/servidor.env", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html",
-               "CLAUDE.md", ".claude/")
+EXCLUIR_ZIP = (".env", "deploy/servidor.env", "Entrega_SothiX/", "guia_personal/", "docs/generado/documento.html")
 DIAGRAMAS = ("casos_uso", "componentes", "despliegue", "clases", "actividad", "estados", "secuencia_analizar",
              "secuencia_reconocer", "secuencia_entrenar", "er", "er_catalogo", "er_analisis", "er_aprendizaje")
 
