@@ -89,7 +89,7 @@ class Solucion:
     camara: Camara | None = None                # cámara ajustada (distancia focal, distorsión y centro)
     pares: list[tuple[int, int]] = field(default_factory=list)  # (punto de la foto, estrella del catálogo)
     log_posibilidades: float = 0.0              # ln de «cuántas veces más probable que la casualidad»
-    error_px: float | None = None               # error medio entre lo detectado y lo predicho
+    error_px: float | None = None               # error medio (cuadrático) entre lo visto y lo calculado
     hipotesis: int = 0                          # cuántas orientaciones se pusieron a prueba
     segundos: float = 0.0
     intento: str | None = None                  # con qué estrellas se logró
@@ -429,7 +429,7 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
     orden = np.argsort(-np.asarray(flujo, dtype=float), kind="stable")
     xy = xy[orden]
     if len(xy) < MIN_ESTRELLAS:
-        return Solucion(False, f"Se ven {len(xy)} estrellas y hacen falta al menos {MIN_ESTRELLAS}.", modo,
+        return Solucion(False, f"Se ven {len(xy)} puntos de luz y hacen falta al menos {MIN_ESTRELLAS}.", modo,
                         segundos=time.perf_counter() - inicio)
     ind, mapa = indice(cat), _mapa(cat)
     umbral = UMBRAL_PISTA if pista is not None else UMBRAL_CIEGAS
@@ -475,7 +475,7 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
     if pista is not None and angulo_entre(mejor["R"], pista) > DISTANCIA_PISTA:
         umbral = UMBRAL_CIEGAS
     if mejor["log_pos"] < umbral:
-        return Solucion(False, "Las estrellas no alcanzan para estar seguro: puede ser casualidad.", modo,
+        return Solucion(False, "Los puntos de luz no alcanzan para estar seguro: puede ser casualidad.", modo,
                         log_posibilidades=round(mejor["log_pos"], 2), hipotesis=hipotesis, segundos=segundos)
     mejor = _pulir(mejor, xy, cat)
     pares = [(int(orden[i]), j) for i, j in mejor["pares"]]

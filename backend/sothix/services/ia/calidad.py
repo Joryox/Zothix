@@ -3,9 +3,11 @@
 Entradas medidas en la propia foto:
 1. Alcance: la estrella más débil que se alcanza a ver (su magnitud; más grande = más débil). Sale de comparar el
    brillo medido de las estrellas reconocidas con su magnitud del catálogo: m = cero − 2.5·log10(brillo). Con esa
-   «regla» calibrada se calcula la magnitud de la estrella más débil detectada. Si no se reconocieron estrellas se
-   usa, en su lugar, cuántas estrellas se detectaron.
+   «regla» calibrada se calcula la magnitud de la estrella más débil detectada.
 2. Fondo: el brillo del fondo del cielo (0 negro, 1 blanco), medido solo donde hay cielo.
+
+Solo se califica un cielo cuyas estrellas se reconocieron: sin ellas no hay con qué calibrar la regla, y un punto de luz
+puede ser una estrella, una nube iluminada o ruido.
 
 La lógica difusa evita los cortes duros («más de 20 estrellas = cielo rural»): cada medida pertenece en cierto grado
 (de 0 a 1) a conjuntos con nombre, y las reglas combinan esos grados. Es una estimación, no una medición calibrada:
@@ -20,7 +22,6 @@ import numpy as np
 INF = math.inf
 # Conjuntos difusos en forma de trapecio (a, b, c, d): sube de a a b, vale 1 de b a c y baja de c a d.
 CONJ_ALCANCE = {"bajo": [-INF, -INF, 2.5, 3.5], "medio": [2.5, 3.5, 4.5, 5.5], "alto": [4.5, 5.5, INF, INF]}
-CONJ_ESTRELLAS = {"bajo": [0, 0, 8, 20], "medio": [8, 20, 35, 60], "alto": [35, 60, INF, INF]}
 CONJ_FONDO = {"oscuro": [0, 0, 0.08, 0.18], "medio": [0.08, 0.18, 0.30, 0.45], "claro": [0.30, 0.45, 1, 1]}
 # Valor de cada conclusión en el índice de 0 (cielo de ciudad) a 1 (cielo sin luz artificial).
 VALOR = {"urbano": 0.15, "suburbano": 0.40, "rural": 0.70, "muy oscuro": 0.92}
@@ -62,9 +63,8 @@ def magnitud_limite(flujo_detectadas, flujo_reconocidas, magnitud_reconocidas) -
                 dispersion=round(dispersion, 2), estrellas_calibracion=int(ok.sum()))
 
 
-def _texto(alcance: str | None, fondo: str, por_magnitud: bool) -> str:
-    nombre = "el alcance (estrella más débil)" if por_magnitud else "la cantidad de estrellas"
-    partes = ([f"{nombre} es {alcance}"] if alcance else []) + [f"el fondo es {fondo}"]
+def _texto(alcance: str | None, fondo: str) -> str:
+    partes = ([f"el alcance (estrella más débil) es {alcance}"] if alcance else []) + [f"el fondo es {fondo}"]
     return "Si " + " y ".join(partes)
 
 
@@ -72,30 +72,26 @@ def categoria(indice: float) -> str:
     return "urbano" if indice < 0.3 else "suburbano" if indice < 0.55 else "rural" if indice < 0.8 else "muy oscuro"
 
 
-def evaluar(brillo_fondo: float, magnitud: float | None = None, estrellas: int = 0, fase_clave: str | None = None,
-            luna: dict | None = None) -> dict:
+def evaluar(brillo_fondo: float, magnitud: float, fase_clave: str | None = None, luna: dict | None = None) -> dict:
     """Índice de cielo oscuro de 0 (ciudad) a 1 (sin luz artificial). Cada regla dispara con la fuerza de su
     condición (Y = el mínimo de los grados) y el índice es el promedio de los valores de las conclusiones pesado por
-    esas fuerzas (defuzzificación por promedio ponderado, estilo Sugeno)."""
-    por_magnitud = magnitud is not None
-    x = magnitud if por_magnitud else float(estrellas)
-    conjuntos = CONJ_ALCANCE if por_magnitud else CONJ_ESTRELLAS
-    mu_a = {k: round(trapecio(x, p), 3) for k, p in conjuntos.items()}
+    esas fuerzas (defuzzificación por promedio ponderado, estilo Sugeno). El índice lleva dos decimales: el mismo número
+    se enseña en la pantalla y se guarda en Oracle."""
+    mu_a = {k: round(trapecio(magnitud, p), 3) for k, p in CONJ_ALCANCE.items()}
     mu_f = {k: round(trapecio(brillo_fondo, p), 3) for k, p in CONJ_FONDO.items()}
     disparadas = []
     for a, f, concl in REGLAS:
         fuerza = min(mu_a[a] if a else 1.0, mu_f[f])
         if fuerza > 0:
-            disparadas.append(dict(regla=f"{_texto(a, f, por_magnitud)} → cielo {concl}", conclusion=concl,
+            disparadas.append(dict(regla=f"{_texto(a, f)} → cielo {concl}", conclusion=concl,
                                    fuerza=round(fuerza, 3)))
     suma = sum(r["fuerza"] for r in disparadas)
-    indice = round(sum(r["fuerza"] * VALOR[r["conclusion"]] for r in disparadas) / suma, 3) if suma else 0.0
+    indice = round(sum(r["fuerza"] * VALOR[r["conclusion"]] for r in disparadas) / suma, 2) if suma else 0.0
     notas = []
     if luna and luna.get("sobre_horizonte") and (luna.get("iluminacion") or 0) >= 0.5:
         notas.append(f"La Luna estaba arriba e iluminada al {luna['iluminacion']:.0%}: su luz aclara el cielo y oculta "
                      f"estrellas débiles, así que el cielo parece menos oscuro de lo que es.")
-    entrada = dict(brillo_fondo=round(brillo_fondo, 3), magnitud_limite=magnitud, estrellas=estrellas,
-                   metodo="magnitud" if por_magnitud else "conteo")
+    entrada = dict(brillo_fondo=round(brillo_fondo, 3), magnitud_limite=magnitud)
     if fase_clave == "dia":
         return dict(aplica=False, indice=None, categoria=None, entrada=entrada,
                     pertenencias=dict(alcance=mu_a, fondo=mu_f), reglas=disparadas, notas=notas,

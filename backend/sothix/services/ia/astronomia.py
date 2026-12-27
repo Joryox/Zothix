@@ -133,7 +133,23 @@ def eventos(clave: str, ubicacion, fecha: datetime, paso_min: int = 10) -> dict:
     return dict(sale=sale, culmina=culmina, culmina_alt=culmina_alt, se_oculta=se_oculta)
 
 
-def fase_lunar(iluminacion: float, creciente: bool) -> str:
+def angulo_de_fase(fecha: datetime) -> float:
+    """Cuántos grados le lleva la Luna al Sol sobre la eclíptica (el camino del Sol en el cielo), de 0 a 360, vista
+    desde el centro de la Tierra: 0 = luna nueva, 90 = cuarto creciente, 180 = luna llena, 270 = cuarto menguante."""
+    from astropy.coordinates import GeocentricTrueEcliptic, get_body, get_sun
+    from astropy.time import Time
+
+    sin_red()
+    t = Time(fecha)
+    marco = GeocentricTrueEcliptic(equinox=t, obstime=t)
+    luna, sol = (c.transform_to(marco).lon.deg for c in (get_body("moon", t), get_sun(t)))
+    return float(luna - sol) % 360
+
+
+def fase_lunar(iluminacion: float, angulo: float) -> str:
+    """El nombre de la fase. Cuánto está iluminada no basta, porque se ve igual antes y después de la luna llena: el
+    ángulo de la Luna al Sol dice si va creciendo (menos de 180°) o menguando."""
+    creciente = angulo < 180
     if iluminacion < 0.03:
         return "luna nueva"
     if iluminacion > 0.97:
@@ -184,11 +200,9 @@ def cielo(fecha: datetime, lat: float | None = None, lon: float | None = None, a
 
         luna = get_body("moon", t, ubicacion)
         luna_fis = _fisica("moon", luna, sol)
-        despues = get_body("moon", t + 1 * u.hour, ubicacion)
-        creciente = _fisica("moon", despues, get_sun(t + 1 * u.hour))["iluminacion"] >= luna_fis["iluminacion"]
         salida["luna"] = dict(nombre="Luna", ra=round(float(luna.ra.deg), 4), dec=round(float(luna.dec.deg), 4),
                               constelacion=constelacion_de(float(luna.ra.deg), float(luna.dec.deg)),
-                              fase_lunar=fase_lunar(luna_fis["iluminacion"], creciente),
+                              fase_lunar=fase_lunar(luna_fis["iluminacion"], angulo_de_fase(fecha)),
                               iluminacion=luna_fis["iluminacion"], magnitud=luna_fis["magnitud"],
                               diametro_arcseg=luna_fis["diametro_arcseg"], **local(luna),
                               **(eventos("moon", ubicacion, fecha) if con_eventos and ubicacion is not None else {}))

@@ -85,9 +85,25 @@ def test_calidad_difusa_ordena_los_cielos():
     campo = calidad.evaluar(0.05, magnitud=5.8, fase_clave="noche")
     assert ciudad["categoria"] == "urbano" and campo["categoria"] == "muy oscuro" and ciudad["indice"] < campo["indice"]
     assert all(r["fuerza"] > 0 for r in campo["reglas"])
-    assert not calidad.evaluar(0.6, estrellas=0, fase_clave="dia")["aplica"]
-    sin_magnitud = calidad.evaluar(0.1, estrellas=50)
-    assert sin_magnitud["entrada"]["metodo"] == "conteo" and sin_magnitud["aplica"]
+    assert not calidad.evaluar(0.6, magnitud=2.0, fase_clave="dia")["aplica"]
+    for q in (ciudad, campo):   # el número de la pantalla y el de Oracle son el mismo, con dos decimales
+        assert q["indice"] == round(q["indice"], 2) and f"{q['indice']:.2f}" in q["mensaje"]
+
+
+def test_un_cielo_sin_reconocer_no_se_califica():
+    """Puntos de luz al azar, como los que deja una noche nublada: no se reconocen y entonces no se dice si el cielo es
+    urbano o rural, ni en la pantalla ni en lo que se guarda en Oracle."""
+    rng = np.random.default_rng(3)
+    gris = rng.normal(0.05, 0.004, (600, 800))
+    y, x = np.mgrid[0:600, 0:800]
+    for cx, cy in rng.uniform([20, 20], [780, 580], (40, 2)):
+        gris += 0.5 * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / 4)
+    r = analisis.analizar(_jpeg(gris), CAT)
+    assert not r.respuesta["reconocida"] and r.registro["estrellas_detectadas"] >= 10
+    assert r.respuesta["calidad"] is None and r.registro["calidad"] is None and r.registro["indice_calidad"] is None
+    assert [p["n"] for p in r.respuesta["pasos"]] == [1, 2, 3, 4, 5]
+    assert "No califico" in r.respuesta["pasos"][4]["resumen"]
+    assert "estrellas" not in r.respuesta["pasos"][2]["resumen"]       # mientras no se reconozcan, son puntos de luz
 
 
 def test_magnitud_limite_con_regla_de_brillos():
@@ -96,6 +112,18 @@ def test_magnitud_limite_con_regla_de_brillos():
     lim = calidad.magnitud_limite(np.append(flujos, 10 ** (-0.4 * (6.0 - 10))), flujos, mags)
     assert lim["cero"] == pytest.approx(10, abs=0.01) and lim["magnitud"] == pytest.approx(5.9, abs=0.2)
     assert calidad.magnitud_limite([1.0], [1.0], [2.0]) is None
+
+
+@pytest.mark.parametrize(("momento", "fase"), [
+    ("2026-12-22T00:10", "gibosa creciente"), ("2026-12-24T12:00", "luna llena"),
+    ("2026-12-27T00:10", "gibosa menguante"), ("2026-12-30T03:00", "cuarto menguante"),
+    ("2027-01-02T05:00", "menguante"), ("2027-01-07T12:00", "luna nueva"),
+    ("2027-01-11T20:00", "creciente"), ("2027-01-25T20:00", "gibosa menguante")])
+def test_la_luna_crece_y_mengua(momento, fase):
+    """Antes de la luna llena crece y después mengua, aunque se vea igual de iluminada (hora del centro de México)."""
+    fecha = datetime.fromisoformat(momento).replace(tzinfo=ZoneInfo("America/Mexico_City"))
+    assert astronomia.cielo(fecha, 19.36, -99.35, con_eventos=False)["luna"]["fase_lunar"] == fase
+    assert astronomia.cielo(fecha)["luna"]["fase_lunar"] == fase      # y sin lugar dice lo mismo
 
 
 def test_planetas_luna_y_sol_sin_red():

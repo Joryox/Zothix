@@ -7,11 +7,11 @@ export const RESULTADO: Resultado = {
   pasos: [
     { n: 1, titulo: "Leer la foto", resumen: "Foto de 4000 × 3000 px, tomada con Celular de prueba.", datos: {} },
     { n: 2, titulo: "Separar el cielo", resumen: "El 75 % de la foto es cielo.", datos: { filas: 2, columnas: 2, bloque: 32, cielo: [[1, 1], [0, 1]], fraccion: 0.75, modelo: "bosque_aleatorio", modelo_nombre: "Bosque aleatorio" } },
-    { n: 3, titulo: "Encontrar las estrellas", resumen: "3 puntos de luz con forma de estrella.", datos: { detectadas: [{ x: 10, y: 10, flujo: 1, snr: 30 }, { x: 20, y: 30, flujo: 0.5, snr: 20 }, { x: 50, y: 40, flujo: 0.2, snr: 9 }], total: 3, ruido: 0.01, umbral: 0.05, brillo_fondo: 0.04, rechazadas: {} } },
+    { n: 3, titulo: "Encontrar las estrellas", resumen: "3 puntos de luz dentro del cielo.", datos: { detectadas: [{ x: 10, y: 10, flujo: 1, snr: 30 }, { x: 20, y: 30, flujo: 0.5, snr: 20 }, { x: 50, y: 40, flujo: 0.2, snr: 9 }], total: 3, ruido: 0.01, umbral: 0.05, brillo_fondo: 0.04, rechazadas: {} } },
     { n: 4, titulo: "Reconocer las estrellas", resumen: "Reconocí 3 estrellas (Orión).", datos: { exito: true, modo: "con brújula", pares: [[0, 1], [1, 2], [2, 3]], hipotesis: 1234, confianza_log10: 14, error_px: 0.8, campo: [68, 53], k1: 0, segundos: 0.4 } },
     { n: 5, titulo: "Dibujar y evaluar", resumen: "Dibujé 2 líneas de constelaciones. Cielo rural (índice 0.70 de 1).", datos: { calidad: {
       aplica: true, indice: 0.7, categoria: "rural", mensaje: "Cielo rural (índice 0.70 de 1).", notas: [],
-      entrada: { brillo_fondo: 0.04, magnitud_limite: 5.2, estrellas: 3, metodo: "magnitud" },
+      entrada: { brillo_fondo: 0.04, magnitud_limite: 5.2 },
       pertenencias: { alcance: { bajo: 0, medio: 0.3, alto: 0.7 }, fondo: { oscuro: 1, medio: 0, claro: 0 } },
       reglas: [{ regla: "Si el alcance (estrella más débil) es alto y el fondo es oscuro → cielo muy oscuro", conclusion: "muy oscuro", fuerza: 0.7 }],
       calibracion: null } } },

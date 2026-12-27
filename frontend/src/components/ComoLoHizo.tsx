@@ -42,17 +42,15 @@ function Datos({ md }: { md: Metadatos }) {
 }
 
 function Difusa({ q }: { q: Calidad }) {
-  const porMagnitud = q.entrada.metodo === "magnitud";
   return (
     <div className="difusa">
       <p>
-        Entradas: {porMagnitud ? <>la estrella más débil que se ve es de <strong>magnitud {fmt(q.entrada.magnitud_limite ?? 0)}</strong></>
-          : <>se detectaron <strong>{q.entrada.estrellas} estrellas</strong></>} y el fondo del cielo tiene brillo <strong>{fmt(q.entrada.brillo_fondo, 2)}</strong> (0 negro, 1 blanco).
+        Entradas: la estrella más débil que se ve es de <strong>magnitud {fmt(q.entrada.magnitud_limite)}</strong> y el fondo del cielo tiene brillo <strong>{fmt(q.entrada.brillo_fondo, 2)}</strong> (0 negro, 1 blanco).
       </p>
       <div className="grid dos">
         {(["alcance", "fondo"] as const).map((k) => (
           <div key={k}>
-            <h3>{k === "alcance" ? (porMagnitud ? "Alcance (estrella más débil)" : "Cantidad de estrellas") : "Fondo del cielo"}</h3>
+            <h3>{k === "alcance" ? "Alcance (estrella más débil)" : "Fondo del cielo"}</h3>
             <ul className="pertenencias">
               {Object.entries(q.pertenencias[k]).map(([nombre, v]) => (
                 <li key={nombre}><span>{nombre}</span><Medidor valor={v} etiqueta={`Pertenencia a «${nombre}»`} /><span className="mono">{fmt(v, 2)}</span></li>
@@ -77,7 +75,7 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
   const d2 = p[2]?.datos as { modelo_nombre?: string; fraccion?: number } | undefined;
   const d3 = p[3]?.datos as { total: number; ruido: number; umbral: number; brillo_fondo: number; rechazadas: Record<string, number> } | undefined;
   const d4 = p[4]?.datos as { hipotesis: number; confianza_log10: number | null; error_px: number | null; campo: number[] | null; k1: number | null; segundos: number } | undefined;
-  const d5 = p[5]?.datos as { calidad: Calidad } | undefined;
+  const d5 = p[5]?.datos as { calidad: Calidad | null } | undefined;
   return (
     <section className="glass card como-lo-hizo" aria-labelledby="como-lo-hizo">
       <h2 id="como-lo-hizo">¿Cómo lo hizo?</h2>
@@ -117,7 +115,7 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
                   </p>
                 </>
               )}
-              {hecho && paso.n === 5 && d5 && <Difusa q={d5.calidad} />}
+              {hecho && paso.n === 5 && d5?.calidad && <Difusa q={d5.calidad} />}
             </li>
           );
         })}

@@ -48,10 +48,10 @@ analisis:
   angulo_norte: "Hacia dónde queda el norte del cielo en la foto, en grados."
   campo_ancho: "Cuántos grados del cielo cubre la foto a lo ancho."
   campo_alto: "Cuántos grados del cielo cubre la foto a lo alto."
-  error_px: "Distancia media, en píxeles, entre cada estrella de la foto y donde la pone el catálogo."
+  error_px: "Error cuadrático medio, en píxeles, entre cada estrella de la foto y donde la pone el catálogo."
   confianza_log10: "Cuántas veces es más probable la respuesta que la casualidad, en potencias de 10 (Bayes)."
-  indice_calidad: "Índice de cielo oscuro de la lógica difusa: 0 = cielo de ciudad, 1 = sin luz artificial."
-  calidad: "Calidad del cielo en palabras: urbano, suburbano, rural o muy oscuro."
+  indice_calidad: "Índice de cielo oscuro de la lógica difusa: 0 = cielo de ciudad, 1 = sin luz artificial. Vacío si no se reconocieron las estrellas."
+  calidad: "Calidad del cielo en palabras: urbano, suburbano, rural o muy oscuro. Vacía si no se reconocieron las estrellas."
   segundos: "Lo que tardó el servidor en hacer los 5 pasos."
 estrella_reconocida:
   _: "Cada estrella que el paso 4 reconoció en un análisis, con su lugar en la foto."

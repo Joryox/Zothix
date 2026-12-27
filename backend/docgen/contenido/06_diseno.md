@@ -23,7 +23,7 @@ El diagrama de actividad sigue la función `analizar` de `backend/sothix/service
 
 {{ figura("estados", "Estados por los que pasa un análisis", alto="16.5cm") }}
 
-Cada fotografía empieza como «Recibida» y avanza un estado por paso. Hay tres finales posibles: **se dibuja** (porque se reconoció o, si no, porque la brújula dio una posición estimada), **solo se evalúa** la calidad del cielo, o **no es apta** y se explica por qué. Los tres se guardan en Oracle, también cuando no se reconoció, para saber cuántas veces falla; la columna `modo` de la tabla `analisis` dice en cuál terminó. Lo único que no se guarda es un archivo que no es una imagen válida.
+Cada fotografía empieza como «Recibida» y avanza un estado por paso. Hay tres finales posibles: **se dibuja** (porque se reconoció o, si no, porque la brújula dio una posición estimada), **no se reconoce** y entonces no se dibuja ni se califica nada, o **no es apta** y se explica por qué. Los tres se guardan en Oracle, también cuando no se reconoció, para saber cuántas veces falla; la columna `modo` de la tabla `analisis` dice en cuál terminó. Lo único que no se guarda es un archivo que no es una imagen válida.
 
 ## Secuencia: reconocer las estrellas
 

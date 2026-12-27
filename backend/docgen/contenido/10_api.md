@@ -23,7 +23,7 @@ Responde con un JSON que trae:
 - `reconocida` y `modo`: si se reconoció, y cómo («a ciegas», «con brújula», «estimada con la brújula» o «sin reconocer»).
 - `pasos`: el resumen y los datos de cada uno de los 5 pasos.
 - `capas`: todo lo que se dibuja, en píxeles (líneas, nombres, estrellas, planetas, Luna, horizonte, puntos cardinales).
-- `constelaciones`, `estrellas`, `centro`, `calidad`, `cuerpos` y `segundos`.
+- `constelaciones`, `estrellas`, `centro`, `calidad` (vacía si no se reconocieron las estrellas), `cuerpos` y `segundos`.
 - `id`: el número del registro guardado en la tabla `analisis`.
 
 Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si pesa más de 15 MB, con el 413; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.

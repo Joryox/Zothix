@@ -172,7 +172,8 @@ mínimos cuadrados;
   partition "5. Dibujar y evaluar" {
     :Constelaciones, planetas, Luna y horizonte
     (si se conoce la orientación de la cámara);
-    :Calidad del cielo con lógica difusa;
+    :Calidad del cielo con lógica difusa
+    (si se reconocieron las estrellas);
   }
 endif
 :Guardar el resultado en Oracle (nunca la foto);
@@ -274,9 +275,8 @@ EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
 NoReconocida --> Dibujada : paso 5 con brújula\\n(marcada como estimada)
-NoReconocida --> Evaluada : paso 5 sin brújula\\n(solo la calidad)
+NoReconocida --> Guardada : sin brújula\\n(no se dibuja ni se califica)
 Dibujada --> Guardada
-Evaluada --> Guardada
 NoApta --> Guardada
 Rechazada --> [*] : no se guarda
 Guardada --> [*]

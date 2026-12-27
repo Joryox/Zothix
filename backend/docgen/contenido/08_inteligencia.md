@@ -19,7 +19,7 @@ Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué té
 
 **Qué resuelve.** Para dibujar planetas, Luna y horizonte hay que saber cuándo y dónde se tomó la foto; para reconocer más rápido conviene saber hacia dónde apuntaba.
 
-**Cómo.** El celular guarda dentro de cada foto unos datos llamados **EXIF**: la fecha y la hora, la ubicación del GPS, la marca de la cámara y la distancia focal del lente (de ella sale cuánto cielo abarca la foto). Cuando la foto se toma con el botón de cámara del sistema, el navegador agrega lo que miden los sensores: hacia dónde apuntaba (brújula), qué tan arriba (inclinación) y qué tan girado estaba el celular (giro). Lo que el usuario escribe en el formulario manda sobre el EXIF.
+**Cómo.** El celular guarda dentro de cada foto unos datos llamados **EXIF**: la fecha y la hora, la ubicación del GPS, la marca de la cámara y la distancia focal del lente (de ella sale cuánto cielo abarca la foto). Cuando la foto se toma con el botón de cámara del sistema, el navegador agrega la hora y el lugar. Si el usuario toca «Fijar dirección», agrega también lo que miden los sensores: hacia dónde apuntaba (brújula), qué tan arriba (inclinación) y qué tan girado estaba el celular (giro). Lo que el usuario escribe en el formulario manda sobre el EXIF.
 
 Después la foto se endereza según el EXIF y **se reduce a 1 024 píxeles de lado largo**. Al reducir, cada píxel nuevo promedia varios de la foto original: el ruido baja y las estrellas débiles se distinguen mejor. Se aceptan JPEG (también los de celular con HDR, que traen una segunda imagen adentro), PNG y WebP de hasta 60 millones de píxeles; las fotos HEIC del iPhone se rechazan con un mensaje que dice cómo cambiar el formato.
 
@@ -160,13 +160,13 @@ Con 10 o más estrellas el reconocimiento es casi seguro. Con 5 a 9 hay pocos tr
 - Los planetas y la Luna, si se sabe la fecha (los calcula astropy con su efeméride interna, sin internet).
 - El horizonte y los puntos cardinales, si se saben la fecha y el lugar.
 
-El servidor manda todo en píxeles y el navegador solo traza. El error medio de lo dibujado se mide con los cielos simulados (columna «Error medio» de la tabla del paso 4) y con las estrellas reconocidas de cada foto real.
+El servidor manda todo en píxeles y el navegador solo traza. El error medio de lo dibujado se mide con los cielos simulados (columna «Error medio» de la tabla del paso 4) y con las estrellas reconocidas de cada foto real. Es el error cuadrático medio: los errores grandes pesan más que en un promedio simple.
 
 {% if p %}<div class="pasos">{{ paso_img(5, "Paso 5: el resultado, con líneas y nombres de constelaciones y estrellas (sin fecha ni lugar no hay planetas ni horizonte)", "11cm", "16cm") }}</div>{% endif %}
 
-**Evaluar la calidad del cielo con lógica difusa.** Se usan dos medidas de la propia foto:
+**Evaluar la calidad del cielo con lógica difusa.** Solo se hace si el paso 4 reconoció las estrellas: si no, un punto de luz puede ser una nube iluminada. Se usan dos medidas de la propia foto:
 
-1. **Alcance:** la estrella más débil que se alcanza a ver (su magnitud; más grande es más débil). Sale de comparar el brillo medido de las estrellas reconocidas con su magnitud del catálogo: m = cero − 2.5·log₁₀(brillo). Con esa regla calibrada se calcula la magnitud de las estrellas más débiles detectadas. Si no se reconoció la foto, se usa en su lugar cuántas estrellas se detectaron.
+1. **Alcance:** la estrella más débil que se alcanza a ver (su magnitud; más grande es más débil). Sale de comparar el brillo medido de las estrellas reconocidas con su magnitud del catálogo: m = cero − 2.5·log₁₀(brillo). Con esa regla calibrada se calcula la magnitud de las estrellas más débiles detectadas.
 2. **Fondo:** el brillo del fondo del cielo (0 negro, 1 blanco), medido solo donde hay cielo.
 
 La **lógica difusa** evita los cortes duros («más de 20 estrellas es cielo rural»): cada medida pertenece en cierto grado (de 0 a 1) a conjuntos con nombre, con forma de trapecio. Por ejemplo, un alcance de magnitud 3.0 es «bajo» en grado 0.5 y «medio» en grado 0.5.

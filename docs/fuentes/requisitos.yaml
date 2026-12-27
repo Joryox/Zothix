@@ -95,7 +95,7 @@
   prioridad: Media
   paso: 5
   objetivo: E3
-  texto: "El sistema debe estimar la calidad del cielo (de «urbano» a «muy oscuro») con lógica difusa, a partir de la estrella más débil reconocida y del brillo del fondo."
+  texto: "El sistema debe estimar la calidad del cielo (de «urbano» a «muy oscuro») con lógica difusa, a partir de la estrella más débil reconocida y del brillo del fondo. Si no reconoció las estrellas, no lo califica."
   verificacion: "Un cielo oscuro con estrellas débiles queda arriba de uno de ciudad."
   historia: {id: HU-09, texto: "Como usuario quiero saber qué tan bueno es el cielo donde tomé la foto.", criterios: ["Se da una etiqueta y un índice.", "Se explica de dónde sale."]}
   caso_uso: CU-01

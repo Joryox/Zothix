@@ -131,7 +131,7 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
     rech = det.rechazadas
     descartes = ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in rech.items() if v)
     respuesta["pasos"].append(_paso(
-        3, f"{len(det)} puntos de luz con forma de estrella" + (f" (se descartaron {descartes})." if descartes else "."),
+        3, f"{len(det)} puntos de luz dentro del cielo" + (f" (se descartaron {descartes})." if descartes else "."),
         detectadas=det.como_lista(MAX_DETECCIONES), total=len(det), ruido=round(det.sigma, 4),
         umbral=round(det.umbral, 4), brillo_fondo=round(det.brillo_fondo, 3), rechazadas=rech))
     registro["estrellas_detectadas"] = len(det)
@@ -182,14 +182,14 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         nombres = [c["nombre"] for c in constelaciones[:3]]
         resumen4 = (f"Reconocí {len(pares)} estrellas ({_lista(nombres)}) con {sol.intento}. La respuesta es "
                     f"10^{log10:.0f} veces más probable que una coincidencia por casualidad; error medio de "
-                    f"{sol.error_px:.1f} px.")
+                    f"{sol.error_px:.2f} px.")
     else:
         resumen4 = "No pude reconocer las estrellas: " + sol.motivo[0].lower() + sol.motivo[1:]
         if modo == "estimada con la brújula":
             resumen4 += " Se dibuja la posición estimada con la brújula del celular (puede fallar de 10 a 20°)."
     respuesta["pasos"].append(_paso(
         4, resumen4, exito=sol.exito, modo=modo, intento=sol.intento, pares=[[int(i), int(j)] for i, j in pares],
-        hipotesis=sol.hipotesis, confianza_log10=log10, error_px=None if sol.error_px is None else round(sol.error_px, 2),
+        hipotesis=sol.hipotesis, confianza_log10=log10, error_px=sol.error_px,
         campo=None if cam is None else [round(c, 1) for c in cam.campo()], k1=None if cam is None else round(cam.k1, 4),
         segundos=round(sol.segundos, 2)))
 
@@ -198,9 +198,12 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
     capas = superposicion.capas(R, cam, cat, cuerpos, local) if R is not None else None
     lim = calidad.magnitud_limite(det.flujo, [det.flujo[i] for i, _ in pares],
                                   [cat.magnitud[j] for _, j in pares]) if pares else None
-    q = calidad.evaluar(det.brillo_fondo, lim["magnitud"] if lim else None, len(det),
-                        cuerpos["fase_clave"] if cuerpos else None, cuerpos["luna"] if cuerpos else None)
-    q["calibracion"] = lim
+    # Sin estrellas reconocidas no se califica el cielo: los puntos de luz pueden ser nubes iluminadas o ruido.
+    q = None
+    if lim:
+        q = calidad.evaluar(det.brillo_fondo, lim["magnitud"], cuerpos["fase_clave"] if cuerpos else None,
+                            cuerpos["luna"] if cuerpos else None)
+        q["calibracion"] = lim
     dibujado = []
     if capas:
         dibujado.append(f"{len(capas['lineas'])} líneas de constelaciones")
@@ -210,7 +213,8 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
             dibujado.append("la Luna")
         if capas["horizonte"]:
             dibujado.append("el horizonte")
-    resumen5 = ("Dibujé " + _lista(dibujado) + ". " if dibujado else "") + q["mensaje"]
+    resumen5 = (("Dibujé " + _lista(dibujado) + ". " if dibujado else "") +
+                (q["mensaje"] if q else "No califico qué tan oscuro es el cielo porque no reconocí sus estrellas."))
     respuesta["pasos"].append(_paso(5, resumen5, calidad=q))
 
     centro = None
@@ -237,7 +241,7 @@ def analizar(contenido: bytes, cat: Catalogo, modelo: segmentacion.Modelo | None
         centro_ra=centro["ra"] if centro else None, centro_dec=centro["dec"] if centro else None,
         angulo_norte=centro["angulo_norte"] if centro else None,
         campo_ancho=round(cam.campo()[0], 1) if cam else None, campo_alto=round(cam.campo()[1], 1) if cam else None,
-        error_px=None if sol.error_px is None or not sol.exito else round(sol.error_px, 2), confianza_log10=log10,
-        indice_calidad=q["indice"], calidad=q["categoria"], estrellas=estrellas, constelaciones=constelaciones,
+        error_px=sol.error_px, confianza_log10=log10,
+        indice_calidad=q["indice"] if q else None, calidad=q["categoria"] if q else None, estrellas=estrellas, constelaciones=constelaciones,
         segundos=segundos)
     return Resultado(respuesta, registro)
