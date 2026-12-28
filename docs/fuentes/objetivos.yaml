@@ -7,10 +7,10 @@ para_quien: >-
   Para quien mira el cielo de noche y no sabe qué está viendo: una niña de primaria, su abuelo o una maestra que quiere
   usarlo en clase.
 general: >-
-  Desarrollar un sistema cliente-servidor que reciba una foto del cielo de noche, reconozca las estrellas, las
-  constelaciones, los planetas y la Luna, los explique con palabras sencillas y recomiende qué buscar después. El sistema
-  usa visión por computadora, aprendizaje automático e inteligencia artificial. Corre en un servidor de Amazon Web
-  Services (AWS) y guarda sus datos en Oracle.
+  Desarrollar un sistema cliente-servidor que reciba una foto del cielo, reconozca las estrellas, las constelaciones, los
+  planetas, la Luna y el Sol, los explique con palabras sencillas y recomiende qué buscar después. El sistema usa visión
+  por computadora, aprendizaje automático e inteligencia artificial. Corre en un servidor de Amazon Web Services (AWS) y
+  guarda sus datos en Oracle.
 especificos:
   - id: E1
     verbo: Ve
@@ -24,17 +24,19 @@ especificos:
     donde: "Pantalla «Cómo funciona», tabla de modelos; comando `make entrenar`; `backend/sothix/services/ia/segmentacion.py`"
   - id: E2
     verbo: Reconoce
-    titulo: "Reconoce: encontrar y reconocer las estrellas y la Luna"
+    titulo: "Reconoce: encontrar y reconocer las estrellas, la Luna y el Sol"
     pasos: [3, 4]
     texto: >-
       Encontrar los puntos de luz que hay en el cielo y saber qué estrella es cada uno. Para eso compara los triángulos
-      que forman con un catálogo de 5 044 estrellas. Además, encontrar la Luna y no confundirla con un foco. Si
-      no está seguro, lo dice.
+      que forman con un catálogo de 5 044 estrellas. Además, encontrar la Luna y no confundirla con un foco, y de día
+      encontrar el Sol y no confundirlo con una nube. Si no está seguro, lo dice.
     metas:
       - "95 % o más de los cielos simulados con 10 estrellas o más, y 0 equivocados"
       - "encontrar la Luna en 18 de 20 fotos nuevas"
       - "a ningún foco decirle «Es la Luna» ni «Casi seguro»"
-    donde: "Pantalla «Cómo funciona»; comando `make evaluar`; `backend/sothix/services/ia/deteccion.py`, `reconocimiento.py` y `cuerpos.py`"
+      - "encontrar el Sol en 18 de 20 fotos nuevas"
+      - "si el Sol no sale, nunca decir «Es el Sol» ni «Casi seguro»"
+    donde: "Pantalla «Cómo funciona»; comando `make evaluar`; `backend/sothix/services/ia/deteccion.py`, `sol.py`, `reconocimiento.py` y `cuerpos.py`"
   - id: E3
     verbo: Explica
     titulo: "Explica: dibujar, explicar y recomendar"

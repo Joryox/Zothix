@@ -54,7 +54,7 @@ La regla es sencilla: **el servidor calcula y el navegador solo dibuja.** Por ej
 1. El usuario toma la foto en «Apuntar» o la elige en «Analizar». Si es un JPEG de más de 2 048 px, el navegador la reduce a ese tamaño y conserva sus datos (`frontend/src/foto.ts`): una foto de varios MB queda en unos cientos de kB. Después la envía por HTTPS a `POST /api/v1/analisis` junto con los datos que tenga (la fecha, el lugar redondeado y la dirección de la cámara). Si se corta la conexión, lo intenta otra vez con la misma foto.
 2. Caddy recibe la petición, comprueba que no pase de 16 MB y la reenvía a Django por la red interna de Docker.
 3. Django valida el archivo y llama a `analisis.analizar`, que hace los 5 pasos con el catálogo y el modelo activo que ya están en memoria.
-4. Django guarda el resultado en la tabla `analisis` (con las estrellas, las constelaciones, la Luna y los planetas reconocidos) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
+4. Django guarda el resultado en la tabla `analisis` (con las estrellas, las constelaciones, la Luna, el Sol y los planetas reconocidos) **sin la foto**, y responde con un JSON: la imagen reducida, las capas en píxeles, el resumen de cada paso y la calidad del cielo.
 5. El navegador dibuja la foto y las capas. El usuario puede prender y apagar cada capa sin volver a preguntar al servidor.
 
 {% if servidor.get("fotos") %}

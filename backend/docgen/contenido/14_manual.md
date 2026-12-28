@@ -11,12 +11,14 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
    - **Un ejemplo:** «Orión y la Vía Láctea», «Cielo con árboles», «Un árbol y la Luna» o «Una foto de día».
 3. Esperar unos segundos mientras aparece «El servidor está analizando la foto…».
 4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo). Un círculo lleno marca lo que el sistema vio; uno punteado, lo que solo calculó.
-5. Prender o apagar las capas con sus casillas: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, planetas y Luna, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados.
+5. Prender o apagar las capas con sus casillas: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, Sol, Luna y planetas, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados.
 6. Abrir **«¿Cómo lo hizo?»** para ver la imagen de cada uno de los 5 pasos con esa foto.
 
 **Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
 
 **Si la foto es de la Luna**, el sistema la encierra y dice cómo lo supo. Si pregunta cuándo y dónde se tomó, escribirlo ahí mismo. Si pide la dirección, tomar otra foto con «Apuntar al cielo»: así puede decir «Es la Luna». Si dice que la brújula no coincide, tocar antes «Ajustar» con la Luna en el centro.
+
+**Si la foto es de día y sale el Sol**, el sistema lo encierra y dice cómo lo supo. Las constelaciones no se dibujan, porque de día no se ven. El Sol nunca se debe mirar directo, ni a simple vista ni a través de la cámara.
 
 **Si dice que la fecha o el lugar no cuadran con la foto:** corregirlos y volver a analizar. Mientras tanto dibuja las constelaciones, pero no la Luna ni los planetas.
 

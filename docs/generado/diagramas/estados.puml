@@ -39,6 +39,7 @@ state "Leída" as Leida
 state "Cielo separado" as CieloSeparado
 state "No apta" as NoApta
 state "Estrellas encontradas" as EstrellasEncontradas
+state "Sol reconocido" as SolReconocido
 state "No reconocida" as NoReconocida
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
@@ -50,6 +51,8 @@ Recibida --> Leida : paso 1
 Leida --> CieloSeparado : paso 2
 CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
+CieloSeparado --> SolReconocido : de día, pasos 3 y 4
+SolReconocido --> Guardada : no se dibujan\nconstelaciones
 EstrellasEncontradas --> Reconocida : paso 4, estrellas\no Luna reconocidas
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\ny con el cielo muy claro

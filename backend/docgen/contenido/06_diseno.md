@@ -8,7 +8,7 @@ Este capítulo muestra cómo está organizado el código por dentro: qué clases
 
 Hay dos familias de clases:
 
-- **Las clases de los 5 pasos** (`backend/sothix/services/ia/`), las de la figura. No dependen de Django ni de Oracle: `Foto` y `Metadatos` (paso 1), `Modelo` y `Separacion` (paso 2), `Deteccion` y `LuzGrande` (paso 3), `Catalogo`, `Indice`, `Camara`, `Solucion` y `Respuesta`, la de la Luna (paso 4) y `Resultado`, que junta lo que se envía al navegador y lo que se guarda.
+- **Las clases de los 5 pasos** (`backend/sothix/services/ia/`), las de la figura. No dependen de Django ni de Oracle: `Foto` y `Metadatos` (paso 1), `Modelo` y `Separacion` (paso 2), `Deteccion` y `LuzGrande` (paso 3), `Catalogo`, `Indice`, `Camara`, `Solucion` y `Respuesta`, la de la Luna o la del Sol (paso 4) y `Resultado`, que junta lo que se envía al navegador y lo que se guarda.
 - **Los modelos de Django** (`backend/sothix_web/models.py`), una clase por tabla de Oracle: `Constelacion`, `Estrella`, `LineaConstelacion`, `Analisis`, `EstrellaReconocida`, `ConstelacionReconocida`, `CuerpoReconocido`, `FotoEntrenamiento`, `BloqueEtiquetado` y `Modelo`. Se ven con todas sus columnas en los diagramas entidad-relación del capítulo 7.
 
 Separarlas permite probar los 5 pasos sin base de datos (las pruebas leen el catálogo de los CSV) y cambiar la base sin tocar la inteligencia artificial.
@@ -17,13 +17,13 @@ Separarlas permite probar los 5 pasos sin base de datos (las pruebas leen el cat
 
 {{ figura("actividad", "Actividad: qué hace el servidor con una fotografía, con sus decisiones", alto="18.6cm") }}
 
-El diagrama de actividad sigue la función `analizar` de `backend/sothix/services/ia/analisis.py`. Las decisiones son las del código: si la foto parece una captura o casi no tiene cielo, se detiene después del paso 2 con un mensaje; si la búsqueda con la brújula falla, se intenta a ciegas; si no se reconoce, el mensaje dice por qué (por ejemplo, que el cielo se ve muy claro) y, solo cuando hay sensores, se dibuja la posición estimada con la brújula, corregida con la Luna si se reconoció.
+El diagrama de actividad sigue la función `analizar` de `backend/sothix/services/ia/analisis.py`. Las decisiones son las del código: si la foto parece una captura o casi no tiene cielo, se detiene después del paso 2 con un mensaje; si es de día y se ve el Sol, lo encierra, dice cómo lo supo y termina ahí; si la búsqueda con la brújula falla, se intenta a ciegas; si no se reconoce, el mensaje dice por qué (por ejemplo, que el cielo se ve muy claro) y, solo cuando hay sensores, se dibuja la posición estimada con la brújula, corregida con la Luna si se reconoció.
 
 ## Estados de un análisis
 
 {{ figura("estados", "Estados por los que pasa un análisis", alto="16.5cm") }}
 
-Cada fotografía empieza como «Recibida» y avanza un estado por paso. Hay tres finales posibles: **se dibuja** (porque se reconocieron las estrellas o la Luna o, si no, porque la brújula dio una posición estimada), **no se reconoce** y entonces no se dibuja ni se califica nada, o **no es apta** y se explica por qué. Los tres se guardan en Oracle, también cuando no se reconoció, para saber cuántas veces falla; la columna `modo` de la tabla `analisis` dice en cuál terminó. Lo único que no se guarda es un archivo que no es una imagen válida.
+Cada fotografía empieza como «Recibida» y avanza un estado por paso. Hay tres finales posibles: **se dibuja** (porque se reconocieron las estrellas, la Luna o el Sol o, si no, porque la brújula dio una posición estimada), **no se reconoce** y entonces no se dibuja ni se califica nada, o **no es apta** y se explica por qué. Los tres se guardan en Oracle, también cuando no se reconoció, para saber cuántas veces falla; la columna `modo` de la tabla `analisis` dice en cuál terminó. Lo único que no se guarda es un archivo que no es una imagen válida.
 
 ## Secuencia: reconocer las estrellas
 

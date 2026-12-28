@@ -2,7 +2,7 @@
 
 **Toma una foto del cielo y descubre qué estás viendo.**
 
-SothiX reconoce estrellas, constelaciones, planetas y la Luna en una foto del cielo de noche. Subes la foto desde el navegador. El servidor separa el cielo de techos y árboles, encuentra las estrellas y las compara con un catálogo de 5 044. Te devuelve la misma foto con todo dibujado encima. Si no está seguro, lo dice.
+SothiX reconoce estrellas, constelaciones, planetas y la Luna en una foto del cielo de noche. Si la foto es de día, reconoce el Sol. Subes la foto desde el navegador. El servidor separa el cielo de techos y árboles, encuentra las estrellas y las compara con un catálogo de 5 044. Te devuelve la misma foto con todo dibujado encima. Si no está seguro, lo dice.
 
 Es un sistema cliente-servidor: el servidor (Django y Oracle) calcula y guarda; el navegador (React) manda la foto y dibuja la respuesta.
 

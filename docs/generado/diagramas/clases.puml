@@ -58,7 +58,7 @@ class Deteccion <<deteccion.py>> {
 }
 class LuzGrande <<deteccion.py>> {
   x, y, diametro
-  redonda, rodeada
+  redonda, rodeada, parecido
 }
 class Respuesta <<cuerpos.py>> {
   regla, respuesta
@@ -88,7 +88,7 @@ Resultado ..> Metadatos : "      paso 1"
 Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
-Resultado ..> Respuesta : "   paso 4 (Luna)"
+Resultado ..> Respuesta : "   paso 4 (Luna o Sol)"
 Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"

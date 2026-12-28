@@ -21,14 +21,15 @@ Responde con un JSON que trae:
 
 - `imagen`: la foto reducida, en JPEG.
 - `reconocida` y `modo`: si se reconoció, y cómo («a ciegas», «con brújula», «corregida con la Luna», «estimada con la brújula» o «sin reconocer»). `reconocida` habla solo de las estrellas.
-- `pasos`: el resumen y los datos de cada uno de los 5 pasos.
+- `pasos`: el resumen y los datos de cada paso que se hizo.
 - `capas`: todo lo que se dibuja, en píxeles (líneas, nombres, estrellas, horizonte, puntos cardinales).
-- `astros`: la Luna y los planetas que caen en la foto, con su lugar en píxeles. `visto` dice si se vieron o solo se calcularon; `certeza`, qué tan seguro está (`es`, `casi seguro` o `parece`); `separacion`, a cuántos grados quedó de lo calculado.
+- `astros`: la Luna, el Sol y los planetas que caen en la foto, con su lugar en píxeles. `visto` dice si se vieron o solo se calcularon; `certeza`, qué tan seguro está (`es`, `casi seguro` o `parece`); `separacion`, a cuántos grados quedó de lo calculado.
 - `luna`: qué es la luz grande de la foto: la `respuesta`, la regla que se cumplió, el porqué y, si falta un dato, la pregunta. Vacía si no hay ninguna.
+- `sol`: lo mismo para el Sol, en una foto de día. Nunca vienen las dos.
 - `constelaciones`, `estrellas`, `centro`, `calidad` (vacía si no se reconocieron las estrellas), `cuerpos` (dónde estaban el Sol, la Luna y los planetas, si se sabe la fecha) y `segundos`.
 - `id`: el número del registro guardado en la tabla `analisis`.
 
-Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si pesa más de 15 MB, con el 413; si la foto no sirve (de día, captura de pantalla, casi sin cielo), responde 200 con `reconocida: false` y el motivo en `mensaje`.
+Si el archivo no es una imagen o está en un formato no soportado, responde con el código 415 y un mensaje; si pesa más de 15 MB, con el 413; si la foto no sirve (captura de pantalla, casi sin cielo, de día y sin el Sol), responde 200 con `reconocida: false` y el motivo en `mensaje`.
 
 ## La ruta del cielo
 

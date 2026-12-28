@@ -2,7 +2,7 @@
 
 ## Lo que se logró
 
-SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías del cielo nocturno, como lo hace un planetario de computadora, pero a partir de **lo que hay en la foto** y no solo de la hora y la brújula. {% if servidor.get("fotos") %}El sistema está desplegado como cliente-servidor: un servidor en AWS hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% else %}El sistema es cliente-servidor y está preparado para desplegarse en AWS: un servidor hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% endif %}
+SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías del cielo nocturno, y el Sol en las de día, como lo hace un planetario de computadora, pero a partir de **lo que hay en la foto** y no solo de la hora y la brújula. {% if servidor.get("fotos") %}El sistema está desplegado como cliente-servidor: un servidor en AWS hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% else %}El sistema es cliente-servidor y está preparado para desplegarse en AWS: un servidor hace todo el cálculo con Django y Oracle, y cualquier navegador lo usa.{% endif %}
 
 {% for o in obj.especificos %}
 - **{{ o.id }}. {{ o.titulo }}:** {% for medido, cumple in logros[o.id] %}{{ medido }}. {{ {True: "Meta cumplida.", False: "**Meta no alcanzada.**", None: "Pendiente de medir."}[cumple] }} {% endfor %}
@@ -19,6 +19,7 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - **Las simulaciones miden, pero las fotos reales corrigen.** Con cielos simulados se sabe la respuesta exacta y se prueban cientos de casos. Pero los errores más importantes solo aparecieron con fotos reales: las estrellas más brillantes se descartaban por «grandes», las fotos recortadas no se reconocían y un cielo totalmente negro parecía no ser cielo.
 - **Un dibujo prueba lo que las fotos no traen.** Al dibujar la Luna en todas sus fases se descubrió que el sistema no encontraba la gibosa (más de la mitad iluminada) cuando salía con la orilla nítida. Se corrigió antes del examen.
 - **Un programa se califica con fotos que nunca vio.** Medir con las mismas fotos que sirvieron para corregirlo da cifras infladas; por eso se apartó un grupo de fotos solo para el examen. Hasta ese examen enseñó algo: el sistema rechazaba las fotos de celular con HDR, porque traen una segunda imagen adentro, y hubo que corregirlo.
+- **Las personas también se sobreajustan.** Para el Sol se escribieron reglas a mano que acertaban en {{ sol.primero.ajuste.solo_foto.reconocidos }} de {{ sol.primero.ajuste.soles }} fotos conocidas; con fotos nuevas, en {{ sol.primero.solo_foto.reconocidos }} de {{ sol.primero.soles }}. No se corrigieron mirando el examen: se cambiaron por tres redes que aprendieron con {{ num(sol.fotos) }} fotos, y se hizo otro examen con fotos nuevas.
 - **No basta con separar las fotos: hay que separar los grupos.** Al revisar los dos conjuntos aparecieron fotos distintas del mismo bosque y la misma noche, unas para entrenar y otras para probar. Eso es una **fuga de datos**. Se corrigió agrupando las fotos por autor o por noche, el sistema ahora lo comprueba antes de entrenar, y todos los modelos se volvieron a entrenar y a medir.
 - **Cliente-servidor en serio** significa un servidor real en internet, con HTTPS, secretos fuera del código, puertos cerrados, respaldos y un arranque que se recupera solo.
 
@@ -30,6 +31,8 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - No todas las fotos buenas se reconocen: en el examen quedaron sin responder {{ rec.examen.aptas.fotos - rec.examen.aptas.reconocidas }} de {{ rec.examen.aptas.fotos }} aptas.
 {% if rec.get("luna") %}{% set x = rec.luna.examen %}- No siempre encuentra la Luna: en el examen, con solo la foto, la encontró en {{ x.solo_foto.reconocidas }} de {{ x.lunas }} (la meta era 18). Falla si es un hilo muy delgado, si está entre hojas o con neblina.
 - Un foco lejano puede verse igual que la Luna. En el examen dijo «Parece la Luna» de {{ x.solo_foto.focos_parece }} de {{ x.focos }} focos, y nunca «Es» ni «Casi seguro». Para estar seguro necesita las estrellas o la dirección de la cámara.
+{% endif %}{% if rec.get("sol") %}{% set x = rec.sol %}- No siempre encuentra el Sol: en su segundo examen, en {{ x.solo_foto.reconocidos }} de {{ x.soles }} fotos. Falla si es muy pequeño, si solo asoma una orilla o si está entre ramas, y a veces marca su reflejo en el agua.
+- A veces dice «Parece el Sol» y no es: en {{ sol.cruzada.falsas }} de las {{ sol.otras_de_dia }} fotos de día sin él, en la validación cruzada. También puede pasar con la Luna grande al anochecer, si no sabe la fecha y el lugar.
 {% endif %}- En «Apuntar», los nombres dependen de la brújula: si falla, salen corridos hasta que se toca «Ajustar». Lejos del centro se separan un poco más, porque el sistema supone el mismo lente para todos los celulares.
 - «Apuntar» se probó con una cámara y una brújula simuladas. Falta medir cuántos grados falla en celulares de verdad.
 - La calidad del cielo es una estimación que depende de la cámara.

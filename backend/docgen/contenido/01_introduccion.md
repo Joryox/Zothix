@@ -1,6 +1,6 @@
 # Introducción
 
-SothiX es un sistema que **reconoce las estrellas, las constelaciones, los planetas y la Luna que aparecen en una fotografía del cielo nocturno**. El usuario toma o sube una foto desde el navegador de su celular o de su computadora; el servidor la analiza y le devuelve la misma foto con las líneas y los nombres de las constelaciones, los nombres de las estrellas, los planetas y la Luna dibujados encima, como lo hace un planetario de computadora.
+SothiX es un sistema que **reconoce las estrellas, las constelaciones, los planetas y la Luna que aparecen en una fotografía del cielo nocturno**; si la foto es de día, reconoce el Sol. El usuario toma o sube una foto desde el navegador de su celular o de su computadora; el servidor la analiza y le devuelve la misma foto con las líneas y los nombres de las constelaciones, los nombres de las estrellas, los planetas y la Luna dibujados encima, como lo hace un planetario de computadora.
 
 ## El problema
 
@@ -16,8 +16,8 @@ El servidor resuelve el problema en **5 pasos**, los mismos en el código, en la
 
 1. **Leer la foto:** la fecha, la hora, el lugar y hacia dónde apuntaba, si la foto o el celular los traen.
 2. **Separar el cielo** de lo que no es cielo (techos, árboles, edificios), con un modelo de aprendizaje automático entrenado con fotos en las que ya está marcado qué es cielo y qué no.
-3. **Encontrar las estrellas:** los puntos de luz que hay dentro del cielo, con su posición y su brillo.
-4. **Reconocer las estrellas:** comparar los triángulos que forman las estrellas de la foto con los triángulos de un catálogo de {{ num(catalogo.estrellas) }} estrellas, y aceptar la respuesta solo si el teorema de Bayes dice que es muchísimo más probable que una coincidencia. La Luna y los planetas se reconocen aparte, con reglas.
+3. **Encontrar las estrellas:** los puntos de luz que hay dentro del cielo, con su posición y su brillo. De día no se ven, y entonces busca el Sol.
+4. **Reconocer las estrellas:** comparar los triángulos que forman las estrellas de la foto con los triángulos de un catálogo de {{ num(catalogo.estrellas) }} estrellas, y aceptar la respuesta solo si el teorema de Bayes dice que es muchísimo más probable que una coincidencia. La Luna, el Sol y los planetas se reconocen aparte, con reglas.
 5. **Dibujar y evaluar:** poner cada constelación, estrella, planeta y la Luna en su píxel, y estimar qué tan oscuro es el cielo de la foto con lógica difusa.
 
 {{ clave("El sistema siempre separa lo que <strong>vio</strong> de lo que solo <strong>calculó</strong>. Un planetario calcula qué hay arriba a cierta hora; SothiX, además, mira la foto. En la pantalla, un círculo lleno marca lo que vio y uno punteado, lo que solo calculó. Por eso funciona con una foto subida sin ningún dato, y por eso las líneas caen sobre las estrellas reales de la foto.") }}
@@ -38,6 +38,7 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 - Reconoce estrellas y constelaciones en fotografías del cielo nocturno, con o sin fecha, lugar y sensores. Si en la foto se distinguen 10 estrellas o más, casi siempre lo logra{% if rec.get("examen") %} (en el examen con fotografías nuevas, {{ rec.examen.aptas.reconocidas }} de {{ rec.examen.aptas.fotos }}){% endif %}; con menos, solo a veces.
 - Separa el cielo de techos, árboles, edificios, nubes y focos con el modelo de aprendizaje automático que mejor resultó de tres comparados.
 - Reconoce la Luna aunque no se vean estrellas. Dice qué tan seguro está («Es», «Casi seguro es» o «Parece»), cómo lo supo y, si no es ella, por qué.
+- Reconoce el Sol en una foto de día y avisa que no se debe mirar directo.
 - Dibuja planetas, horizonte y puntos cardinales cuando sabe la fecha y el lugar. Si con esos datos la Luna debía estar en otra parte, avisa que la fecha o el lugar no cuadran con la foto.
 - Muestra en vivo, sobre la imagen de la cámara del celular, cómo se llama lo que hay en el cielo hacia donde apunta.
 - Estima la calidad del cielo (urbano, suburbano, rural o muy oscuro).
@@ -49,7 +50,7 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 
 - No guarda las fotografías de los usuarios: guarda solo el resultado del análisis (tabla `analisis`). El lugar se guarda redondeado y solo con permiso.
 - No reconoce objetos que no están en el catálogo (satélites, aviones, cometas, galaxias débiles).
-- No funciona con fotos de día, capturas de pantalla, fotos sin estrellas ni Luna o con el cielo totalmente nublado: en esos casos dice por qué.
+- En una foto de día solo reconoce el Sol, porque las estrellas no se ven. Tampoco sirven las capturas de pantalla, las fotos sin estrellas ni Luna o las del cielo totalmente nublado: en esos casos dice por qué.
 - No es un instrumento de medición astronómica: la calidad del cielo es una estimación.
 
 ## Organización del documento

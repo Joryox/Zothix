@@ -22,6 +22,7 @@
 - {t: "Época", d: "Una vuelta completa del entrenamiento: la red ve una vez cada foto. La red del paso 2 se entrena 40 épocas."}
 - {t: "Exactitud", d: "Parte de los cuadritos de prueba que el modelo clasificó bien."}
 - {t: "EXIF", d: "Datos que la cámara guarda dentro de la foto: fecha, hora, lugar (GPS) y lente."}
+- {t: "Exposición", d: "Cuánta luz dejó entrar la cámara. Sale del tiempo, la abertura y el ISO, que la foto guarda en su EXIF. Con ella y con lo claro que salió el cielo se sabe si era de día."}
 - {t: "Ficha", d: "Texto corto sobre una constelación, un planeta o la Luna: qué es, cómo encontrarlo y un dato curioso. Solo se muestra si la revisó una persona."}
 - {t: "Fuga de datos", d: "Cuando el modelo ve al entrenar algo de las fotos con las que se le va a medir (por ejemplo, otra foto del mismo lugar y la misma noche). La medición sale mejor de lo que es."}
 - {t: "Hechos", d: "Lo que se sabe de una foto: qué se reconoció, cuántas estrellas hay, qué tan oscuro estaba el cielo y, si se conocen, la fecha y el lugar."}

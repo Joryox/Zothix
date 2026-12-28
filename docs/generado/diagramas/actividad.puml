@@ -51,11 +51,15 @@ partition "2. Separar el cielo" {
   :Clasificar cada cuadrito de 32 × 32 píxeles
   como cielo o no cielo, con el modelo activo;
 }
-if (¿No es una captura y hay\nal menos 8 % de cielo?) then (no)
+if (¿Es una captura o hay\nmenos de 8 % de cielo?) then (sí)
   :Decir por qué
 no se buscan
 estrellas;
-else (sí)
+elseif (¿Es de día y\nse ve el Sol?) then (sí)
+  :Encerrar el Sol
+y decir cómo
+se supo;
+else (no)
   partition "3. Encontrar las estrellas" {
     :Resaltar los puntos de luz que hay dentro del cielo
 y quedarse solo con los que parecen estrellas;

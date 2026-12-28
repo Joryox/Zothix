@@ -143,11 +143,15 @@ partition "2. Separar el cielo" {
   :Clasificar cada cuadrito de 32 × 32 píxeles
   como cielo o no cielo, con el modelo activo;
 }
-if (¿No es una captura y hay\\nal menos 8 % de cielo?) then (no)
+if (¿Es una captura o hay\\nmenos de 8 % de cielo?) then (sí)
   :Decir por qué
 no se buscan
 estrellas;
-else (sí)
+elseif (¿Es de día y\\nse ve el Sol?) then (sí)
+  :Encerrar el Sol
+y decir cómo
+se supo;
+else (no)
   partition "3. Encontrar las estrellas" {
     :Resaltar los puntos de luz que hay dentro del cielo
 y quedarse solo con los que parecen estrellas;
@@ -265,6 +269,7 @@ state "Leída" as Leida
 state "Cielo separado" as CieloSeparado
 state "No apta" as NoApta
 state "Estrellas encontradas" as EstrellasEncontradas
+state "Sol reconocido" as SolReconocido
 state "No reconocida" as NoReconocida
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
@@ -276,6 +281,8 @@ Recibida --> Leida : paso 1
 Leida --> CieloSeparado : paso 2
 CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
+CieloSeparado --> SolReconocido : de día, pasos 3 y 4
+SolReconocido --> Guardada : no se dibujan\\nconstelaciones
 EstrellasEncontradas --> Reconocida : paso 4, estrellas\\no Luna reconocidas
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\\ny con el cielo muy claro
@@ -313,7 +320,7 @@ class Deteccion <<deteccion.py>> {
 }
 class LuzGrande <<deteccion.py>> {
   x, y, diametro
-  redonda, rodeada
+  redonda, rodeada, parecido
 }
 class Respuesta <<cuerpos.py>> {
   regla, respuesta
@@ -343,7 +350,7 @@ Resultado ..> Metadatos : "      paso 1"
 Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
-Resultado ..> Respuesta : "   paso 4 (Luna)"
+Resultado ..> Respuesta : "   paso 4 (Luna o Sol)"
 Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"

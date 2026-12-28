@@ -21,9 +21,9 @@ El sistema se usa **sin registro**: no pide cuenta, correo ni edad. Solo el equi
 
 La pantalla **Analizar** es la principal. Arriba se elige la foto, se usa un ejemplo o se pasa a «Apuntar»; abajo aparece el resultado:
 
-- **La foto con capas** que se prenden y apagan: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, planetas y Luna, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados, y «Ocultar detrás de techos y árboles» (las líneas no se dibujan sobre lo que no es cielo, como en un planetario).
-- **Lo que vio y lo que calculó.** Un círculo lleno marca la Luna o el planeta que se ve en la foto; uno punteado, el que «debería estar aquí, pero no se ve».
-- **«Cómo lo supe».** Si hay una luz grande, dice si es la Luna y cómo lo supo. Si le falta la fecha o el lugar para estar seguro, los pregunta.
+- **La foto con capas** que se prenden y apagan: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, Sol, Luna y planetas, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados, y «Ocultar detrás de techos y árboles» (las líneas no se dibujan sobre lo que no es cielo, como en un planetario).
+- **Lo que vio y lo que calculó.** Un círculo lleno marca la Luna, el Sol o el planeta que se ve en la foto; uno punteado, el que «debería estar aquí, pero no se ve».
+- **«Cómo lo supe».** Si hay una luz grande, dice si es la Luna o, de día, el Sol, y cómo lo supo. Si le falta la fecha o el lugar para estar seguro, los pregunta.
 - **El resumen:** constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo.
 - **«¿Cómo lo hizo?»:** las imágenes de los 5 pasos *de esa foto*, con lo que encontró cada uno.
 

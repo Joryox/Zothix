@@ -11,8 +11,8 @@ Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué té
 |---|---|---|---|
 | 1. Leer la foto | — | Metadatos EXIF y sensores | `metadatos.py` |
 | 2. Separar el cielo | Visión por computadora y aprendizaje automático | Clasificación supervisada: regresión logística, bosque aleatorio, red convolucional | `segmentacion.py` |
-| 3. Encontrar las estrellas | Visión por computadora | Diferencia de gaussianas, umbral, componentes conexas, centroides | `deteccion.py` |
-| 4. Reconocer las estrellas | Inteligencia artificial | Búsqueda con árbol KD, rotación por SVD, decisión con Bayes, mínimos cuadrados; reglas para la Luna y los planetas | `reconocimiento.py`, `cuerpos.py` |
+| 3. Encontrar las estrellas | Visión por computadora y aprendizaje automático | Diferencia de gaussianas, umbral, componentes conexas, centroides; de día, tres redes convolucionales pequeñas para el Sol | `deteccion.py`, `sol.py` |
+| 4. Reconocer las estrellas | Inteligencia artificial | Búsqueda con árbol KD, rotación por SVD, decisión con Bayes, mínimos cuadrados; reglas para la Luna, el Sol y los planetas | `reconocimiento.py`, `cuerpos.py` |
 | 5. Dibujar y evaluar | Visión por computadora e inteligencia artificial | Proyección de cámara y lógica difusa | `superposicion.py`, `calidad.py` |
 
 ## Paso 1 · Leer la foto
@@ -80,7 +80,7 @@ La regla escrita a mano toma por cielo casi todo lo liso y oscuro, aunque sea un
 
 **Qué resuelve.** Saber dónde está cada estrella de la foto, con precisión de una fracción de píxel, y qué tan brillante es.
 
-**Cómo.** Es visión por computadora clásica, sin red neuronal:
+**Cómo.** Es visión por computadora clásica, sin red neuronal. (De día no se ven estrellas y se busca el Sol; se explica al final del paso 4).
 
 1. **Resaltar los puntos.** Se hacen dos copias borrosas de la foto: una apenas desenfocada (filtro gaussiano de 1 píxel) y otra un poco más (3 píxeles). Al restarlas, lo que cambia despacio —el resplandor de la ciudad, una nube, la Vía Láctea— sale casi igual en las dos y se cancela; un punto de luz no, y queda resaltado. Se llama **diferencia de gaussianas** y es la misma idea con la que el algoritmo SIFT encuentra puntos de interés en una imagen. Lo que el paso 2 marcó como «no es cielo» no entra en el promedio: así, un techo oscuro no hace parecer brillante al cielo que tiene al lado.
 2. **Ruido.** Se mide con la MAD (mediana de las desviaciones absolutas): σ ≈ 1.4826 · MAD. A diferencia de la desviación estándar, unas cuantas estrellas brillantes no la inflan.
@@ -168,12 +168,12 @@ Una luz **se ve como la Luna** si la rodea puro cielo, o si es redonda y tiene c
 
 **Por qué así:**
 
-- **Son reglas y no otra red neuronal** porque así el sistema puede decir por qué lo decidió, y no hacen falta miles de fotos.
+- **Son reglas y no una red neuronal** porque así el sistema puede decir por qué lo decidió.
 - **Sin estrellas ni brújula, lo más que dice es «Parece».** Un foco lejano se puede ver idéntico a la Luna. Al ajustar las reglas, a un foco lo tomó por ella aun con la fecha y el lugar. Por eso la regla 8 responde «Parece» y pide la dirección.
 - **La altura y el rumbo no se exigen igual.** La altura del celular es confiable, porque sale de la gravedad: puede fallar {{ luna.error_altura|int }}°. El rumbo sale de la brújula, que se equivoca cerca de metales: puede fallar {{ luna.error_rumbo|int }}°.
 - **El camino de la Luna.** La eclíptica es el camino que sigue el Sol en el cielo durante el año. Vista desde la Tierra, la Luna nunca se aleja de él más de {{ luna.camino }}°. En la foto de ejemplo «Un árbol y la Luna» está a 5.6°. Una luz fuera de esa franja no puede ser la Luna.
 - **No se descarta por verse grande.** En esa misma foto la Luna debería medir 8 píxeles y mide 59, porque sale quemada. Con nubes tampoco sale redonda. Solo se descarta si es más chica que la Luna.
-- **De día no se dice nada de ninguna luz,** porque puede ser el Sol.
+- **Con el Sol arriba, ninguna luz se toma por la Luna.** Lo que se busca entonces es el Sol.
 
 **La Luna corrige la brújula.** Si se reconoció con la regla 5, se sabe con exactitud dónde está. El sistema gira la orientación que dio el celular hasta que la luz queda en su lugar, y con esa orientación corregida vuelve a calcular los planetas y las constelaciones.
 
@@ -188,6 +188,45 @@ Una luz **se ve como la Luna** si la rodea puro cielo, o si es redonda y tiene c
 La meta se fijó antes de medir: encontrar la Luna en 18 de 20 fotos y no decirle nunca «Es» ni «Casi seguro» a un foco. La primera parte {{ "se cumplió" if logros.E2[1][1] else "no se alcanzó" }}; la segunda, {{ "sí" if logros.E2[2][1] else "no" }}.
 
 {{ luna_fallas() }}
+{% endif %}
+
+### El Sol
+
+**Qué resuelve.** De día no se ven estrellas: lo que brilla es el Sol. El sistema lo encierra en un círculo, dice cómo lo supo y avisa que nunca se debe mirar directo.
+
+**¿Era de día?** La foto guarda tres números de la cámara: el tiempo t, la abertura N y la sensibilidad ISO. De ellos sale la **exposición**, EV = log₂(N² / t · 100 / ISO), que dice cuánta luz había. No basta con ella: la Luna con zoom se toma con la misma exposición que un paisaje de día, pero el cielo sale negro. Por eso se le suma qué tan claro salió el cielo, log₂(L / 0.18), donde L es su luz, de 0 a 1, y 0.18 es el gris medio. Una calle de noche queda cerca de −2 y un día soleado, cerca de 14; desde {{ sol.de_dia|int }} se toma como de día. Si la foto perdió esos datos (WhatsApp los borra), se mira si el cielo salió claro o si a esa hora el Sol estaba arriba. Si no salió ni claro ni negro, puede ser el atardecer o la noche, y solo se acepta una luz que se parezca mucho al Sol.
+
+**Cómo lo encuentra** (`sol.py`):
+
+1. **Proponer.** Busca los puntos que brillan más que lo que los rodea, de cinco tamaños, con la misma diferencia de gaussianas de las estrellas. Se queda con los {{ sol.propuestas }} que más resaltan.
+2. **Medir.** De cada uno saca su mancha clara: dónde está su centro y qué tan grande es.
+3. **Decidir.** Una red convolucional pequeña, de {{ num(sol.parametros) }} parámetros, mira cada luz dos veces: de cerca (la luz y su orilla) y de lejos (lo que la rodea). Responde, de 0 a 1, cuánto se parece al Sol. Son tres redes, entrenadas por separado, y se promedian: como se equivocan en fotos distintas, juntas fallan menos que una sola.
+
+La luz que más se parece pasa a estas reglas, que siguen la cuenta de las de la Luna:
+
+{{ tabla("Las reglas para reconocer el Sol", ["", "Qué se sabe", "Qué se exige", "Qué responde"], sol.reglas, clase="compacta") }}
+
+**Cómo aprendieron.** Con {{ num(sol.fotos) }} fotos de Wikimedia Commons, cada una de un autor distinto: {{ sol.con_sol }} con el Sol, marcado a mano, y {{ sol.sin_sol }} sin él. Estas también hacen falta, porque enseñan lo que se le parece: una nube blanca, el horizonte al atardecer o, en las {{ sol.de_noche }} de noche, un foco o la Luna. Hay aumento de datos, como en la red del paso 2.
+
+**Desde cuánto parecido se responde.** Se decidió con **validación cruzada**: las fotos se repartieron en {{ sol.partes }} partes, se entrenó con todas menos una y se midió con esa, hasta que cada parte quedó fuera una vez. Un corte bajo encuentra más soles, pero se equivoca más. Para decir «Casi seguro» se pide mucho más parecido que para decir «Parece».
+
+{{ tabla("Validación cruzada: qué pasa con cada corte, en fotos de día que las redes no habían visto", ["Parecido mínimo", "Soles que encuentra", "Fotos sin el Sol en que se equivoca"], filas_cortes(), clase="compacta") }}
+
+En las {{ sol.de_noche }} fotos de noche, esos dos cortes tomarían por el Sol a {{ sol.noche_parece }} y a {{ sol.noche_mucho }} luces. Por eso primero se ve si era de día.
+
+{% if rec.get("sol") %}
+{% set x = rec.sol %}{% set uno = sol.primero %}
+**Cómo se midió: dos exámenes.** Cada uno tuvo {{ x.soles + x.otras }} fotos nuevas: {{ x.soles }} con el Sol y {{ x.otras }} sin él. Se escogieron y se marcaron antes de correr el programa.
+
+En el primero, el sistema buscaba el Sol con reglas escritas a mano, como «una mancha blanca con resplandor». Habían acertado en {{ uno.ajuste.solo_foto.reconocidos }} de las {{ uno.ajuste.soles }} fotos con las que se corrigieron, pero en el examen encontraron {{ uno.solo_foto.reconocidos }} de {{ uno.soles }}. Es **sobreajuste**: las reglas se acomodaron a las pocas fotos conocidas, y el Sol cambia mucho (blanco a mediodía, rojo entre la bruma, con rayos entre las ramas). En lugar de corregirlas mirando el examen, se cambió la forma de hacerlo: las redes. Esas fotos pasaron a las de aprender y se escogieron otras {{ x.soles + x.otras }} para el segundo examen, que se hizo una sola vez.
+
+{{ tabla("Los dos exámenes del Sol, cada uno con fotos que el programa no había visto", ["Examen", "Encontró el Sol", "Sin el Sol, dijo «Parece»", "Sin el Sol, dijo «Es» o «Casi seguro»"], filas_sol(), clase="compacta") }}
+
+La meta de los dos fue la misma y se fijó antes de medir: encontrarlo en 18 de 20 y, si no sale, nunca decir «Es» ni «Casi seguro». La primera parte {{ "se cumplió" if logros.E2[3][1] else "no se alcanzó" }}; la segunda, {{ "sí" if logros.E2[4][1] else "no" }}.
+
+{{ sol_fallas() }}
+
+Veinte fotos son pocas, y la suerte cuenta. La validación cruzada da una idea más segura, porque usó muchas más: encontró {{ sol.cruzada.encontrados }} de {{ sol.soles_de_dia }} soles, el {{ pct(sol.cruzada.encontrados / sol.soles_de_dia, 0) }}.
 {% endif %}
 
 ## Paso 5 · Dibujar y evaluar
@@ -226,11 +265,11 @@ Las reglas son: *si el fondo es claro, el cielo es urbano*; *si el alcance es ba
 | Técnica | Materia | Dónde | Para qué |
 |---|---|---|---|
 | Clasificación supervisada (regresión logística, bosque aleatorio) | Aprendizaje automático | `segmentacion.py` | Separar el cielo con medidas de cada cuadrito |
-| Red neuronal convolucional | Aprendizaje automático y visión | `segmentacion.py` | Separar el cielo aprendiendo qué mirar |
+| Red neuronal convolucional | Aprendizaje automático y visión | `segmentacion.py`, `sol.py` | Separar el cielo aprendiendo qué mirar; decir cuál luz es el Sol |
 | Procesamiento de imágenes (diferencia de gaussianas, umbral, componentes conexas) | Visión por computadora | `deteccion.py` | Encontrar las estrellas |
 | Búsqueda en espacio de hipótesis con índice (árbol KD) | Inteligencia artificial | `reconocimiento.py` | Proponer orientaciones a partir de triángulos |
 | Razonamiento probabilístico (teorema de Bayes) | Inteligencia artificial | `reconocimiento.py` | Aceptar o rechazar cada orientación |
 | Umbral de Otsu y ajuste de un círculo | Visión por computadora | `deteccion.py` | Encontrar la Luna y medir qué tan redonda es |
-| Reglas de decisión | Inteligencia artificial | `cuerpos.py` | Decir si una luz grande es la Luna, y cómo se supo |
+| Reglas de decisión | Inteligencia artificial | `cuerpos.py` | Decir si una luz grande es la Luna o el Sol, y cómo se supo |
 | Optimización (SVD, mínimos cuadrados) | Visión por computadora | `reconocimiento.py`, `camara.py` | Calcular y afinar la orientación y el lente |
 | Lógica difusa | Inteligencia artificial | `calidad.py` | Calificar la calidad del cielo |

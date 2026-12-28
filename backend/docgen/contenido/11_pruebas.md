@@ -14,9 +14,10 @@ Se ejecutan con `make test`: pytest para el servidor (con la base Oracle real) y
 
 Algunas pruebas importantes:
 
-- **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto real de un cielo totalmente negro también; una foto de día y un documento reciben el motivo por el que no sirven; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
+- **El análisis completo** (`tests/test_analisis.py` y `tests/test_api.py`): una foto simulada pasa por los 5 pasos y se reconoce; una foto real de un cielo totalmente negro también; una foto de día sin el Sol y un documento reciben el motivo por el que no sirven; si la brújula se equivoca mucho, se busca a ciegas; el resultado se guarda en Oracle sin la foto y el lugar solo con permiso, redondeado.
 - **El reconocimiento** (`tests/test_reconocimiento.py`): cielos simulados se reconocen a ciegas, con brújula y aunque la foto esté recortada; puntos puestos al azar y cielos **en espejo** (que no existen) **no** se reconocen, y con pocas estrellas dice que no: el sistema no inventa.
 - **La Luna** (`tests/test_cuerpos.py`): cada regla responde lo que debe; se encuentra dibujada en distintas fases, con zoom, quemada, junto a un techo y partida por una nube; una nube, una ventana y un letrero no pasan por ella; y si la brújula falla, la Luna la corrige.
+- **El Sol** (`tests/test_cuerpos.py`): cada regla responde lo que debe; se reconoce en una foto simulada de día y una nube del mismo tamaño no pasa por él; si la cámara o la hora dicen que era de noche, no se menciona; y nunca se pide apuntarle.
 - **Apuntar** (`frontend/src/__tests__/apuntar.test.tsx` y `frontend/src/__tests__/sensores.test.ts`): la Luna, Júpiter y Marte caen en su lugar en una pantalla de celular; nada brinca al pasar de 359° a 0°; la flecha nunca lleva hacia el Sol; la foto lleva la dirección y la hora de ese instante; y la cámara se apaga al salir.
 - **La ubicación** (`frontend/src/__tests__/foto.test.ts` y `tests/test_api.py`): el lugar que trae la foto se redondea antes de enviarla y no queda en los registros del servidor.
 - **Los modelos** (`tests/test_segmentacion.py` y `tests/test_api.py`): aprenden con fotos de ejemplo, se guardan como bytes y se recuperan iguales; al variar una foto para entrenar, cada cuadrito conserva su etiqueta; las fotos de un mismo grupo nunca se reparten entre entrenamiento y prueba, y si alguien las reparte a mano, el comando no entrena.
@@ -25,10 +26,11 @@ Algunas pruebas importantes:
 
 ## Mediciones
 
-Las cifras del capítulo 8 salen de dos comandos que cualquiera puede repetir:
+Las cifras del capítulo 8 salen de estos comandos, que cualquiera puede repetir:
 
 - `make entrenar` (`python manage.py entrenar_segmentacion`): entrena los modelos del paso 2 y los mide con las fotografías de prueba. Escribe `docs/generado/segmentacion.json`.
-- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados, con las fotografías reales de examen y de desarrollo, y con todas ellas en espejo. Mide también si encuentra la Luna y si la confunde con un foco. Escribe `docs/generado/reconocimiento.json`.
+- `make evaluar` (`python manage.py evaluar`, semilla {{ rec.semilla|default(7) }}): mide el reconocimiento con {{ rec.simulados.casos if rec.get("simulados") else 300 }} cielos simulados, con las fotografías reales de examen y de desarrollo, y con todas ellas en espejo. Mide también si encuentra la Luna y el Sol, y si los confunde con otra cosa. Escribe `docs/generado/reconocimiento.json`.
+- `python manage.py entrenar_sol <carpeta>`: entrena las tres redes que reconocen el Sol y las mide con validación cruzada. Las fotos pesan 280 MB y no van en el proyecto; `tests/fotos/sol/aprendizaje.json` dice de dónde se baja cada una. Escribe `docs/generado/sol.json`.
 - `python -m docgen.servidor https://<dominio>`: mide el servidor en línea desde fuera. Escribe `docs/generado/servidor.json`.
 
 ## El ensayo del despliegue

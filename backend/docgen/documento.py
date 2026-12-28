@@ -138,7 +138,7 @@ def lectura(seg: dict) -> dict:
                 peor_activo=(ESCENAS_TEXTO[peor[seg["activo"]]], escenas[seg["activo"]][peor[seg["activo"]]]))
 
 
-META_LUNAS = 18   # de las 20 fotos del examen; se fijó antes de medir (está escrita en objetivos.yaml)
+META_LUZ = 18   # de las 20 fotos del examen de la Luna y de las 20 del Sol; se fijó antes de medir (objetivos.yaml)
 
 
 def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
@@ -168,11 +168,20 @@ def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
         solo, con = x["solo_foto"], x["con_fecha"]
         seguros, parece = (max(solo[k], con[k]) for k in ("focos_seguro", "focos_parece"))
         lunas = (f"Encontró la Luna en {solo['reconocidas']} de {x['lunas']} con solo la foto, y en {con['reconocidas']} con "
-                 "una fecha y un lugar de prueba", solo["reconocidas"] >= META_LUNAS)
+                 "una fecha y un lugar de prueba", solo["reconocidas"] >= META_LUZ)
         focos = (f"Dijo «Es» o «Casi seguro» de {seguros} de {x['focos']} focos, y «Parece» de {parece}", seguros == 0)
     else:
         lunas = focos = ("Falta make evaluar", None)
-    out["E2"] = [estrellas, lunas, focos]
+    if x := rec.get("sol"):
+        solo, sin, con = x["solo_foto"], x["sin_datos"], x["con_fecha"]
+        seguros, parece = (max(g[k] for g in (solo, sin, con)) for k in ("otras_seguro", "otras_parece"))
+        soles = (f"Encontró el Sol en {solo['reconocidos']} de {x['soles']} con la foto como la guardó la cámara; sin los "
+                 f"datos de la cámara, en {sin['reconocidos']}", solo["reconocidos"] >= META_LUZ)
+        nubes = (f"Dijo «Es» o «Casi seguro» en {seguros} de {x['otras']} fotos sin el Sol, y «Parece» en {parece}",
+                 seguros == 0)
+    else:
+        soles = nubes = ("Falta make evaluar", None)
+    out["E2"] = [estrellas, lunas, focos, soles, nubes]
     out["E3"] = [dibujo, ("Falta terminar las explicaciones", None), ("Falta la prueba con personas", None)]
     if servidor.get("fotos"):
         out["E4"] = [(f"En línea por HTTPS (certificado de {servidor['certificado']['emisor']}); el análisis más lento "
@@ -242,7 +251,7 @@ def contexto() -> dict:
                             hipotesis=round(sum(probadas) / len(probadas), -4) if probadas else None)
     ctx["api"] = rutas_api()
     ctx["traz"] = trazabilidad(ctx["req"])
-    from sothix.services.ia import calidad, cuerpos, deteccion, reconocimiento, segmentacion
+    from sothix.services.ia import analisis, calidad, cuerpos, deteccion, reconocimiento, segmentacion, sol
     ctx["ia"] = dict(
         bloque=segmentacion.BLOQUE, min_cielo=segmentacion.MIN_CIELO, medidas=len(segmentacion.MEDIDAS),
         parametros_red=sum(p.numel() for p in segmentacion._red().parameters()),
@@ -256,6 +265,14 @@ def contexto() -> dict:
     ctx["luna"] = dict(reglas=[[n, *r] for n, r in enumerate(cuerpos.REGLAS, 1)], error_altura=cuerpos.ERROR_ALTURA,
                        error_rumbo=cuerpos.ERROR_RUMBO, camino=cuerpos.CAMINO_DE_LA_LUNA,
                        cerca_planeta=cuerpos.CERCA_DE_UN_PLANETA, arco=deteccion.ARCO)
+    aprendido = carga_json(GEN / "sol.json")
+    cortes = {t["corte"]: t for t in aprendido["tabla"]}
+    ctx["sol"] = dict(aprendido, reglas=[[n, *r] for n, r in enumerate(cuerpos.REGLAS_DEL_SOL, cuerpos.PRIMERA_DEL_SOL)],
+                      propuestas=sol.PROPUESTAS, parece=sol.SE_PARECE, mucho=sol.SE_PARECE_MUCHO, de_dia=analisis.LUZ_DE_DIA,
+                      parametros=sum(p.numel() for p in sol.crear_red().parameters()),
+                      cruzada=cortes[sol.SE_PARECE], noche_parece=cortes[sol.SE_PARECE]["falsas_de_noche"],
+                      noche_mucho=cortes[sol.SE_PARECE_MUCHO]["falsas_de_noche"],
+                      primero=carga_json(RAIZ / "tests" / "fotos" / "sol" / "primer_examen.json"))
     from sothix_web import datos
     cat = datos.catalogo()
     ctx["catalogo"] = dict(estrellas=len(cat.hip), constelaciones=len(cat.constelaciones), lineas=len(cat.lineas),
@@ -336,7 +353,7 @@ def _api_grupos(api) -> str:
 ARCHIVOS_PRUEBA = {
     "analisis": ("los 5 pasos y el análisis completo", "tests/test_analisis.py"),
     "reconocimiento": ("el reconocimiento de estrellas y la cámara", "tests/test_reconocimiento.py"),
-    "cuerpos": ("la Luna, los planetas y los focos", "tests/test_cuerpos.py"),
+    "cuerpos": ("la Luna, el Sol, los planetas y los focos", "tests/test_cuerpos.py"),
     "segmentacion": ("la separación del cielo y los modelos", "tests/test_segmentacion.py"),
     "api": ("la API, Oracle, las cuentas y el admin", "tests/test_api.py"),
     "despliegue": ("los archivos del servidor de AWS", "tests/test_despliegue.py"),
@@ -485,6 +502,38 @@ def _luna_fallas(rec: dict) -> str:
          "correcto, aunque aquí cuenta como que no la encontró." if otra_noche else "")
 
 
+def _filas_sol(rec: dict, primero: dict) -> list[list]:
+    """Los dos exámenes del Sol. El primero fue con reglas escritas a mano y con otras 40 fotos."""
+    return [[nombre, f"{x[k]['reconocidos']} de {x['soles']}", f"{x[k]['otras_parece']} de {x['otras']}",
+             f"{x[k]['otras_seguro']} de {x['otras']}"]
+            for nombre, x, k in (("Primer examen, con reglas escritas a mano", primero, "solo_foto"),
+                                 ("Segundo examen, con las tres redes", rec["sol"], "solo_foto"),
+                                 ("Las mismas fotos, sin los datos de la cámara", rec["sol"], "sin_datos"),
+                                 ("Las mismas fotos, con una fecha y un lugar de prueba", rec["sol"], "con_fecha"))]
+
+
+def _sol_fallas(rec: dict) -> str:
+    """Qué tenían las fotos del segundo examen del Sol en las que falló con la foto como la guardó la cámara. La nota
+    describe la foto y se escribió después de medir."""
+    notas = {f["archivo"]: f.get("nota", "") for f in carga_json(RAIZ / "tests" / "fotos" / "sol" / "examen.json", [])}
+
+    def cuales(clase, fallo):
+        return "; ".join(f"`{f['archivo']}` ({notas[f['archivo']]})" for f in rec["sol"]["lista"]
+                         if f["clase"] == clase and fallo(f["solo_foto"]))
+    no_vio = cuales("sol", lambda r: not r["en_su_lugar"])
+    confundio = cuales("otra", lambda r: r["respuesta"] is not None)
+    return (f"No encontró el Sol en: {no_vio}. " if no_vio else "Lo encontró en todas las fotos donde sale. ") + \
+        (f"Dijo «Parece el Sol», sin que saliera, en: {confundio}." if confundio else "")
+
+
+def _filas_cortes(sol: dict) -> list[list]:
+    """Qué pasa con cada corte en la validación cruzada: de esta tabla salieron los dos que usa el sistema."""
+    usos = {sol["parece"]: " (el de «Parece»)", sol["mucho"]: " (el de «Casi seguro»)"}
+    return [[f"{t['corte']:.2f}{usos.get(t['corte'], '')}", f"{t['encontrados']} de {sol['soles_de_dia']}",
+             f"{t['falsas']} de {sol['otras_de_dia']}"]
+            for t in sol["tabla"] if t["corte"] in usos or round(100 * t["corte"]) % 20 == 0]
+
+
 def _examen_autores_repetidos(rec: dict, autores) -> dict:
     """Las fotos aptas del examen cuyo autor también tiene fotos en el conjunto del paso 2, y el resultado sin ellas."""
     def llave(autor: str) -> str:
@@ -551,6 +600,8 @@ def construir(salida: Path) -> dict:
         filas_rec=lambda: _filas_rec(ctx["rec"]), filas_por_estrellas=lambda: _filas_por_estrellas(ctx["rec"]),
         filas_examen=lambda: _filas_examen(ctx["rec"]), examen_no_reconocidas=lambda: _examen_no_reconocidas(ctx["rec"]),
         filas_luna=lambda: _filas_luna(ctx["rec"]), luna_fallas=lambda: _luna_fallas(ctx["rec"]),
+        filas_sol=lambda: _filas_sol(ctx["rec"], ctx["sol"]["primero"]), filas_cortes=lambda: _filas_cortes(ctx["sol"]),
+        sol_fallas=lambda: _sol_fallas(ctx["rec"]),
         filas_tokens=lambda: [[k, _tokens()["oscuro"].get(k, ""), _tokens()["claro"].get(k, "")]
                               for k in _tokens()["oscuro"]
                               if k in ("bg", "surface", "border", "text", "text-muted", "accent", "ok", "warn", "bad")],

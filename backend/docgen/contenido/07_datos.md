@@ -9,7 +9,7 @@ Las tablas se crean con las migraciones de Django desde `backend/sothix_web/mode
 {{ tabla("Tablas del sistema y número de filas en Oracle al generar este documento", ["Grupo", "Tabla", "Qué guarda", "Filas"], filas_tablas(), clase="compacta") }}
 
 - **Catálogo:** {{ num(catalogo.estrellas) }} estrellas (todas las que se ven a simple vista en un cielo oscuro, hasta magnitud 6), las {{ catalogo.constelaciones }} constelaciones oficiales y las {{ catalogo.lineas }} líneas de sus figuras. Vienen del atlas abierto d3-celestial (licencia BSD-3) y se cargan con `python manage.py cargar_catalogo`. El admin no permite modificarlas.
-- **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella, y la Luna y los planetas que se marcaron. La columna `visto` de `cuerpo_reconocido` separa lo que el sistema vio de lo que solo calculó. La columna `reconocida` de `analisis` habla solo de las estrellas.
+- **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella, y la Luna, el Sol y los planetas que se marcaron. La columna `visto` de `cuerpo_reconocido` separa lo que el sistema vio de lo que solo calculó. La columna `reconocida` de `analisis` habla solo de las estrellas.
 - **Aprendizaje:** las fotos de entrenamiento (el nombre del archivo, su autor, su licencia, su grupo y si es de entrenamiento o de prueba; la imagen está en disco), sus cuadritos marcados como cielo o no cielo, y los modelos entrenados con sus métricas y sus parámetros en bytes. Cada vez que se entrena se agregan cuatro filas a `modelo`, una por modelo comparado; las anteriores se conservan como historial y solo una está activa.
 
 ## Diagrama entidad-relación

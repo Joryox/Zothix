@@ -19,7 +19,7 @@
   paso: 1
   objetivo: E1
   texto: "El sistema debe responder con un mensaje claro cuando la imagen no es una fotografía del cielo nocturno: archivos dañados, fotos de día y capturas de pantalla o documentos."
-  verificacion: "Una foto de día y una imagen con rectas perfectas (captura o documento) reciben un mensaje que dice por qué no sirven."
+  verificacion: "Una foto de día sin el Sol y una imagen con rectas perfectas (captura o documento) reciben un mensaje que dice por qué no sirven."
   historia: {id: HU-02, texto: "Como usuario quiero saber por qué no se pudo analizar mi archivo.", criterios: ["El mensaje dice qué falló.", "Nunca se inventa un resultado; un archivo que no es imagen ni siquiera se guarda."]}
   caso_uso: CU-01
   componente: backend/sothix/services/ia/analisis.py
@@ -251,6 +251,17 @@
   caso_uso: CU-02
   componente: frontend/src/pages/Apuntar.tsx
   prueba: frontend/src/__tests__/apuntar.test.tsx::cada_cosa_cae_en_su_lugar_en_una_pantalla_de_360_por_800
+- id: RF-23
+  tipo: funcional
+  prioridad: Alta
+  paso: 3
+  objetivo: E2
+  texto: "El sistema debe reconocer el Sol en una foto de día, decir qué tan seguro está y cómo lo supo, y avisar que no se debe mirar directo."
+  verificacion: "La luz del Sol recibe «Es», «Casi seguro es» o «Parece» según lo que se sepa: la fecha, el lugar o la dirección de la cámara. Si la cámara o la hora dicen que era de noche, no se menciona. El sistema nunca pide apuntarle."
+  historia: {id: HU-23, texto: "Como usuario quiero saber si lo que brilla en mi foto de día es el Sol.", criterios: ["Un círculo lo encierra en la foto.", "Siempre dice cómo lo supo y avisa que no se mire directo."]}
+  caso_uso: CU-01
+  componente: backend/sothix/services/ia/sol.py
+  prueba: tests/test_cuerpos.py::test_el_sol_en_una_foto_simulada
 - id: RNF-01
   tipo: no funcional
   prioridad: Alta
