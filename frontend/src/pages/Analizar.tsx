@@ -99,12 +99,13 @@ export default function Analizar() {
   const errorMedio = r?.pasos.find((p) => p.n === 4)?.datos.error_px as number | undefined;   // el mismo del paso 4 y de Oracle
   const sinFecha = r && !r.metadatos.fecha;
   const sinLugar = r && r.metadatos.lat == null;
+  const luz = r && (r.sol ?? r.luna);   // qué es la luz grande de la foto; nunca son los dos
 
   return (
     <>
       <Titulo titulo="Analizar una foto del cielo">
         Sube una foto del cielo de noche o apunta al cielo con tu celular. El servidor reconoce las estrellas y dibuja encima las constelaciones,
-        los planetas y la Luna. La foto no se guarda.
+        los planetas y la Luna. Si es de día, reconoce el Sol. La foto no se guarda.
       </Titulo>
 
       <section className="glass card">
@@ -168,14 +169,14 @@ export default function Analizar() {
             <p className="grande" role="status">{r.mensaje}</p>
             {r.capas || r.astros.length ? <Visor r={r} /> : <img src={r.imagen} alt="La foto analizada" className="figura" />}
             {credito && <p className="pista">{credito}</p>}
-            {r.luna && (   // las reglas 6 y 8 piden la dirección, que sale de «Apuntar al cielo»; las demás, la fecha y el lugar
+            {luz && (   // las reglas 6 y 8 piden la dirección, que sale de «Apuntar al cielo»; las demás, la fecha y el lugar
               <>
-                {r.luna.detalle && <p>{r.luna.detalle}</p>}
-                <p><strong>Cómo lo supe:</strong> {r.luna.porque}</p>
-                {r.luna.pregunta && (
+                {luz.detalle && <p>{luz.detalle}</p>}
+                <p><strong>Cómo lo supe:</strong> {luz.porque}</p>
+                {luz.pregunta && (
                   <p className="aviso">
-                    {r.luna.pregunta}{" "}
-                    {[6, 8].includes(r.luna.regla) ? <Link className="btn chico con-brujula" to="/apuntar">Apuntar al cielo</Link>
+                    {luz.pregunta}{" "}
+                    {[6, 8].includes(luz.regla) ? <Link className="btn chico con-brujula" to="/apuntar">Apuntar al cielo</Link>
                       : <button className="btn chico" onClick={() => campoFecha.current?.focus()}>Escribir la fecha y el lugar</button>}
                   </p>
                 )}

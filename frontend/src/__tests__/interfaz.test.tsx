@@ -12,7 +12,7 @@ import Analizar from "../pages/Analizar";
 import ComoFunciona from "../pages/ComoFunciona";
 import Entrenamiento from "../pages/Entrenamiento";
 import Inicio from "../pages/Inicio";
-import { RESULTADO, SOLO_LUNA, fetchFalso } from "./datos";
+import { RESULTADO, SOLO_LUNA, CON_SOL, fetchFalso } from "./datos";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -53,7 +53,7 @@ describe("visor", () => {
     expect(container.querySelectorAll(".capa-planetas circle.visto").length).toBe(1);
     expect(container.querySelectorAll(".capa-planetas circle.calculado").length).toBe(1);
     expect(screen.getByText(/Marte: debería estar aquí, pero no se ve/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText("Planetas y Luna"));
+    fireEvent.click(screen.getByLabelText("Sol, Luna y planetas"));
     expect(container.querySelector(".capa-planetas")).toBeNull();
     expect(screen.queryByText(/debería estar aquí/)).toBeNull();
   });
@@ -118,6 +118,21 @@ describe("analizar", () => {
     expect(screen.getByText(/¿Cuándo y dónde la tomaste\?/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Escribir la fecha y el lugar" }));
     expect(document.activeElement).toBe(screen.getByLabelText(/Fecha y hora en que se tomó/));
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("de_dia_reconoce_el_sol_y_avisa_que_no_se_mire_directo", async () => {
+    vi.stubGlobal("fetch", vi.fn(fetchFalso({ "/api/v1/lugares": LUGARES, "/api/v1/analisis": CON_SOL })));
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:foto", revokeObjectURL: () => undefined }));
+    Element.prototype.scrollIntoView = () => undefined;
+    const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
+    fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "dia.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Casi seguro es el Sol"));
+    expect(screen.getByText(/Nunca lo mires directo/)).toBeTruthy();
+    expect(screen.getByText(/su luz se parece mucho a la del Sol/)).toBeTruthy();
+    expect(container.querySelectorAll(".capa-planetas circle.sun.visto").length).toBe(2);      // en la foto grande y en el paso 4
+    expect(screen.queryByText(/orientaciones en/)).toBeNull();                                 // de día no se buscan estrellas
+    expect(screen.getByText("No se hizo: el análisis se detuvo antes.")).toBeTruthy();         // el paso 5
     expect(await sinViolaciones(container)).toEqual([]);
   });
 
@@ -204,7 +219,8 @@ describe("páginas", () => {
     const REC = { fecha: "2026-12-26", semilla: 7, simulados: { ...g, por_estrellas: [{ desde: 5, hasta: 9, casos: 20, tasa: 0.9 }] }, con_brujula: g, con_techos: { ...g, iou_cielo: 0.9 }, espejo: { simulados: { casos: 50, aceptados: 0, mayor_evidencia: 3 }, fotos: { casos: 25, aceptados: 0, mayor_evidencia: 2 } },
       reales: { fotos: 15, reconocidas: 6 }, tiempos: { fotos: 5, medio: 1.4, maximo: 4.2 },
       examen: { aptas: ex(8, 6), no_aptas: ex(2, 0), celular: ex(8, 6), camara: ex(0, 0) },
-      luna: { examen: { lunas: 20, focos: 15, solo_foto: { reconocidas: 13, otra_luz: 0, focos_parece: 4, focos_seguro: 0 }, con_fecha: { reconocidas: 14, otra_luz: 0, focos_parece: 5, focos_seguro: 0 } } } };
+      luna: { examen: { lunas: 20, focos: 15, solo_foto: { reconocidas: 13, otra_luz: 0, focos_parece: 4, focos_seguro: 0 }, con_fecha: { reconocidas: 14, otra_luz: 0, focos_parece: 5, focos_seguro: 0 } } },
+      sol: { soles: 18, otras: 16, solo_foto: { reconocidos: 12, otra_luz: 0, otras_parece: 3, otras_seguro: 0 }, sin_datos: { reconocidos: 11, otra_luz: 0, otras_parece: 2, otras_seguro: 0 }, con_fecha: { reconocidos: 12, otra_luz: 0, otras_parece: 0, otras_seguro: 1 } } };
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/modelos": MODELOS, "/metricas/reconocimiento.json": REC,
       "/api/v1/salud/detalle": { estrellas: 5044, constelaciones: 88, analisis: 3, fotos_entrenamiento: 40, cuadritos: 30720, modelo: { id: 3, nombre: "Bosque aleatorio", exactitud: 0.93, version: 1 } },
@@ -219,6 +235,7 @@ describe("páginas", () => {
     expect(screen.getByText("6 (75.0 %)")).toBeTruthy();                       // el examen con fotos nuevas
     expect(screen.queryByText(/nuevas aptas, de cámara/)).toBeNull();        // un grupo sin fotos no se muestra
     for (const t of ["13 de 20", "14 de 20", "4 de 15", "5 de 15"]) expect(screen.getByText(t)).toBeTruthy();   // la Luna y los focos
+    for (const t of ["11 de 18", "3 de 16", "2 de 16"]) expect(screen.getByText(t)).toBeTruthy();            // el Sol y lo que se le parece
     expect(screen.getByText(/Aceptó 0 de 50 cielos simulados en espejo y 0 de 25 fotos reales/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText(/5.044 estrellas|5,044 estrellas|5 044 estrellas/)).toBeTruthy());
     expect(await sinViolaciones(container)).toEqual([]);

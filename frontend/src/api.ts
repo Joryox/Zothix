@@ -125,8 +125,8 @@ export interface Astro {
   clave: string; nombre: string; visto: boolean; certeza: string | null; x: number; y: number; radio: number | null;
   separacion: number | null;
 }
-/** Qué es la luz grande de la foto y cómo lo supo (sothix/services/ia/cuerpos.py). */
-export interface RespuestaLuna {
+/** Si la luz grande de la foto es la Luna o el Sol, y cómo lo supo (sothix/services/ia/cuerpos.py). */
+export interface RespuestaLuz {
   regla: number; respuesta: "es" | "casi seguro" | "parece" | "no es" | "no cuadra"; titulo: string; detalle: string | null;
   porque: string; pregunta: string | null;
 }
@@ -134,7 +134,7 @@ export interface EstrellaReconocida { hip: number; nombre: string; constelacion:
 export interface Resultado {
   id: number; imagen: string; ancho: number; alto: number; metadatos: Metadatos; pasos: Paso[];
   reconocida: boolean; modo: string; mensaje: string; capas: Capas | null; calidad: Calidad | null;
-  cuerpos: Cuerpos | null; luna: RespuestaLuna | null; astros: Astro[];
+  cuerpos: Cuerpos | null; luna: RespuestaLuz | null; sol: RespuestaLuz | null; astros: Astro[];
   constelaciones: { abreviatura: string; nombre: string; estrellas: number }[];
   estrellas: EstrellaReconocida[];
   centro: { ra: number; dec: number; constelacion: string; constelacion_nombre: string; angulo_norte: number } | null;

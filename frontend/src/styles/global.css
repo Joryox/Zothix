@@ -216,6 +216,8 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
 .capa-estrellas circle { opacity: .9; }
 .capa-planetas circle { fill: none; stroke: #ffb38a; stroke-width: 2px; }
 .capa-planetas circle.moon { stroke: #f2f0e6; }
+/* De día el cielo es claro: el Sol va en azul oscuro para que el círculo se distinga. */
+.capa-planetas circle.sun { stroke: #12305e; }
 .capa-planetas circle.calculado { stroke-dasharray: 1 6; stroke-linecap: round; }
 .leyenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s1); }
 .leyenda .marca { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; vertical-align: -2px; }

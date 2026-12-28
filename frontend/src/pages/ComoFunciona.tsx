@@ -14,6 +14,8 @@ interface Espejo { casos: number; aceptados: number; mayor_evidencia: number }
 interface Examen { fotos: number; reconocidas: number; correctas: number; equivocadas: number }
 interface CuentaLuna { reconocidas: number; otra_luz: number; focos_parece: number; focos_seguro: number }
 interface GrupoLuna { lunas: number; focos: number; solo_foto: CuentaLuna; con_fecha: CuentaLuna }
+interface CuentaSol { reconocidos: number; otra_luz: number; otras_parece: number; otras_seguro: number }
+interface GrupoSol { soles: number; otras: number; solo_foto: CuentaSol; sin_datos: CuentaSol; con_fecha: CuentaSol }
 /** Lo que escribe `python manage.py evaluar` en frontend/public/metricas/reconocimiento.json. */
 interface MetricasReconocimiento {
   fecha: string; semilla: number;
@@ -23,6 +25,7 @@ interface MetricasReconocimiento {
   reales?: { fotos: number; reconocidas: number };
   examen?: { aptas: Examen; no_aptas: Examen; celular: Examen; camara: Examen };
   luna?: { ajuste: GrupoLuna; examen: GrupoLuna };
+  sol?: GrupoSol;
   tiempos?: { fotos: number; medio: number; maximo: number };
 }
 
@@ -33,8 +36,8 @@ const pct = (n: number) => `${fmt(n * 100)} %`;
 const QUE_HACE: Record<number, string> = {
   1: "Lee la fecha, la hora, el lugar y la cámara guardados dentro de la foto (EXIF). Si la foto se tomó con «Apuntar al cielo», usa además la brújula, la inclinación y el lugar que medía el celular en ese instante. Nada de esto es obligatorio: sin fecha no se dibujan los planetas, y sin lugar no se dibuja el horizonte.",
   2: "Divide la foto en cuadritos de 32 × 32 píxeles y decide cuáles son cielo y cuáles son techo, árbol, edificio o suelo. Lo decide un modelo que aprendió de fotos ya marcadas. Así las luces de una casa no se confunden con estrellas.",
-  3: "Dentro del cielo, resta dos copias borrosas de la foto: lo que cambia despacio (el resplandor de la ciudad, una nube) se cancela y los puntos de luz quedan resaltados. Se queda con los que sobresalen al menos 5 veces el ruido y descarta lo alargado (cables, aviones). De cada estrella guarda su centro y su brillo. Las luces grandes van aparte, porque pueden ser la Luna o un foco.",
-  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad. Si no alcanza, lo intenta con las estrellas de otras partes de la foto; y si nada alcanza, dice que no pudo. Después revisa las luces grandes con 9 reglas: calcula dónde estaba la Luna a esa hora en ese lugar y lo compara con la luz de la foto. Por eso puede responder «Es la Luna», «Casi seguro», «Parece» o «No es», y decir cómo lo supo.",
+  3: "Dentro del cielo, resta dos copias borrosas de la foto: lo que cambia despacio (el resplandor de la ciudad, una nube) se cancela y los puntos de luz quedan resaltados. Se queda con los que sobresalen al menos 5 veces el ruido y descarta lo alargado (cables, aviones). De cada estrella guarda su centro y su brillo. Las luces grandes van aparte, porque pueden ser la Luna o un foco. Si la foto es de día, busca el Sol: tres redes neuronales pequeñas miran, de cerca y de lejos, las luces que más resaltan, y dicen cuánto se parece cada una al Sol.",
+  4: "Toma las estrellas más brillantes de tres en tres. La forma de cada triángulo no cambia aunque la foto esté girada o tenga otro acercamiento, así que la busca entre los triángulos de un catálogo de unas 5 000 estrellas (como el rastreador de estrellas de un satélite). Cada coincidencia propone una orientación de la cámara; la que explica más estrellas se acepta solo si es al menos mil millones de veces más probable que una casualidad. Si no alcanza, lo intenta con las estrellas de otras partes de la foto; y si nada alcanza, dice que no pudo. Después revisa las luces grandes con 12 reglas, 9 para la Luna y 3 para el Sol: calcula dónde estaban a esa hora en ese lugar y lo compara con la luz de la foto. Por eso puede responder «Es la Luna», «Casi seguro», «Parece» o «No es», y decir cómo lo supo.",
   5: "Con la orientación encontrada proyecta sobre la foto las líneas de las constelaciones, los nombres y el horizonte. La Luna y los planetas llevan un círculo: lleno si se ven en la foto y punteado si solo se calculó dónde deberían estar. Además estima qué tan oscuro es el cielo con lógica difusa: «si se ven estrellas débiles y el fondo es oscuro, el cielo es rural».",
 };
 
@@ -138,6 +141,17 @@ function Reconocimiento() {
           <tbody>
             {([["Solo la foto", m.luna.examen.solo_foto], ["También la fecha y el lugar", m.luna.examen.con_fecha]] as [string, CuentaLuna][]).map(([nombre, g]) => (
               <tr key={nombre}><td>{nombre}</td><td className="mono">{g.reconocidas} de {m.luna!.examen.lunas}</td><td className="mono">{g.focos_parece} de {m.luna!.examen.focos}</td><td className="mono">{g.focos_seguro}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {m.sol && (
+        <table>
+          <caption className="pista">El Sol: {m.sol.soles} fotos nuevas con él y {m.sol.otras} sin él (nubes, atardeceres, focos y la Luna)</caption>
+          <thead><tr><th>Qué se sabe</th><th>Encontró el Sol</th><th>Dijo «parece el Sol» sin que saliera</th><th>Dijo «es» o «casi seguro» sin que saliera</th></tr></thead>
+          <tbody>
+            {([["La foto como la guardó la cámara", m.sol.solo_foto], ["Sin los datos de la cámara (WhatsApp los borra)", m.sol.sin_datos], ["También la fecha y el lugar", m.sol.con_fecha]] as [string, CuentaSol][]).map(([nombre, g]) => (
+              <tr key={nombre}><td>{nombre}</td><td className="mono">{g.reconocidos} de {m.sol!.soles}</td><td className="mono">{g.otras_parece} de {m.sol!.otras}</td><td className="mono">{g.otras_seguro}</td></tr>
             ))}
           </tbody>
         </table>

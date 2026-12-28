@@ -6,8 +6,8 @@ import { NOMBRES_CAPAS, Visor, type Capa } from "./Visor";
 export const PASOS: { n: number; titulo: string; tecnica: string; materias: MateriaClave[] }[] = [
   { n: 1, titulo: "Leer la foto", tecnica: "Metadatos de la foto (EXIF) o los sensores del celular", materias: [] },
   { n: 2, titulo: "Separar el cielo", tecnica: "Modelo entrenado que clasifica cuadritos de 32 px", materias: ["VCML"] },
-  { n: 3, titulo: "Encontrar las estrellas", tecnica: "Diferencia de gaussianas, umbral y centro de cada mancha de luz", materias: ["VCML"] },
-  { n: 4, titulo: "Reconocer las estrellas", tecnica: "Triángulos de estrellas, búsqueda en un árbol KD y probabilidad (Bayes). La Luna y los planetas, con reglas", materias: ["IA"] },
+  { n: 3, titulo: "Encontrar las estrellas", tecnica: "Diferencia de gaussianas, umbral y centro de cada mancha de luz. El Sol, con tres redes neuronales pequeñas", materias: ["VCML"] },
+  { n: 4, titulo: "Reconocer las estrellas", tecnica: "Triángulos de estrellas, búsqueda en un árbol KD y probabilidad (Bayes). La Luna, el Sol y los planetas, con reglas", materias: ["IA"] },
   { n: 5, titulo: "Dibujar y evaluar", tecnica: "Proyección de la cámara (visión) y lógica difusa (inteligencia artificial)", materias: ["VCML", "IA"] },
 ];
 
@@ -99,7 +99,7 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
                   <p className="pista">Oscurecido: lo que el modelo «{d2?.modelo_nombre}» decidió que no es cielo ({pct(1 - (d2?.fraccion ?? 0))} de la foto).</p>
                 </>
               )}
-              {hecho && paso.n === 3 && d3 && (
+              {hecho && paso.n === 3 && d3?.umbral != null && (
                 <>
                   <Visor r={r} fijas={solo("detectadas", "noCielo")} controles={false} altoMax="420px" titulo="La foto con los puntos de luz encontrados" />
                   <p className="pista">Brillo del fondo {fmt(d3.brillo_fondo, 3)} (0 negro, 1 blanco) · ruido {fmt(d3.ruido, 4)} · se acepta lo que sobresale {fmt(d3.umbral, 4)} o más, 5 veces el ruido.</p>
@@ -108,12 +108,12 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
               {hecho && paso.n === 4 && d4 && (
                 <>
                   {r.reconocida ? <Visor r={r} fijas={solo("reconocidas", "lineas", "nombres", "soloCielo")} controles={false} altoMax="420px" titulo="Las estrellas reconocidas con las figuras de sus constelaciones" />
-                    : r.astros.some((a) => a.visto) && <Visor r={r} fijas={solo("planetas")} controles={false} altoMax="420px" titulo="La Luna reconocida" />}
-                  <p className="pista">
+                    : r.astros.some((a) => a.visto) && <Visor r={r} fijas={solo("planetas")} controles={false} altoMax="420px" titulo={r.sol ? "El Sol reconocido" : "La Luna reconocida"} />}
+                  {d4.hipotesis != null && <p className="pista">
                     Se probaron {d4.hipotesis.toLocaleString("es-MX")} orientaciones en {fmt(d4.segundos, 2)} s.
                     {d4.confianza_log10 != null && ` La mejor es 10^${fmt(d4.confianza_log10, 0)} veces más probable que una coincidencia por casualidad (se exige 10^9 a ciegas y 10^6 con la brújula).`}
                     {d4.campo && ` Campo de visión: ${fmt(d4.campo[0], 0)}° × ${fmt(d4.campo[1], 0)}°.`}
-                  </p>
+                  </p>}
                 </>
               )}
               {hecho && paso.n === 5 && d5?.calidad && <Difusa q={d5.calidad} />}

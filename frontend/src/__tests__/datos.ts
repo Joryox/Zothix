@@ -24,7 +24,7 @@ export const RESULTADO: Resultado = {
     horizonte: [[[0, 700], [1024, 690]]],
     cardinales: [{ texto: "E", x: 500, y: 695 }],
   },
-  calidad: null, cuerpos: null, luna: null,
+  calidad: null, cuerpos: null, luna: null, sol: null,
   astros: [{ clave: "jupiter", nombre: "Júpiter", visto: true, certeza: "es", x: 300, y: 200, radio: null, separacion: 0.2 },
     { clave: "mars", nombre: "Marte", visto: false, certeza: null, x: 600, y: 300, radio: null, separacion: null }],
   constelaciones: [{ abreviatura: "Ori", nombre: "Orión", estrellas: 3 }],
@@ -44,6 +44,17 @@ export const SOLO_LUNA: Resultado = {
   luna: { regla: 9, respuesta: "parece", titulo: "Parece la Luna, el satélite de la Tierra.", detalle: null,
     porque: "es la única luz grande rodeada de puro cielo. Un foco lejano podría verse igual.", pregunta: "¿Cuándo y dónde la tomaste? Así lo compruebo." },
   astros: [{ clave: "moon", nombre: "Luna", visto: true, certeza: "parece", x: 500, y: 300, radio: 30, separacion: null }],
+};
+/** Una foto de día con el Sol, con su fecha y su lugar. No hay paso 5: de día no se dibujan las constelaciones. */
+export const CON_SOL: Resultado = {
+  ...SOLO_LUNA, id: 43, metadatos: { ...RESULTADO.metadatos, rumbo: null, altura: null, giro: null, origen: "exif" }, luna: null,
+  pasos: [RESULTADO.pasos[0], RESULTADO.pasos[1],
+    { n: 3, titulo: "Encontrar las estrellas", resumen: "De día no se ven estrellas, así que busqué el Sol.", datos: { luces_grandes: [{ x: 500, y: 300, diametro: 60 }] } },
+    { n: 4, titulo: "Reconocer las estrellas", resumen: "Casi seguro es el Sol.", datos: { exito: false, modo: "sin reconocer", regla: 11 } }],
+  mensaje: "Casi seguro es el Sol, la estrella más cercana a la Tierra. De día, su luz no deja ver las demás estrellas.",
+  sol: { regla: 11, respuesta: "casi seguro", titulo: "Casi seguro es el Sol, la estrella más cercana a la Tierra.", detalle: "Estaba al oeste, a 20° de altura. Nunca lo mires directo: daña los ojos.",
+    porque: "su luz se parece mucho a la del Sol, y a esa hora estaba arriba, al oeste, a 20° de altura.", pregunta: null },
+  astros: [{ clave: "sun", nombre: "Sol", visto: true, certeza: "casi seguro", x: 500, y: 300, radio: 30, separacion: null }],
 };
 RESULTADO.calidad = (RESULTADO.pasos[4].datos as { calidad: Resultado["calidad"] }).calidad;
 

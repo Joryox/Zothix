@@ -6,7 +6,7 @@ import { colorEstrella } from "../cielo";
 export type Capa = "lineas" | "nombres" | "reconocidas" | "estrellas" | "planetas" | "horizonte" | "soloCielo" | "noCielo" | "detectadas";
 export const NOMBRES_CAPAS: Record<Capa, string> = {
   lineas: "Constelaciones", nombres: "Nombres", reconocidas: "Estrellas reconocidas", estrellas: "Estrellas del catálogo",
-  planetas: "Planetas y Luna", horizonte: "Horizonte y puntos cardinales", soloCielo: "Ocultar detrás de techos y árboles",
+  planetas: "Sol, Luna y planetas", horizonte: "Horizonte y puntos cardinales", soloCielo: "Ocultar detrás de techos y árboles",
   noCielo: "Lo que no es cielo", detectadas: "Puntos de luz detectados",
 };
 const INICIALES: Record<Capa, boolean> = {
@@ -39,10 +39,10 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
   const bloque = paso2?.bloque ?? 32;
   const estimada = r.modo === "estimada con la brújula";
   const k = r.capas;
-  const radio = (a: Astro) => Math.max(1.25 * (a.radio ?? 0), (a.clave === "moon" ? 16 : 10) * u);
+  const radio = (a: Astro) => Math.max(1.25 * (a.radio ?? 0), (a.clave === "moon" || a.clave === "sun" ? 16 : 10) * u);
   const mascara = ver("soloCielo") && !!paso2?.cielo;
 
-  // Nombres sin encimarse: primero planetas y Luna, luego las constelaciones principales y al final las estrellas,
+  // Nombres sin encimarse: primero el Sol, la Luna y los planetas, luego las constelaciones principales y al final las estrellas,
   // de la más brillante a la más débil. Un nombre que chocaría con otro ya puesto, o que cae fuera del cielo, no se
   // escribe; uno que quedaría cortado por la orilla de la foto se recorre hacia adentro.
   const etiquetas = useMemo(() => {
