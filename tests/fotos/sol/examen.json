@@ -1,0 +1,471 @@
+[
+ {
+  "archivo": "sol01.jpg",
+  "clase": "sol",
+  "titulo": "Sundawn In India",
+  "autor": "May Hachem93",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sundawn_In_India.JPG",
+  "exposicion": 14.3,
+  "sol": [
+   538,
+   273,
+   36
+  ]
+ },
+ {
+  "archivo": "sol02.jpg",
+  "clase": "sol",
+  "titulo": "Cape Agulhas sunrise",
+  "autor": "Axel Bührmann",
+  "licencia": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cape_Agulhas_sunrise.jpg",
+  "exposicion": 13.0,
+  "sol": [
+   986,
+   497,
+   20
+  ]
+ },
+ {
+  "archivo": "sol03.jpg",
+  "clase": "sol",
+  "titulo": "Sunset - Oceanside, CA (52677139485)",
+  "autor": "John D. from Pasadena, USA",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunset_-_Oceanside,_CA_(52677139485).jpg",
+  "exposicion": 12.9,
+  "sol": [
+   572,
+   452,
+   51
+  ]
+ },
+ {
+  "archivo": "sol04.jpg",
+  "clase": "sol",
+  "titulo": "Silhouette of Luxmivilas Palace at the sunrise",
+  "autor": "Sneha G Gupta",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Silhouette_of_Luxmivilas_Palace_at_the_sunrise.jpg",
+  "exposicion": null,
+  "sol": [
+   456,
+   472,
+   36
+  ]
+ },
+ {
+  "archivo": "sol05.jpg",
+  "clase": "sol",
+  "titulo": "Salt Lake Sunset",
+  "autor": "Eric Kilby",
+  "licencia": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Salt_Lake_Sunset.jpg",
+  "exposicion": 4.7,
+  "sol": [
+   509,
+   269,
+   31
+  ]
+ },
+ {
+  "archivo": "sol06.jpg",
+  "clase": "sol",
+  "titulo": "SERRA DE CAXAMBU By., VMR - panoramio",
+  "autor": "MICROLARM",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:SERRA_DE_CAXAMBU_By.,_VMR_-_panoramio.jpg",
+  "exposicion": 12.3,
+  "sol": [
+   261,
+   537,
+   26
+  ]
+ },
+ {
+  "archivo": "sol07.jpg",
+  "clase": "sol",
+  "titulo": "USS Makin Island (LHD 8) 141030-M-HU038-032 (15504099237)",
+  "autor": "U.S. Naval Forces Central Command/U.S. Fifth Fleet",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:USS_Makin_Island_(LHD_8)_141030-M-HU038-032_(15504099237).jpg",
+  "exposicion": 9.6,
+  "sol": [
+   251,
+   254,
+   8
+  ],
+  "nota": "un Sol muy pequeño, entre la bruma del horizonte"
+ },
+ {
+  "archivo": "sol08.jpg",
+  "clase": "sol",
+  "titulo": "DSC 0558 (8352977927)",
+  "autor": "Winniepix",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:DSC_0558_(8352977927).jpg",
+  "exposicion": 13.3,
+  "sol": [
+   302,
+   373,
+   25
+  ]
+ },
+ {
+  "archivo": "sol09.jpg",
+  "clase": "sol",
+  "titulo": "Coveñas (232781711)",
+  "autor": "Jchs",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cove%C3%B1as_(232781711).jpeg",
+  "exposicion": 15.6,
+  "sol": [
+   355,
+   330,
+   23
+  ]
+ },
+ {
+  "archivo": "sol10.jpg",
+  "clase": "sol",
+  "titulo": "State Flag Square in Minsk",
+  "autor": "Palsciuk",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:State_Flag_Square_in_Minsk.jpg",
+  "exposicion": 11.7,
+  "sol": [
+   343,
+   510,
+   51
+  ]
+ },
+ {
+  "archivo": "sol11.jpg",
+  "clase": "sol",
+  "titulo": "Platform Holly, Isla Vista, California at sunset",
+  "autor": "Glenn Beltz",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Platform_Holly,_Isla_Vista,_California_at_sunset.jpg",
+  "exposicion": 16.3,
+  "sol": [
+   430,
+   678,
+   154
+  ]
+ },
+ {
+  "archivo": "sol12.jpg",
+  "clase": "sol",
+  "titulo": "Sunset over Guimaras Strait from Punta Taytay, Bacolod City 2019-04-19",
+  "autor": "Jcninoo",
+  "licencia": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunset_over_Guimaras_Strait_from_Punta_Taytay,_Bacolod_City_2019-04-19.jpg",
+  "exposicion": 16.6,
+  "sol": [
+   505,
+   297,
+   38
+  ]
+ },
+ {
+  "archivo": "sol13.jpg",
+  "clase": "sol",
+  "titulo": "Rising winter Sun",
+  "autor": "Avya.clicks",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rising_winter_Sun.jpg",
+  "exposicion": 10.3,
+  "sol": [
+   512,
+   471,
+   20
+  ]
+ },
+ {
+  "archivo": "sol14.jpg",
+  "clase": "sol",
+  "titulo": "Vanjangi paderu",
+  "autor": "Chandu Saragadam",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vanjangi_paderu.jpg",
+  "exposicion": 14.0,
+  "sol": [
+   549,
+   216,
+   14
+  ]
+ },
+ {
+  "archivo": "sol15.jpg",
+  "clase": "sol",
+  "titulo": "Twilight Cvilín",
+  "autor": "MOs810",
+  "licencia": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Twilight_Cvil%C3%ADn.jpg",
+  "exposicion": null,
+  "sol": [
+   328,
+   346,
+   20
+  ]
+ },
+ {
+  "archivo": "sol16.jpg",
+  "clase": "sol",
+  "titulo": "Atardecer en el Boulevard Bahía, Chetumal, Q. Roo - panoramio",
+  "autor": "holachetumal",
+  "licencia": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Atardecer_en_el_Boulevard_Bah%C3%ADa,_Chetumal,_Q._Roo_-_panoramio.jpg",
+  "exposicion": 15.0,
+  "sol": [
+   881,
+   142,
+   87
+  ]
+ },
+ {
+  "archivo": "sol17.jpg",
+  "clase": "sol",
+  "titulo": "Isle of Pines in New Caledonia1",
+  "autor": "iezalel williams",
+  "licencia": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Isle_of_Pines_in_New_Caledonia1.jpg",
+  "exposicion": 12.6,
+  "sol": [
+   339,
+   406,
+   23
+  ]
+ },
+ {
+  "archivo": "sol18.jpg",
+  "clase": "sol",
+  "titulo": "Tecpetrol VacaMuerta",
+  "autor": "Sflexas",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tecpetrol_VacaMuerta.jpg",
+  "exposicion": 14.6,
+  "sol": [
+   195,
+   269,
+   46
+  ]
+ },
+ {
+  "archivo": "sol19.jpg",
+  "clase": "sol",
+  "titulo": "Verkhnyaya Pyshma at sunrise",
+  "autor": "S. Kleinmichel",
+  "licencia": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Verkhnyaya_Pyshma_at_sunrise.jpg",
+  "exposicion": 11.8,
+  "sol": [
+   384,
+   339,
+   20
+  ]
+ },
+ {
+  "archivo": "sol20.jpg",
+  "clase": "sol",
+  "titulo": "KÖPRÜDE GÜN BATIMI",
+  "autor": "MelisAbralcı",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:K%C3%96PR%C3%9CDE_G%C3%9CN_BATIMI.jpg",
+  "exposicion": 10.6,
+  "sol": [
+   512,
+   244,
+   51
+  ],
+  "nota": "el Sol entre las ramas; marcó su reflejo en el agua"
+ },
+ {
+  "archivo": "otra01.jpg",
+  "clase": "otra",
+  "titulo": "Lisboa - Bairro Alto (5420830711)",
+  "autor": "Gabriel Perazzo from Sao Paulo, Brazil",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lisboa_-_Bairro_Alto_(5420830711).jpg",
+  "exposicion": 4.2
+ },
+ {
+  "archivo": "otra02.jpg",
+  "clase": "otra",
+  "titulo": "Chersonesos, Sevastopol - 2025-9 11",
+  "autor": "My father",
+  "licencia": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chersonesos,_Sevastopol_-_2025-9_11.jpg",
+  "exposicion": 13.0
+ },
+ {
+  "archivo": "otra03.jpg",
+  "clase": "otra",
+  "titulo": "Скопје, Р. Македонија , Skopje, R. of Macedonia 01.04.2013 - panoramio (33)",
+  "autor": "METOKARA",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5,_%D0%A0._%D0%9C%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D0%B8%D1%98%D0%B0_,_Skopje,_R._of_Macedonia_01.04.2013_-_panoramio_(33).jpg",
+  "exposicion": 12.6
+ },
+ {
+  "archivo": "otra04.jpg",
+  "clase": "otra",
+  "titulo": "Marstrand sunset",
+  "autor": "Karlheinz Klingbeil",
+  "licencia": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Marstrand_sunset.jpg",
+  "exposicion": 12.6
+ },
+ {
+  "archivo": "otra05.jpg",
+  "clase": "otra",
+  "titulo": "Birdwatching in Costa Rica Banner",
+  "autor": "Randall L. Ortega",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Birdwatching_in_Costa_Rica_Banner.jpg",
+  "exposicion": 13.9
+ },
+ {
+  "archivo": "otra06.jpg",
+  "clase": "otra",
+  "titulo": "Ethiopia - Lake Assale",
+  "autor": "Thomas Fuhrmann",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ethiopia_-_Lake_Assale.jpg",
+  "exposicion": 1.4
+ },
+ {
+  "archivo": "otra07.jpg",
+  "clase": "otra",
+  "titulo": "ON A BEAUTIFUL SUNSET",
+  "autor": "Suiem",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:ON_A_BEAUTIFUL_SUNSET.jpg",
+  "exposicion": null
+ },
+ {
+  "archivo": "otra08.jpg",
+  "clase": "otra",
+  "titulo": "The endless beauty of clouds",
+  "autor": "Teddybear41422",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:The_endless_beauty_of_clouds.jpg",
+  "exposicion": 12.6
+ },
+ {
+  "archivo": "otra09.jpg",
+  "clase": "otra",
+  "titulo": "Impressionen aus dem Schellbruch 33",
+  "autor": "Canaturephoto",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Impressionen_aus_dem_Schellbruch_33.jpg",
+  "exposicion": 7.2
+ },
+ {
+  "archivo": "otra10.jpg",
+  "clase": "otra",
+  "titulo": "Farmers Market Plaza at Sunset",
+  "autor": "IlyshaBuss",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Farmers_Market_Plaza_at_Sunset.jpg",
+  "exposicion": 8.8
+ },
+ {
+  "archivo": "otra11.jpg",
+  "clase": "otra",
+  "titulo": "32nd Wreaths Across America Day at Arlington National Cemetery on December 16, 2023 - 2",
+  "autor": "Arlington National Cemetery",
+  "licencia": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:32nd_Wreaths_Across_America_Day_at_Arlington_National_Cemetery_on_December_16,_2023_-_2.jpg",
+  "exposicion": 8.6
+ },
+ {
+  "archivo": "otra12.jpg",
+  "clase": "otra",
+  "titulo": "Sentinel at Hout Bay South Africa",
+  "autor": "Octagon",
+  "licencia": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sentinel_at_Hout_Bay_South_Africa.jpeg",
+  "exposicion": 8.3
+ },
+ {
+  "archivo": "otra13.jpg",
+  "clase": "otra",
+  "titulo": "2026 Barcos pesqueiros solapándose no porto de Portosín. Goiáns. O Porto do Son. Galiza",
+  "autor": "Luis Miguel Bugallo Sánchez",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:2026_Barcos_pesqueiros_solap%C3%A1ndose_no_porto_de_Portos%C3%ADn._Goi%C3%A1ns._O_Porto_do_Son._Galiza.jpg",
+  "exposicion": 15.3
+ },
+ {
+  "archivo": "otra14.jpg",
+  "clase": "otra",
+  "titulo": "Chilly Fall race morning the sun is about to rise (54161419412)",
+  "autor": "mbtrama",
+  "licencia": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chilly_Fall_race_morning_the_sun_is_about_to_rise_(54161419412).jpg",
+  "exposicion": 12.0,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra15.jpg",
+  "clase": "otra",
+  "titulo": "Moonlight serenade (53283296000)",
+  "autor": "HLI-Photography",
+  "licencia": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Moonlight_serenade_(53283296000).jpg",
+  "exposicion": 11.8,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra16.jpg",
+  "clase": "otra",
+  "titulo": "Full Moon Night Sight",
+  "autor": "Hasparmar",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Full_Moon_Night_Sight.jpg",
+  "exposicion": 4.7,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra17.jpg",
+  "clase": "otra",
+  "titulo": "Moonrise in Soria - Spain - panoramio",
+  "autor": "diego_cue",
+  "licencia": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Moonrise_in_Soria_-_Spain_-_panoramio.jpg",
+  "exposicion": 11.3,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra18.jpg",
+  "clase": "otra",
+  "titulo": "Full Moon Rising over Blanca Peak (Sisnaajini) (47824866692)",
+  "autor": "Great Sand Dunes National Park and Preserve",
+  "licencia": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Full_Moon_Rising_over_Blanca_Peak_(Sisnaajini)_(47824866692).jpg",
+  "exposicion": null,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra19.jpg",
+  "clase": "otra",
+  "titulo": "Wolf Moon",
+  "autor": "Prashanth Vj",
+  "licencia": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Wolf_Moon.jpg",
+  "exposicion": 0.9,
+  "nota": "sale la Luna"
+ },
+ {
+  "archivo": "otra20.jpg",
+  "clase": "otra",
+  "titulo": "20260522Mond1",
+  "autor": "AnRo0002",
+  "licencia": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:20260522Mond1.jpg",
+  "exposicion": 12.0,
+  "nota": "sale la Luna"
+ }
+]

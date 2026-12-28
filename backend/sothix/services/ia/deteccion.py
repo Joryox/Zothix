@@ -73,13 +73,14 @@ class Deteccion:
 
 @dataclass(frozen=True)
 class LuzGrande:
-    """Una luz grande dentro del cielo: la Luna o un foco."""
+    """Una luz grande: la Luna, un foco o el Sol."""
     x: float
     y: float
     diametro: float   # el del círculo con la misma área (píxeles)
     brillo: float     # su parte más brillante (0–1)
-    redonda: float    # qué tanto se parece a un círculo completo (1 = círculo perfecto)
-    rodeada: float    # qué parte de lo que la rodea es cielo (0–1)
+    redonda: float = 1.0             # qué tanto se parece a un círculo completo (1 = círculo perfecto)
+    rodeada: float = 1.0             # qué parte de lo que la rodea es cielo (0–1)
+    parecido: float | None = None    # qué tanto se parece al Sol (0–1); solo se mide de día (sol.py)
 
 
 def gris(rgb: np.ndarray) -> np.ndarray:

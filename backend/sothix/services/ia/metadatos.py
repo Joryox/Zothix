@@ -1,7 +1,8 @@
 """Paso 1 · Leer la foto: cuándo, dónde y hacia dónde se tomó, y la imagen lista para analizar.
 
 El celular guarda dentro de cada foto unos datos llamados EXIF: la fecha y la hora, la ubicación del GPS, la marca de
-la cámara y la distancia focal del lente (de ella sale cuánto cielo abarca la foto). Cuando la foto se toma desde la
+la cámara, la distancia focal del lente (de ella sale cuánto cielo abarca la foto) y cuánta luz dejó entrar la cámara
+(de ahí se sabe si era de día). Cuando la foto se toma desde la
 página del sistema, el navegador agrega lo que miden los sensores del celular: hacia dónde apuntaba (brújula), qué tan
 arriba (inclinación) y qué tan girado estaba (giro). Lo que se escribe en el formulario manda sobre el EXIF.
 
@@ -35,6 +36,7 @@ LADO_35MM = 36.0            # mm: lado largo de una foto de 35 mm, la referencia
 EXIF_IFD, GPS_IFD = 0x8769, 0x8825
 MARCA, MODELO, FECHA_MODIFICADA = 271, 272, 306
 FECHA_ORIGINAL, DESFASE_ORIGINAL, FOCAL_35MM = 36867, 36881, 41989
+TIEMPO, DIAFRAGMA, ISO = 33434, 33437, 34855     # los tres ajustes que deciden cuánta luz entra
 GPS_LAT_REF, GPS_LAT, GPS_LON_REF, GPS_LON, GPS_ALT_REF, GPS_ALT, GPS_RUMBO = 1, 2, 3, 4, 5, 6, 17
 
 
@@ -54,6 +56,7 @@ class Metadatos:
     giro: float | None = None         # qué tan girado sobre su eje: 0° = foto derecha
     focal_35mm: float | None = None   # distancia focal equivalente a 35 mm
     camara: str | None = None
+    exposicion: float | None = None   # cuánta luz había, según la cámara: menos de 0 bajo las estrellas, 15 a pleno sol
     origen: str = "ninguno"           # de dónde salieron la fecha y el lugar: exif, formulario, sensores, mixto, ninguno
 
     def campo_deg(self) -> float | None:
@@ -181,6 +184,17 @@ def _fecha_exif(exif, foto) -> datetime | None:
         return fecha.replace(tzinfo=zona(None))  # sin zona: se supone la hora del centro de México
 
 
+def _exposicion(foto) -> float | None:
+    """Cuánta luz había cuando se tomó la foto (el «valor de exposición» a ISO 100). La cámara elige el tiempo, la abertura
+    del lente y la sensibilidad según la luz que hay; con los tres se sabe cuánta era. Cada unidad es el doble de luz."""
+    try:
+        iso = foto[ISO][0] if isinstance(foto[ISO], tuple) else foto[ISO]
+        valor = math.log2(_racional(foto[DIAFRAGMA]) ** 2 / _racional(foto[TIEMPO]) * 100 / float(iso))
+    except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError, OverflowError):
+        return None
+    return round(valor, 1) if math.isfinite(valor) else None
+
+
 def leer_metadatos(contenido: bytes) -> Metadatos:
     """Lee el EXIF. Pillow da el directorio principal (marca y modelo) y dos subdirectorios: el de la foto (fecha
     original, su zona horaria y la focal equivalente a 35 mm) y el del GPS (latitud, longitud, altura y brújula).
@@ -205,13 +219,14 @@ def leer_metadatos(contenido: bytes) -> Metadatos:
     camara = " ".join(str(exif.get(k, "")).strip("\x00 ") for k in (MARCA, MODELO)).strip() or None
     return Metadatos(fecha=fecha, lat=None if lat is None else round(lat, 6), lon=None if lon is None else round(lon, 6),
                      alt_m=None if alt is None else round(alt, 1), rumbo=None if rumbo is None else round(rumbo, 1),
-                     focal_35mm=float(focal) if focal else None, camara=camara,
+                     focal_35mm=float(focal) if focal else None, camara=camara, exposicion=_exposicion(foto),
                      origen="exif" if (fecha is not None or lat is not None) else "ninguno")
 
 
 def combinar(md: Metadatos, fecha: datetime | str | None = None, lat: float | None = None, lon: float | None = None,
              alt_m: float | None = None, nombre_zona: str | None = None, rumbo: float | None = None,
-             altura: float | None = None, giro: float | None = None, campo: float | None = None) -> Metadatos:
+             altura: float | None = None, giro: float | None = None, campo: float | None = None,
+             exposicion: float | None = None) -> Metadatos:
     """Junta el EXIF con lo que llegó del formulario o de los sensores; lo que llegó manda. `campo` (grados del lado
     largo) se guarda como una focal equivalente para que `campo_deg()` lo devuelva."""
     del_exif = md.fecha is not None or md.lat is not None
@@ -226,6 +241,8 @@ def combinar(md: Metadatos, fecha: datetime | str | None = None, lat: float | No
         md.giro = None if giro is None else round((float(giro) + 180) % 360 - 180, 1)
     if campo is not None and 5 <= campo <= 150:
         md.focal_35mm = round(LADO_35MM / (2 * math.tan(math.radians(campo) / 2)), 2)
+    if exposicion is not None:
+        md.exposicion = exposicion
     md.origen = ("mixto" if del_exif and del_formulario else "formulario" if del_formulario else
                  "exif" if del_exif else "sensores" if rumbo is not None else "ninguno")
     return md

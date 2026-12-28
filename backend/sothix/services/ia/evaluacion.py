@@ -1,4 +1,4 @@
-"""Cómo se mide el reconocimiento de las estrellas y de la Luna. Lo usa `python manage.py evaluar`.
+"""Cómo se mide el reconocimiento de las estrellas, de la Luna y del Sol. Lo usa `python manage.py evaluar`.
 
 Cada función mide un solo caso y no depende de los demás: así se reparten entre varios procesos y, con la misma
 semilla, siempre dan lo mismo. Todas usan el catálogo y el modelo que `iniciar` deja listos en cada proceso."""
@@ -19,6 +19,8 @@ ANCHO, ALTO = 1024, 768
 ERROR_MAXIMO = 1.0        # grados: más que esto es un reconocimiento equivocado
 # Una noche en que la Luna estaba arriba. Darle estos datos a la foto de un foco es lo más difícil: podría ser la Luna.
 NOCHE_CON_LUNA = dict(fecha="2026-12-27T00:10", lat=19.36, lon=-99.35)
+# Y un día con el Sol arriba: con estos datos el sistema se arriesga más, porque ya puede decir «Casi seguro es el Sol».
+DIA_CON_SOL = dict(fecha="2026-12-27T13:00", lat=19.36, lon=-99.35)
 SEGURAS = (cuerpos.ES, cuerpos.CASI)
 _cat: Catalogo | None = None
 _modelo: segmentacion.Modelo | None = None
@@ -101,16 +103,36 @@ def foto_en_espejo(ruta: Path, campo: float | None = None) -> dict:
     return dict(aceptada=r["reconocida"], **_paso4(r))
 
 
+def _en_su_lugar(respuesta: dict, clave: str, marca: list[float] | None) -> bool | None:
+    """¿El sistema marcó la Luna o el Sol donde de verdad está? None si no marcó nada o si en la foto no sale."""
+    vista = next((a for a in respuesta["astros"] if a["clave"] == clave and a["visto"]), None)
+    if vista is None or not marca:
+        return None
+    return math.hypot(vista["x"] - marca[0], vista["y"] - marca[1]) <= max(1.5 * marca[2], 15)
+
+
+def _dice(respuesta: dict | None) -> str | None:
+    return respuesta["respuesta"] if respuesta else None
+
+
 def luna(ruta: Path, marca: list[float] | None = None) -> dict:
     """Una foto de noche, con la Luna o con focos, por los 5 pasos y dos veces: sin saber nada más, y con la fecha y el
     lugar de NOCHE_CON_LUNA. `marca` es dónde está la Luna (x, y, radio), marcado a ojo; en un foco no hay."""
     salida = {}
     for nombre, datos in (("solo_foto", {}), ("con_fecha", NOCHE_CON_LUNA)):
         r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, **datos).respuesta
-        vista = next((a for a in r["astros"] if a["clave"] == "moon" and a["visto"]), None)
-        en_su_lugar = None if vista is None or not marca else \
-            math.hypot(vista["x"] - marca[0], vista["y"] - marca[1]) <= max(1.5 * marca[2], 15)
-        salida[nombre] = dict(respuesta=r["luna"]["respuesta"] if r["luna"] else None, en_su_lugar=en_su_lugar)
+        salida[nombre] = dict(respuesta=_dice(r["luna"]), en_su_lugar=_en_su_lugar(r, "moon", marca), sol=_dice(r["sol"]))
+    return salida
+
+
+def sol(ruta: Path, marca: list[float] | None = None, exposicion: float | None = None) -> dict:
+    """Una foto de día, con el Sol o sin él, por los 5 pasos y tres veces: como la guardó la cámara (con cuánta luz había),
+    sin ese dato, como la deja WhatsApp, y con la fecha y el lugar de DIA_CON_SOL. `marca` es dónde está el Sol."""
+    salida = {}
+    for nombre, datos in (("solo_foto", dict(exposicion=exposicion)), ("sin_datos", {}),
+                          ("con_fecha", dict(DIA_CON_SOL, exposicion=exposicion))):
+        r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, **datos).respuesta
+        salida[nombre] = dict(respuesta=_dice(r["sol"]), en_su_lugar=_en_su_lugar(r, "sun", marca), luna=_dice(r["luna"]))
     return salida
 
 
@@ -147,5 +169,20 @@ def resumen_luna(fotos: list[dict], casos: list[dict]) -> dict:
         salida[dato] = dict(reconocidas=sum(c[dato]["en_su_lugar"] is True for c in lunas),
                             otra_luz=sum(c[dato]["en_su_lugar"] is False for c in lunas),
                             focos_parece=sum(c[dato]["respuesta"] == cuerpos.PARECE for c in focos),
-                            focos_seguro=sum(c[dato]["respuesta"] in SEGURAS for c in focos))
+                            focos_seguro=sum(c[dato]["respuesta"] in SEGURAS for c in focos),
+                            por_el_sol=sum(bool(c[dato]["sol"]) for c in casos))
+    return salida
+
+
+def resumen_sol(fotos: list[dict], casos: list[dict]) -> dict:
+    """En cuántas fotos con el Sol lo encontró, y en cuántas sin él dijo que estaba y qué tan seguro."""
+    soles = [c for f, c in zip(fotos, casos, strict=True) if f["clase"] == "sol"]
+    otras = [c for f, c in zip(fotos, casos, strict=True) if f["clase"] == "otra"]
+    salida = dict(soles=len(soles), otras=len(otras))
+    for dato in ("solo_foto", "sin_datos", "con_fecha"):
+        salida[dato] = dict(reconocidos=sum(c[dato]["en_su_lugar"] is True for c in soles),
+                            otra_luz=sum(c[dato]["en_su_lugar"] is False for c in soles),
+                            otras_parece=sum(c[dato]["respuesta"] == cuerpos.PARECE for c in otras),
+                            otras_seguro=sum(c[dato]["respuesta"] in SEGURAS for c in otras),
+                            por_la_luna=sum(c[dato]["luna"] in (*SEGURAS, cuerpos.PARECE) for c in casos))
     return salida

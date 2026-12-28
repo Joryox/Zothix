@@ -1,8 +1,9 @@
-"""Paso 4 · Reconocer la Luna y los planetas: qué es cada luz grande y qué puntos brillantes son planetas.
+"""Paso 4 · Reconocer la Luna, el Sol y los planetas: qué es cada luz grande y qué puntos brillantes son planetas.
 
-No es otra red neuronal: son 9 reglas (REGLAS). Así el sistema puede decir por qué lo decidió, y no hacen falta miles de
-fotos. Cada regla junta lo que se ve en la foto (las luces grandes del paso 3) con lo que se calcula para esa hora y ese
-lugar (astronomia.py). Se prueban en orden y vale la primera que se cumple; si no se cumple ninguna, no se dice nada.
+Son 12 reglas: 9 para la Luna (REGLAS) y 3 para el Sol (REGLAS_DEL_SOL). Con reglas el sistema puede decir por qué lo
+decidió. Cada una junta lo que se ve en la foto (las luces grandes del paso 3 o, de día, la que se parece al Sol) con lo que
+se calcula para esa hora y ese lugar (astronomia.py). Se prueban en orden y vale la primera que se cumple; si no se cumple
+ninguna, no se dice nada.
 
 Por qué esos números:
 - La altura del celular sale de la gravedad y es confiable. El rumbo sale de la brújula, que falla cerca de metales.
@@ -10,7 +11,8 @@ Por qué esos números:
 - El tamaño solo sirve para descartar luces más chicas que la Luna: como sale quemada, puede verse muchas veces más grande.
 - Una luz «se ve como la Luna» si la rodea puro cielo, o si es redonda y tiene cielo arriba (la Luna junto a un techo o una
   torre). Un foco solo puede verse igual: por eso, sin estrellas ni brújula, la respuesta es «Parece».
-- Con el Sol arriba no se dice nada de ninguna luz: puede ser el Sol.
+- Con el Sol arriba ninguna luz se toma por la Luna. El Sol se busca aparte y solo en fotos de día (sol.py).
+- El Sol se ve desde que está 1° debajo del horizonte, porque el aire dobla su luz y porque su disco mide medio grado.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import numpy as np
 from sothix.services.ia.camara import Camara, proyectar, rotacion
 from sothix.services.ia.catalogo import vector
 from sothix.services.ia.deteccion import Deteccion, LuzGrande
+from sothix.services.ia.sol import SE_PARECE, SE_PARECE_MUCHO
 
 CERCA_DE_LA_LUNA = 3.0     # grados entre la luz y el lugar calculado (la dirección viene de las estrellas)
 CAMINO_DE_LA_LUNA = 6.5    # grados: lo más que se aleja de la eclíptica
@@ -30,6 +33,7 @@ NO_MAS_CHICA = 0.8         # se acepta desde el 80 % de ese tamaño, por el erro
 ERROR_ALTURA, ERROR_RUMBO = 5.0, 25.0   # grados que pueden fallar los sensores del celular
 PURO_CIELO = 0.9           # parte de lo que rodea a la luz que debe ser cielo
 REDONDA = 0.85             # o qué tanto se debe parecer a un círculo completo (1 = perfecto), aunque toque un techo
+SOL_ARRIBA = -1.0          # grados: desde esa altura se ve el Sol
 CERCA_DE_UN_PLANETA = 1.0  # grados entre el punto y el lugar calculado
 PUNTO_BRILLANTE = 3.0      # magnitud: un planeta que se ve a simple vista brilla al menos como una estrella así
 MAS_BRILLANTES = 10        # si no se reconocieron estrellas no hay con qué medir magnitudes: uno de los 10 más brillantes
@@ -52,25 +56,41 @@ REGLAS = [
     ("Solo la foto, de noche", "Solo una luz se ve como la Luna", "Parece la Luna; pregunta cuándo y dónde"),
 ]
 
+# Las del Sol siguen la cuenta. Se prueban antes que las de la Luna, y solo si no se reconocieron estrellas.
+PRIMERA_DEL_SOL = len(REGLAS) + 1
+REGLAS_DEL_SOL = [
+    ("Fecha, lugar y brújula", f"La luz se parece al Sol y coinciden la altura ({ERROR_ALTURA:.0f}° o menos) y el rumbo "
+     f"({ERROR_RUMBO:.0f}° o menos)", "Es el Sol"),
+    ("Fecha y lugar", "La luz se parece mucho al Sol y a esa hora estaba arriba. Si se sabe a qué altura apuntaba el "
+     "celular, también coincide", "Casi seguro es el Sol"),
+    ("Solo la foto, de día", "La luz se parece al Sol", "Parece el Sol; pregunta cuándo y dónde, si no se sabe"),
+]
+
 ES, CASI, PARECE, NO_ES, NO_CUADRA = "es", "casi seguro", "parece", "no es", "no cuadra"
 TITULOS = {ES: "Es la Luna, el satélite de la Tierra.", CASI: "Casi seguro es la Luna, el satélite de la Tierra.",
            PARECE: "Parece la Luna, el satélite de la Tierra."}
+TITULOS_DEL_SOL = {c: t.replace("la Luna, el satélite de la Tierra", "el Sol, la estrella más cercana a la Tierra")
+                   for c, t in TITULOS.items()}
 
 
 @dataclass(frozen=True)
 class Respuesta:
     """Lo que el sistema dice de una luz grande y cómo lo supo."""
-    regla: int                        # cuál de las 9 se cumplió
+    regla: int                        # cuál de las 12 se cumplió
     respuesta: str                    # es, casi seguro, parece, no es o no cuadra
     titulo: str                       # la respuesta en una frase
     porque: str                       # cómo lo supo
-    luz: LuzGrande | None = None      # la luz que es la Luna (si lo es)
-    separacion: float | None = None   # grados entre la luz y donde se calculó la Luna
+    luz: LuzGrande | None = None      # la luz que es la Luna o el Sol (si lo es)
+    separacion: float | None = None   # grados entre la luz y donde se calculó ese astro
     pregunta: str | None = None       # lo que hace falta saber para estar más seguro
 
     @property
     def es_la_luna(self) -> bool:
-        return self.luz is not None
+        return self.luz is not None and self.regla < PRIMERA_DEL_SOL
+
+    @property
+    def es_el_sol(self) -> bool:
+        return self.luz is not None and self.regla >= PRIMERA_DEL_SOL
 
     def como_dict(self) -> dict:
         return dict(regla=self.regla, respuesta=self.respuesta, titulo=self.titulo, porque=self.porque,
@@ -94,6 +114,12 @@ def describir(luna: dict) -> str:
         " Cada noche se verá más llena." if "creciente" in fase else ""
     return (f"Estaba {donde(luna)}. " if "alt" in luna else "") + \
         f"Se veía {luna['iluminacion']:.0%} iluminada ({fase}).{cambia}".replace("%", " %")
+
+
+def describir_sol(cielo: dict | None) -> str:
+    """Dónde estaba el Sol, si se conocen la fecha y el lugar, y el aviso de siempre."""
+    lugar = f"Estaba {donde(cielo['sol'])}. " if cielo and cielo["lugar"] is not None else ""
+    return lugar + "Nunca lo mires directo: daña los ojos."
 
 
 def con_articulo(nombre: str) -> str:
@@ -164,22 +190,31 @@ def _con_estrellas(luces: list[LuzGrande], camara: Camara, R: np.ndarray, cielo:
     return _bajo_el_horizonte(luna) if parecidas and hay_lugar and not luna["sobre_horizonte"] else None
 
 
-def _con_brujula(luces: list[LuzGrande], camara: Camara, sensores: np.ndarray, luna: dict) -> Respuesta | None:
-    """Reglas 5 a 7. Los sensores del celular dicen, más o menos, hacia dónde apunta cada luz."""
+def _comparar(luces: list[LuzGrande], camara: Camara, sensores: np.ndarray, astro: dict):
+    """Con los sensores del celular: la altura de cada luz, si es la que le toca a ese astro, cuánto se aparta su rumbo, y
+    cuál luz coincide en las dos cosas (None si ninguna) con los grados que las separan."""
     este, norte, arriba = np.array([sensores @ _hacia(x, camara) for x in luces]).T
     alturas = np.degrees(np.arcsin(np.clip(arriba, -1, 1)))
-    dif_altura = np.abs(alturas - luna["alt"])
-    dif_rumbo = np.abs((np.degrees(np.arctan2(este, norte)) - luna["az"] + 180) % 360 - 180)
+    dif_altura = np.abs(alturas - astro["alt"])
+    dif_rumbo = np.abs((np.degrees(np.arctan2(este, norte)) - astro["az"] + 180) % 360 - 180)
     # Casi arriba de la cabeza el rumbo dice poco: unos pasos a un lado y ya es otro. Ahí se mide sobre el cielo.
-    rumbo_bien = (dif_rumbo <= ERROR_RUMBO) | (dif_rumbo * math.cos(math.radians(luna["alt"])) <= ERROR_ALTURA)
+    rumbo_bien = (dif_rumbo <= ERROR_RUMBO) | (dif_rumbo * math.cos(math.radians(astro["alt"])) <= ERROR_ALTURA)
     altura_bien = dif_altura <= ERROR_ALTURA
-    if (altura_bien & rumbo_bien).any():
-        k = int(np.argmin(np.where(altura_bien & rumbo_bien, dif_altura + dif_rumbo, np.inf)))
-        a, z = math.radians(luna["alt"]), math.radians(luna["az"])
-        lejos = separacion(np.array([este[k], norte[k], arriba[k]]),
-                           np.array([math.cos(a) * math.sin(z), math.cos(a) * math.cos(z), math.sin(a)]))
+    if not (altura_bien & rumbo_bien).any():
+        return alturas, altura_bien, dif_rumbo, None, None
+    k = int(np.argmin(np.where(altura_bien & rumbo_bien, dif_altura + dif_rumbo, np.inf)))
+    a, z = math.radians(astro["alt"]), math.radians(astro["az"])
+    lejos = separacion(np.array([este[k], norte[k], arriba[k]]),
+                       np.array([math.cos(a) * math.sin(z), math.cos(a) * math.cos(z), math.sin(a)]))
+    return alturas, altura_bien, dif_rumbo, luces[k], round(lejos, 1)
+
+
+def _con_brujula(luces: list[LuzGrande], camara: Camara, sensores: np.ndarray, luna: dict) -> Respuesta | None:
+    """Reglas 5 a 7. Los sensores del celular dicen, más o menos, hacia dónde apunta cada luz."""
+    alturas, altura_bien, dif_rumbo, luz, lejos = _comparar(luces, camara, sensores, luna)
+    if luz:
         return Respuesta(5, ES, TITULOS[ES], f"es una luz grande y está donde la Luna debía estar a esa hora: {donde(luna)}.",
-                         luces[k], round(lejos, 1))
+                         luz, lejos)
     if altura_bien.any():
         k = int(np.argmin(np.where(altura_bien, dif_rumbo, np.inf)))
         return Respuesta(6, PARECE, "Parece la Luna, pero la brújula no coincide.",
@@ -220,6 +255,33 @@ def luna(luces: list[LuzGrande], camara: Camara, R: np.ndarray | None = None, ci
                      pregunta=f"¿{falta} la tomaste? Así lo compruebo.")
 
 
+def sol(luz: LuzGrande | None, camara: Camara, cielo: dict | None = None, sensores: np.ndarray | None = None,
+        minimo: float = SE_PARECE) -> Respuesta | None:
+    """¿La luz que más se parece al Sol es el Sol? Reglas 10 a 12, solo para fotos de día. Nunca se pide apuntarle con el
+    celular para estar más seguro: es peligroso para los ojos."""
+    if luz is None or luz.parecido < minimo:
+        return None
+    hay_lugar = cielo is not None and cielo["lugar"] is not None
+    astro = cielo["sol"] if hay_lugar else None
+    if hay_lugar and astro["alt"] < SOL_ARRIBA:     # a esa hora era de noche
+        return None
+    if hay_lugar and sensores is not None:
+        _, altura_bien, _, coincide, lejos = _comparar([luz], camara, sensores, astro)
+        if coincide:
+            return Respuesta(10, ES, TITULOS_DEL_SOL[ES], "su luz se parece a la del Sol y está donde debía estar a esa hora: "
+                             f"{donde(astro)}.", luz, lejos)
+        if not altura_bien[0]:        # la altura es confiable: si no coincide, es una nube, un reflejo o un foco
+            return None
+    if hay_lugar and luz.parecido >= SE_PARECE_MUCHO:
+        return Respuesta(11, CASI, TITULOS_DEL_SOL[CASI], "su luz se parece mucho a la del Sol, y a esa hora estaba arriba, "
+                         f"{donde(astro)}.", luz)
+    porque = "su luz se parece a la del Sol. Una nube muy clara o un reflejo podrían verse igual."
+    if hay_lugar:
+        return Respuesta(12, PARECE, TITULOS_DEL_SOL[PARECE], f"{porque} A esa hora el Sol estaba {donde(astro)}.", luz)
+    return Respuesta(12, PARECE, TITULOS_DEL_SOL[PARECE], porque, luz,
+                     pregunta=f"¿{'Dónde' if cielo is not None else 'Cuándo y dónde'} la tomaste? Así lo compruebo.")
+
+
 def corregir(sensores: np.ndarray, luz: LuzGrande, camara: Camara, astro: dict) -> np.ndarray:
     """La orientación del celular, corregida para que la luz quede justo donde va la Luna. Primero se gira sobre el
     eje vertical (el error de la brújula) y luego se sube o se baja lo que falte. Así el horizonte no se inclina."""
@@ -243,16 +305,16 @@ def _punto_brillante(det: Deteccion, camara: Camara, R: np.ndarray, hacia: np.nd
     return (cerca[0], float(lejos[cerca[0]])) if cerca else None    # vienen del más brillante al más débil
 
 
-def astros(respuesta: Respuesta | None, det: Deteccion, camara: Camara | None = None, R: np.ndarray | None = None,
+def astros(respuesta: Respuesta | None, det: Deteccion | None = None, camara: Camara | None = None, R: np.ndarray | None = None,
            cielo: dict | None = None, segura: bool = False, usados: set[int] = frozenset(),
            cero: float | None = None) -> list[dict]:
     """La Luna, el Sol y los planetas que se marcan en la foto. `visto` separa lo que el sistema vio de lo que solo
     calculó. Un planeta se ve como un punto: se da por visto si la dirección es segura (viene de las estrellas o ya se
     corrigió con la Luna) y hay un punto brillante donde debía estar."""
     lista = []
-    if respuesta and respuesta.es_la_luna:
-        luz = respuesta.luz
-        lista.append(dict(clave="moon", nombre="Luna", visto=True, certeza=respuesta.respuesta, x=luz.x, y=luz.y,
+    if respuesta and respuesta.luz:
+        luz, (clave, nombre) = respuesta.luz, ("sun", "Sol") if respuesta.es_el_sol else ("moon", "Luna")
+        lista.append(dict(clave=clave, nombre=nombre, visto=True, certeza=respuesta.respuesta, x=luz.x, y=luz.y,
                           radio=round(luz.diametro / 2, 1), separacion=respuesta.separacion))
     if R is None or cielo is None or (respuesta and respuesta.respuesta == NO_CUADRA):
         return lista

@@ -1,4 +1,5 @@
-"""python manage.py evaluar — mide el reconocimiento de las estrellas y de la Luna, y escribe las cifras del documento.
+"""python manage.py evaluar — mide el reconocimiento de las estrellas, de la Luna y del Sol, y escribe las cifras del
+documento.
 
 Con cielos simulados se sabe la respuesta exacta, porque el simulador eligió hacia dónde apuntaba la cámara:
 1. A ciegas: cuántos se reconocen, cuántos con la orientación equivocada (más de 1° de error) y el error en píxeles.
@@ -15,6 +16,8 @@ Con fotos reales:
 8. El tiempo del análisis completo, una foto a la vez.
 9. Las de la Luna (tests/fotos/luna): 30 con la Luna y 30 con focos. Con 20 se ajustaron las reglas; las otras 40 solo
    califican, y se marcó a ojo dónde está la Luna antes de correr el programa.
+10. Las del Sol (tests/fotos/sol/examen.json): 20 con el Sol y 20 sin él. Solo califican: las redes aprendieron con otras
+   (aprendizaje.json).
 
 Escribe docs/generado/reconocimiento.json y frontend/public/metricas/reconocimiento.json (lo muestra «Cómo
 funciona»). Con la misma semilla da las mismas cifras, salvo los tiempos, que dependen de la computadora."""
@@ -40,6 +43,7 @@ from sothix_web import models as m
 SALIDAS = [RAIZ / "docs" / "generado" / "reconocimiento.json", RAIZ / "frontend" / "public" / "metricas" / "reconocimiento.json"]
 EXAMEN = RAIZ / "tests" / "fotos" / "examen"
 LUNA = RAIZ / "tests" / "fotos" / "luna"
+SOL = RAIZ / "tests" / "fotos" / "sol"
 GRUPOS_ESTRELLAS = [(0, 4), (5, 9), (10, 19), (20, 39), (40, None)]
 VERIFICADA = 3.0   # grados: a esta distancia o menos del centro que se comprobó a ojo, la respuesta es la misma
 # Constelaciones que se pueden adivinar por el título de una foto de Wikimedia.
@@ -70,7 +74,7 @@ def _con_lista(lista: Path) -> list[dict]:
 
 
 class Command(BaseCommand):
-    help = "Mide el reconocimiento de las estrellas y de la Luna con cielos simulados y fotos reales."
+    help = "Mide el reconocimiento de las estrellas, de la Luna y del Sol con cielos simulados y fotos reales."
 
     def add_arguments(self, parser):
         parser.add_argument("--casos", type=int, default=300, help="cielos simulados (y la mitad con techo y en espejo)")
@@ -81,8 +85,8 @@ class Command(BaseCommand):
     def handle(self, *args, casos: int, semilla: int, procesos: int, sin_fotos: bool, **opciones):
         inicio = time.perf_counter()
         cat, modelo = datos.catalogo(), datos.modelo_activo()
-        desarrollo, examen, luna = ([], [], []) if sin_fotos else (
-            _de_desarrollo(), _con_lista(EXAMEN / "examen.json"), _con_lista(LUNA / "luna.json"))
+        desarrollo, examen, luna, sol = ([], [], [], []) if sin_fotos else (
+            _de_desarrollo(), _con_lista(EXAMEN / "examen.json"), _con_lista(LUNA / "luna.json"), _con_lista(SOL / "examen.json"))
         mitad = max(1, casos // 2)
         # Cada proceso empieza limpio («spawn») y con un solo hilo: así no se estorban.
         hilos = {v: os.environ.get(v) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
@@ -100,7 +104,9 @@ class Command(BaseCommand):
                           techos=simulados(evaluacion.con_techo, mitad), espejo=simulados(evaluacion.en_espejo, mitad),
                           desarrollo=fotos(evaluacion.foto, desarrollo), examen=fotos(evaluacion.foto, examen),
                           espejo_fotos=fotos(evaluacion.foto_en_espejo, desarrollo + examen),
-                          luna=grupo.map(evaluacion.luna, [f["ruta"] for f in luna], [f.get("luna") for f in luna]))
+                          luna=grupo.map(evaluacion.luna, [f["ruta"] for f in luna], [f.get("luna") for f in luna]),
+                          sol=grupo.map(evaluacion.sol, [f["ruta"] for f in sol], [f.get("sol") for f in sol],
+                                        [f["exposicion"] for f in sol]))
             r = {}
             for nombre, resultados in tareas.items():
                 r[nombre] = list(resultados)
@@ -125,6 +131,9 @@ class Command(BaseCommand):
             salida["examen"] = self._examen(examen, r["examen"])
         if luna:
             salida["luna"] = self._luna(luna, r["luna"])
+        if sol:
+            salida["sol"] = dict(evaluacion.resumen_sol(sol, r["sol"]),
+                                 lista=[dict(archivo=f["archivo"], clase=f["clase"], **x) for f, x in zip(sol, r["sol"], strict=True)])
         salida["minutos"] = round((time.perf_counter() - inicio) / 60, 1)
         texto = json.dumps(salida, ensure_ascii=False, indent=1)
         for ruta in SALIDAS:
@@ -170,6 +179,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def _luna(fotos: list[dict], resultados: list[dict]) -> dict:
+        """Las cifras de las fotos de ajuste y las de examen, por separado."""
         def grupo(cual):
             juntos = [(f, r) for f, r in zip(fotos, resultados, strict=True) if f["grupo"] == cual]
             return evaluacion.resumen_luna(*map(list, zip(*juntos, strict=True)))
@@ -206,5 +216,13 @@ class Command(BaseCommand):
             x = s["luna"][clave]
             for dato, g in (("solo la foto", x["solo_foto"]), ("con fecha y lugar", x["con_fecha"])):
                 self.stdout.write(f"Luna, {clave}, {dato}: {g['reconocidas']} de {x['lunas']} ({g['otra_luz']} en otra luz). "
-                                  f"De {x['focos']} focos, {g['focos_parece']} «parece» y {g['focos_seguro']} «es» o «casi seguro»")
+                                  f"De {x['focos']} focos, {g['focos_parece']} «parece» y {g['focos_seguro']} «es» o «casi seguro». "
+                                  f"En {g['por_el_sol']} fotos dice que es el Sol")
+        if s.get("sol"):
+            x = s["sol"]
+            for dato, g in (("como la guardó la cámara", x["solo_foto"]), ("sin datos", x["sin_datos"]),
+                            ("con fecha y lugar", x["con_fecha"])):
+                self.stdout.write(f"Sol, examen, {dato}: {g['reconocidos']} de {x['soles']} ({g['otra_luz']} en otra luz). De "
+                                  f"{x['otras']} sin Sol, {g['otras_parece']} «parece» y {g['otras_seguro']} «es» o «casi seguro». "
+                                  f"En {g['por_la_luna']} fotos dice que es la Luna")
         self.stdout.write(self.style.SUCCESS(f"Listo en {s['minutos']} min: {SALIDAS[0].relative_to(RAIZ)}"))

@@ -1,0 +1,94 @@
+{
+ "fecha": "2026-12-27",
+ "programa": "reglas escritas a mano (se cambiaron por redes neuronales)",
+ "soles": 20,
+ "otras": 20,
+ "solo_foto": {
+  "reconocidos": 3,
+  "otra_luz": 0,
+  "otras_parece": 0,
+  "otras_seguro": 0,
+  "por_la_luna": 2
+ },
+ "sin_datos": {
+  "reconocidos": 1,
+  "otra_luz": 0,
+  "otras_parece": 0,
+  "otras_seguro": 0,
+  "por_la_luna": 2
+ },
+ "con_fecha": {
+  "reconocidos": 3,
+  "otra_luz": 0,
+  "otras_parece": 0,
+  "otras_seguro": 0,
+  "por_la_luna": 0
+ },
+ "ajuste": {
+  "soles": 10,
+  "otras": 10,
+  "solo_foto": {
+   "reconocidos": 9,
+   "otra_luz": 0,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 0
+  },
+  "sin_datos": {
+   "reconocidos": 8,
+   "otra_luz": 0,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 0
+  },
+  "con_fecha": {
+   "reconocidos": 9,
+   "otra_luz": 0,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 0
+  }
+ },
+ "lista": [
+  {"archivo": "a053.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a060.jpg", "clase": "sol", "solo_foto": {"respuesta": "parece", "en_su_lugar": true, "luna": null}, "sin_datos": {"respuesta": "parece", "en_su_lugar": true, "luna": null}, "con_fecha": {"respuesta": "casi seguro", "en_su_lugar": true, "luna": null}},
+  {"archivo": "a064.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a066.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a070.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a072.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a074.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a080.jpg", "clase": "sol", "solo_foto": {"respuesta": "parece", "en_su_lugar": true, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": "casi seguro", "en_su_lugar": true, "luna": null}},
+  {"archivo": "a087.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a089.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a091.jpg", "clase": "sol", "solo_foto": {"respuesta": "parece", "en_su_lugar": true, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": "casi seguro", "en_su_lugar": true, "luna": null}},
+  {"archivo": "a093.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a097.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a101.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a103.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a105.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a112.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a114.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a132.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a146.jpg", "clase": "sol", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a043.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": "casi seguro"}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": "casi seguro"}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a047.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a056.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a061.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a071.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": "parece"}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": "parece"}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a077.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a090.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a012.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a016.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a018.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a019.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a020.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a022.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a024.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a026.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a028.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a029.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a030.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a033.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}},
+  {"archivo": "a035.jpg", "clase": "otra", "solo_foto": {"respuesta": null, "en_su_lugar": null, "luna": null}, "sin_datos": {"respuesta": null, "en_su_lugar": null, "luna": null}, "con_fecha": {"respuesta": null, "en_su_lugar": null, "luna": null}}
+ ]
+}

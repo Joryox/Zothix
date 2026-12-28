@@ -33,6 +33,7 @@ def _exif() -> Image.Exif:
     exif[271], exif[272] = "Marca", "Modelo X"
     foto = exif.get_ifd(0x8769)
     foto[36867], foto[36881], foto[41989] = "2026:12:28 21:05:00", "-06:00", 26
+    foto[33434], foto[33437], foto[34855] = 1 / 2000, 1.8, 50        # tiempo, diafragma e ISO de una foto a pleno sol
     gps = exif.get_ifd(0x8825)
     gps[1], gps[2], gps[3], gps[4] = "N", (19.0, 21.0, 36.0), "W", (99.0, 21.0, 0.0)
     return exif
@@ -44,9 +45,19 @@ def test_metadatos_del_exif_y_el_formulario_manda():
     assert md.fecha == datetime(2026, 12, 28, 21, 5, tzinfo=md.fecha.tzinfo) and md.fecha.utcoffset().total_seconds() == -6 * 3600
     assert md.lat == pytest.approx(19.36) and md.lon == pytest.approx(-99.35) and md.camara == "Marca Modelo X"
     assert md.campo_deg() == pytest.approx(69.4, abs=0.1)   # focal de 26 mm → unos 69°
+    assert md.exposicion == pytest.approx(13.7, abs=0.1)    # log2(1.8² · 2000 · 100 / 50)
     md = metadatos.combinar(md, fecha="2026-12-29T22:00", lat=20.0, lon=-100.0, rumbo=370, altura=45, giro=190)
     assert md.fecha.hour == 22 and md.lat == 20.0 and md.rumbo == 10.0 and md.giro == -170.0 and md.origen == "mixto"
     assert metadatos.combinar(metadatos.Metadatos(), campo=60).campo_deg() == pytest.approx(60, abs=0.1)
+
+
+@pytest.mark.parametrize(("ajustes", "esperada"), [
+    ({33434: 10, 33437: 1.8, 34855: 3200}, -6.6),            # 10 segundos bajo las estrellas
+    ({33434: 0.05, 33437: 1.8, 34855: (800, 800)}, 3.0),     # una calle de noche; algunas cámaras guardan el ISO dos veces
+    ({33434: 0.05, 33437: 1.8}, None), ({33434: 0, 33437: 1.8, 34855: 100}, None), ({33434: 0.05, 33437: float("nan"), 34855: 100}, None),
+])
+def test_cuanta_luz_habia(ajustes, esperada):
+    assert metadatos._exposicion(ajustes) == esperada
 
 
 def test_foto_invalida_y_heic():

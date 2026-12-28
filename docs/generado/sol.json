@@ -1,0 +1,123 @@
+{
+ "fecha": "2026-12-28",
+ "fotos": 1138,
+ "con_sol": 351,
+ "sin_sol": 787,
+ "luces": 20798,
+ "partes": 6,
+ "redes": 3,
+ "soles_de_dia": 348,
+ "otras_de_dia": 546,
+ "de_noche": 112,
+ "tabla": [
+  {
+   "corte": 0.1,
+   "encontrados": 317,
+   "falsas": 122,
+   "falsas_de_noche": 48
+  },
+  {
+   "corte": 0.15,
+   "encontrados": 316,
+   "falsas": 87,
+   "falsas_de_noche": 33
+  },
+  {
+   "corte": 0.2,
+   "encontrados": 313,
+   "falsas": 70,
+   "falsas_de_noche": 31
+  },
+  {
+   "corte": 0.25,
+   "encontrados": 308,
+   "falsas": 55,
+   "falsas_de_noche": 28
+  },
+  {
+   "corte": 0.3,
+   "encontrados": 305,
+   "falsas": 44,
+   "falsas_de_noche": 25
+  },
+  {
+   "corte": 0.35,
+   "encontrados": 304,
+   "falsas": 40,
+   "falsas_de_noche": 24
+  },
+  {
+   "corte": 0.4,
+   "encontrados": 303,
+   "falsas": 39,
+   "falsas_de_noche": 23
+  },
+  {
+   "corte": 0.45,
+   "encontrados": 303,
+   "falsas": 37,
+   "falsas_de_noche": 20
+  },
+  {
+   "corte": 0.5,
+   "encontrados": 301,
+   "falsas": 36,
+   "falsas_de_noche": 17
+  },
+  {
+   "corte": 0.55,
+   "encontrados": 299,
+   "falsas": 31,
+   "falsas_de_noche": 16
+  },
+  {
+   "corte": 0.6,
+   "encontrados": 296,
+   "falsas": 26,
+   "falsas_de_noche": 14
+  },
+  {
+   "corte": 0.65,
+   "encontrados": 295,
+   "falsas": 22,
+   "falsas_de_noche": 11
+  },
+  {
+   "corte": 0.7,
+   "encontrados": 290,
+   "falsas": 19,
+   "falsas_de_noche": 11
+  },
+  {
+   "corte": 0.75,
+   "encontrados": 284,
+   "falsas": 15,
+   "falsas_de_noche": 10
+  },
+  {
+   "corte": 0.8,
+   "encontrados": 282,
+   "falsas": 12,
+   "falsas_de_noche": 8
+  },
+  {
+   "corte": 0.85,
+   "encontrados": 277,
+   "falsas": 10,
+   "falsas_de_noche": 7
+  },
+  {
+   "corte": 0.9,
+   "encontrados": 271,
+   "falsas": 5,
+   "falsas_de_noche": 3
+  },
+  {
+   "corte": 0.95,
+   "encontrados": 243,
+   "falsas": 3,
+   "falsas_de_noche": 1
+  }
+ ],
+ "minutos": 18.2
+}

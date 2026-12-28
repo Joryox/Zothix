@@ -1,4 +1,4 @@
-"""La Luna y los planetas (cuerpos.py): las 9 reglas, la corrección con la Luna y lo que se marca en la foto.
+"""La Luna, el Sol y los planetas (cuerpos.py): las 12 reglas, la corrección con la Luna y lo que se marca en la foto.
 
 `prueba_luna.jpg` es una foto del equipo y no está en el repositorio: vive en guia_personal/ y su prueba se salta si no
 está. Las demás pruebas usan una foto simulada con la Luna en el mismo lugar."""
@@ -14,10 +14,11 @@ import pytest
 from PIL import Image
 from scipy import ndimage
 
-from sothix.services.ia import analisis, astronomia, cuerpos, simulador
+from sothix.services.ia import analisis, astronomia, cuerpos, metadatos, simulador
 from sothix.services.ia.camara import Camara, ejes_locales, local_a_cielo, proyectar
 from sothix.services.ia.catalogo import desde_csv, vector
 from sothix.services.ia.deteccion import Deteccion, LuzGrande, gris, luces_grandes
+from sothix.services.ia.sol import PROPUESTAS, SE_PARECE, SE_PARECE_MUCHO, luz_del_sol, preparar, proponer
 
 CAT = desde_csv()
 RAIZ = Path(__file__).resolve().parents[1]
@@ -139,8 +140,107 @@ def test_de_dia_dice_donde_esta_la_luna():
     r = analisis.analizar(foto, CAT, fecha="2026-12-27T08:30", **CDMX).respuesta
     assert r["luna"] is None and r["astros"] == [] and "A esa hora la Luna ya había salido: estaba al oeste" in r["mensaje"]
     assert "Luna" not in analisis.analizar(foto, CAT, fecha="2026-12-27T15:00", **CDMX).respuesta["mensaje"]   # ya se metió
-    # Con el Sol arriba no se dice nada de una luz grande: puede ser el Sol.
+    # Con el Sol arriba, una luz grande nunca es la Luna.
     assert analisis.analizar(_luna_simulada(), CAT, fecha="2026-12-27T12:00", **CDMX).respuesta["luna"] is None
+
+
+# ---------------------------------------------------------------- el Sol
+
+
+@lru_cache
+def _de_dia(dibujo: str) -> bytes:
+    """Un cielo azul con el Sol quemado y su resplandor, o con una nube blanca. O, entre la bruma del atardecer, con el
+    disco rojizo del Sol. La luz está en x = 500, y = 200."""
+    fila, columna = np.mgrid[0:576, 0:768]
+    lejos = np.hypot(columna - 500, fila - 200)[..., None]
+    azul = np.array([0.30, 0.45, 0.70])
+    if dibujo == "sol":
+        foto = azul + 1.5 * np.exp(-((lejos / 40) ** 2)) + 0.35 * np.exp(-lejos / 120)
+    elif dibujo == "rojizo":
+        foto = np.array([0.60, 0.48, 0.45]) + np.clip(40 - lejos, 0, 1) * [0.40, 0.10, -0.15]
+    else:       # una nube: varias bolas borrosas juntas
+        bolas = np.random.default_rng(0).normal(0, 1, (14, 3)) * [60, 14, 6] + [500, 200, 28]
+        nube = np.max([np.clip((radio - np.hypot(columna - cx, fila - cy)) / 12, 0, 1) for cx, cy, radio in bolas], axis=0)
+        foto = azul + ndimage.gaussian_filter(nube, 4)[..., None] * (0.95 - azul)
+    buf = io.BytesIO()
+    Image.fromarray((np.clip(foto, 0, 1) * 255).astype(np.uint8)).save(buf, "JPEG", quality=95)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("dibujo", ["sol", "rojizo"])
+def test_las_luces_que_podrian_ser_el_sol(dibujo):
+    """La luz se propone y se mide bien, también si el paso 2, que aprendió con fotos de noche, la dejó fuera del cielo."""
+    rgb = metadatos.preparar(_de_dia(dibujo)).rgb
+    fila, columna = np.mgrid[0:rgb.shape[0], 0:rgb.shape[1]]
+    for cielo in (np.ones(rgb.shape[:2], bool), np.hypot(columna - 500, fila - 200) > 60):
+        luces = proponer(preparar(rgb, cielo))
+        assert 0 < len(luces) <= PROPUESTAS
+        assert any(math.hypot(2 * p.columna - 500, 2 * p.fila - 200) <= 5 and 60 < 4 * p.radio < 130 for p in luces)
+
+
+@pytest.mark.parametrize(("dibujo", "es"), [("sol", True), ("rojizo", True), ("nube", False)])
+def test_cuanto_se_parece_al_sol(dibujo, es):
+    rgb = metadatos.preparar(_de_dia(dibujo)).rgb
+    luz = luz_del_sol(rgb, np.ones(rgb.shape[:2], bool))
+    assert (luz.parecido >= SE_PARECE) == es
+    assert not es or (math.hypot(luz.x - 500, luz.y - 200) <= 10 and 60 < luz.diametro < 130)   # un cuarto del radio
+    liso = np.full((400, 600, 3), 0.6, np.float32)                            # un cielo parejo: ninguna luz resalta
+    assert luz_del_sol(liso, np.ones((400, 600), bool)) is None and luz_del_sol(rgb, np.zeros(rgb.shape[:2], bool)) is None
+
+
+@pytest.mark.parametrize(("datos", "comienza"), [
+    ({}, "Parece el Sol, la estrella más cercana a la Tierra."), (dict(exposicion=14.0), "Parece el Sol"),
+    (dict(fecha="2026-12-27T13:00", **CDMX), ("Parece el Sol", "Casi seguro es el Sol")),    # según cuánto se parezca
+])
+def test_el_sol_en_una_foto_simulada(datos, comienza):
+    r = analisis.analizar(_de_dia("sol"), CAT, **datos).respuesta
+    assert r["mensaje"].startswith(comienza) and r["sol"]["regla"] in (11, 12) and r["luna"] is None
+    (marca,) = r["astros"]
+    assert (marca["nombre"], marca["visto"]) == ("Sol", True) and math.hypot(marca["x"] - 500, marca["y"] - 200) <= 10
+    # De día no se dibujan las constelaciones ni se califica el cielo, y siempre se avisa que es peligroso.
+    assert not r["reconocida"] and r["capas"] is None and r["calidad"] is None and [p["n"] for p in r["pasos"]] == [1, 2, 3, 4]
+    assert "Nunca lo mires directo" in r["sol"]["detalle"] and ("Estaba al" in r["sol"]["detalle"]) == ("lat" in datos)
+
+
+def test_lo_que_no_es_el_sol():
+    assert analisis.analizar(_de_dia("nube"), CAT, exposicion=14.0).respuesta["sol"] is None
+    de_noche = analisis.analizar(_de_dia("sol"), CAT, exposicion=3.0).respuesta                       # lo dice la cámara…
+    assert de_noche["sol"] is None and "Sol" not in de_noche["mensaje"]
+    assert analisis.analizar(_de_dia("sol"), CAT, fecha=NOCHE, **CDMX).respuesta["sol"] is None       # …o lo dice la hora
+
+
+@pytest.mark.parametrize(("exposicion", "fondo", "de_dia"), [
+    (14.0, 0.46, True), (6.0, 0.38, True),            # un día soleado; el Sol ya en el horizonte
+    (13.0, 0.0, False), (15.6, 0.015, False),         # la Luna con zoom: la misma exposición que de día y el cielo negro
+    (4.0, 0.08, False), (-6.6, 0.45, False),          # una calle de noche; 10 segundos bajo las estrellas
+])
+def test_que_tan_claro_estaba_el_cielo(exposicion, fondo, de_dia):
+    assert (analisis.claridad(exposicion, fondo) >= analisis.LUZ_DE_DIA) == de_dia
+
+
+@pytest.mark.parametrize(("fondo", "parecido", "es"), [
+    (0.60, SE_PARECE, True), (0.25, SE_PARECE_MUCHO, True), (0.25, SE_PARECE, False), (0.05, 1.0, False)])
+def test_sin_los_datos_de_la_camara_manda_el_cielo(monkeypatch, fondo, parecido, es):
+    """Una foto que llegó por WhatsApp. Con el cielo claro basta que la luz se parezca al Sol. Si no salió ni claro ni negro,
+    se tiene que parecer mucho. Si salió negro, era de noche."""
+    monkeypatch.setattr(analisis, "luz_del_sol", lambda *_: _luz(300, 200, parecido=parecido))
+    buf = io.BytesIO()
+    Image.new("RGB", (600, 400), (round(255 * fondo),) * 3).save(buf, "JPEG")
+    r = analisis.analizar(buf.getvalue(), CAT).respuesta
+    assert (r["sol"] is not None) == es and r["luna"] is None
+
+
+@pytest.mark.parametrize(("fondo", "exposicion"), [(0.06, 10.0), (0.0, 13.0)])
+def test_la_luna_con_zoom_no_es_el_sol(fondo, exposicion):
+    r = analisis.analizar(_luna_simulada(fondo=fondo), CAT, exposicion=exposicion).respuesta
+    assert r["sol"] is None and r["luna"]["regla"] == 9 and r["mensaje"].startswith("Parece la Luna")
+
+
+def test_el_sol_se_guarda_como_visto():
+    registro = analisis.analizar(_de_dia("sol"), CAT, fecha="2026-12-27T13:00", **CDMX).registro
+    (sol,) = registro["cuerpos"]
+    assert (sol["nombre"], sol["visto"]) == ("Sol", True) and sol["certeza"] in ("parece", "casi seguro")
+    assert registro["estrellas_detectadas"] == 0 and not registro["reconocida"]
 
 
 # ---------------------------------------------------------------- las reglas, una por una
@@ -159,8 +259,8 @@ def _hacia_la_luna(cielo: dict, dx=100.0, dy=-60.0) -> np.ndarray:
     return ejes @ marco.T
 
 
-def _luz(x: float, y: float, diametro=20.0, rodeada=1.0, redonda=1.0) -> LuzGrande:
-    return LuzGrande(x=x, y=y, diametro=diametro, brillo=1.0, redonda=redonda, rodeada=rodeada)
+def _luz(x: float, y: float, diametro=20.0, rodeada=1.0, redonda=1.0, parecido=None) -> LuzGrande:
+    return LuzGrande(x=x, y=y, diametro=diametro, brillo=1.0, redonda=redonda, rodeada=rodeada, parecido=parecido)
 
 
 def test_con_estrellas_y_fecha():
@@ -213,6 +313,29 @@ def test_las_reglas_sin_estrellas_exigen_una_sola_luz_que_se_vea_como_la_luna():
     for luces in (tapada, dos, []):
         assert cuerpos.luna(luces, CAMARA, cielo=cielo) is None and cuerpos.luna(luces, CAMARA) is None
     assert "ya se había metido" in cuerpos.luna(sola, CAMARA, cielo=_cielo("2027-01-10T23:00")).titulo
+
+
+def test_las_reglas_del_sol():
+    cielo = _cielo("2026-12-27T17:00", CDMX)
+    astro = cielo["sol"]
+    mucho, apenas = (_luz(512, 384, parecido=p) for p in (SE_PARECE_MUCHO, SE_PARECE))   # en el centro de la foto
+
+    def apuntando(luz, rumbo, altura):
+        return cuerpos.sol(luz, CAMARA, cielo, ejes_locales(astro["az"] + rumbo, astro["alt"] + altura, 0))
+
+    for luz in (mucho, apenas):
+        assert apuntando(luz, 10, 3).regla == 10 and apuntando(luz, 10, 3).titulo.startswith("Es el Sol")
+        assert apuntando(luz, 0, 12) is None                                  # a esa altura no estaba el Sol
+        assert cuerpos.sol(luz, CAMARA).regla == 12                           # con la foto nada más, solo «Parece»
+        assert cuerpos.sol(luz, CAMARA, _cielo("2026-12-27T21:00", CDMX)) is None                       # era de noche
+    # Si la brújula falla, la altura es confiable, pero no alcanza para decir «Es». Lo mismo si no hay brújula.
+    for r, regla in ((apuntando(mucho, 60, 0), 11), (cuerpos.sol(mucho, CAMARA, cielo), 11), (apuntando(apenas, 60, 0), 12),
+                     (cuerpos.sol(apenas, CAMARA, cielo), 12)):
+        # Nunca se pide apuntarle con el celular para estar más seguro: es peligroso para los ojos.
+        assert r.regla == regla and r.pregunta is None and "al suroeste" in r.porque
+    assert "Cuándo y dónde" in cuerpos.sol(mucho, CAMARA).pregunta
+    assert cuerpos.sol(mucho, CAMARA, _cielo("2026-12-27T17:00", None)).pregunta.startswith("¿Dónde")
+    assert cuerpos.sol(None, CAMARA, cielo) is None and cuerpos.sol(_luz(512, 384, parecido=SE_PARECE - 0.01), CAMARA) is None
 
 
 def test_corregir_deja_la_luz_en_la_luna_sin_inclinar_el_horizonte():

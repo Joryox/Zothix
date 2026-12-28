@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27",
+ "fecha": "2026-12-28",
  "semilla": 7,
  "modelo_segmentacion": "red_convolucional",
  "error_maximo_grados": 1.0,
@@ -2009,8 +2009,8 @@
  },
  "tiempos": {
   "fotos": 43,
-  "medio": 1.15,
-  "maximo": 3.01
+  "medio": 1.27,
+  "maximo": 3.42
  },
  "examen": {
   "fotos": 101,
@@ -3964,13 +3964,15 @@
     "reconocidas": 10,
     "otra_luz": 0,
     "focos_parece": 1,
-    "focos_seguro": 0
+    "focos_seguro": 0,
+    "por_el_sol": 2
    },
    "con_fecha": {
     "reconocidas": 10,
     "otra_luz": 0,
     "focos_parece": 1,
-    "focos_seguro": 0
+    "focos_seguro": 0,
+    "por_el_sol": 0
    }
   },
   "examen": {
@@ -3980,13 +3982,15 @@
     "reconocidas": 16,
     "otra_luz": 0,
     "focos_parece": 2,
-    "focos_seguro": 0
+    "focos_seguro": 0,
+    "por_el_sol": 0
    },
    "con_fecha": {
     "reconocidas": 15,
     "otra_luz": 0,
     "focos_parece": 2,
-    "focos_seguro": 0
+    "focos_seguro": 0,
+    "por_el_sol": 0
    }
   },
   "lista": [
@@ -3995,11 +3999,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4007,11 +4013,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4019,11 +4027,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4031,11 +4041,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4043,11 +4055,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4055,11 +4069,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4067,11 +4083,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4079,11 +4097,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4091,11 +4111,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4103,11 +4125,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4115,11 +4139,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4127,11 +4153,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4139,11 +4167,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4151,11 +4181,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4163,11 +4195,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4175,11 +4209,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4187,11 +4223,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4199,11 +4237,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4211,11 +4251,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4223,11 +4265,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4235,11 +4279,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4247,11 +4293,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4259,11 +4307,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4271,11 +4321,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4283,11 +4335,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4295,11 +4349,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4307,11 +4363,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     }
    },
    {
@@ -4319,11 +4377,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4331,11 +4391,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "casi seguro",
-     "en_su_lugar": true
+     "en_su_lugar": true,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "no cuadra",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4343,11 +4405,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4355,11 +4419,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4367,11 +4433,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4379,11 +4447,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4391,11 +4461,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4403,11 +4475,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4415,11 +4489,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4427,11 +4503,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4439,11 +4517,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": "parece"
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4451,11 +4531,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4463,11 +4545,13 @@
     "grupo": "ajuste",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": "parece"
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4475,11 +4559,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4487,11 +4573,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4499,11 +4587,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4511,11 +4601,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4523,11 +4615,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4535,11 +4629,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4547,11 +4643,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4559,11 +4657,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4571,11 +4671,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4583,11 +4685,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4595,11 +4699,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4607,11 +4713,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4619,11 +4727,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4631,11 +4741,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4643,11 +4755,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4655,11 +4769,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4667,11 +4783,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4679,11 +4797,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4691,11 +4811,13 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": null,
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    },
    {
@@ -4703,14 +4825,803 @@
     "grupo": "examen",
     "solo_foto": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     },
     "con_fecha": {
      "respuesta": "parece",
-     "en_su_lugar": null
+     "en_su_lugar": null,
+     "sol": null
     }
    }
   ]
  },
- "minutos": 11.6
+ "sol": {
+  "soles": 20,
+  "otras": 20,
+  "solo_foto": {
+   "reconocidos": 18,
+   "otra_luz": 1,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 3
+  },
+  "sin_datos": {
+   "reconocidos": 17,
+   "otra_luz": 0,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 4
+  },
+  "con_fecha": {
+   "reconocidos": 18,
+   "otra_luz": 1,
+   "otras_parece": 0,
+   "otras_seguro": 0,
+   "por_la_luna": 0
+  },
+  "lista": [
+   {
+    "archivo": "sol01.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol02.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol03.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol04.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol05.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol06.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol07.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol08.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol09.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol10.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol11.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol12.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol13.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol14.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol15.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol16.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol17.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol18.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol19.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": "parece",
+     "en_su_lugar": true,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "casi seguro",
+     "en_su_lugar": true,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "sol20.jpg",
+    "clase": "sol",
+    "solo_foto": {
+     "respuesta": "parece",
+     "en_su_lugar": false,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": "parece",
+     "en_su_lugar": false,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra01.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra02.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra03.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra04.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra05.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra06.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra07.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra08.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra09.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra10.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra11.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra12.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra13.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra14.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra15.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra16.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra17.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra18.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": "parece"
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra19.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   },
+   {
+    "archivo": "otra20.jpg",
+    "clase": "otra",
+    "solo_foto": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "sin_datos": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    },
+    "con_fecha": {
+     "respuesta": null,
+     "en_su_lugar": null,
+     "luna": null
+    }
+   }
+  ]
+ },
+ "minutos": 13.3
 }
