@@ -37,7 +37,7 @@ Después la foto se endereza según el EXIF y **se reduce a 1 024 píxeles de la
 
 **Cómo se evita la fuga de datos.** Dos fotos del mismo bosque y la misma noche son casi iguales. Si una estuviera en entrenamiento y la otra en prueba, el modelo «reconocería» el lugar en vez de aprender qué es el cielo, y la medición saldría inflada. Por eso cada foto pertenece a un **grupo** (columna `grupo` de la tabla `foto_entrenamiento`): el de su autor o, si la tomó el equipo, el de su noche. Todas las fotos de un grupo van al mismo conjunto, y el comando de entrenamiento no arranca si encuentra un grupo repartido entre los dos.
 
-**Quién marcó las fotos.** Un programa propuso por dónde pasa el borde del cielo, a partir de la textura y los puntos de luz. Después se corrigieron las marcas foto por foto, mirando cada imagen. En la pantalla «Fotos de entrenamiento» el equipo puede revisarlas pintando sobre la foto, y la columna `revisada_por` guarda quién lo hizo. Hasta ahora el equipo ha revisado {{ fotos.revisadas_equipo }} de {{ fotos.total }}.
+**Cómo se marcaron las fotos.** Un programa propuso por dónde pasa el borde del cielo, a partir de la textura y los puntos de luz. Después se corrigieron las marcas foto por foto, mirando cada imagen. En la pantalla «Fotos de entrenamiento» el equipo puede revisarlas pintando sobre la foto, y la columna `revisada_por` guarda quién lo hizo. Hasta ahora el equipo ha revisado {{ fotos.revisadas_equipo }} de {{ fotos.total }}.
 
 **Los cuatro modelos comparados:**
 
@@ -206,7 +206,7 @@ La luz que más se parece pasa a estas reglas, que siguen la cuenta de las de la
 
 {{ tabla("Las reglas para reconocer el Sol", ["", "Qué se sabe", "Qué se exige", "Qué responde"], sol.reglas, clase="compacta") }}
 
-**Cómo aprendieron.** Con {{ num(sol.fotos) }} fotos de Wikimedia Commons, cada una de un autor distinto: {{ sol.con_sol }} con el Sol, marcado a mano, y {{ sol.sin_sol }} sin él. Estas también hacen falta, porque enseñan lo que se le parece: una nube blanca, el horizonte al atardecer o, en las {{ sol.de_noche }} de noche, un foco o la Luna. Hay aumento de datos, como en la red del paso 2.
+**Cómo aprendieron.** Con {{ num(sol.fotos) }} fotos de Wikimedia Commons, cada una de un autor distinto: {{ sol.con_sol }} con el Sol, con su lugar ya marcado, y {{ sol.sin_sol }} sin él. Estas también hacen falta, porque enseñan lo que se le parece: una nube blanca, el horizonte al atardecer o, en las {{ sol.de_noche }} de noche, un foco o la Luna. Hay aumento de datos, como en la red del paso 2.
 
 **Desde cuánto parecido se responde.** Se decidió con **validación cruzada**: las fotos se repartieron en {{ sol.partes }} partes, se entrenó con todas menos una y se midió con esa, hasta que cada parte quedó fuera una vez. Un corte bajo encuentra más soles, pero se equivoca más. Para decir «Casi seguro» se pide mucho más parecido que para decir «Parece».
 

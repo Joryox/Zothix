@@ -7,9 +7,9 @@ blanco a mediodía, rojo entre la bruma, con rayos entre las ramas, a la mitad d
 3. Decidir. Tres redes neuronales pequeñas miran cada luz dos veces: de cerca (ella y su orilla) y de lejos (lo que la
    rodea). Cada red dice de 0 a 1 qué tanto se parece al Sol y se promedian. Se queda la luz que más se parece.
 
-Las redes aprendieron con fotos de Wikimedia Commons en las que el Sol se marcó a mano, y con otras sin él: nubes, focos, la
-Luna y atardeceres con el Sol ya escondido. La lista está en tests/fotos/sol/aprendizaje.json. Cómo aprenden está en
-sol_entrenar.py; sus pesos se guardan en sol.npz.
+Las redes aprendieron con fotos de Wikimedia Commons en las que ya está marcado dónde sale el Sol, y con otras sin él:
+nubes, focos, la Luna y atardeceres con el Sol ya escondido. La lista está en tests/fotos/sol/aprendizaje.json. Cómo
+aprenden está en sol_entrenar.py; sus pesos se guardan en sol.npz.
 """
 from __future__ import annotations
 
