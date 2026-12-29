@@ -58,6 +58,12 @@ describe("visor", () => {
     expect(screen.queryByText(/debería estar aquí/)).toBeNull();
   });
 
+  it("si_son_varios_los_calculados_lo_dice_en_plural", () => {
+    render(<Visor r={{ ...RESULTADO, astros: RESULTADO.astros.map((a) => ({ ...a, visto: false })) }} />);
+    expect(screen.getByText(/deberían estar aquí, pero no se ven\. Solo los calculé/)).toBeTruthy();
+    expect(screen.queryByText(/debería estar aquí/)).toBeNull();
+  });
+
   it("la_luna_se_marca_aunque_no_se_reconozcan_estrellas", () => {
     const { container } = render(<Visor r={SOLO_LUNA} />);
     const c = container.querySelector(".capa-planetas circle.moon.visto") as SVGCircleElement;

@@ -147,7 +147,7 @@ export function Visor({ r, fijas, controles = true, titulo, altoMax = "82vh" }: 
       {ver("planetas") && r.astros.length > 0 && (
         <figcaption className="leyenda pista">
           {calculados.length < r.astros.length && <span><i className="marca visto" />Lo que vi en la foto</span>}
-          {calculados.length > 0 && <span><i className="marca calculado" />{calculados.map((a) => a.nombre).join(", ")}: debería estar aquí, pero no se ve. Solo lo calculé.</span>}
+          {calculados.length > 0 && <span><i className="marca calculado" />{calculados.map((a) => a.nombre).join(", ")}: {calculados.length > 1 ? "deberían estar aquí, pero no se ven. Solo los calculé." : "debería estar aquí, pero no se ve. Solo lo calculé."}</span>}
         </figcaption>
       )}
       {controles && (
