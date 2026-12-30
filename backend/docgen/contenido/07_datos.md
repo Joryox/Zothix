@@ -2,14 +2,14 @@
 
 La base de datos Oracle guarda lo que el sistema sabe (el catálogo del cielo), lo que aprende (las fotos marcadas y los modelos entrenados) y lo que hace (los resultados de cada análisis). **Nunca guarda las fotografías de los usuarios.**
 
-## Las 10 tablas, en 3 grupos
+## Las 12 tablas, en 3 grupos
 
-Las tablas se crean con las migraciones de Django desde `backend/sothix_web/models.py`; no hay otro ORM ni SQL escrito a mano. Además de estas 10, Django usa sus propias tablas (`auth_user` para las cuentas, `django_session` para las sesiones, `django_migrations`…).
+Las tablas se crean con las migraciones de Django desde `backend/sothix_web/models.py`; no hay otro ORM ni SQL escrito a mano. Además de estas 12, Django usa sus propias tablas (`auth_user` para las cuentas, `django_session` para las sesiones, `django_migrations`…).
 
 {{ tabla("Tablas del sistema y número de filas en Oracle al generar este documento", ["Grupo", "Tabla", "Qué guarda", "Filas"], filas_tablas(), clase="compacta") }}
 
-- **Catálogo:** {{ num(catalogo.estrellas) }} estrellas (todas las que se ven a simple vista en un cielo oscuro, hasta magnitud 6), las {{ catalogo.constelaciones }} constelaciones oficiales y las {{ catalogo.lineas }} líneas de sus figuras. Vienen del atlas abierto d3-celestial (licencia BSD-3) y se cargan con `python manage.py cargar_catalogo`. El admin no permite modificarlas.
-- **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella, y la Luna, el Sol y los planetas que se marcaron. La columna `visto` de `cuerpo_reconocido` separa lo que el sistema vio de lo que solo calculó. La columna `reconocida` de `analisis` habla solo de las estrellas.
+- **Catálogo:** {{ num(catalogo.estrellas) }} estrellas (todas las que se ven a simple vista en un cielo oscuro, hasta magnitud 6), las {{ catalogo.constelaciones }} constelaciones oficiales y las {{ catalogo.lineas }} líneas de sus figuras. Vienen del atlas abierto d3-celestial (licencia BSD-3) y se cargan con `python manage.py cargar_catalogo`. El admin no permite modificarlas. La tabla `ficha` es distinta. Sus textos están en `backend/sothix/setup/fichas.yaml` y `python manage.py cargar_fichas` los lleva a Oracle. El equipo los revisa en el admin, y el sistema solo muestra los que ya aprobó.
+- **Análisis:** un registro por fotografía analizada, más las estrellas y constelaciones que se reconocieron en ella, y la Luna, el Sol y los planetas que se marcaron. La columna `visto` de `cuerpo_reconocido` separa lo que el sistema vio de lo que solo calculó. `recomendacion` guarda qué se recomendó buscar, con qué puntaje y por cuál regla. La columna `reconocida` de `analisis` habla solo de las estrellas.
 - **Aprendizaje:** las fotos de entrenamiento (el nombre del archivo, su autor, su licencia, su grupo y si es de entrenamiento o de prueba; la imagen está en disco), sus cuadritos marcados como cielo o no cielo, y los modelos entrenados con sus métricas y sus parámetros en bytes. Cada vez que se entrena se agregan cuatro filas a `modelo`, una por modelo comparado; las anteriores se conservan como historial y solo una está activa.
 
 ## Diagrama entidad-relación
@@ -18,9 +18,9 @@ El diagrama se genera del **esquema real de Oracle** (no de un dibujo hecho a ma
 
 Cómo se leen las puntas de cada línea: dos rayitas son «exactamente uno»; un círculo con una rayita, «cero o uno»; un círculo con la pata de gallo (tres dedos), «cero o muchos». Por ejemplo, cada estrella pertenece a exactamente una constelación, y una constelación tiene muchas estrellas. En las cajas, el punto negro marca las columnas que no pueden quedar vacías; PK es la llave primaria (identifica cada fila) y FK, una llave foránea (apunta a otra tabla).
 
-{{ figura("er", "Diagrama entidad-relación general: las 10 tablas y auth_user, con sus llaves", alto="14.2cm") }}
+{{ figura("er", "Diagrama entidad-relación general: las 12 tablas y auth_user, con sus llaves", alto="14.2cm") }}
 
-{{ figura("er_catalogo", "Grupo Catálogo: constelaciones, estrellas y líneas de las figuras") }}
+{{ figura("er_catalogo", "Grupo Catálogo: constelaciones, estrellas, líneas de las figuras y fichas") }}
 
 {{ figura("er_analisis", "Grupo Análisis: el resultado de cada fotografía, sin la foto") }}
 

@@ -141,7 +141,7 @@ def lectura(seg: dict) -> dict:
 META_LUZ = 18   # de las 20 fotos del examen de la Luna y de las 20 del Sol; se fijó antes de medir (objetivos.yaml)
 
 
-def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
+def logros(obj: dict, seg: dict, rec: dict, servidor: dict, explicadas: dict) -> dict:
     """Lo medido para cada meta de cada objetivo específico, en el orden de objetivos.yaml, y si se cumple (None = aún no
     se mide)."""
     out = {}
@@ -182,7 +182,10 @@ def logros(obj: dict, seg: dict, rec: dict, servidor: dict) -> dict:
     else:
         soles = nubes = ("Falta make evaluar", None)
     out["E2"] = [estrellas, lunas, focos, soles, nubes]
-    out["E3"] = [dibujo, ("Falta terminar las explicaciones", None), ("Falta la prueba con personas", None)]
+    respaldo = (f"{num(explicadas['datos'])} nombres y números en {explicadas['explicaciones']} explicaciones de "
+                f"{explicadas['fotos']} fotos de desarrollo: {explicadas['sin_respaldo']} sin respaldo",
+                explicadas["sin_respaldo"] == 0) if explicadas else ("Falta make evaluar", None)
+    out["E3"] = [dibujo, respaldo, ("Falta la prueba con personas", None)]
     if servidor.get("fotos"):
         out["E4"] = [(f"En línea por HTTPS (certificado de {servidor['certificado']['emisor']}); el análisis más lento "
                       f"tardó {servidor['segundos_max']:.1f} s; el puerto 1521 "
@@ -229,6 +232,7 @@ def contexto() -> dict:
     ctx["rec"] = carga_json(GEN / "reconocimiento.json")
     ctx["pasos"] = carga_json(GEN / "pasos" / "pasos.json")
     ctx["servidor"] = carga_json(GEN / "servidor.json")
+    ctx["explicadas"] = carga_json(GEN / "explicacion.json")
     ctx["pruebas"] = carga_json(GEN / "resultados_pruebas.json", {"resumen": [], "casos": []})
     ctx["esquema"] = esquema_db()
     ctx["diferencias"] = diferencias(ctx["esquema"])
@@ -239,7 +243,7 @@ def contexto() -> dict:
     ctx["cu"] = carga_yaml("casos_uso.yaml")
     ctx["obj"] = carga_yaml("objetivos.yaml")
     ctx["glosario"] = carga_yaml("glosario.yaml")
-    ctx["logros"] = logros(ctx["obj"], ctx["seg"], ctx["rec"], ctx["servidor"])
+    ctx["logros"] = logros(ctx["obj"], ctx["seg"], ctx["rec"], ctx["servidor"], ctx["explicadas"])
     ctx["lectura"] = lectura(ctx["seg"]) if ctx["seg"].get("modelos") else {}
     ctx["con_articulo"] = CON_ARTICULO
     examen = ctx["rec"].get("examen", {}).get("lista", [])
@@ -251,7 +255,16 @@ def contexto() -> dict:
                             hipotesis=round(sum(probadas) / len(probadas), -4) if probadas else None)
     ctx["api"] = rutas_api()
     ctx["traz"] = trazabilidad(ctx["req"])
-    from sothix.services.ia import analisis, calidad, cuerpos, deteccion, reconocimiento, segmentacion, sol
+    from sothix.services.ia import (
+        analisis,
+        calidad,
+        cuerpos,
+        deteccion,
+        recomendacion,
+        reconocimiento,
+        segmentacion,
+        sol,
+    )
     ctx["ia"] = dict(
         bloque=segmentacion.BLOQUE, min_cielo=segmentacion.MIN_CIELO, medidas=len(segmentacion.MEDIDAS),
         parametros_red=sum(p.numel() for p in segmentacion._red().parameters()),
@@ -265,6 +278,9 @@ def contexto() -> dict:
     ctx["luna"] = dict(reglas=[[n, *r] for n, r in enumerate(cuerpos.REGLAS, 1)], error_altura=cuerpos.ERROR_ALTURA,
                        error_rumbo=cuerpos.ERROR_RUMBO, camino=cuerpos.CAMINO_DE_LA_LUNA,
                        cerca_planeta=cuerpos.CERCA_DE_UN_PLANETA, arco=deteccion.ARCO)
+    ctx["experto"] = dict(reglas=[[n, si[0].upper() + si[1:], valor] for n, (si, valor) in enumerate(recomendacion.REGLAS, 1)],
+                          flechas=len(recomendacion.FLECHAS), cuantas=recomendacion.CUANTAS, conviene=recomendacion.CONVIENE,
+                          altura=recomendacion.ALTURA_MINIMA)
     aprendido = carga_json(GEN / "sol.json")
     cortes = {t["corte"]: t for t in aprendido["tabla"]}
     ctx["sol"] = dict(aprendido, reglas=[[n, *r] for n, r in enumerate(cuerpos.REGLAS_DEL_SOL, cuerpos.PRIMERA_DEL_SOL)],
@@ -299,6 +315,7 @@ def contexto() -> dict:
                         por_fuente={r["fuente"]: r["n"] for r in fotos.values("fuente").annotate(n=Count("id"))},
                         por_conjunto={r["conjunto"]: r["n"] for r in fotos.values("conjunto").annotate(n=Count("id"))},
                         por_escena={r["escena"]: r["n"] for r in fotos.values("escena").annotate(n=Count("id"))})
+    ctx["fichas"] = dict(total=m.Ficha.objects.count(), aprobadas=m.Ficha.objects.filter(aprobada=True).count())
     if examen:
         ctx["examen_autores"] = _examen_autores_repetidos(ctx["rec"], fotos.values_list("autor", flat=True))
     return ctx
@@ -351,10 +368,13 @@ def _api_grupos(api) -> str:
 
 
 ARCHIVOS_PRUEBA = {
-    "analisis": ("los 5 pasos y el análisis completo", "tests/test_analisis.py"),
+    "analisis": ("los 6 pasos y el análisis completo", "tests/test_analisis.py"),
     "reconocimiento": ("el reconocimiento de estrellas y la cámara", "tests/test_reconocimiento.py"),
     "cuerpos": ("la Luna, el Sol, los planetas y los focos", "tests/test_cuerpos.py"),
     "segmentacion": ("la separación del cielo y los modelos", "tests/test_segmentacion.py"),
+    "explicacion": ("la explicación: que no invente y que se lea fácil", "tests/test_explicacion.py"),
+    "recomendacion": ("lo que recomienda el sistema experto y por qué", "tests/test_recomendacion.py"),
+    "fichas": ("las fichas y su revisión", "tests/test_fichas.py"),
     "api": ("la API, Oracle, las cuentas y el admin", "tests/test_api.py"),
     "despliegue": ("los archivos del servidor de AWS", "tests/test_despliegue.py"),
     "interfaz": ("la interfaz", "tests/test_interfaz.py y frontend/src/__tests__/"),

@@ -1,6 +1,6 @@
 # Visión, aprendizaje automático e inteligencia artificial
 
-Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué técnica usa, por qué, y cuánto acierta. Las figuras son **la salida real del sistema** con una fotografía de ejemplo (la del botón de ejemplo «Orión y la Vía Láctea» de la pantalla Analizar), generadas por `backend/docgen/pasos.py`.
+Este capítulo explica cada uno de los 6 pasos: qué problema resuelve, qué técnica usa, por qué, y cuánto acierta. Las figuras son **la salida real del sistema** con una fotografía de ejemplo (la del botón de ejemplo «Orión y la Vía Láctea» de la pantalla Analizar), generadas por `backend/docgen/pasos.py`.
 
 {% set p = pasos %}
 {% if p %}
@@ -14,6 +14,7 @@ Este capítulo explica cada uno de los 5 pasos: qué problema resuelve, qué té
 | 3. Encontrar las estrellas | Visión por computadora y aprendizaje automático | Diferencia de gaussianas, umbral, componentes conexas, centroides; de día, tres redes convolucionales pequeñas para el Sol | `deteccion.py`, `sol.py` |
 | 4. Reconocer las estrellas | Inteligencia artificial | Búsqueda con árbol KD, rotación por SVD, decisión con Bayes, mínimos cuadrados; reglas para la Luna, el Sol y los planetas | `reconocimiento.py`, `cuerpos.py` |
 | 5. Dibujar y evaluar | Visión por computadora e inteligencia artificial | Proyección de cámara y lógica difusa | `superposicion.py`, `calidad.py` |
+| 6. Explicar y recomendar | Inteligencia artificial | Sistema experto: hechos, base de conocimientos y motor de reglas | `explicacion.py`, `recomendacion.py` |
 
 ## Paso 1 · Leer la foto
 
@@ -260,6 +261,42 @@ Las reglas son: *si el fondo es claro, el cielo es urbano*; *si el alcance es ba
 
 {{ nota("La calidad del cielo es una estimación, no una medición calibrada: depende de la cámara, del tiempo de exposición, de las nubes y de la Luna. Por eso se presenta como categoría y no como un número de magnitudes por segundo de arco cuadrado.", "Límite") }}
 
+## Paso 6 · Explicar y recomendar
+
+**Qué resuelve.** Decir con palabras sencillas qué se ve en la foto, qué más vale la pena buscar esta noche y por qué.
+
+**Cómo: un sistema experto.** Es una rama de la inteligencia artificial: un programa que da consejos con las reglas que usaría una persona que sabe del tema. Tiene tres partes:
+
+1. **Hechos.** Lo que se reconoció en la foto, qué tan oscuro era su cielo y qué habrá arriba esa noche en ese lugar. Lo último se calcula.
+2. **Base de conocimientos.** Las {{ experto.reglas|length }} reglas de la tabla, {{ experto.flechas }} «flechas» y las fichas de la tabla `ficha`. Una flecha son unas estrellas que apuntan hacia otra: el cinturón de Orión apunta a Sirio.
+3. **Motor de reglas.** Compara los hechos con las reglas usando la lógica difusa del paso 5. Cada regla se cumple en cierto grado, de 0 a 1.
+
+{{ tabla("Las reglas para recomendar", ["Regla", "Si…", "Conviene (0 a 1)"], experto.reglas, clase="compacta") }}
+
+Cada constelación conocida, cada planeta que se ve a simple vista y la Luna pasan por las reglas. Su **puntaje** es un promedio de lo que concluyen: la regla que más se cumple es la que más pesa. Se recomiendan hasta {{ experto.cuantas }}, y solo si su puntaje es de {{ experto.conviene }} o más. El «Por qué» que se lee en la pantalla es la regla que más pesó. Lo que está a menos de {{ experto.altura|int }}° de altura no se recomienda, porque lo tapan las casas.
+
+{% if p and p.get("recomendacion") %}
+**Un ejemplo real.** Con la foto de ejemplo, el sistema dice: *«{{ p.explicacion|join(" ") }}»* Para la noche del {{ p.cuando }}, desde la Ciudad de México, recomienda:
+
+{{ tabla("Lo que recomienda con la foto de ejemplo", ["Busca", "Hacia dónde", "Por qué", "Puntaje"], p.recomendacion_filas, clase="compacta") }}
+
+{{ nota(p.cuenta, "De dónde sale el primer puntaje") }}
+{% endif %}
+
+**La explicación no inventa.** Las frases ya están escritas. El programa elige cuáles van y las llena con lo que midió, con el catálogo o con una ficha. Cada ficha dice qué es algo, cómo encontrarlo y un dato curioso, con su fuente. No se muestra hasta que una persona la lee y la aprueba en el admin; mientras tanto se usan los datos del catálogo. Hasta ahora el equipo ha aprobado {{ fichas.aprobadas }} de {{ fichas.total }}.
+
+**¿Por qué no ChatGPT o Gemini?** Escriben muy bien, pero no convienen aquí:
+
+- **A veces inventan.** Aquí cada nombre y cada número debe tener de dónde salir.
+- **Este sistema es también para niños.** Google no permite usar la API de Gemini en servicios que probablemente usen menores de 18 años, y ChatGPT pide 13 años cumplidos y permiso de los papás.
+- **Dependería de otra empresa,** de una llave y de un pago.
+
+{% if explicadas %}
+**Cómo se midió.** Se explicaron {{ explicadas.fotos }} fotografías de desarrollo, cada una dos veces: sola, y con una fecha y un lugar de prueba. Un programa aparte (`backend/sothix/services/ia/revisar.py`) buscó cada nombre y cada número, y comprobó que saliera de la foto, del cálculo o del catálogo. Revisó {{ num(explicadas.datos) }} y encontró **{{ explicadas.sin_respaldo }} sin respaldo**. También midió qué tan fácil se leen los textos con el índice INFLESZ, que va de 0 a 100: el promedio fue {{ explicadas.facilidad.media }} y el más difícil, {{ explicadas.facilidad.minima }}. Desde 65 un texto es «bastante fácil». El paso 6 tardó {{ "%.2f"|format(explicadas.segundos.medio) }} segundos en promedio.
+{% endif %}
+
+{{ nota("El sistema sabe qué hay en el cielo, pero no si está nublado ni si un edificio lo tapa.", "Límite") }}
+
 ## Qué técnica es de qué materia
 
 | Técnica | Materia | Dónde | Para qué |
@@ -273,3 +310,4 @@ Las reglas son: *si el fondo es claro, el cielo es urbano*; *si el alcance es ba
 | Reglas de decisión | Inteligencia artificial | `cuerpos.py` | Decir si una luz grande es la Luna o el Sol, y cómo se supo |
 | Optimización (SVD, mínimos cuadrados) | Visión por computadora | `reconocimiento.py`, `camara.py` | Calcular y afinar la orientación y el lente |
 | Lógica difusa | Inteligencia artificial | `calidad.py` | Calificar la calidad del cielo |
+| Sistema experto (hechos, reglas y motor difuso) | Inteligencia artificial | `recomendacion.py`, `explicacion.py` | Recomendar qué buscar y decir por qué |

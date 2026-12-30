@@ -4,20 +4,20 @@ Este capítulo muestra cómo está organizado el código por dentro: qué clases
 
 ## Clases principales
 
-{{ figura("clases", "Clases principales de los 5 pasos (backend/sothix/services/ia/)", alto="11.5cm") }}
+{{ figura("clases", "Clases principales de los 6 pasos (backend/sothix/services/ia/)", alto="11.5cm") }}
 
 Hay dos familias de clases:
 
-- **Las clases de los 5 pasos** (`backend/sothix/services/ia/`), las de la figura. No dependen de Django ni de Oracle: `Foto` y `Metadatos` (paso 1), `Modelo` y `Separacion` (paso 2), `Deteccion` y `LuzGrande` (paso 3), `Catalogo`, `Indice`, `Camara`, `Solucion` y `Respuesta`, la de la Luna o la del Sol (paso 4) y `Resultado`, que junta lo que se envía al navegador y lo que se guarda.
-- **Los modelos de Django** (`backend/sothix_web/models.py`), una clase por tabla de Oracle: `Constelacion`, `Estrella`, `LineaConstelacion`, `Analisis`, `EstrellaReconocida`, `ConstelacionReconocida`, `CuerpoReconocido`, `FotoEntrenamiento`, `BloqueEtiquetado` y `Modelo`. Se ven con todas sus columnas en los diagramas entidad-relación del capítulo 7.
+- **Las clases de los 6 pasos** (`backend/sothix/services/ia/`), las de la figura. No dependen de Django ni de Oracle: `Foto` y `Metadatos` (paso 1), `Modelo` y `Separacion` (paso 2), `Deteccion` y `LuzGrande` (paso 3), `Catalogo`, `Indice`, `Camara`, `Solucion` y `Respuesta`, la de la Luna o la del Sol (paso 4), `Hechos`, `Candidato` y `Flecha` (paso 6) y `Resultado`, que junta lo que se envía al navegador y lo que se guarda.
+- **Los modelos de Django** (`backend/sothix_web/models.py`), una clase por tabla de Oracle: `Constelacion`, `Estrella`, `LineaConstelacion`, `Ficha`, `Analisis`, `EstrellaReconocida`, `ConstelacionReconocida`, `CuerpoReconocido`, `Recomendacion`, `FotoEntrenamiento`, `BloqueEtiquetado` y `Modelo`. Se ven con todas sus columnas en los diagramas entidad-relación del capítulo 7.
 
-Separarlas permite probar los 5 pasos sin base de datos (las pruebas leen el catálogo de los CSV) y cambiar la base sin tocar la inteligencia artificial.
+Separarlas permite probar los 6 pasos sin base de datos (las pruebas leen el catálogo de los CSV) y cambiar la base sin tocar la inteligencia artificial.
 
-## Actividad: los 5 pasos
+## Actividad: los 6 pasos
 
 {{ figura("actividad", "Actividad: qué hace el servidor con una fotografía, con sus decisiones", alto="18.6cm") }}
 
-El diagrama de actividad sigue la función `analizar` de `backend/sothix/services/ia/analisis.py`. Las decisiones son las del código: si la foto parece una captura o casi no tiene cielo, se detiene después del paso 2 con un mensaje; si es de día y se ve el Sol, lo encierra, dice cómo lo supo y termina ahí; si la búsqueda con la brújula falla, se intenta a ciegas; si no se reconoce, el mensaje dice por qué (por ejemplo, que el cielo se ve muy claro) y, solo cuando hay sensores, se dibuja la posición estimada con la brújula, corregida con la Luna si se reconoció.
+El diagrama de actividad sigue la función `analizar` de `backend/sothix/services/ia/analisis.py`. Las decisiones son las del código: si la foto parece una captura o casi no tiene cielo, se detiene después del paso 2 con un mensaje; si es de día y se ve el Sol, lo encierra, dice cómo lo supo y termina ahí; si la búsqueda con la brújula falla, se intenta a ciegas; si no se reconoce, el mensaje dice por qué (por ejemplo, que el cielo se ve muy claro) y, solo cuando hay sensores, se dibuja la posición estimada con la brújula, corregida con la Luna si se reconoció. En todos los casos, el paso 6 explica qué pasó y recomienda qué buscar.
 
 ## Estados de un análisis
 

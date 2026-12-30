@@ -6,7 +6,7 @@
  "reconocida": true,
  "modo": "a ciegas",
  "mensaje": "Reconocí 117 estrellas de Tauro, Erídano y Orión. La cámara apuntaba hacia Can Mayor.",
- "segundos": 1.53,
+ "segundos": 2.03,
  "modelo": "Red neuronal convolucional",
  "centro": {
   "ra": 93.649,
@@ -95,8 +95,37 @@
  "estrellas": 117,
  "calidad": {
   "categoria": "muy oscuro",
-  "indice": 0.865
+  "indice": 0.86
  },
+ "explicacion": [
+  "Estás viendo a Orión.",
+  "Es una constelación. Su estrella más brillante es Rigel.",
+  "También salieron el Can Mayor y la Popa.",
+  "El cielo estaba muy oscuro: reconocí 117 estrellas."
+ ],
+ "cuando": "6 de enero de 2027 a las 9 de la noche",
+ "recomendacion": 3,
+ "recomendacion_filas": [
+  [
+   "El Cochero",
+   "Al noreste, muy arriba.",
+   "Está cerca de Tauro, que salió en tu foto.",
+   "0.88"
+  ],
+  [
+   "Saturno",
+   "Al oeste, a media altura.",
+   "Brilla más que casi todas las estrellas.",
+   "0.82"
+  ],
+  [
+   "Perseo",
+   "Al norte, muy arriba.",
+   "Sus estrellas brillan mucho y está muy arriba.",
+   "0.76"
+  ]
+ ],
+ "cuenta": "El Cochero cumple estas reglas: la 3 en 1, la 4 en 1. Su puntaje es (1 × 0.9 + 1 × 0.85) ÷ (1 + 1) = 0.88.",
  "pasos": [
   {
    "n": 1,
@@ -113,13 +142,13 @@
   {
    "n": 3,
    "titulo": "Encontrar las estrellas",
-   "resumen": "1990 puntos de luz con forma de estrella (se descartaron 1 alargadas, 72 fuera del cielo).",
+   "resumen": "1990 puntos de luz dentro del cielo (se descartaron 1 alargadas, 72 fuera del cielo).",
    "imagen": "paso3.jpg"
   },
   {
    "n": 4,
    "titulo": "Reconocer las estrellas",
-   "resumen": "Reconocí 117 estrellas (Tauro, Erídano y Orión) con las más brillantes de la foto. La respuesta es 10^132 veces más probable que una coincidencia por casualidad; error medio de 0.5 px.",
+   "resumen": "Reconocí 117 estrellas (Tauro, Erídano y Orión) con las más brillantes de la foto. La respuesta es 10^132 veces más probable que una coincidencia por casualidad; error medio de 0.47 px.",
    "imagen": "paso4.jpg"
   },
   {
@@ -127,6 +156,12 @@
    "titulo": "Dibujar y evaluar",
    "resumen": "Dibujé 190 líneas de constelaciones. Cielo muy oscuro (índice 0.86 de 1).",
    "imagen": "paso5.jpg"
+  },
+  {
+   "n": 6,
+   "titulo": "Explicar y recomendar",
+   "resumen": "Probé 8 reglas con 13 cosas que se ven esta noche. Ganó el Cochero, con 0.88 de 1. La regla que más pesó: «si está cerca de algo que salió en la foto».",
+   "imagen": null
   }
  ]
 }

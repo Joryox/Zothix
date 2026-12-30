@@ -106,7 +106,6 @@
   prioridad: Alta
   paso: 5
   objetivo: E3
-  falta: etapa 7
   texto: "El sistema debe guardar en Oracle el resultado de cada análisis (estrellas y constelaciones reconocidas, calidad, recomendaciones y tiempo). Nunca guarda la foto. El lugar, solo con permiso y redondeado."
   verificacion: "Tras analizar, la tabla analisis tiene el resultado sin la foto y la tabla recomendacion, lo que se recomendó; sin permiso no guarda el lugar y con permiso lo redondea."
   historia: {id: HU-10, texto: "Como usuario quiero que mi foto y mi ubicación exacta no se guarden.", criterios: ["La foto nunca se escribe en disco.", "El lugar se redondea a 0.1° y solo con permiso."]}
@@ -186,7 +185,6 @@
   prioridad: Alta
   paso: 6
   objetivo: E3
-  falta: etapa 7
   texto: "El sistema debe explicar con dos o tres frases sencillas qué se ve en la foto y qué tan oscuro estaba el cielo, usando solo lo que midió, el catálogo y fichas revisadas por una persona."
   verificacion: "En todas las fotos de desarrollo, cada nombre y cada número de la explicación está en los hechos, en el catálogo o en una ficha revisada."
   historia: {id: HU-17, texto: "Como usuario quiero que me expliquen lo que estoy viendo con palabras que entienda.", criterios: ["Lo principal se dice primero.", "No aparece ningún dato sin respaldo."]}
@@ -198,7 +196,6 @@
   prioridad: Alta
   paso: 6
   objetivo: E3
-  falta: etapa 7
   texto: "El sistema debe recomendar hasta tres cosas que se vean esta noche desde ese lugar y que no salgan en la foto, y decir por qué: la regla que más pesó."
   verificacion: "La misma foto, con la misma fecha y lugar, da siempre las mismas recomendaciones, y cada una guarda su puntaje y su regla."
   historia: {id: HU-18, texto: "Como usuario quiero saber qué buscar después y por qué me lo recomiendan.", criterios: ["Son tres o menos y ninguna sale en la foto.", "Si no se conoce el lugar, se usa Ciudad de México y se dice."]}

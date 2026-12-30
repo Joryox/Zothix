@@ -41,9 +41,11 @@ state "No apta" as NoApta
 state "Estrellas encontradas" as EstrellasEncontradas
 state "Sol reconocido" as SolReconocido
 state "No reconocida" as NoReconocida
+state "Explicada" as Explicada
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
 CieloSeparado : cuadritos de cielo y de no cielo
+Explicada : qué se ve y qué\nbuscar esta noche
 NoApta : captura, menos del 8 %\nde cielo o cielo muy claro
 [*] --> Recibida
 Recibida --> Rechazada : no es una imagen válida
@@ -52,15 +54,16 @@ Leida --> CieloSeparado : paso 2
 CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
 CieloSeparado --> SolReconocido : de día, pasos 3 y 4
-SolReconocido --> Guardada : no se dibujan\nconstelaciones
+SolReconocido --> Explicada : no se dibujan\nconstelaciones
 EstrellasEncontradas --> Reconocida : paso 4, estrellas\no Luna reconocidas
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
 NoReconocida --> Dibujada : paso 5 con brújula\n(marcada como estimada)
-NoReconocida --> Guardada : sin brújula\n(no se dibuja ni se califica)
-Dibujada --> Guardada
-NoApta --> Guardada
+NoReconocida --> Explicada : sin brújula\n(no se dibuja ni se califica)
+Dibujada --> Explicada : paso 6
+NoApta --> Explicada : dice por qué
+Explicada --> Guardada
 Rechazada --> [*] : no se guarda
 Guardada --> [*]
 @enduml

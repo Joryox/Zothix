@@ -1,4 +1,4 @@
-"""El esquema real de Oracle de las 10 tablas de SothiX (columnas, tipos, llaves, índices y restricciones), leído del
+"""El esquema real de Oracle de las 12 tablas de SothiX (columnas, tipos, llaves, índices y restricciones), leído del
 diccionario de datos de Oracle (user_tab_columns, user_constraints...). De aquí salen el diagrama entidad-relación y
 el diccionario de datos del documento, y coherencia.py lo compara con los modelos de Django."""
 from __future__ import annotations
@@ -18,8 +18,8 @@ from django.db import connection  # noqa: E402
 
 # Las tablas propias en el orden en que se presentan (catálogo, análisis, aprendizaje). auth_user es de Django.
 GRUPOS = {
-    "Catálogo": ["constelacion", "estrella", "linea_constelacion"],
-    "Análisis": ["analisis", "estrella_reconocida", "constelacion_reconocida", "cuerpo_reconocido"],
+    "Catálogo": ["constelacion", "estrella", "linea_constelacion", "ficha"],
+    "Análisis": ["analisis", "estrella_reconocida", "constelacion_reconocida", "cuerpo_reconocido", "recomendacion"],
     "Aprendizaje": ["foto_entrenamiento", "bloque_etiquetado", "modelo"],
 }
 TABLAS = [t for ts in GRUPOS.values() for t in ts]
@@ -38,7 +38,7 @@ def _tipo(data_type: str, largo, precision, escala, char_len) -> str:
 
 
 def esquema_db() -> dict:
-    """{tabla: {"columnas": [...], "indices": [...], "checks": [...], "filas": n}} de las 10 tablas, desde Oracle."""
+    """{tabla: {"columnas": [...], "indices": [...], "checks": [...], "filas": n}} de las 12 tablas, desde Oracle."""
     out: dict = {}
     with connection.cursor() as c:
         for t in TABLAS:

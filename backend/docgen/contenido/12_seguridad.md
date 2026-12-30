@@ -33,6 +33,7 @@ Este capítulo dice qué se protege y cómo: las fotografías y la ubicación de
 
 - Catálogo de estrellas y figuras de constelaciones: d3-celestial (BSD-3).
 - Fotografías de entrenamiento y de ejemplo: Wikimedia Commons, cada una con su autor y su licencia (CC BY, CC BY-SA o dominio público) guardados en la tabla `foto_entrenamiento` y en `frontend/public/ejemplos/CREDITOS.md`.
+- Fichas: los datos salen de páginas de la NASA y de NOIRLab. Cada ficha guarda su fuente.
 - Planetas y Luna: astropy (BSD-3), sin conexión a internet.
 - Norte verdadero: pygeomag (MIT), que trae el Modelo Magnético Mundial (WMM) y tampoco necesita internet.
 - No se usa código de Stellarium (licencia GPL): se reprodujo su idea con datos abiertos.

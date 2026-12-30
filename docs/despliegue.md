@@ -4,7 +4,7 @@ SothiX es un sistema **cliente-servidor**:
 
 - **El servidor** es una máquina de Amazon (EC2) en internet. Corre tres contenedores de Docker:
   - **Oracle**: la base de datos.
-  - **La API**: Django con uvicorn. Recibe la fotografía y hace los 5 pasos.
+  - **La API**: Django con uvicorn. Recibe la fotografía y hace los 6 pasos.
   - **Caddy**: el servidor web. Entrega la interfaz y pone HTTPS.
 - **El cliente** es el navegador de cualquier computadora o celular. Descarga la interfaz (React) del servidor y la ejecuta. Solo envía la fotografía y dibuja el resultado que le devuelve el servidor.
 

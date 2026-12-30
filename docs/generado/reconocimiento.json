@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28",
+ "fecha": "2026-12-29",
  "semilla": 7,
  "modelo_segmentacion": "red_convolucional",
  "error_maximo_grados": 1.0,
@@ -2009,8 +2009,8 @@
  },
  "tiempos": {
   "fotos": 43,
-  "medio": 1.27,
-  "maximo": 3.42
+  "medio": 1.37,
+  "maximo": 3.54
  },
  "examen": {
   "fotos": 101,
@@ -5623,5 +5623,5 @@
    }
   ]
  },
- "minutos": 13.3
+ "minutos": 15.5
 }

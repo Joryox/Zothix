@@ -2,7 +2,7 @@
 
 Este capítulo dice quién usa el sistema, qué puede hacer cada quien y cómo se comporta el sistema en cada situación.
 
-## Los 5 pasos
+## Los 6 pasos
 
 | Paso | Qué hace | Técnica | Materia | Archivo (`backend/sothix/services/ia/`) |
 |---|---|---|---|---|
@@ -11,8 +11,9 @@ Este capítulo dice quién usa el sistema, qué puede hacer cada quien y cómo s
 | 3. Encontrar las estrellas | Los puntos de luz dentro del cielo, con su posición y su brillo; aparte, las luces grandes. De día, la luz que más se parece al Sol | Diferencia de gaussianas, umbral de 5σ, manchas y centroides; tres redes convolucionales pequeñas para el Sol | Visión por computadora y aprendizaje automático | `deteccion.py`, `sol.py` |
 | 4. Reconocer las estrellas | Qué estrella es cada punto y hacia dónde apuntaba la cámara; cuál luz es la Luna, el Sol o un planeta | Triángulos con árbol KD, rotación de Kabsch, teorema de Bayes y mínimos cuadrados; reglas para la Luna y el Sol | Inteligencia artificial | `reconocimiento.py`, `camara.py`, `cuerpos.py`, `astronomia.py` |
 | 5. Dibujar y evaluar | Constelaciones, estrellas, planetas, Luna y horizonte en su píxel; calidad del cielo | Proyección de cámara; lógica difusa | Visión por computadora e inteligencia artificial | `superposicion.py`, `calidad.py` |
+| 6. Explicar y recomendar | Qué se ve, con palabras sencillas, y hasta tres cosas que buscar esta noche, con su porqué | Sistema experto: hechos, reglas y lógica difusa | Inteligencia artificial | `explicacion.py`, `recomendacion.py` |
 
-El archivo `analisis.py` une los 5 pasos; `catalogo.py` carga las estrellas desde Oracle y `simulador.py` dibuja cielos de prueba con respuesta conocida. El capítulo 8 explica cada paso con las imágenes reales de una fotografía de ejemplo.
+El archivo `analisis.py` une los 6 pasos; `catalogo.py` carga las estrellas desde Oracle y `simulador.py` dibuja cielos de prueba con respuesta conocida. El capítulo 8 explica cada paso con las imágenes reales de una fotografía de ejemplo.
 
 ## Quién usa el sistema
 

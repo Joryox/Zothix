@@ -1,6 +1,6 @@
 # SothiX en el servidor (AWS EC2): tres contenedores en una red privada de Docker.
 #   oracle → la base de datos (Oracle AI Database Free). Nunca sale a internet.
-#   api    → Django + Django Ninja con uvicorn: recibe la foto, corre los 5 pasos y guarda el resultado en Oracle.
+#   api    → Django + Django Ninja con uvicorn: recibe la foto, corre los 6 pasos y guarda el resultado en Oracle.
 #   web    → Caddy: entrega la interfaz (React ya compilada), reenvía /api a la API y pone HTTPS (Let's Encrypt).
 # Se levanta desde la raíz del proyecto (scripts/desplegar.sh lo hace por ti):
 #   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build

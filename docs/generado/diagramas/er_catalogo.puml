@@ -69,6 +69,20 @@ entity "linea_constelacion" as linea_constelacion {
   * estrella_fin : number(11) <<FK>>
   * estrella_inicio : number(11) <<FK>>
 }
+entity "ficha" as ficha {
+  * clave : nvarchar2(10) <<PK>>
+  --
+  nombre : nvarchar2(40)
+  que_es : nvarchar2(200)
+  como_encontrarla : nvarchar2(200)
+  dato : nvarchar2(200)
+  fuente : nvarchar2(120)
+  fuente_url : nvarchar2(300)
+  * aprobada : number(1)
+  revisada_por : nvarchar2(150)
+  revisada : timestamp(6)
+  constelacion : nvarchar2(3) <<FK>>
+}
 }
 entity "constelacion_reconocida" as constelacion_reconocida <<otro grupo>> {
   * id <<PK>>
@@ -80,6 +94,7 @@ constelacion ||-[norank]-o{ estrella
 linea_constelacion }o--|| constelacion
 linea_constelacion }o--|| estrella : "  estrella_fin"
 linea_constelacion }o--|| estrella : "  estrella_inicio"
+ficha |o--o| constelacion
 estrella ||--o{ estrella_reconocida
 constelacion ||--o{ constelacion_reconocida
 @enduml

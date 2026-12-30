@@ -45,11 +45,11 @@ database "Oracle" as DB
 U -> UI : elige o toma la fotografía
 UI -> W : POST /analisis (foto, fecha, lugar, sensores)
 W -> API : reenvía por la red privada
-API -> DB : modelo activo y catálogo\n(se guardan en memoria)
+API -> DB : modelo activo y catálogo (se quedan en\nmemoria) y las fichas aprobadas
 API -> IA : analizar(foto, catálogo, modelo)
-IA -> IA : pasos 1 a 5
-IA --> API : respuesta (capas, resumen, pasos)\ny registro
-API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida\ny cuerpo_reconocido (sin la foto)
+IA -> IA : pasos 1 a 6
+IA --> API : respuesta (capas, resumen, pasos, explicación\ny recomendaciones) y registro
+API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida,\ncuerpo_reconocido y recomendacion (sin la foto)
 API --> W : JSON
 W --> UI : JSON por HTTPS
 UI -> U : dibuja la foto con las capas

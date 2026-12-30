@@ -6,11 +6,11 @@ La interfaz es lo que el usuario ve en el navegador. Está hecha con React y Typ
 
 | Pantalla | Dirección | Para qué | Quién |
 |---|---|---|---|
-| Inicio | `/` | Una acción principal: en el celular, «Apuntar al cielo»; en la computadora, «Subir una foto». Abajo, los 5 pasos en resumen | Usuario |
+| Inicio | `/` | Una acción principal: en el celular, «Apuntar al cielo»; en la computadora, «Subir una foto». Abajo, los 6 pasos en resumen | Usuario |
 | Apuntar | `/apuntar` | La cámara a pantalla completa, con el nombre de lo que hay en el cielo encima | Usuario, en el celular |
 | Analizar | `/analizar` | Subir la foto y ver el resultado con sus capas | Usuario |
 | Planetario | `/planetario` | El cielo de cualquier momento, desde una ciudad de México o desde la ubicación del usuario | Usuario |
-| Cómo funciona | `/como-funciona` | Los 5 pasos con un ejemplo, el reparto cliente-servidor y las métricas medidas | Usuario |
+| Cómo funciona | `/como-funciona` | Los 6 pasos con un ejemplo, el reparto cliente-servidor y las métricas medidas | Usuario |
 | Fotos de entrenamiento | `/entrenamiento` | Subir fotos y marcar qué cuadritos son cielo | Equipo (con sesión). Se llega por «Zona del equipo», al pie de cada pantalla |
 
 {{ captura("inicio", "Inicio: modo oscuro, modo claro y celular") }}
@@ -24,8 +24,10 @@ La pantalla **Analizar** es la principal. Arriba se elige la foto, se usa un eje
 - **La foto con capas** que se prenden y apagan: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, Sol, Luna y planetas, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados, y «Ocultar detrás de techos y árboles» (las líneas no se dibujan sobre lo que no es cielo, como en un planetario).
 - **Lo que vio y lo que calculó.** Un círculo lleno marca la Luna, el Sol o el planeta que se ve en la foto; uno punteado, el que «debería estar aquí, pero no se ve».
 - **«Cómo lo supe».** Si hay una luz grande, dice si es la Luna o, de día, el Sol, y cómo lo supo. Si le falta la fecha o el lugar para estar seguro, los pregunta.
+- **La explicación:** qué se ve, con palabras sencillas, y qué hacer para la próxima foto.
+- **«La IA te recomienda»:** hasta tres cosas que buscar esta noche, hacia dónde están y por qué. Las elige el servidor.
 - **El resumen:** constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo.
-- **«¿Cómo lo hizo?»:** las imágenes de los 5 pasos *de esa foto*, con lo que encontró cada uno.
+- **«¿Cómo lo hizo?»:** lo que hizo cada uno de los 6 pasos *con esa foto*: sus imágenes, su tiempo, sus archivos y, al final, las reglas que decidieron la recomendación.
 
 ## Apuntar al cielo
 
@@ -40,7 +42,7 @@ Lo que se ve en «Apuntar» está calculado, y por eso sus círculos son puntead
 
 {{ captura("planetario", "Planetario: el cielo del 28 de diciembre de 2026 a las 21:00, desde el TESH") }}
 
-{{ captura("como-funciona", "Cómo funciona: los 5 pasos, el reparto cliente-servidor y las métricas") }}
+{{ captura("como-funciona", "Cómo funciona: los 6 pasos, el reparto cliente-servidor y las métricas") }}
 
 {{ captura("entrenamiento", "Fotos de entrenamiento: el conjunto de datos y la herramienta para marcar cuadritos") }}
 

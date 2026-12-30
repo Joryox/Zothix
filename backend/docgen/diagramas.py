@@ -91,8 +91,8 @@ node "Servidor (AWS EC2)                                            " as servido
   component "Caddy\\n(HTTPS e interfaz compilada)" as W
   component "API: Django + Django Ninja\\n(sothix/routers)" as API
   component "Admin de Django\\n(/api/admin)" as ADM
-  component "Inteligencia: los 5 pasos (sothix/services/ia)\\n1 metadatos · 2 segmentacion · 3 deteccion\\n4 reconocimiento y cuerpos · 5 superposicion y calidad" as IA
-  database "Oracle\\n(10 tablas)" as DB
+  component "Inteligencia: los 6 pasos (sothix/services/ia)\\n1 metadatos · 2 segmentacion · 3 deteccion\\n4 reconocimiento y cuerpos · 5 superposicion y calidad\\n6 explicacion y recomendacion" as IA
+  database "Oracle\\n(12 tablas)" as DB
 }
 UI --> W : HTTPS
 W --> API : /api/v1
@@ -186,6 +186,12 @@ corregir la brújula;
     (si se reconocieron las estrellas);
   }
 endif
+partition "6. Explicar y recomendar" {
+  :Decir qué se ve, o qué pasó
+  y qué hacer, sin inventar;
+  :Probar las 8 reglas con lo que habrá en el
+  cielo esta noche y recomendar hasta tres cosas;
+}
 :Guardar el resultado en Oracle (nunca la foto);
 stop
 """)
@@ -202,11 +208,11 @@ database "Oracle" as DB
 U -> UI : elige o toma la fotografía
 UI -> W : POST /analisis (foto, fecha, lugar, sensores)
 W -> API : reenvía por la red privada
-API -> DB : modelo activo y catálogo\\n(se guardan en memoria)
+API -> DB : modelo activo y catálogo (se quedan en\\nmemoria) y las fichas aprobadas
 API -> IA : analizar(foto, catálogo, modelo)
-IA -> IA : pasos 1 a 5
-IA --> API : respuesta (capas, resumen, pasos)\\ny registro
-API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida\\ny cuerpo_reconocido (sin la foto)
+IA -> IA : pasos 1 a 6
+IA --> API : respuesta (capas, resumen, pasos, explicación\\ny recomendaciones) y registro
+API -> DB : INSERT analisis, estrella_reconocida, constelacion_reconocida,\\ncuerpo_reconocido y recomendacion (sin la foto)
 API --> W : JSON
 W --> UI : JSON por HTTPS
 UI -> U : dibuja la foto con las capas
@@ -271,9 +277,11 @@ state "No apta" as NoApta
 state "Estrellas encontradas" as EstrellasEncontradas
 state "Sol reconocido" as SolReconocido
 state "No reconocida" as NoReconocida
+state "Explicada" as Explicada
 state "Guardada en Oracle" as Guardada
 Leida : fecha, lugar y sensores
 CieloSeparado : cuadritos de cielo y de no cielo
+Explicada : qué se ve y qué\\nbuscar esta noche
 NoApta : captura, menos del 8 %\\nde cielo o cielo muy claro
 [*] --> Recibida
 Recibida --> Rechazada : no es una imagen válida
@@ -282,15 +290,16 @@ Leida --> CieloSeparado : paso 2
 CieloSeparado --> NoApta
 CieloSeparado --> EstrellasEncontradas : paso 3
 CieloSeparado --> SolReconocido : de día, pasos 3 y 4
-SolReconocido --> Guardada : no se dibujan\\nconstelaciones
+SolReconocido --> Explicada : no se dibujan\\nconstelaciones
 EstrellasEncontradas --> Reconocida : paso 4, estrellas\\no Luna reconocidas
 EstrellasEncontradas --> NoReconocida : paso 4, sin seguridad
 EstrellasEncontradas --> NoApta : paso 4, sin seguridad\\ny con el cielo muy claro
 Reconocida --> Dibujada : paso 5
 NoReconocida --> Dibujada : paso 5 con brújula\\n(marcada como estimada)
-NoReconocida --> Guardada : sin brújula\\n(no se dibuja ni se califica)
-Dibujada --> Guardada
-NoApta --> Guardada
+NoReconocida --> Explicada : sin brújula\\n(no se dibuja ni se califica)
+Dibujada --> Explicada : paso 6
+NoApta --> Explicada : dice por qué
+Explicada --> Guardada
 Rechazada --> [*] : no se guarda
 Guardada --> [*]
 """)
@@ -342,6 +351,18 @@ class Solucion <<reconocimiento.py>> {
   exito, modo, intento, R, pares
   log_posibilidades, error_px
 }
+class Hechos <<recomendacion.py>> {
+  estrellas, salieron
+  astros, fecha, oscuridad
+}
+class Candidato <<recomendacion.py>> {
+  clave, nombre, tipo
+  magnitud, alt, az
+}
+class Flecha <<recomendacion.py>> {
+  estrellas, hacia
+  texto
+}
 class Resultado <<analisis.py>> {
   respuesta
   registro
@@ -351,6 +372,9 @@ Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
 Resultado ..> Respuesta : "   paso 4 (Luna o Sol)"
+Resultado ..> Hechos : "   paso 6"
+Hechos ..> Candidato : " puntúan a"
+Flecha ..> Candidato : " apunta a"
 Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"
@@ -366,13 +390,13 @@ SECUENCIAS = {"secuencia_analizar": SECUENCIA_ANALIZAR, "secuencia_reconocer": S
 # Nivel de cada tabla en el entidad-relación (de arriba hacia abajo). Con este orden ninguna línea se cruza:
 # arriba las líneas de las constelaciones, luego el catálogo, lo reconocido, el análisis y, abajo, el aprendizaje
 # con las cuentas de Django.
-COLUMNA_ER = {"linea_constelacion": 0, "constelacion": 1, "estrella": 1, "constelacion_reconocida": 2,
-              "estrella_reconocida": 2, "cuerpo_reconocido": 2, "analisis": 3, "modelo": 4, "auth_user": 4, "foto_entrenamiento": 5,
+COLUMNA_ER = {"linea_constelacion": 0, "ficha": 0, "constelacion": 1, "estrella": 1, "constelacion_reconocida": 2,
+              "estrella_reconocida": 2, "cuerpo_reconocido": 2, "recomendacion": 2, "analisis": 3, "modelo": 4, "auth_user": 4, "foto_entrenamiento": 5,
               "bloque_etiquetado": 6}
 
 
 def er(esq: dict, grupo: str | None = None) -> str:
-    """Entidad-relación con pata de gallo desde el esquema real de Oracle. Sin `grupo`: la vista general con las 10
+    """Entidad-relación con pata de gallo desde el esquema real de Oracle. Sin `grupo`: la vista general con las 12
     tablas en sus 3 grupos y solo sus llaves. Con `grupo`: el detalle de ese grupo con todas sus columnas y tipos; las
     tablas de otros grupos a las que apunta aparecen solo con su llave. auth_user es la tabla de cuentas de Django.
     «*» = la columna no puede quedar vacía."""
@@ -436,13 +460,14 @@ def er(esq: dict, grupo: str | None = None) -> str:
                 continue
             uno = c["fk"][0]
             lado_uno = "o|" if c["nulo"] else "||"   # el lado «uno»: opcional si la llave foránea puede ser nula
+            muchos = "|" if c["unico"] else "{"      # si la llave foránea no se repite, hay una como máximo
             etiqueta = f' : "  {c["nombre"]}"' if dobles[(t, uno)] > 1 else ""
             if COLUMNA_ER[t] == COLUMNA_ER[uno]:
-                lineas.append(f"{uno} {lado_uno[::-1]}-[norank]-o{{ {t}{etiqueta}")
+                lineas.append(f"{uno} {lado_uno[::-1]}-[norank]-o{muchos} {t}{etiqueta}")
             elif COLUMNA_ER[t] < COLUMNA_ER[uno]:
-                lineas.append(f"{t} }}o--{lado_uno} {uno}{etiqueta}")
+                lineas.append(f"{t} {'|' if c['unico'] else '}'}o--{lado_uno} {uno}{etiqueta}")
             else:
-                lineas.append(f"{uno} {lado_uno[::-1]}--o{{ {t}{etiqueta}")
+                lineas.append(f"{uno} {lado_uno[::-1]}--o{muchos} {t}{etiqueta}")
     nombre = "er" if grupo is None else "er_" + {"Catálogo": "catalogo", "Análisis": "analisis", "Aprendizaje": "aprendizaje"}[grupo]
     return _uml(nombre, "\n".join(lineas))
 

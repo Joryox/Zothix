@@ -32,6 +32,7 @@
 - {t: "Kabsch (algoritmo de)", d: "Forma de calcular la rotación que mejor lleva un grupo de puntos sobre otro, con la descomposición SVD de una matriz."}
 - {t: "KD-tree (árbol KD)", d: "Estructura de datos que encuentra los elementos más parecidos a uno dado sin revisarlos todos."}
 - {t: "Let's Encrypt", d: "Organización que da certificados HTTPS gratuitos; Caddy los pide y los renueva solo."}
+- {t: "INFLESZ", d: "Índice de 0 a 100 que dice qué tan fácil se lee un texto en español. Mide el largo de las palabras y de las frases. Desde 65 es «bastante fácil»."}
 - {t: "Lógica difusa", d: "Forma de razonar con grados (un cielo puede ser «algo oscuro») en lugar de cortes duros de sí o no."}
 - {t: "Magnitud", d: "Medida del brillo de una estrella: más pequeña = más brillante. A simple vista se llega a unos 6."}
 - {t: "Mínimos cuadrados", d: "Método para ajustar un modelo a mediciones haciendo lo más pequeña posible la suma de los errores al cuadrado."}

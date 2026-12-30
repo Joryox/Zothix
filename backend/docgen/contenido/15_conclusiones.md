@@ -36,6 +36,7 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 {% endif %}- En «Apuntar», los nombres dependen de la brújula: si falla, salen corridos hasta que se toca «Ajustar». Lejos del centro se separan un poco más, porque el sistema supone el mismo lente para todos los celulares.
 - «Apuntar» se probó con una cámara y una brújula simuladas. Falta medir cuántos grados falla en celulares de verdad.
 - La calidad del cielo es una estimación que depende de la cámara.
+- Las recomendaciones no saben si está nublado ni si un edificio tapa esa parte del cielo.
 - No reconoce objetos que no están en el catálogo (satélites, aviones, galaxias débiles).
 
 ## Trabajo futuro
@@ -56,7 +57,10 @@ SothiX reconoce estrellas, constelaciones, planetas y la Luna en fotografías de
 - Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
 - Zadeh, L. A. (1965). Fuzzy sets. *Information and Control*, 8(3), 338–353.
 - Takagi, T. y Sugeno, M. (1985). Fuzzy identification of systems and its applications to modeling and control. *IEEE Transactions on Systems, Man, and Cybernetics*, 15(1), 116–132.
+- Barrio-Cantalejo, I. M. et al. (2008). Validación de la Escala INFLESZ para evaluar la legibilidad de los textos dirigidos a pacientes. *Anales del Sistema Sanitario de Navarra*, 31(2), 135–152.
 - Astropy Collaboration (2022). The Astropy Project: Sustaining and growing a community-oriented open-source project. *The Astrophysical Journal*, 935(2), 167.
 - Frohn, O. (2015–2024). *d3-celestial: Celestial map with D3.js* (licencia BSD-3). https://github.com/ofrohn/d3-celestial
 - Myers, J. (2024). *pygeomag: A Python port of the World Magnetic Model* (versión 1.1.0, licencia MIT). https://github.com/boxpet/pygeomag
+- Google (2026). *Gemini API Additional Terms of Service*. Consultado en diciembre de 2026. https://ai.google.dev/gemini-api/terms
+- OpenAI (2026). *Terms of Use*. Consultado en diciembre de 2026. https://openai.com/policies/row-terms-of-use/
 - Documentación oficial de Django, Django Ninja, Oracle Database Free, Caddy y Amazon EC2.

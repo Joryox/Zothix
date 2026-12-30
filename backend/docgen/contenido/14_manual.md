@@ -12,7 +12,8 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 3. Esperar unos segundos mientras aparece «El servidor está analizando la foto…».
 4. Ver el resultado: la foto con las constelaciones y los nombres dibujados encima, y el resumen (constelaciones, estrellas más brillantes, planetas, Luna y calidad del cielo). Un círculo lleno marca lo que el sistema vio; uno punteado, lo que solo calculó.
 5. Prender o apagar las capas con sus casillas: constelaciones, nombres, estrellas reconocidas, estrellas del catálogo, Sol, Luna y planetas, horizonte y puntos cardinales, lo que no es cielo, puntos de luz detectados.
-6. Abrir **«¿Cómo lo hizo?»** para ver la imagen de cada uno de los 5 pasos con esa foto.
+6. Leer **«La IA te recomienda»**: hasta tres cosas que buscar esta noche, hacia dónde mirar y por qué.
+7. Abrir **«¿Cómo lo hizo?»** para ver qué hizo cada uno de los 6 pasos con esa foto.
 
 **Si la foto no tiene fecha ni lugar**, se abre la sección «Fecha y lugar (opcional…)»: escribir la fecha y la hora, elegir la ciudad (o usar el GPS) y pulsar «Volver a analizar con estos datos». Para que el lugar se guarde, marcar «Guardar el lugar aproximado (redondeado a unos 11 km) junto con el análisis».
 
@@ -50,7 +51,7 @@ Este capítulo explica cómo se usa SothiX, pantalla por pantalla. Solo se neces
 
 ## Consultar cómo funciona
 
-**Cómo funciona** explica los 5 pasos con la foto de ejemplo, muestra cómo se reparte el trabajo entre el cliente y el servidor, y presenta las métricas medidas: la tabla de los modelos del paso 2 con su matriz de confusión y la exactitud por tipo de foto, y la tasa de reconocimiento del paso 4.
+**Cómo funciona** explica los 6 pasos con la foto de ejemplo, muestra cómo se reparte el trabajo entre el cliente y el servidor, y presenta las métricas medidas: la tabla de los modelos del paso 2 con su matriz de confusión y la exactitud por tipo de foto, y la tasa de reconocimiento del paso 4.
 
 ## Subir y marcar fotos de entrenamiento (equipo)
 

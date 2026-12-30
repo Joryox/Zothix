@@ -126,13 +126,15 @@ La contraseña que pide el último es la de la variable `ORACLE_READONLY_PASSWOR
 |---|---|
 | `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` | Carga las fotos de entrenamiento con sus marcas (si la base está vacía) |
 | `make guardar-marcas` | Pasa a `fotos_entrenamiento/wikimedia/fotos.json` (que sí va a git) las marcas que corrigieron en la pantalla. No copia fotos propias |
+| `make fichas` | Lleva a Oracle las fichas de `backend/sothix/setup/fichas.yaml`. Nunca borra ni marca una como revisada |
+| `make guardar-fichas` | Pasa a ese archivo (que sí va a git) las fichas que aprobaron en el admin |
 | `make entrenar` | Entrena y compara los 3 modelos del paso 2 contra la regla; activa el mejor en la validación cruzada (unos 25 minutos) |
-| `make evaluar` | Mide el reconocimiento con 300 cielos simulados y las fotos reales (de 10 a 15 minutos) |
+| `make evaluar` | Mide el reconocimiento con 300 cielos simulados y las fotos reales, y revisa las explicaciones (unos 15 minutos) |
 | `make test` | Pruebas del servidor (pytest) y de la interfaz (Vitest). Necesita Oracle encendido |
 | `make lint` | Revisa el estilo del código (ruff y ESLint) |
 | `make docs` | Regenera los diagramas y el PDF en `Entrega_SothiX/Documentacion_SothiX.pdf` |
 | `python -m docgen --capturas` | Vuelve a tomar las capturas de las 5 pantallas (con `make api` y `make web` encendidos; dentro de `backend/`, con `.venv/bin/python`) |
-| `python -m docgen.pasos` | Vuelve a dibujar las imágenes de los 5 pasos de la foto de ejemplo |
+| `python -m docgen.pasos` | Vuelve a dibujar las imágenes de los pasos con la foto de ejemplo |
 | `python -m docgen.servidor https://<dominio>` | Mide el servidor de AWS desde fuera (HTTPS, tiempos, puertos) para el objetivo E4 |
 | `make coherencia` | Comprueba que la base, el código, los diagramas y el documento digan lo mismo |
 | `make guia` | Regenera esta hoja y las demás hojas de apoyo en `guia_personal/` |

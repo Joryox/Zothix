@@ -94,6 +94,12 @@ corregir la brújula;
     (si se reconocieron las estrellas);
   }
 endif
+partition "6. Explicar y recomendar" {
+  :Decir qué se ve, o qué pasó
+  y qué hacer, sin inventar;
+  :Probar las 8 reglas con lo que habrá en el
+  cielo esta noche y recomendar hasta tres cosas;
+}
 :Guardar el resultado en Oracle (nunca la foto);
 stop
 @enduml

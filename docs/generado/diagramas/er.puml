@@ -58,6 +58,12 @@ entity "linea_constelacion" as linea_constelacion {
   * estrella_fin <<FK>>
   * estrella_inicio <<FK>>
 }
+entity "ficha" as ficha {
+  * clave : nvarchar2(10) <<PK>>
+  --
+  constelacion <<FK>>
+  (9 columnas más)
+}
 }
 package "Análisis" {
 entity "analisis" as analisis {
@@ -82,6 +88,12 @@ entity "constelacion_reconocida" as constelacion_reconocida {
   (1 columna más)
 }
 entity "cuerpo_reconocido" as cuerpo_reconocido {
+  * id : number(19) <<PK>>
+  --
+  * analisis <<FK>>
+  (6 columnas más)
+}
+entity "recomendacion" as recomendacion {
   * id : number(19) <<PK>>
   --
   * analisis <<FK>>
@@ -113,6 +125,7 @@ constelacion ||-[norank]-o{ estrella
 linea_constelacion }o--|| constelacion
 linea_constelacion }o--|| estrella : "  estrella_fin"
 linea_constelacion }o--|| estrella : "  estrella_inicio"
+ficha |o--o| constelacion
 analisis }o--o| auth_user
 analisis }o--o| modelo
 estrella_reconocida }o--|| analisis
@@ -120,6 +133,7 @@ estrella ||--o{ estrella_reconocida
 constelacion_reconocida }o--|| analisis
 constelacion ||--o{ constelacion_reconocida
 cuerpo_reconocido }o--|| analisis
+recomendacion }o--|| analisis
 auth_user |o--o{ foto_entrenamiento : "  revisada_por"
 auth_user |o--o{ foto_entrenamiento : "  subida_por"
 foto_entrenamiento ||--o{ bloque_etiquetado

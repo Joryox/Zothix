@@ -100,6 +100,17 @@ entity "cuerpo_reconocido" as cuerpo_reconocido {
   separacion : float(126)
   * analisis : number(19) <<FK>>
 }
+entity "recomendacion" as recomendacion {
+  * id : number(19) <<PK>>
+  --
+  * orden : number(11)
+  nombre : nvarchar2(40)
+  tipo : nvarchar2(12)
+  * puntaje : float(126)
+  * regla : number(11)
+  porque : nvarchar2(200)
+  * analisis : number(19) <<FK>>
+}
 }
 entity "auth_user (Django)" as auth_user {
   * id : number(11) <<PK>>
@@ -120,4 +131,5 @@ estrella ||--o{ estrella_reconocida
 constelacion_reconocida }o--|| analisis
 constelacion ||--o{ constelacion_reconocida
 cuerpo_reconocido }o--|| analisis
+recomendacion }o--|| analisis
 @enduml

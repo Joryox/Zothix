@@ -21,9 +21,10 @@ Todos los comandos se ejecutan desde la carpeta del proyecto. `make help` muestr
 | 4 | `make db-init` | Crea los usuarios `SOTHIX` y `SOTHIX_LECTOR` en Oracle |
 | 5 | `make migrate` | Crea las tablas con las migraciones de Django |
 | 6 | `make catalogo` | Carga las {{ num(catalogo.estrellas) }} estrellas, {{ catalogo.constelaciones }} constelaciones y {{ catalogo.lineas }} líneas |
-| 7 | `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` | Carga las fotos de entrenamiento con sus marcas |
-| 8 | `make entrenar` | Entrena y compara los modelos del paso 2 y activa el mejor |
-| 9 | `make api` y `make web` | Enciende la API (puerto 8000) y la interfaz (http://127.0.0.1:5173) |
+| 7 | `make fichas` | Carga las fichas que explican cada cosa del cielo |
+| 8 | `make importar-fotos CARPETA=fotos_entrenamiento/wikimedia` | Carga las fotos de entrenamiento con sus marcas |
+| 9 | `make entrenar` | Entrena y compara los modelos del paso 2 y activa el mejor |
+| 10 | `make api` y `make web` | Enciende la API (puerto 8000) y la interfaz (http://127.0.0.1:5173) |
 
 Para comprobar: `make test` corre las pruebas, `make evaluar` mide el reconocimiento y `make docs` vuelve a generar este documento.
 

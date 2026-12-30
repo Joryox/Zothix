@@ -80,6 +80,18 @@ class Solucion <<reconocimiento.py>> {
   exito, modo, intento, R, pares
   log_posibilidades, error_px
 }
+class Hechos <<recomendacion.py>> {
+  estrellas, salieron
+  astros, fecha, oscuridad
+}
+class Candidato <<recomendacion.py>> {
+  clave, nombre, tipo
+  magnitud, alt, az
+}
+class Flecha <<recomendacion.py>> {
+  estrellas, hacia
+  texto
+}
 class Resultado <<analisis.py>> {
   respuesta
   registro
@@ -89,6 +101,9 @@ Resultado ..> Separacion : "      paso 2"
 Resultado ..> Deteccion : "   paso 3"
 Resultado ..> Solucion : "   paso 4"
 Resultado ..> Respuesta : "   paso 4 (Luna o Sol)"
+Resultado ..> Hechos : "   paso 6"
+Hechos ..> Candidato : " puntúan a"
+Flecha ..> Candidato : " apunta a"
 Respuesta ..> LuzGrande : " habla de"
 Metadatos -- Foto : " describe"
 Modelo ..> Separacion : " la produce"

@@ -263,6 +263,125 @@
   ],
   "filas": 741
  },
+ "ficha": {
+  "columnas": [
+   {
+    "nombre": "clave",
+    "tipo": "NVARCHAR2(10)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "NVARCHAR2(40)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "que_es",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "como_encontrarla",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "dato",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fuente",
+    "tipo": "NVARCHAR2(120)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "fuente_url",
+    "tipo": "NVARCHAR2(300)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "aprobada",
+    "tipo": "NUMBER(1)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "revisada_por",
+    "tipo": "NVARCHAR2(150)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "revisada",
+    "tipo": "TIMESTAMP(6)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "constelacion",
+    "tipo": "NVARCHAR2(3)",
+    "nulo": true,
+    "pk": false,
+    "fk": [
+     "constelacion",
+     "abreviatura"
+    ],
+    "unico": true
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "sys_c0010205",
+    "unico": true,
+    "columnas": [
+     "clave"
+    ]
+   },
+   {
+    "nombre": "sys_c0010206",
+    "unico": true,
+    "columnas": [
+     "constelacion"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010203",
+    "sql": "\"APROBADA\" IN (0,1)"
+   }
+  ],
+  "unicas": [],
+  "filas": 37
+ },
  "analisis": {
   "columnas": [
    {
@@ -818,6 +937,118 @@
    [
     "analisis",
     "cuerpo"
+   ]
+  ],
+  "filas": 0
+ },
+ "recomendacion": {
+  "columnas": [
+   {
+    "nombre": "id",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": true,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "orden",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "nombre",
+    "tipo": "NVARCHAR2(40)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "tipo",
+    "tipo": "NVARCHAR2(12)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "puntaje",
+    "tipo": "FLOAT(126)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "regla",
+    "tipo": "NUMBER(11)",
+    "nulo": false,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "porque",
+    "tipo": "NVARCHAR2(200)",
+    "nulo": true,
+    "pk": false,
+    "fk": null,
+    "unico": false
+   },
+   {
+    "nombre": "analisis",
+    "tipo": "NUMBER(19)",
+    "nulo": false,
+    "pk": false,
+    "fk": [
+     "analisis",
+     "id"
+    ],
+    "unico": false
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "recomendacion_unica",
+    "unico": true,
+    "columnas": [
+     "analisis",
+     "orden"
+    ]
+   },
+   {
+    "nombre": "recomendac_analisis_b0145a6c",
+    "unico": false,
+    "columnas": [
+     "analisis"
+    ]
+   },
+   {
+    "nombre": "sys_c0010214",
+    "unico": true,
+    "columnas": [
+     "id"
+    ]
+   }
+  ],
+  "checks": [
+   {
+    "nombre": "sys_c0010212",
+    "sql": "\"ORDEN\" >= 0"
+   },
+   {
+    "nombre": "sys_c0010213",
+    "sql": "\"REGLA\" >= 0"
+   }
+  ],
+  "unicas": [
+   [
+    "analisis",
+    "orden"
    ]
   ],
   "filas": 0

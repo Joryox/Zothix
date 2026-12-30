@@ -1,5 +1,5 @@
 """python -m docgen [--pruebas] [--capturas] [--entrega] [--guia] [--solo-pdf]
-(sin banderas: diagramas, imágenes de los 5 pasos y PDF)"""
+(sin banderas: diagramas, imágenes de los pasos y PDF)"""
 import argparse
 from pathlib import Path
 

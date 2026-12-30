@@ -12,13 +12,14 @@ Una fotografía del cielo tomada con un celular muestra puntos de luz, pero no d
 
 ## La solución en 30 segundos
 
-El servidor resuelve el problema en **5 pasos**, los mismos en el código, en la pantalla «Cómo funciona», en los diagramas y en este documento:
+El servidor resuelve el problema en **6 pasos**, los mismos en el código, en la pantalla «Cómo funciona», en los diagramas y en este documento:
 
 1. **Leer la foto:** la fecha, la hora, el lugar y hacia dónde apuntaba, si la foto o el celular los traen.
 2. **Separar el cielo** de lo que no es cielo (techos, árboles, edificios), con un modelo de aprendizaje automático entrenado con fotos en las que ya está marcado qué es cielo y qué no.
 3. **Encontrar las estrellas:** los puntos de luz que hay dentro del cielo, con su posición y su brillo. De día no se ven, y entonces busca el Sol.
 4. **Reconocer las estrellas:** comparar los triángulos que forman las estrellas de la foto con los triángulos de un catálogo de {{ num(catalogo.estrellas) }} estrellas, y aceptar la respuesta solo si el teorema de Bayes dice que es muchísimo más probable que una coincidencia. La Luna, el Sol y los planetas se reconocen aparte, con reglas.
 5. **Dibujar y evaluar:** poner cada constelación, estrella, planeta y la Luna en su píxel, y estimar qué tan oscuro es el cielo de la foto con lógica difusa.
+6. **Explicar y recomendar:** decir con palabras sencillas qué se ve y qué más buscar esta noche, y por qué. Lo decide un **sistema experto**: un programa que usa las reglas que usaría una persona que sabe del tema.
 
 {{ clave("El sistema siempre separa lo que <strong>vio</strong> de lo que solo <strong>calculó</strong>. Un planetario calcula qué hay arriba a cierta hora; SothiX, además, mira la foto. En la pantalla, un círculo lleno marca lo que vio y uno punteado, lo que solo calculó. Por eso funciona con una foto subida sin ningún dato, y por eso las líneas caen sobre las estrellas reales de la foto.") }}
 
@@ -26,7 +27,7 @@ El servidor resuelve el problema en **5 pasos**, los mismos en el código, en la
 
 SothiX es un sistema **cliente-servidor**: el cálculo lo hace un servidor en internet y el usuario solo necesita un navegador.
 
-- **El servidor** es una computadora de Amazon Web Services (AWS) que corre Django (el programa que recibe las peticiones), la base de datos Oracle y el servidor de páginas Caddy, cada uno en su contenedor de Docker. Ahí viven el catálogo de estrellas, los modelos entrenados y los 5 pasos.
+- **El servidor** es una computadora de Amazon Web Services (AWS) que corre Django (el programa que recibe las peticiones), la base de datos Oracle y el servidor de páginas Caddy, cada uno en su contenedor de Docker. Ahí viven el catálogo de estrellas, los modelos entrenados y los 6 pasos.
 - **El cliente** es el navegador de cualquier celular o computadora. Descarga la interfaz (React) desde el servidor, envía la fotografía y dibuja lo que el servidor le responde.
 
 El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del celular al servidor y de regreso.
@@ -42,6 +43,7 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 - Dibuja planetas, horizonte y puntos cardinales cuando sabe la fecha y el lugar. Si con esos datos la Luna debía estar en otra parte, avisa que la fecha o el lugar no cuadran con la foto.
 - Muestra en vivo, sobre la imagen de la cámara del celular, cómo se llama lo que hay en el cielo hacia donde apunta.
 - Estima la calidad del cielo (urbano, suburbano, rural o muy oscuro).
+- Explica con palabras sencillas qué se ve y recomienda hasta tres cosas que buscar esta noche, con su porqué.
 - Muestra un planetario con el cielo de cualquier momento, visto desde una ciudad de México o desde la ubicación del usuario.
 - Permite al equipo subir y marcar fotos de entrenamiento, entrenar los modelos y comparar sus resultados.
 - Corre en un servidor de AWS con HTTPS.
@@ -63,7 +65,7 @@ El capítulo 5 explica dónde corre cada parte y cómo viaja una fotografía del
 | 5. Arquitectura cliente-servidor y despliegue en AWS | ¿Dónde corre cada parte? |
 | 6. Diseño | ¿Cómo está organizado el código? |
 | 7. Base de datos | ¿Qué se guarda en Oracle? |
-| 8. Visión, aprendizaje automático e inteligencia artificial | ¿Cómo funciona cada uno de los 5 pasos y cuánto acierta? |
+| 8. Visión, aprendizaje automático e inteligencia artificial | ¿Cómo funciona cada uno de los 6 pasos y cuánto acierta? |
 | 9. Interfaz | ¿Qué ve el usuario? |
 | 10. API | ¿Qué rutas ofrece el servidor? |
 | 11. Pruebas y resultados | ¿Cómo se sabe que funciona? |

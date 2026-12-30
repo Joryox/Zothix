@@ -1,4 +1,4 @@
-"""Las imágenes de los 5 pasos de una fotografía de ejemplo, para el documento: analiza de verdad la foto de
+"""Las imágenes de los pasos 1 a 5 de una fotografía de ejemplo y lo que dice el paso 6, para el documento: analiza de verdad la foto de
 frontend/public/ejemplos (la del botón de ejemplo «Orión y la Vía Láctea» de la pantalla Analizar) con el catálogo y el
 modelo activo de Oracle, y dibuja con PIL lo que devolvió cada paso. Así las figuras del capítulo de inteligencia
 artificial son la salida real del sistema, no ilustraciones.
@@ -19,15 +19,18 @@ import django  # noqa: E402
 
 django.setup()
 
+from datetime import datetime  # noqa: E402
+
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from sothix.services.ia import analisis  # noqa: E402
+from sothix.services.ia import analisis, metadatos  # noqa: E402
 from sothix_web import datos  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 EJEMPLO = RAIZ / "frontend" / "public" / "ejemplos" / "via_lactea.jpg"
 CREDITO = "Foto: Pulperm Phungprachit, Wikimedia Commons, CC BY-SA 4.0"
 SALIDA = RAIZ / "docs" / "generado" / "pasos"
+NOCHE = metadatos.fecha_con_zona(datetime(2027, 1, 6, 21))     # para qué noche se pide la recomendación del ejemplo
 FUENTES = Path("/usr/share/fonts/truetype/dejavu")
 # Colores parecidos a los de la pantalla Analizar (frontend/src/components/Visor.tsx).
 LINEA, NOMBRE, ESTRELLA, PLANETA, LUNA, HORIZONTE, NO_CIELO, DETECTADA = (
@@ -124,8 +127,24 @@ def paso5(foto: Image.Image, capas: dict, astros: list[dict]) -> Image.Image:
     return img
 
 
+def paso6(r: dict) -> dict:
+    """Lo que explica y recomienda, y la cuenta del primer puntaje."""
+    e, lista = r["explicacion"], r["recomendacion"]["lista"]
+    salida = dict(explicacion=[t for t in (*e["que_ves"], e["oscuridad"]) if t], cuando="6 de enero de 2027 a las 9 de la noche",
+                  recomendacion=len(lista), recomendacion_filas=[[x["nombre"][0].upper() + x["nombre"][1:], x["donde"], x["porque"],
+                                                                  f"{x['puntaje']:.2f}"] for x in lista], cuenta="")
+    if lista:
+        x = lista[0]
+        cuales = ", ".join(f"la {y['regla']} en {y['fuerza']:g}" for y in x["reglas"])
+        arriba = " + ".join(f"{y['fuerza']:g} × {y['valor']:g}" for y in x["reglas"])
+        abajo = " + ".join(f"{y['fuerza']:g}" for y in x["reglas"])
+        salida["cuenta"] = (f"{salida['recomendacion_filas'][0][0]} cumple estas reglas: {cuales}. Su puntaje es "
+                            f"({arriba}) ÷ ({abajo}) = {x['puntaje']:.2f}.")
+    return salida
+
+
 def generar(foto_ejemplo: Path = EJEMPLO, salida: Path = SALIDA) -> dict:
-    r = analisis.analizar(foto_ejemplo.read_bytes(), datos.catalogo(), datos.modelo_activo()).respuesta
+    r = analisis.analizar(foto_ejemplo.read_bytes(), datos.catalogo(), datos.modelo_activo(), ahora=NOCHE).respuesta
     salida.mkdir(parents=True, exist_ok=True)
     foto = _foto(r)
     imagenes = {1: foto, 2: paso2(foto, _paso(r, 2)["datos"])}
@@ -143,6 +162,7 @@ def generar(foto_ejemplo: Path = EJEMPLO, salida: Path = SALIDA) -> dict:
                    constelaciones=r["constelaciones"], estrellas=len(r["estrellas"]),
                    calidad=None if not r["calidad"] else dict(categoria=r["calidad"]["categoria"],
                                                               indice=r["calidad"]["indice"]),
+                   **paso6(r),
                    pasos=[dict(n=p["n"], titulo=p["titulo"], resumen=p["resumen"],
                                imagen=f"paso{p['n']}.jpg" if p["n"] in imagenes else None) for p in r["pasos"]])
     (salida / "pasos.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding="utf-8")
