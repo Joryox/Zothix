@@ -162,7 +162,7 @@ td.mono { white-space: nowrap; }
 .chip.ok { color: var(--ok); border-color: var(--ok); }
 label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1); }
 
-/* ---- Los 5 pasos (Inicio, «¿Cómo lo hizo?» y «Cómo funciona») ---- */
+/* ---- Los 6 pasos (Inicio, «¿Cómo lo hizo?» y «Cómo funciona») ---- */
 .num { display: inline-grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; margin-right: var(--s1); border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .85em; font-weight: 600; }
 .pasos-inicio { list-style: none; padding: 0; display: grid; gap: var(--s2); }
 .pasos-inicio li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s2); align-items: center; }
@@ -202,6 +202,9 @@ label.campo.en-linea { display: inline-flex; align-items: center; gap: var(--s1)
 .lista-pasos-corta { margin-top: var(--s1); color: var(--text-muted); }
 .resultado { display: grid; gap: var(--s3); }
 .resultado .grande::first-letter { text-transform: uppercase; }
+
+.recomendadas { padding-left: 1.4em; display: grid; gap: var(--s2); }
+.recomendadas .pista { display: block; }
 
 /* ---- El visor: la foto con las capas dibujadas encima (un SVG con las mismas coordenadas que la foto) ---- */
 .visor { display: grid; gap: var(--s2); }

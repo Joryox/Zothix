@@ -1,14 +1,15 @@
-import type { Calidad, MateriaClave, Metadatos, Resultado } from "../api";
+import type { Calidad, MateriaClave, Metadatos, Recomendada, Resultado } from "../api";
 import { Materia, Medidor } from "./ui";
 import { NOMBRES_CAPAS, Visor, type Capa } from "./Visor";
 
-/** Qué materia y qué técnica usa cada uno de los 5 pasos (lo mismo que dicen «Cómo funciona» y el documento). */
+/** Qué materia y qué técnica usa cada uno de los 6 pasos (lo mismo que dicen «Cómo funciona» y el documento). */
 export const PASOS: { n: number; titulo: string; tecnica: string; materias: MateriaClave[] }[] = [
   { n: 1, titulo: "Leer la foto", tecnica: "Metadatos de la foto (EXIF) o los sensores del celular", materias: [] },
   { n: 2, titulo: "Separar el cielo", tecnica: "Modelo entrenado que clasifica cuadritos de 32 px", materias: ["VCML"] },
   { n: 3, titulo: "Encontrar las estrellas", tecnica: "Diferencia de gaussianas, umbral y centro de cada mancha de luz. El Sol, con tres redes neuronales pequeñas", materias: ["VCML"] },
   { n: 4, titulo: "Reconocer las estrellas", tecnica: "Triángulos de estrellas, búsqueda en un árbol KD y probabilidad (Bayes). La Luna, el Sol y los planetas, con reglas", materias: ["IA"] },
   { n: 5, titulo: "Dibujar y evaluar", tecnica: "Proyección de la cámara (visión) y lógica difusa (inteligencia artificial)", materias: ["VCML", "IA"] },
+  { n: 6, titulo: "Explicar y recomendar", tecnica: "Sistema experto: hechos, reglas y lógica difusa para decidir cuál pesa más", materias: ["IA"] },
 ];
 
 const TODAS = Object.keys(NOMBRES_CAPAS) as Capa[];
@@ -69,17 +70,32 @@ function Difusa({ q }: { q: Calidad }) {
   );
 }
 
-/** «¿Cómo lo hizo?»: los 5 pasos con lo que el servidor hizo con ESTA foto. */
+/** Las reglas del sistema experto que eligieron la primera recomendación, de la que más pesó a la que menos. */
+function Experto({ x }: { x: Recomendada }) {
+  return (
+    <div className="difusa">
+      <h3>Reglas que se cumplieron con {x.nombre}</h3>
+      <ul className="reglas">
+        {[...x.reglas].sort((a, b) => b.fuerza * b.valor - a.fuerza * a.valor).map((q) => (
+          <li key={q.regla}><span>Si {q.si} → conviene {fmt(q.valor, 2)}</span><span className="mono">fuerza {fmt(q.fuerza, 2)}</span></li>
+        ))}
+      </ul>
+      <p>Promedio de las conclusiones pesado por su fuerza: <strong>{fmt(x.puntaje, 2)}</strong> de 1.</p>
+    </div>
+  );
+}
+
+/** «¿Cómo lo hizo?»: los 6 pasos con lo que el servidor hizo con ESTA foto. */
 export function ComoLoHizo({ r }: { r: Resultado }) {
   const p = Object.fromEntries(r.pasos.map((x) => [x.n, x]));
   const d2 = p[2]?.datos as { modelo_nombre?: string; fraccion?: number } | undefined;
   const d3 = p[3]?.datos as { total: number; ruido: number; umbral: number; brillo_fondo: number; rechazadas: Record<string, number> } | undefined;
-  const d4 = p[4]?.datos as { hipotesis: number; confianza_log10: number | null; error_px: number | null; campo: number[] | null; k1: number | null; segundos: number } | undefined;
+  const d4 = p[4]?.datos as { hipotesis: number; confianza_log10: number | null; error_px: number | null; campo: number[] | null; k1: number | null } | undefined;
   const d5 = p[5]?.datos as { calidad: Calidad | null } | undefined;
   return (
     <section className="glass card como-lo-hizo" aria-labelledby="como-lo-hizo">
       <h2 id="como-lo-hizo">¿Cómo lo hizo?</h2>
-      <p className="muted">Los 5 pasos que hizo el servidor con esta foto. El navegador solo recibe el resultado y lo dibuja.</p>
+      <p className="muted">Los 6 pasos que hizo el servidor con esta foto. El navegador solo recibe el resultado y lo dibuja.</p>
       <ol className="pasos">
         {PASOS.map((paso) => {
           const hecho = p[paso.n];
@@ -110,13 +126,14 @@ export function ComoLoHizo({ r }: { r: Resultado }) {
                   {r.reconocida ? <Visor r={r} fijas={solo("reconocidas", "lineas", "nombres", "soloCielo")} controles={false} altoMax="420px" titulo="Las estrellas reconocidas con las figuras de sus constelaciones" />
                     : r.astros.some((a) => a.visto) && <Visor r={r} fijas={solo("planetas")} controles={false} altoMax="420px" titulo={r.sol ? "El Sol reconocido" : "La Luna reconocida"} />}
                   {d4.hipotesis != null && <p className="pista">
-                    Se probaron {d4.hipotesis.toLocaleString("es-MX")} orientaciones en {fmt(d4.segundos, 2)} s.
+                    Se probaron {d4.hipotesis.toLocaleString("es-MX")} orientaciones en {fmt(hecho.segundos, 2)} s.
                     {d4.confianza_log10 != null && ` La mejor es 10^${fmt(d4.confianza_log10, 0)} veces más probable que una coincidencia por casualidad (se exige 10^9 a ciegas y 10^6 con la brújula).`}
                     {d4.campo && ` Campo de visión: ${fmt(d4.campo[0], 0)}° × ${fmt(d4.campo[1], 0)}°.`}
                   </p>}
                 </>
               )}
               {hecho && paso.n === 5 && d5?.calidad && <Difusa q={d5.calidad} />}
+              {hecho && paso.n === 6 && r.recomendacion.lista[0] && <Experto x={r.recomendacion.lista[0]} />}
             </li>
           );
         })}

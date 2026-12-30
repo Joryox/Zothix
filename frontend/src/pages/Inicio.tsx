@@ -19,7 +19,7 @@ export default function Inicio() {
       </section>
 
       <section className="glass card" aria-labelledby="pasos-inicio">
-        <h2 id="pasos-inicio">Cómo lo hace, en 5 pasos</h2>
+        <h2 id="pasos-inicio">Cómo lo hace, en 6 pasos</h2>
         <ol className="pasos-inicio">
           {PASOS.map((p) => (
             <li key={p.n}>

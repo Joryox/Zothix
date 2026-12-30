@@ -3,8 +3,9 @@ import axe from "axe-core";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { conReintento, ErrorApi, explicarFalla } from "../api";
+import { conReintento, ErrorApi, explicarFalla, type Resultado } from "../api";
 import { Etiquetador } from "../components/Etiquetador";
+import { Explicacion, Recomendacion } from "../components/Explicacion";
 import { Modal } from "../components/Modal";
 import { ProveedorSesion } from "../components/Sesion";
 import { Visor } from "../components/Visor";
@@ -88,7 +89,7 @@ describe("visor", () => {
 });
 
 describe("analizar", () => {
-  it("envia_la_foto_y_muestra_el_resultado_con_los_5_pasos", async () => {
+  it("envia_la_foto_y_muestra_el_resultado_con_los_6_pasos", async () => {
     let enviado: FormData | null = null;
     vi.stubGlobal("fetch", vi.fn(fetchFalso({
       "/api/v1/lugares": LUGARES,
@@ -99,16 +100,20 @@ describe("analizar", () => {
     const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
     const archivo = new File([new Uint8Array([255, 216, 255])], "cielo.jpg", { type: "image/jpeg" });
     fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [archivo] } });
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Reconocí 3 estrellas de Orión"));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Estás viendo a Orión."));
     expect(enviado).not.toBeNull();
     expect((enviado as unknown as FormData).get("foto")).toBeTruthy();
     expect((enviado as unknown as FormData).get("compartir_lugar")).toBe("false");   // el lugar se guarda solo con permiso
     expect(screen.getByText("¿Cómo lo hizo?")).toBeTruthy();
-    for (const t of ["Leer la foto", "Separar el cielo", "Encontrar las estrellas", "Reconocer las estrellas", "Dibujar y evaluar"]) {
+    for (const t of ["Leer la foto", "Separar el cielo", "Encontrar las estrellas", "Reconocer las estrellas", "Dibujar y evaluar", "Explicar y recomendar"]) {
       expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     }
     expect(screen.getByText(/se exige 10\^9 a ciegas/)).toBeTruthy();       // paso 4: la regla de Bayes
     expect(screen.getByText(/fuerza 0[.,]70/)).toBeTruthy();                      // paso 5: la regla difusa que disparó
+    // Lo que recomienda y por qué; en el paso 6, las reglas que se cumplieron, primero la que más pesó.
+    expect(screen.getByText("Busca a Sirio.").parentElement?.textContent).toContain("Por qué: En tu foto, el cinturón de Orión apunta hacia ahí.");
+    expect([...container.querySelectorAll(".pasos li:last-child .reglas li")].map((x) => x.textContent)).toEqual([
+      "Si una figura de la foto apunta hacia ella → conviene 1.00fuerza 1.00", "Si brilla mucho y está a media altura → conviene 0.70fuerza 0.60"]);
     expect(screen.getByText(/análisis n.º 41 guardado/)).toBeTruthy();
     expect(await sinViolaciones(container)).toEqual([]);
   });
@@ -120,7 +125,7 @@ describe("analizar", () => {
     const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
     fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "luna.jpg", { type: "image/jpeg" })] } });
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Parece la Luna"));
-    expect(screen.getByText(/es la única luz grande rodeada de puro cielo/)).toBeTruthy();
+    expect(screen.getByText(/Es la única luz grande rodeada de puro cielo/)).toBeTruthy();
     expect(screen.getByText(/¿Cuándo y dónde la tomaste\?/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Escribir la fecha y el lugar" }));
     expect(document.activeElement).toBe(screen.getByLabelText(/Fecha y hora en que se tomó/));
@@ -135,7 +140,7 @@ describe("analizar", () => {
     fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "dia.jpg", { type: "image/jpeg" })] } });
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Casi seguro es el Sol"));
     expect(screen.getByText(/Nunca lo mires directo/)).toBeTruthy();
-    expect(screen.getByText(/su luz se parece mucho a la del Sol/)).toBeTruthy();
+    expect(screen.getByText(/Su luz se parece mucho a la del Sol/)).toBeTruthy();
     expect(container.querySelectorAll(".capa-planetas circle.sun.visto").length).toBe(2);      // en la foto grande y en el paso 4
     expect(screen.queryByText(/orientaciones en/)).toBeNull();                                 // de día no se buscan estrellas
     expect(screen.getByText("No se hizo: el análisis se detuvo antes.")).toBeTruthy();         // el paso 5
@@ -154,6 +159,36 @@ describe("analizar", () => {
   });
 });
 
+describe("explicación y recomendaciones", () => {
+  const pintar = (cambio: Partial<Resultado["explicacion"]>) =>
+    render(<MemoryRouter><Explicacion r={{ ...RESULTADO, explicacion: { ...RESULTADO.explicacion, ...cambio } }} escribirDatos={() => undefined} /></MemoryRouter>);
+
+  it("la_ficha_aprobada_sale_con_su_fuente", () => {
+    const ficha = { clave: "Ori", nombre: "Orión", que_es: "Es un cazador.", como_encontrarla: "Busca tres estrellas en fila.", dato: "Betelgeuse es roja.", fuente: "NOIRLab", fuente_url: "https://noirlab.edu/x/" };
+    pintar({ ficha });
+    expect(screen.getByText(/Busca tres estrellas en fila\. Betelgeuse es roja\./)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Fuente" }).getAttribute("href")).toBe("https://noirlab.edu/x/");
+  });
+
+  it("avisa_si_los_datos_no_cuadran_y_da_un_consejo", () => {
+    pintar({ aviso: "La fecha o el lugar no cuadran con la foto.", consejos: [{ texto: "Aléjate de los focos y verás más estrellas.", medido: "índice 0.2" }] });
+    expect(screen.getByText("La fecha o el lugar no cuadran con la foto.")).toBeTruthy();
+    expect(screen.getByText("Para la próxima foto:").parentElement?.textContent).toContain("Aléjate de los focos");
+  });
+
+  it("sin_lugar_dice_cual_supuso", async () => {
+    const { container } = render(<Recomendacion noche={{ ...RESULTADO.recomendacion, cuando: "Esta noche, a las 9", lugar: "Ciudad de México", lugar_supuesto: true, nota: "Supuse que miras desde Ciudad de México." }} />);
+    expect(screen.getByText("Esta noche, a las 9. Supuse que miras desde Ciudad de México.")).toBeTruthy();
+    expect(container.querySelectorAll(".recomendadas li").length).toBe(2);
+    expect(await sinViolaciones(container)).toEqual([]);
+  });
+
+  it("si_no_hay_nada_que_recomendar_lo_dice", () => {
+    render(<Recomendacion noche={{ ...RESULTADO.recomendacion, lista: [] }} />);
+    expect(screen.getByText(/no hay nada que se vea bien/)).toBeTruthy();
+  });
+});
+
 describe("cuando algo falla", () => {
   it("si_se_corta_la_red_reintenta_una_vez_con_la_misma_foto", async () => {
     let veces = 0;
@@ -167,7 +202,7 @@ describe("cuando algo falla", () => {
     const { container } = render(<MemoryRouter><Analizar /></MemoryRouter>);
     fireEvent.change(container.querySelector("input[type=file]") as HTMLInputElement, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
     await waitFor(() => expect(screen.getByText(/Lo intento otra vez/)).toBeTruthy());
-    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Reconocí 3 estrellas"), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Estás viendo a Orión"), { timeout: 5000 });
     expect(veces).toBe(2);
   }, 8000);
 
@@ -206,11 +241,11 @@ describe("páginas", () => {
     expect(screen.getByRole("link", { name: "Zona del equipo" }).getAttribute("href")).toBe("/entrenamiento");
   });
 
-  it("inicio_tiene_una_sola_accion_principal_y_los_5_pasos", async () => {
+  it("inicio_tiene_una_sola_accion_principal_y_los_6_pasos", async () => {
     const { container } = render(<MemoryRouter><Inicio /></MemoryRouter>);
     expect(container.querySelectorAll(".btn.primary").length).toBe(1);
     expect(screen.getByRole("link", { name: "Subir una foto" }).getAttribute("href")).toBe("/analizar");   // una computadora no tiene brújula
-    expect(container.querySelectorAll(".pasos-inicio li").length).toBe(5);
+    expect(container.querySelectorAll(".pasos-inicio li").length).toBe(6);
     expect(await sinViolaciones(container)).toEqual([]);
   });
 

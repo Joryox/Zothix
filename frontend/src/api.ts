@@ -93,7 +93,7 @@ export interface Metadatos {
   fecha: string | null; lat: number | null; lon: number | null; rumbo: number | null; altura: number | null;
   giro: number | null; camara: string | null; origen: string; campo_deg: number | null; focal_35mm: number | null;
 }
-export interface Paso { n: number; titulo: string; resumen: string; datos: Record<string, unknown> }
+export interface Paso { n: number; titulo: string; verbo: "Ve" | "Reconoce" | "Explica"; segundos: number; modulos: string[]; resumen: string; datos: Record<string, unknown> }
 export interface EstrellaCapa { hip: number; x: number; y: number; magnitud: number; color_bv: number; nombre: string | null; designacion: string | null }
 export interface Capas {
   lineas: { constelacion: string; tramos: Punto[][] }[];
@@ -113,7 +113,7 @@ export interface Planeta {
   nombre: string; clave: string; ra: number; dec: number; magnitud: number; constelacion: string; como_verlo: string;
   alt?: number; az?: number; direccion?: string; sobre_horizonte?: boolean; se_ve: boolean | null;
   distancia_ua: number; distancia_luz_min: number; diametro_arcseg: number; iluminacion: number;
-  inclinacion_anillos: number | null; sale?: string | null; culmina?: string | null; se_oculta?: string | null;
+  inclinacion_anillos: number | null;
 }
 export interface Cuerpos {
   momento: string; fase: string | null; fase_clave: string | null; planetas: Planeta[];
@@ -130,6 +130,24 @@ export interface RespuestaLuz {
   regla: number; respuesta: "es" | "casi seguro" | "parece" | "no es" | "no cuadra"; titulo: string; detalle: string | null;
   porque: string; pregunta: string | null;
 }
+/** Qué es una constelación o un planeta. Solo llegan las que ya aprobó una persona. */
+export interface Ficha { clave: string; nombre: string; que_es: string; como_encontrarla: string; dato: string; fuente: string; fuente_url: string }
+/** Lo que el servidor explica de la foto (sothix/services/ia/explicacion.py). */
+export interface Explicacion {
+  que_ves: string[]; oscuridad: string | null; aviso: string | null; lo_que_si_se: string[]; como_lo_supe: string | null;
+  pregunta: string | null; consejos: { texto: string; medido: string }[]; ficha: Ficha | null;
+}
+export interface Recomendada {
+  clave: string; nombre: string; tipo: "luna" | "planeta" | "constelación" | "estrella"; constelacion: string | null;
+  frase: string; que_es: string; donde: string; porque: string; ficha: Ficha | null;
+  puntaje: number; regla: number; reglas: { regla: number; si: string; fuerza: number; valor: number }[];
+  facil: boolean; alt: number; az: number; ra: number; dec: number; flecha: number[] | null;
+}
+/** Qué buscar esta noche: las recomendaciones del sistema experto (recomendacion.py). Es lo que responde /esta-noche. */
+export interface Noche {
+  momento: string; es_ahora: boolean; oscurece: boolean; cuando: string; lugar: string | null; lugar_supuesto: boolean;
+  nota: string | null; luz: number; probados: number; lista: Recomendada[];
+}
 export interface EstrellaReconocida { hip: number; nombre: string; constelacion: string; magnitud: number; x: number; y: number; error_px: number }
 export interface Resultado {
   id: number; imagen: string; ancho: number; alto: number; metadatos: Metadatos; pasos: Paso[];
@@ -138,6 +156,8 @@ export interface Resultado {
   constelaciones: { abreviatura: string; nombre: string; estrellas: number }[];
   estrellas: EstrellaReconocida[];
   centro: { ra: number; dec: number; constelacion: string; constelacion_nombre: string; angulo_norte: number } | null;
+  explicacion: Explicacion; recomendacion: Noche;
+  guardado: { id: number; foto: false; lugar: boolean; tablas: { tabla: string; filas: number }[] };
   segundos: number;
 }
 export interface Lugar { id: string; nombre: string; estado: string; lat: number; lon: number; elev: number; zona: string }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { conReintento, enviarArchivos, explicarFalla, type Lugar, type Resultado } from "../api";
 import { ComoLoHizo, PASOS } from "../components/ComoLoHizo";
+import { Explicacion, Recomendacion } from "../components/Explicacion";
 import { Medidor, Titulo } from "../components/ui";
 import { Visor } from "../components/Visor";
 import { MAX_MB, prepararFoto, recogerFoto } from "../foto";
@@ -99,7 +100,6 @@ export default function Analizar() {
   const errorMedio = r?.pasos.find((p) => p.n === 4)?.datos.error_px as number | undefined;   // el mismo del paso 4 y de Oracle
   const sinFecha = r && !r.metadatos.fecha;
   const sinLugar = r && r.metadatos.lat == null;
-  const luz = r && (r.sol ?? r.luna);   // qué es la luz grande de la foto; nunca son los dos
 
   return (
     <>
@@ -166,29 +166,12 @@ export default function Analizar() {
       {r && (
         <div ref={resultado} className="resultado">
           <section className="glass card">
-            <p className="grande" role="status">{r.mensaje}</p>
+            <Explicacion r={r} escribirDatos={() => campoFecha.current?.focus()} />
             {r.capas || r.astros.length ? <Visor r={r} /> : <img src={r.imagen} alt="La foto analizada" className="figura" />}
             {credito && <p className="pista">{credito}</p>}
-            {luz && (   // las reglas 6 y 8 piden la dirección, que sale de «Apuntar al cielo»; las demás, la fecha y el lugar
-              <>
-                {luz.detalle && <p>{luz.detalle}</p>}
-                <p><strong>Cómo lo supe:</strong> {luz.porque}</p>
-                {luz.pregunta && (
-                  <p className="aviso">
-                    {luz.pregunta}{" "}
-                    {[6, 8].includes(luz.regla) ? <Link className="btn chico con-brujula" to="/apuntar">Apuntar al cielo</Link>
-                      : <button className="btn chico" onClick={() => campoFecha.current?.focus()}>Escribir la fecha y el lugar</button>}
-                  </p>
-                )}
-              </>
-            )}
-            {(sinFecha || sinLugar) && r.reconocida && !r.luna?.pregunta && (
-              <p className="aviso">
-                {sinFecha ? "La foto no trae la fecha" : "La foto no trae el lugar"}: escríbelo en «Fecha y lugar» y vuelve a
-                analizar para dibujar {sinFecha ? "los planetas, la Luna y el horizonte" : "el horizonte y los puntos cardinales"}.
-              </p>
-            )}
           </section>
+
+          <Recomendacion noche={r.recomendacion} />
 
           {r.reconocida && (
             <div className="grid tres">
