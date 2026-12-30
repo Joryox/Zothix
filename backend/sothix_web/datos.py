@@ -1,15 +1,17 @@
-"""Puente entre Oracle y la inteligencia: arma el catálogo y el modelo activo a partir de las tablas.
+"""Puente entre Oracle y la inteligencia: arma el catálogo, el modelo activo y las fichas a partir de las tablas.
 
 sothix/services/ia no sabe nada de Django ni de Oracle; aquí se leen las tablas con el ORM y se le entregan
-objetos de Python. Los dos se guardan en memoria: el catálogo una vez por arranque y el modelo hasta que cambia
-cuál está activo."""
+objetos de Python. El catálogo y el modelo se guardan en memoria: el catálogo una vez por arranque y el modelo hasta que
+cambia cuál está activo."""
 from __future__ import annotations
 
 import logging
 import threading
 from functools import lru_cache
 
-from sothix.services.ia import segmentacion
+from django.utils import timezone
+
+from sothix.services.ia import explicacion, reconocimiento, segmentacion
 from sothix.services.ia.catalogo import Catalogo, desde_csv
 from sothix_web import models as m
 
@@ -34,6 +36,20 @@ def catalogo() -> Catalogo:
     lineas = [dict(constelacion=c, hip_inicio=a, hip_fin=b) for c, a, b in
               m.LineaConstelacion.objects.values_list("constelacion_id", "estrella_inicio_id", "estrella_fin_id")]
     return Catalogo.desde_filas(estrellas, constelaciones, lineas)
+
+
+def preparar() -> None:
+    """Carga lo que más tarda (el catálogo, su índice de triángulos, el modelo y las tablas de astropy), para que la
+    primera foto no espere. La usa el servidor al arrancar (asgi.py)."""
+    reconocimiento.indice(catalogo())
+    modelo_activo()
+    explicacion.esta_noche(catalogo(), timezone.now())
+
+
+def fichas() -> dict[str, dict]:
+    """Las fichas que ya aprobó una persona. Se leen cada vez, para que una corrección se vea de inmediato."""
+    campos = ("clave", "nombre", *m.Ficha.TEXTOS, "fuente", "fuente_url")
+    return {f["clave"]: f for f in m.Ficha.objects.filter(aprobada=True).values(*campos)}
 
 
 def modelo_activo() -> segmentacion.Modelo:

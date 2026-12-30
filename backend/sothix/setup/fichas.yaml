@@ -1,0 +1,379 @@
+# Las fichas: qué es cada cosa del cielo, cómo encontrarla y un dato curioso. Las usa el paso 6 para explicar.
+#
+# - «python manage.py cargar_fichas» las lleva a la tabla `ficha` de Oracle. Se puede repetir.
+# - Una persona las lee y las aprueba en /api/admin/. El sistema solo muestra las aprobadas.
+# - «python manage.py exportar_fichas» trae aquí lo aprobado, con quién y cuándo lo revisó.
+#
+# Cada una tiene 45 palabras o menos, sin contar la fuente. Lo que cambia cada noche (fase, dirección, altura) no va aquí: lo
+# calcula el servidor. Los meses son en los que se ve a las 9 de la noche desde México; una prueba los revisa con el catálogo.
+fichas:
+- clave: moon
+  nombre: Luna
+  que_es: Es el único satélite natural de la Tierra.
+  como_encontrarla: 'Es lo que más brilla en la noche. No tiene luz propia: refleja la del Sol.'
+  dato: Siempre vemos la misma cara. La otra se vio por primera vez en 1959, desde una nave.
+  fuente: NASA, «Moon Facts»
+  fuente_url: https://science.nasa.gov/moon/facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: sun
+  nombre: Sol
+  que_es: Es la estrella más cercana a la Tierra.
+  como_encontrarla: 'Nunca lo mires directo: daña los ojos.'
+  dato: Está a 150 millones de kilómetros. Sin su luz y su calor no habría vida en la Tierra.
+  fuente: NASA, «Sun Facts»
+  fuente_url: https://science.nasa.gov/sun/facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: mercury
+  nombre: Mercurio
+  que_es: Es el planeta más pequeño y el más cercano al Sol.
+  como_encontrarla: Casi nunca se ve. Búscalo cerca del horizonte, justo después de anochecer o antes de amanecer.
+  dato: Su año dura solo 88 días.
+  fuente: NASA, «Mercury Facts»
+  fuente_url: https://science.nasa.gov/mercury/facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: venus
+  nombre: Venus
+  que_es: Es el planeta más caliente.
+  como_encontrarla: Después de la Luna, es lo que más brilla en la noche. Se ve al anochecer o al amanecer.
+  dato: 'Gira al revés que la Tierra: allá el Sol sale por el oeste.'
+  fuente: NASA, «Venus Facts»
+  fuente_url: https://science.nasa.gov/venus/venus-facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: mars
+  nombre: Marte
+  que_es: Es un planeta de la mitad del tamaño de la Tierra.
+  como_encontrarla: Parece una estrella de color rojizo.
+  dato: 'Es rojo porque el hierro de su suelo está oxidado. Tiene dos lunas pequeñas: Fobos y Deimos.'
+  fuente: NASA, «Mars Facts»
+  fuente_url: https://science.nasa.gov/mars/facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: jupiter
+  nombre: Júpiter
+  que_es: Es el planeta más grande del sistema solar.
+  como_encontrarla: Parece una estrella, pero brilla más que todas.
+  dato: Su Gran Mancha Roja es una tormenta más grande que la Tierra.
+  fuente: NASA, «Jupiter Facts»
+  fuente_url: https://science.nasa.gov/jupiter/jupiter-facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: saturn
+  nombre: Saturno
+  que_es: Es el planeta de los anillos, que son pedazos de hielo y roca.
+  como_encontrarla: Parece una estrella y brilla menos que Júpiter. Sus anillos solo se ven con telescopio.
+  dato: Es el planeta más lejano que se descubrió a simple vista.
+  fuente: NASA, «Saturn Facts»
+  fuente_url: https://science.nasa.gov/saturn/facts/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Ori
+  nombre: Orión
+  que_es: Es un cazador de los mitos griegos.
+  como_encontrarla: 'Busca tres estrellas juntas y en fila: son su cinturón. Se ve de diciembre a marzo.'
+  dato: Betelgeuse, su estrella roja, es una supergigante.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/orion/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: UMa
+  nombre: Osa Mayor
+  que_es: Es una osa muy grande. Sus estrellas más brillantes forman un cazo con mango.
+  como_encontrarla: Mira al norte, de marzo a junio.
+  dato: Dos estrellas del cazo apuntan hacia la Estrella Polar.
+  fuente: NOIRLab, «88 Constellations». Los meses y las estrellas que apuntan se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/ursa-major/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: UMi
+  nombre: Osa Menor
+  que_es: Es una osa pequeña. Su estrella más brillante es la Estrella Polar.
+  como_encontrarla: 'Mira siempre al norte: la Estrella Polar casi no se mueve.'
+  dato: Todas las demás estrellas parecen girar a su alrededor.
+  fuente: NOIRLab, «88 Constellations»
+  fuente_url: https://noirlab.edu/public/education/constellations/ursa-minor/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cas
+  nombre: Casiopea
+  que_es: Es la mamá de Andrómeda en los mitos griegos.
+  como_encontrarla: Sus cinco estrellas forman una letra W o M. Mira al norte, de octubre a enero.
+  dato: 'La Estrella Polar queda en medio: de un lado está Casiopea y del otro, la Osa Mayor.'
+  fuente: NOIRLab, «88 Constellations». Los meses y lo de la Estrella Polar se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/cassiopeia/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Tau
+  nombre: Tauro
+  que_es: Es un toro. Unas estrellas en forma de V son su cara.
+  como_encontrarla: Aldebarán, una estrella anaranjada, es su ojo. Se ve de noviembre a marzo.
+  dato: En su hombro están las Pléyades, un grupo de estrellas que se ve a simple vista.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/taurus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Gem
+  nombre: Géminis
+  que_es: 'Son dos hermanos gemelos: Cástor y Pólux.'
+  como_encontrarla: Busca dos estrellas brillantes y juntas, una por cada gemelo. Se ven de enero a abril.
+  dato: Pólux brilla un poco más y es anaranjada.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/gemini/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: CMa
+  nombre: Can Mayor
+  que_es: Es el perro grande que sigue a Orión, el cazador.
+  como_encontrarla: El cinturón de Orión apunta hacia él. Se ve de enero a abril.
+  dato: Su estrella Sirio es la más brillante de la noche.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/canismajor/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: CMi
+  nombre: Can Menor
+  que_es: Es el perro pequeño de Orión, el cazador.
+  como_encontrarla: Busca a Proción, su estrella más brillante. Se ve de enero a mayo.
+  dato: 'Proción quiere decir «antes del perro»: sale un poco antes que el Can Mayor.'
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/canisminor/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Leo
+  nombre: León
+  que_es: Es un león. Su melena parece un signo de interrogación al revés.
+  como_encontrarla: Se ve de marzo a junio. Dos estrellas de la Osa Mayor apuntan hacia él.
+  dato: Régulo, su estrella más brillante, está en la punta de abajo de la melena.
+  fuente: NOIRLab, «88 Constellations». Los meses y las estrellas que apuntan se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/leo/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Vir
+  nombre: Virgo
+  que_es: Es una doncella que lleva una espiga.
+  como_encontrarla: Busca a Espiga, una estrella azul muy brillante. Se ve de abril a julio.
+  dato: Antes de ser doncella, en Mesopotamia era un surco para sembrar.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/virgo/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Sco
+  nombre: Escorpio
+  que_es: Es un escorpión. Su corazón es Antares, una estrella roja.
+  como_encontrarla: 'Mira al sur, en julio y agosto: su cola hace una curva.'
+  dato: En Hawái ven ahí el anzuelo mágico del dios Maui.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/scorpius/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Sgr
+  nombre: Sagitario
+  que_es: Es un arquero, mitad hombre y mitad caballo.
+  como_encontrarla: Mira al sur, de julio a octubre.
+  dato: Detrás de sus estrellas está el centro de nuestra galaxia, la Vía Láctea.
+  fuente: NOIRLab, «88 Constellations». Los meses y el centro de la galaxia se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/sagittarius/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cyg
+  nombre: Cisne
+  que_es: Es un cisne que vuela sobre la Vía Láctea.
+  como_encontrarla: Sus estrellas forman una cruz grande. Se ve de julio a noviembre.
+  dato: También le dicen la Cruz del Norte. Deneb es su estrella más brillante.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/cygnus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Lyr
+  nombre: Lira
+  que_es: Es la lira de Orfeo, un músico de los mitos griegos.
+  como_encontrarla: Es pequeña. Busca a Vega, que brilla mucho, de julio a octubre.
+  dato: Hacia el año 14000, Vega marcará el norte.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/lyra/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Aql
+  nombre: Águila
+  que_es: Es el águila de Zeus, el rey de los dioses griegos.
+  como_encontrarla: Busca a Altair, que brilla mucho y tiene una estrella a cada lado. Se ve de julio a octubre.
+  dato: La luz de Altair tarda 17 años en llegar.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/aquila/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Peg
+  nombre: Pegaso
+  que_es: Es un caballo con alas.
+  como_encontrarla: Cuatro estrellas forman un cuadro muy grande. Se ve de septiembre a diciembre.
+  dato: Según los griegos, nació de la sangre de Medusa.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/pegasus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: And
+  nombre: Andrómeda
+  que_es: Es la hija de Casiopea en los mitos griegos.
+  como_encontrarla: Sale de una esquina del cuadro de Pegaso. Se ve de septiembre a enero.
+  dato: Desde un lugar muy oscuro se ve ahí otra galaxia, sin telescopio.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/andromeda/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Per
+  nombre: Perseo
+  que_es: Es el héroe griego que venció a Medusa.
+  como_encontrarla: Está junto a Casiopea. Mira al norte, de noviembre a marzo.
+  dato: Su estrella Algol cambia de brillo cada tres días, más o menos.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/perseus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Aur
+  nombre: Cochero
+  que_es: Es un cochero que lleva una cabra en el hombro.
+  como_encontrarla: Busca a Capella, una estrella amarilla muy brillante. Se ve de diciembre a abril.
+  dato: Capella quiere decir «cabrita».
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/auriga/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Boo
+  nombre: Boyero
+  que_es: Es un hombre que cuida bueyes.
+  como_encontrarla: Sigue la curva del mango de la Osa Mayor hasta Arturo, una estrella anaranjada. Se ve de abril a agosto.
+  dato: La luz de Arturo tarda 37 años en llegar.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/bootes/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cru
+  nombre: Cruz del Sur
+  que_es: Es una cruz pequeña que sale en la bandera de Australia.
+  como_encontrarla: Desde México se ve muy abajo, al sur, en mayo y junio.
+  dato: Hace 500 años, los navegantes la usaban para saber dónde está el sur.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/crux/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cen
+  nombre: Centauro
+  que_es: 'Es un centauro: mitad hombre y mitad caballo.'
+  como_encontrarla: Desde México se ve abajo, al sur, en mayo y junio.
+  dato: Ahí está Próxima, la estrella más cercana después del Sol. No se ve sin telescopio.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/centaurus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Car
+  nombre: Carina
+  que_es: Es parte de un barco de los mitos griegos, el Argo.
+  como_encontrarla: Desde México, busca a Canopus muy abajo, al sur, en febrero y marzo.
+  dato: Canopus es la segunda estrella más brillante de la noche.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/carina/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Ari
+  nombre: Aries
+  que_es: Es un carnero.
+  como_encontrarla: Busca a Hamal, su estrella más brillante, entre Tauro y el cuadro de Pegaso. Se ve de octubre a febrero.
+  dato: La luz de Hamal tarda 66 años en llegar.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/aries/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Aqr
+  nombre: Acuario
+  que_es: Es un hombre que lleva agua.
+  como_encontrarla: Brilla poco y pide un cielo oscuro. Se ve de septiembre a diciembre.
+  dato: A esa parte del cielo le dicen el Mar, porque hay otras figuras de agua.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/aquarius/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cap
+  nombre: Capricornio
+  que_es: Es una cabra con cola de pez.
+  como_encontrarla: Brilla poco y pide un cielo oscuro. Mira al sur, en septiembre y octubre.
+  dato: Está en una parte del cielo a la que le dicen el Mar.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/capricornus/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Psc
+  nombre: Piscis
+  que_es: Son dos peces atados con un cordón.
+  como_encontrarla: Brillan poco y piden un cielo oscuro. Se ven de octubre a enero.
+  dato: Según los griegos, se ataron para no perderse uno del otro.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/pisces/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Cnc
+  nombre: Cáncer
+  que_es: Es el cangrejo que Hércules aplastó en una pelea.
+  como_encontrarla: Brilla poco. Está entre Géminis y León, de febrero a mayo.
+  dato: 'En un lugar oscuro se ve ahí una manchita: son muchas estrellas juntas.'
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/cancer/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Lib
+  nombre: Libra
+  que_es: Es una balanza.
+  como_encontrarla: Brilla poco. Está entre Virgo y Escorpio, de mayo a agosto.
+  dato: Una de sus estrellas en realidad son dos. Se separan con binoculares.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/libra/
+  aprobada: false
+  revisada_por: null
+  revisada: null
+- clave: Her
+  nombre: Hércules
+  que_es: Es un héroe de los mitos griegos y romanos.
+  como_encontrarla: Brilla poco. Está junto a la Lira, de junio a septiembre.
+  dato: Ahí hay un grupo de 300 mil estrellas. En un lugar oscuro parece una manchita.
+  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  fuente_url: https://noirlab.edu/public/education/constellations/hercules/
+  aprobada: false
+  revisada_por: null
+  revisada: null

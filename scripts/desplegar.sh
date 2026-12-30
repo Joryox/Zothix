@@ -4,6 +4,7 @@
 #                                    crea su .env con contraseñas nuevas y lo enciende
 #   scripts/desplegar.sh           → sube la última versión de la rama (git pull + docker compose up --build)
 #   scripts/desplegar.sh modelos   → copia al servidor los modelos entrenados en tu computadora (no se reentrena allá)
+#   scripts/desplegar.sh fichas    → trae del servidor las fichas que aprobó el equipo (a backend/sothix/setup/fichas.yaml)
 #   scripts/desplegar.sh admin     → crea tu usuario del admin de Django en el servidor
 #   scripts/desplegar.sh estado    → contenedores, disco libre, salud y las últimas líneas de la bitácora de la API
 #   scripts/desplegar.sh respaldo  → respaldo de Oracle del servidor (Data Pump), copiado a ../Respaldos_Oracle
@@ -59,6 +60,16 @@ modelos() {
   ssh "${OPCIONES[@]}" "$SERVIDOR" "cd ~/sothix && $COMPOSE exec -T api python manage.py importar_modelos -" < "$zip"
 }
 
+fichas() {
+  local nuevas destino=backend/sothix/setup/fichas.yaml
+  nuevas=$(mktemp)
+  trap "rm -f '$nuevas'" EXIT
+  en_servidor "$COMPOSE exec -T api python manage.py exportar_fichas --pantalla" > "$nuevas"
+  grep -q '^fichas:$' "$nuevas" || { echo "El servidor no contestó con las fichas."; exit 1; }
+  cat "$nuevas" > "$destino"
+  echo "Fichas aprobadas: $(grep -c 'aprobada: true' "$destino") de $(grep -c '^- clave:' "$destino"). Se guardaron en $destino."
+}
+
 admin() { ssh -t "${OPCIONES[@]}" "$SERVIDOR" "cd ~/sothix && $COMPOSE exec api python manage.py createsuperuser"; }
 
 estado() {
@@ -89,9 +100,10 @@ case "${1:-subir}" in
   preparar) preparar ;;
   subir) subir ;;
   modelos) modelos ;;
+  fichas) fichas ;;
   admin) admin ;;
   estado) estado ;;
   respaldo) respaldo ;;
   tunel) tunel ;;
-  *) sed -n '2,10p' "$0"; exit 1 ;;
+  *) sed -n '2,11p' "$0"; exit 1 ;;
 esac

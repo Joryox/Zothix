@@ -2,7 +2,8 @@
 # Lo que hace la API cada vez que arranca en el servidor (contenedor sothix_api):
 #   1. espera a Oracle;  2. crea o actualiza las tablas (migraciones de Django);
 #   3. si la base está vacía, carga el catálogo de estrellas y las fotos de entrenamiento;
-#   4. pone la cuenta de demostración;  5. abre la API con uvicorn.
+#   4. carga las fichas nuevas o cambiadas, sin tocar lo que ya revisó una persona;
+#   5. pone la cuenta de demostración;  6. abre la API con uvicorn.
 # Los modelos entrenados no se entrenan aquí: se copian de la computadora con «scripts/desplegar.sh modelos», para
 # que el servidor use exactamente el modelo medido en el documento. Mientras no haya uno, se usa la regla.
 set -eu
@@ -26,6 +27,7 @@ vacio=$(python manage.py shell --no-imports -c "from sothix_web import models as
 print('catalogo' if not m.Estrella.objects.exists() else '', 'fotos' if not m.FotoEntrenamiento.objects.exists() else '')")
 case "$vacio" in *catalogo*) python manage.py cargar_catalogo ;; esac
 case "$vacio" in *fotos*) python manage.py importar_fotos /app/fotos_entrenamiento/wikimedia --fuente wikimedia ;; esac
+python manage.py cargar_fichas || echo "No se cargaron las fichas: se explica con los datos del catálogo."
 if [ -n "${DEMO_PASSWORD:-}" ]; then python manage.py usuario_demo; fi
 
 # --proxy-headers: la IP de cada visitante llega de Caddy (X-Forwarded-For); sin esto todos parecerían Caddy.

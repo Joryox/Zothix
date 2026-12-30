@@ -1,7 +1,7 @@
 # SothiX · comandos principales (make help los lista)
 PY = cd backend && PATH=$$HOME/.local/bin:$$PATH uv run --no-sync
 MANAGE = $(PY) python manage.py
-.PHONY: help env oracle-up install db-init migrate catalogo usuario-demo admin db-lector api web web-celular demo \
+.PHONY: help env oracle-up install db-init migrate catalogo fichas guardar-fichas usuario-demo admin db-lector api web web-celular demo \
         test lint entrenar evaluar importar-fotos exportar-fotos guardar-marcas respaldo sql docs guia entrega coherencia regenerar \
         desplegar respaldo-servidor
 help: ## Lista de comandos
@@ -18,6 +18,10 @@ migrate: ## Crea o actualiza las tablas en Oracle (migraciones de Django)
 	$(MANAGE) migrate
 catalogo: ## Carga a Oracle las 5 044 estrellas, 88 constelaciones y 741 líneas (se puede repetir)
 	$(MANAGE) cargar_catalogo
+fichas: ## Carga a Oracle las fichas que explican cada cosa del cielo (se puede repetir)
+	$(MANAGE) cargar_fichas
+guardar-fichas: ## Pasa a backend/sothix/setup/fichas.yaml (que va a git) las fichas que aprobó el equipo en el admin
+	$(MANAGE) exportar_fichas
 usuario-demo: ## Crea la cuenta de demostración (DEMO_USER y DEMO_PASSWORD de .env)
 	$(MANAGE) usuario_demo
 admin: ## Crea tu usuario del admin de Django (http://127.0.0.1:8000/api/admin/)
@@ -38,8 +42,8 @@ lint: ## ruff y ESLint
 	$(PY) ruff check sothix sothix_web docgen ../tests && cd ../frontend && npm run lint
 entrenar: ## Entrena y compara los modelos que separan el cielo; activa el mejor
 	$(MANAGE) entrenar_segmentacion
-evaluar: ## Mide el reconocimiento (cielos simulados y fotos reales) y guarda las métricas del documento
-	$(MANAGE) evaluar
+evaluar: ## Mide el reconocimiento y las explicaciones (cielos simulados y fotos reales) y guarda las métricas del documento
+	$(MANAGE) evaluar && python manage.py evaluar_explicacion
 importar-fotos: ## Importa fotos de entrenamiento: make importar-fotos CARPETA=fotos_entrenamiento/wikimedia
 	$(MANAGE) importar_fotos $(abspath $(CARPETA))
 exportar-fotos: ## Exporta las fotos de entrenamiento y sus marcas: make exportar-fotos CARPETA=../dataset_exportado

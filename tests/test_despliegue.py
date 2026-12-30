@@ -49,7 +49,7 @@ def test_la_api_no_corre_como_administrador_y_no_lleva_secretos_en_la_imagen():
 
 def test_al_arrancar_migra_y_carga_lo_que_falta():
     inicio = (R / "deploy/iniciar_api.sh").read_text()
-    pasos = ["migrate --noinput", "cargar_catalogo", "importar_fotos", "usuario_demo", "exec uvicorn"]
+    pasos = ["migrate --noinput", "cargar_catalogo", "importar_fotos", "cargar_fichas", "usuario_demo", "exec uvicorn"]
     posiciones = [inicio.index(p) for p in pasos]
     assert posiciones == sorted(posiciones)
 

@@ -1,14 +1,16 @@
 """Las tablas de SothiX en Oracle, descritas con el ORM de Django (python manage.py migrate las crea).
 
-Son 10 tablas propias en 3 grupos, más las de cuentas que trae Django (auth_user):
-- Catálogo: lo que el sistema sabe del cielo (constelacion, estrella, linea_constelacion).
+Son 12 tablas propias en 3 grupos, más las de cuentas que trae Django (auth_user):
+- Catálogo: lo que el sistema sabe del cielo (constelacion, estrella, linea_constelacion) y las fichas que lo explican
+  (ficha).
 - Análisis: lo que salió de cada fotografía analizada (analisis, estrella_reconocida, constelacion_reconocida,
-  cuerpo_reconocido).
+  cuerpo_reconocido) y lo que se recomendó buscar después (recomendacion).
   Nunca se guarda la foto; el lugar solo se guarda si el usuario lo permite, y redondeado a 0.1° (unos 11 km).
 - Aprendizaje: las fotos con las que se entrena el modelo que separa el cielo, sus cuadritos marcados a mano y los
   modelos entrenados con sus métricas (foto_entrenamiento, bloque_etiquetado, modelo).
 """
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 # ---------------------------------------------------------------- catálogo
@@ -69,6 +71,49 @@ class LineaConstelacion(models.Model):
 
     def __str__(self) -> str:
         return f"{self.constelacion_id}: {self.estrella_inicio_id} – {self.estrella_fin_id}"
+
+
+class Ficha(models.Model):
+    """Qué es una constelación, un planeta, la Luna o el Sol. El sistema solo la muestra si una persona la leyó y la aprobó."""
+
+    TEXTOS = ("que_es", "como_encontrarla", "dato")
+    MAX_PALABRAS = 45
+    clave = models.CharField("abreviatura de la constelación, o moon, sun, mars…", max_length=10, primary_key=True)
+    nombre = models.CharField("nombre en español", max_length=40)
+    constelacion = models.OneToOneField(Constelacion, on_delete=models.PROTECT, null=True, blank=True,
+                                        related_name="ficha", db_column="constelacion")
+    que_es = models.CharField("qué es", max_length=200)
+    como_encontrarla = models.CharField("cómo encontrarla", max_length=200)
+    dato = models.CharField("dato curioso", max_length=200)
+    fuente = models.CharField("de dónde salió", max_length=120)
+    fuente_url = models.URLField("página de la fuente", max_length=300)
+    aprobada = models.BooleanField("está bien y se puede mostrar", default=False)
+    revisada_por = models.CharField("quién la revisó", max_length=150, blank=True, default="")
+    revisada = models.DateTimeField("cuándo se revisó", null=True, blank=True)
+
+    class Meta:
+        db_table = "ficha"
+        ordering = ["nombre"]
+        constraints = [models.CheckConstraint(condition=models.Q(aprobada=False) | models.Q(revisada__isnull=False),
+                                              name="ficha_aprobada_y_revisada")]
+
+    def texto(self) -> str:
+        return " ".join(getattr(self, campo) for campo in self.TEXTOS)
+
+    def clean(self) -> None:
+        """Corta y fácil de leer. Lo revisan el admin, antes de guardar, y una prueba, con todas las del archivo."""
+        # Se importa aquí y no arriba porque carga astropy, que haría más lentos todos los comandos.
+        from sothix.services.ia.revisar import FACIL, facilidad
+
+        palabras = len(self.texto().split())
+        if palabras > self.MAX_PALABRAS:
+            raise ValidationError(f"Tiene {palabras} palabras y caben {self.MAX_PALABRAS}.")
+        if (facil := facilidad(self.texto())) < FACIL:
+            raise ValidationError(f"Es difícil de leer: {facil:.0f} de 100, y hacen falta {FACIL}. Usa palabras y frases más "
+                                  "cortas.")
+
+    def __str__(self) -> str:
+        return self.nombre
 
 
 # ---------------------------------------------------------------- aprendizaje
@@ -258,3 +303,28 @@ class CuerpoReconocido(models.Model):
 
     def __str__(self) -> str:
         return f"análisis {self.analisis_id}: {self.cuerpo} ({'visto' if self.visto else 'calculado'})"
+
+
+class Recomendacion(models.Model):
+    """Lo que el sistema experto recomendó buscar después de ver la foto. No se guarda en qué parte del cielo estaba, porque
+    con eso se podría calcular el lugar."""
+
+    TIPOS = [("luna", "Luna"), ("planeta", "Planeta"), ("constelación", "Constelación"), ("estrella", "Estrella")]
+    analisis = models.ForeignKey(Analisis, on_delete=models.CASCADE, related_name="recomendaciones",
+                                 db_column="analisis")
+    orden = models.PositiveSmallIntegerField("lugar en la lista (1 = la que más conviene)")
+    nombre = models.CharField("qué se recomendó", max_length=40)
+    tipo = models.CharField(max_length=12, choices=TIPOS)
+    puntaje = models.FloatField("qué tanto conviene (0–1)")
+    regla = models.PositiveSmallIntegerField("número de la regla que más pesó")
+    porque = models.CharField("por qué", max_length=200)
+
+    class Meta:
+        db_table = "recomendacion"
+        verbose_name = "recomendación"
+        verbose_name_plural = "recomendaciones"
+        ordering = ["analisis", "orden"]
+        constraints = [models.UniqueConstraint(fields=["analisis", "orden"], name="recomendacion_unica")]
+
+    def __str__(self) -> str:
+        return f"análisis {self.analisis_id}: {self.orden}. {self.nombre} ({self.puntaje:.2f})"
