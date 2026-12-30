@@ -5,6 +5,7 @@ import io
 import math
 import re
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pytest
@@ -82,6 +83,81 @@ def test_los_meses_y_la_direccion_son_ciertos(ficha):
         if lado := re.search(r"al (norte|sur)\b", texto):
             aparta = abs((az - {"norte": 0, "sur": 180}[lado.group(1)] + 180) % 360 - 180)
             assert aparta <= 50, (MESES[mes - 1], astronomia.direccion(az))
+
+
+# Muchos libros cuentan el cielo de Europa o de Estados Unidos. Lo que dice una ficha tiene que pasar visto desde México.
+LUGARES = {"TESH": (19.36, -99.35, MEXICO), "Tapachula": (14.90, -92.26, MEXICO), "Atenas": (37.98, 23.73, UTC),
+           "Tijuana": (32.53, -117.02, ZoneInfo("America/Tijuana"))}
+INDICE = {int(hip): k for k, hip in enumerate(CAT.hip)}
+CASIOPEA = [746, 3179, 4427, 6686, 8886]                              # sus cinco estrellas, de una punta a la otra
+CAZO = [54061, 53910, 58001, 59774, 62956, 65378, 67301]              # el de la Osa Mayor
+CUADRO_DE_PEGASO = [677, 1067, 113963, 113881]
+
+
+def _alturas(hips, lugar: str, cuando: datetime) -> np.ndarray:
+    lat, lon, _ = LUGARES[lugar]
+    return np.degrees(np.arcsin(CAT.vec[[INDICE[h] for h in hips]] @ local_a_cielo(cuando, lat=lat, lon=lon)[:, 2]))
+
+
+def _a_las_nueve(mes: int, lugar: str = "TESH") -> datetime:
+    return datetime(2027, mes, 15, 21, 0, tzinfo=LUGARES[lugar][2])
+
+
+def _de(clave: str) -> dict:
+    return next(f for f in FICHAS if f["clave"] == clave)
+
+
+def test_procion_sale_antes_que_sirio_en_grecia_pero_no_en_mexico():
+    """De ahí viene su nombre. En el TESH es al revés: Sirio sale unos 22 minutos antes."""
+    def salen(lugar):
+        inicio = datetime(2027, 1, 6, tzinfo=UTC)
+        alturas = np.array([_alturas([32349, 37279], lugar, inicio + timedelta(minutes=k)) for k in range(0, 1440, 2)])
+        return [2 * int(np.flatnonzero((a <= 0) & (np.roll(a, -1) > 0))[0]) for a in alturas.T]
+
+    sirio, procion = salen("TESH")
+    assert 20 <= procion - sirio <= 25
+    sirio, procion = salen("Atenas")
+    assert 5 <= sirio - procion <= 25
+    assert "en Grecia" in _de("CMi")["dato"]
+
+
+@pytest.mark.parametrize("ficha", [f for f in FICHAS if f["clave"] in CAT.constelaciones], ids=lambda f: f["clave"])
+def test_las_senas_estan_a_la_vista(ficha):
+    """Si para encontrar una figura se nombra otra, a las 9 de la noche las dos están arriba en los meses que dice."""
+    texto = ficha["como_encontrarla"]
+    for clave, c in CAT.constelaciones.items():
+        if clave != ficha["clave"] and re.search(rf"\b{c['nombre']}\b", texto):
+            figura = [int(h) for h in CAT.hip[CAT.figura(clave)]]
+            sena = CUADRO_DE_PEGASO if clave == "Peg" else [min(figura, key=lambda h: CAT.magnitud[INDICE[h]])]
+            for mes in _meses(texto):
+                assert _alturas(sena, "TESH", _a_las_nueve(mes)).min() >= 5, (c["nombre"], MESES[mes - 1])
+
+
+def test_casiopea_es_una_m_y_se_turna_con_la_osa_mayor():
+    ficha = _de("Cas")
+    assert "letra M" in ficha["como_encontrarla"] and "Se turna con la Osa Mayor" in ficha["dato"]
+    dia = [datetime(2027, 1, 6, tzinfo=UTC) + timedelta(minutes=k) for k in range(0, 1440, 10)]
+    for lugar in ("TESH", "Tijuana", "Tapachula"):
+        for mes in _meses(ficha["como_encontrarla"]):
+            a = _alturas(CASIOPEA, lugar, _a_las_nueve(mes, lugar))
+            assert a[[1, 3]].mean() > a[[0, 2, 4]].mean(), (lugar, MESES[mes - 1])      # la 2 y la 4 van arriba: es una M
+        una, otra = (np.array([_alturas(x, lugar, t).mean() for t in dia]) for x in (CASIOPEA, CAZO))
+        assert ((np.diff(una) > 0) != (np.diff(otra) > 0)).mean() > 0.9, lugar           # cuando una sube, la otra baja
+
+
+@pytest.mark.parametrize("clave, estrella", [("Cru", 60718), ("Cen", 71683), ("Car", 30438)])
+def test_lo_que_esta_muy_al_sur_no_se_ve_desde_el_norte_del_pais(clave, estrella):
+    texto = _de(clave)["como_encontrarla"]
+    assert "el centro y el sur de México" in texto
+    for mes in _meses(texto):
+        alturas = {lugar: _alturas([estrella], lugar, _a_las_nueve(mes, lugar))[0] for lugar in ("TESH", "Tapachula", "Tijuana")}
+        assert min(alturas["TESH"], alturas["Tapachula"]) > 3 and alturas["Tijuana"] < 5, (MESES[mes - 1], alturas)
+
+
+@pytest.mark.parametrize("ficha", FICHAS, ids=lambda f: f["clave"])
+def test_no_dice_que_parte_queda_arriba_o_abajo(ficha):
+    """Las figuras giran durante la noche y no se ven igual en todos los países."""
+    assert not re.search(r"\b(arriba|abajo|encima|debajo|derecha|izquierda)\b", f"{ficha['que_es']} {ficha['dato']}")
 
 
 def test_solo_se_muestran_las_aprobadas(base):

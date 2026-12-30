@@ -6,6 +6,8 @@
 #
 # Cada una tiene 45 palabras o menos, sin contar la fuente. Lo que cambia cada noche (fase, dirección, altura) no va aquí: lo
 # calcula el servidor. Los meses son en los que se ve a las 9 de la noche desde México; una prueba los revisa con el catálogo.
+# Todo tiene que pasar visto desde México: muchos libros cuentan lo que se ve más al norte. No digas qué parte de una figura queda
+# arriba o abajo, porque cambia con la hora.
 fichas:
 - clave: moon
   nombre: Luna
@@ -30,7 +32,7 @@ fichas:
 - clave: mercury
   nombre: Mercurio
   que_es: Es el planeta más pequeño y el más cercano al Sol.
-  como_encontrarla: Casi nunca se ve. Búscalo cerca del horizonte, justo después de anochecer o antes de amanecer.
+  como_encontrarla: Solo se ve un rato, cerca del horizonte, justo después de anochecer o antes de amanecer.
   dato: Su año dura solo 88 días.
   fuente: NASA, «Mercury Facts»
   fuente_url: https://science.nasa.gov/mercury/facts/
@@ -110,9 +112,9 @@ fichas:
 - clave: Cas
   nombre: Casiopea
   que_es: Es la mamá de Andrómeda en los mitos griegos.
-  como_encontrarla: Sus cinco estrellas forman una letra W o M. Mira al norte, de octubre a enero.
-  dato: 'La Estrella Polar queda en medio: de un lado está Casiopea y del otro, la Osa Mayor.'
-  fuente: NOIRLab, «88 Constellations». Los meses y lo de la Estrella Polar se calcularon con el catálogo.
+  como_encontrarla: Sus cinco estrellas forman una letra M inclinada. Mira al norte, de octubre a enero.
+  dato: 'Se turna con la Osa Mayor: cuando una sube, la otra baja. La Estrella Polar queda en medio.'
+  fuente: NOIRLab, «88 Constellations». Los meses y los turnos con la Osa Mayor se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/cassiopeia/
   aprobada: false
   revisada_por: null
@@ -151,8 +153,8 @@ fichas:
   nombre: Can Menor
   que_es: Es el perro pequeño de Orión, el cazador.
   como_encontrarla: Busca a Proción, su estrella más brillante. Se ve de enero a mayo.
-  dato: 'Proción quiere decir «antes del perro»: sale un poco antes que el Can Mayor.'
-  fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
+  dato: 'Proción quiere decir «antes del perro»: en Grecia sale un poco antes que Sirio.'
+  fuente: NOIRLab, «88 Constellations». Los meses y a qué hora sale Proción se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/canisminor/
   aprobada: false
   revisada_por: null
@@ -161,7 +163,7 @@ fichas:
   nombre: León
   que_es: Es un león. Su melena parece un signo de interrogación al revés.
   como_encontrarla: Se ve de marzo a junio. Dos estrellas de la Osa Mayor apuntan hacia él.
-  dato: Régulo, su estrella más brillante, está en la punta de abajo de la melena.
+  dato: Régulo, su estrella más brillante, está en una punta de la melena.
   fuente: NOIRLab, «88 Constellations». Los meses y las estrellas que apuntan se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/leo/
   aprobada: false
@@ -280,7 +282,7 @@ fichas:
 - clave: Cru
   nombre: Cruz del Sur
   que_es: Es una cruz pequeña que sale en la bandera de Australia.
-  como_encontrarla: Desde México se ve muy abajo, al sur, en mayo y junio.
+  como_encontrarla: Desde el centro y el sur de México se ve muy abajo, al sur, en mayo y junio.
   dato: Hace 500 años, los navegantes la usaban para saber dónde está el sur.
   fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/crux/
@@ -290,7 +292,7 @@ fichas:
 - clave: Cen
   nombre: Centauro
   que_es: 'Es un centauro: mitad hombre y mitad caballo.'
-  como_encontrarla: Desde México se ve abajo, al sur, en mayo y junio.
+  como_encontrarla: Desde el centro y el sur de México se ve abajo, al sur, en mayo y junio.
   dato: Ahí está Próxima, la estrella más cercana después del Sol. No se ve sin telescopio.
   fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/centaurus/
@@ -300,7 +302,7 @@ fichas:
 - clave: Car
   nombre: Carina
   que_es: Es parte de un barco de los mitos griegos, el Argo.
-  como_encontrarla: Desde México, busca a Canopus muy abajo, al sur, en febrero y marzo.
+  como_encontrarla: Desde el centro y el sur de México, busca a Canopus muy abajo, al sur, en febrero y marzo.
   dato: Canopus es la segunda estrella más brillante de la noche.
   fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/carina/
@@ -310,7 +312,7 @@ fichas:
 - clave: Ari
   nombre: Aries
   que_es: Es un carnero.
-  como_encontrarla: Busca a Hamal, su estrella más brillante, entre Tauro y el cuadro de Pegaso. Se ve de octubre a febrero.
+  como_encontrarla: Busca a Hamal, su estrella más brillante, entre Tauro y el cuadro de Pegaso. Se ve de noviembre a enero.
   dato: La luz de Hamal tarda 66 años en llegar.
   fuente: NOIRLab, «88 Constellations». Los meses se calcularon con el catálogo.
   fuente_url: https://noirlab.edu/public/education/constellations/aries/
