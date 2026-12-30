@@ -61,8 +61,17 @@ def test_analisis_se_guarda_sin_la_foto(cli):
         assert fila.lat is None and fila.lon is None       # sin permiso no se guarda el lugar
         assert fila.estrellas.count() == len(a["estrellas"]) == fila.estrellas_reconocidas
         assert fila.constelaciones.count() == len(a["constelaciones"])
+        recomendado = a["recomendacion"]["lista"]
+        assert [(x.orden, x.nombre, x.puntaje, x.porque) for x in fila.recomendaciones.all()] == \
+            [(n, x["nombre"], x["puntaje"], x["porque"]) for n, x in enumerate(recomendado, 1)] and recomendado
+        # Lo que se dice que se guardó es lo que hay en Oracle.
+        guardado = {t["tabla"]: t["filas"] for t in a["guardado"]["tablas"]}
+        assert guardado["analisis"] == 1 and guardado["estrella_reconocida"] == fila.estrellas.count()
+        assert guardado["recomendacion"] == len(recomendado) and a["guardado"]["id"] == a["id"]
+        assert a["guardado"]["foto"] is False and a["guardado"]["lugar"] is False
         detalle = cli.get(f"/api/v1/analisis/{a['id']}").json()
         assert detalle["reconocida"] and len(detalle["estrellas"]) == len(a["estrellas"])
+        assert [x["nombre"] for x in detalle["recomendaciones"]] == [x["nombre"] for x in recomendado]
         assert cli.get("/api/v1/analisis?n=5").json()["total"] >= 1
     finally:
         m.Analisis.objects.filter(pk=a["id"]).delete()
@@ -76,7 +85,7 @@ def test_analisis_con_permiso_redondea_el_lugar(cli):
                  headers=H).json()
     try:
         fila = m.Analisis.objects.get(pk=r["id"])
-        assert (fila.lat, fila.lon) == (19.4, -99.4)
+        assert (fila.lat, fila.lon) == (19.4, -99.4) and r["guardado"]["lugar"] is True
     finally:
         m.Analisis.objects.filter(pk=r["id"]).delete()
 
@@ -86,7 +95,8 @@ def test_analisis_valida_la_peticion(cli):
     assert cli.post("/api/v1/analisis", files=foto).status_code == 403            # sin la cabecera propia
     assert cli.post("/api/v1/analisis", files=foto, headers=H).status_code == 415
     assert cli.post("/api/v1/analisis", files=foto, data={"rumbo": "400"}, headers=H).status_code == 422
-    assert cli.post("/api/v1/analisis", files=foto, data={"lat": "19"}, headers=H).status_code == 422
+    for datos in ({"lat": "19"}, {"lugar": "atlantida"}, {"fecha": "ayer"}, {"fecha": "0026-12-28T21:00"}):
+        assert cli.post("/api/v1/analisis", files=foto, data=datos, headers=H).status_code == 422, datos
     assert cli.get("/api/v1/analisis/999999999").status_code == 404
 
 
@@ -96,6 +106,21 @@ def test_cielo_para_el_planetario(cli):
     # La brújula no señala el norte verdadero: en Huixquilucan se aparta unos 4° hacia el este y en Tijuana, unos 11°.
     assert c["declinacion"] == pytest.approx(3.9, abs=0.3)
     assert cli.get("/api/v1/cielo?lat=32.53&lon=-117.02").json()["declinacion"] == pytest.approx(10.8, abs=0.3)
+
+
+def test_esta_noche_recomienda_sin_foto_y_sin_guardar(cli):
+    from sothix_web import models as m
+
+    antes = m.Recomendacion.objects.count()
+    r = cli.get("/api/v1/esta-noche?lugar=cancun&fecha=2027-01-06T12:00").json()
+    assert r["momento"] == "2027-01-06T21:00:00-05:00" and r["cuando"] == "Esta noche, a las 9"      # la hora de Cancún
+    assert r["lugar"] == "Cancún" and r["nota"] is None and 1 <= len(r["lista"]) <= 3
+    assert all(x["frase"].startswith("Busca") and x["donde"] and x["porque"] and x["que_es"] for x in r["lista"])
+    sin_lugar = cli.get("/api/v1/esta-noche").json()
+    assert sin_lugar["lugar_supuesto"] and "Ciudad de México" in sin_lugar["nota"]
+    assert m.Recomendacion.objects.count() == antes
+    for mal in ("lugar=atlantida", "lat=19", "lat=95&lon=0", "fecha=ayer", "fecha=9999-12-31T23:59"):
+        assert cli.get(f"/api/v1/esta-noche?{mal}").status_code == 422, mal
 
 
 def test_el_lugar_no_queda_en_los_registros_del_servidor(cli):
@@ -235,7 +260,8 @@ def test_modelos_y_admin(cli):
         c = Client()
         c.force_login(u)
         for modelo in (m.Constelacion, m.Estrella, m.LineaConstelacion, m.Analisis, m.EstrellaReconocida,
-                       m.ConstelacionReconocida, m.FotoEntrenamiento, m.BloqueEtiquetado, m.Modelo):
+                       m.ConstelacionReconocida, m.CuerpoReconocido, m.Ficha, m.Recomendacion, m.FotoEntrenamiento,
+                       m.BloqueEtiquetado, m.Modelo):
             url = f"/api/admin/sothix_web/{modelo._meta.model_name}/"
             if modelo in (m.EstrellaReconocida, m.ConstelacionReconocida):
                 continue  # se ven dentro de cada análisis

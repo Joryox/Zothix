@@ -92,7 +92,7 @@ def subir(request: HttpRequest, foto: UploadedFile = File(...), escena: str = Fo
     contenido = leer_foto(foto)
     try:
         preparada = metadatos.preparar(contenido)
-        md = metadatos.leer_metadatos(contenido)
+        md = metadatos.combinar(metadatos.leer_metadatos(contenido))
     except metadatos.FotoInvalida as e:
         raise HttpError(415, str(e)) from e
     archivo = f"propias/{timezone.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:6]}.jpg"

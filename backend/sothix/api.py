@@ -6,7 +6,7 @@ cuelgan de /api/v1. Cómo se lee una ruta (por ejemplo, en routers/analisis.py):
 - `auth=CABECERA` exige la cabecera propia X-SothiX en las escrituras; `auth=SESION`, además, haber iniciado sesión
   (sothix/utils/auth.py);
 - las tablas se leen y escriben con el ORM de Django (sothix_web/models.py);
-- la inteligencia (los 5 pasos del análisis) vive en sothix/services/ia/, que no sabe nada de Django.
+- la inteligencia (los 6 pasos del análisis) vive en sothix/services/ia/, que no sabe nada de Django.
 """
 from __future__ import annotations
 
