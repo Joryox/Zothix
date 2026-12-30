@@ -45,7 +45,7 @@ class Command(BaseCommand):
             fuente_foto = d.get("fuente", fuente)
             archivo = f"{fuente_foto}/{ruta.stem}.jpg"
             foto = metadatos.preparar(ruta.read_bytes())
-            md = metadatos.leer_metadatos(ruta.read_bytes())
+            md = metadatos.combinar(metadatos.leer_metadatos(ruta.read_bytes()))
             (destino / archivo).parent.mkdir(parents=True, exist_ok=True)
             foto.imagen.save(destino / archivo, "JPEG", quality=92)   # sin EXIF
             escena_foto = d.get("escena", escena)

@@ -5,13 +5,14 @@ cielo. Las estrellas casi no se mueven entre sí; el Sol, la Luna y los planetas
 efeméride interna (nada se descarga). Si además se conoce el lugar, se pasan a coordenadas locales: altura sobre el
 horizonte (0° horizonte, 90° justo arriba) y azimut (0° norte, 90° este).
 
-Se usa para dibujar los planetas, la Luna y el horizonte sobre la foto (paso 5) y en el planetario.
+Se usa para reconocer la Luna y el Sol (paso 4), dibujar los planetas y el horizonte (paso 5), recomendar qué buscar esta
+noche (paso 6) y en el planetario.
 """
 from __future__ import annotations
 
 import math
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import numpy as np
 
@@ -26,7 +27,6 @@ RADIO_KM = {"mercury": 2439.7, "venus": 6051.8, "mars": 3396.2, "jupiter": 71492
             "uranus": 25559.0, "neptune": 24764.0, "moon": 1737.4}
 UA_KM = 149_597_870.7
 POLO_SATURNO = (40.589, 83.537)  # ascensión recta y declinación del polo norte de Saturno: orienta sus anillos
-REFRACCION = -0.6                # un astro «sale» cuando su altura llega a −0.6° (la atmósfera lo levanta)
 SOL_BAJO_PARA_VER = -6.0         # con el Sol más abajo que esto ya se distinguen los planetas
 ALTURA_MINIMA_VER = 5.0          # y deben estar al menos 5° sobre el horizonte
 RUMBOS = ["norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste"]
@@ -41,12 +41,32 @@ def sin_red() -> None:
     iers.conf.auto_download = False
     iers.conf.iers_degraded_accuracy = "ignore"
     iers.conf.auto_max_age = None
+    warnings.filterwarnings("ignore", message="Tried to get polar motions")   # y no lo repite en la bitácora
     solar_system_ephemeris.set("builtin")
 
 
 def direccion(az: float) -> str:
     """Azimut → uno de los ocho rumbos de la rosa de los vientos."""
     return RUMBOS[int(((az % 360) + 22.5) // 45) % 8]
+
+
+def donde(rumbo: str, alt: float) -> str:
+    """Hacia dónde mirar, en palabras y sin números: «al sureste, a media altura»."""
+    if alt >= 75:
+        return "casi arriba de ti"
+    return f"al {rumbo}, " + ("muy arriba" if alt >= 50 else "a media altura" if alt >= 25 else "cerca del horizonte")
+
+
+def alturas_del_sol(fecha: datetime, lat: float, lon: float, minutos: np.ndarray) -> np.ndarray:
+    """La altura del Sol (grados) en ese lugar, a cada uno de esos minutos después de `fecha`."""
+    from astropy import units as u
+    from astropy.coordinates import AltAz, EarthLocation, get_sun
+    from astropy.time import Time
+
+    sin_red()
+    tiempos = Time(fecha) + np.asarray(minutos) * u.min
+    lugar = EarthLocation(lat=lat * u.deg, lon=lon * u.deg)
+    return get_sun(tiempos).transform_to(AltAz(obstime=tiempos, location=lugar)).alt.deg
 
 
 def fase_del_dia(sol_alt: float) -> tuple[str, str]:
@@ -106,33 +126,6 @@ def _fisica(clave: str, cuerpo, sol) -> dict:
                 inclinacion_anillos=None if inclinacion is None else round(inclinacion, 1))
 
 
-def eventos(clave: str, ubicacion, fecha: datetime, paso_min: int = 10) -> dict:
-    """Cuándo sale, culmina (se pone más alto) y se oculta un astro en las 24 horas siguientes: se calcula su altura
-    cada `paso_min` minutos y se interpola dónde cruza −0.6°. Las horas son del reloj del lugar."""
-    from astropy import units as u
-    from astropy.coordinates import AltAz, get_body
-    from astropy.time import Time
-
-    minutos = np.arange(0, 24 * 60 + paso_min, paso_min)
-    tiempos = Time(fecha) + minutos * u.min
-    alt = get_body(clave, tiempos, ubicacion).transform_to(AltAz(obstime=tiempos, location=ubicacion)).alt.deg
-
-    def hora(m: float) -> str:
-        momento = fecha + timedelta(minutes=float(m))
-        return momento.strftime("%H:%M") + (" (mañana)" if momento.date() != fecha.date() else "")
-
-    sale = se_oculta = culmina = culmina_alt = None
-    for k in range(len(alt) - 1):
-        cruce = float(minutos[k] + paso_min * (REFRACCION - alt[k]) / (alt[k + 1] - alt[k])) if alt[k + 1] != alt[k] else 0
-        if sale is None and alt[k] < REFRACCION <= alt[k + 1]:
-            sale = hora(cruce)
-        if se_oculta is None and alt[k] >= REFRACCION > alt[k + 1]:
-            se_oculta = hora(cruce)
-        if culmina is None and 0 < k and alt[k] >= alt[k - 1] and alt[k] > alt[k + 1] and alt[k] > REFRACCION:
-            culmina, culmina_alt = hora(minutos[k]), round(float(alt[k]), 1)
-    return dict(sale=sale, culmina=culmina, culmina_alt=culmina_alt, se_oculta=se_oculta)
-
-
 def angulo_de_fase(fecha: datetime) -> float:
     """Cuántos grados le lleva la Luna al Sol sobre la eclíptica (el camino del Sol en el cielo), de 0 a 360, vista
     desde el centro de la Tierra: 0 = luna nueva, 90 = cuarto creciente, 180 = luna llena, 270 = cuarto menguante."""
@@ -161,11 +154,10 @@ def fase_lunar(iluminacion: float, angulo: float) -> str:
     return "gibosa creciente" if creciente else "gibosa menguante"
 
 
-def cielo(fecha: datetime, lat: float | None = None, lon: float | None = None, alt_m: float = 0.0,
-          con_eventos: bool = True) -> dict:
+def cielo(fecha: datetime, lat: float | None = None, lon: float | None = None, alt_m: float = 0.0) -> dict:
     """El Sol, la Luna y los siete planetas en `fecha` (con zona horaria). Sin lugar se dan solo sus posiciones en el
     cielo (ascensión recta y declinación, vistas desde el centro de la Tierra); con lugar, también su altura, su
-    azimut, si se ven y cuándo salen y se ocultan. Todo en el mismo marco que el catálogo de estrellas."""
+    azimut y si se ven. Todo en el mismo marco que el catálogo de estrellas."""
     from astropy import units as u
     from astropy.coordinates import AltAz, EarthLocation, get_body, get_sun
     from astropy.coordinates.errors import NonRotationTransformationWarning
@@ -204,8 +196,7 @@ def cielo(fecha: datetime, lat: float | None = None, lon: float | None = None, a
                               constelacion=constelacion_de(float(luna.ra.deg), float(luna.dec.deg)),
                               fase_lunar=fase_lunar(luna_fis["iluminacion"], angulo_de_fase(fecha)),
                               iluminacion=luna_fis["iluminacion"], magnitud=luna_fis["magnitud"],
-                              diametro_arcseg=luna_fis["diametro_arcseg"], **local(luna),
-                              **(eventos("moon", ubicacion, fecha) if con_eventos and ubicacion is not None else {}))
+                              diametro_arcseg=luna_fis["diametro_arcseg"], **local(luna))
 
         planetas = []
         for clave, nombre, como in PLANETAS:
@@ -218,7 +209,6 @@ def cielo(fecha: datetime, lat: float | None = None, lon: float | None = None, a
             planetas.append(dict(
                 nombre=nombre, clave=clave, ra=round(float(cuerpo.ra.deg), 4), dec=round(float(cuerpo.dec.deg), 4),
                 constelacion=constelacion_de(float(cuerpo.ra.deg), float(cuerpo.dec.deg)), como_verlo=como,
-                elongacion_sol=round(elong, 1), se_ve=se_ve, **_fisica(clave, cuerpo, sol), **loc,
-                **(eventos(clave, ubicacion, fecha) if con_eventos and ubicacion is not None else {})))
+                elongacion_sol=round(elong, 1), se_ve=se_ve, **_fisica(clave, cuerpo, sol), **loc))
         salida["planetas"] = planetas
     return salida

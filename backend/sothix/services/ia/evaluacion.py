@@ -1,4 +1,5 @@
-"""Cómo se mide el reconocimiento de las estrellas, de la Luna y del Sol. Lo usa `python manage.py evaluar`.
+"""Cómo se miden el reconocimiento de las estrellas, de la Luna y del Sol (`python manage.py evaluar`) y lo que explica el
+paso 6 (`python manage.py evaluar_explicacion`).
 
 Cada función mide un solo caso y no depende de los demás: así se reparten entre varios procesos y, con la misma
 semilla, siempre dan lo mismo. Todas usan el catálogo y el modelo que `iniciar` deja listos en cada proceso."""
@@ -6,12 +7,26 @@ from __future__ import annotations
 
 import io
 import math
+import multiprocessing
+import os
+from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from sothix.services.ia import analisis, cuerpos, deteccion, metadatos, reconocimiento, segmentacion, simulador
+from sothix.services.ia import (
+    analisis,
+    cuerpos,
+    deteccion,
+    metadatos,
+    reconocimiento,
+    revisar,
+    segmentacion,
+    simulador,
+)
 from sothix.services.ia.camara import angulo_entre, rotacion
 from sothix.services.ia.catalogo import Catalogo
 
@@ -32,6 +47,21 @@ def iniciar(cat: Catalogo, tipo: str, parametros: bytes | None) -> None:
     import torch
     torch.set_num_threads(1)
     _cat, _modelo = cat, segmentacion.Modelo.desde_bytes(tipo, parametros)
+
+
+@contextmanager
+def procesos(n: int, cat: Catalogo, modelo: segmentacion.Modelo) -> Iterator[ProcessPoolExecutor]:
+    """Un grupo de `n` procesos para medir varios casos a la vez. Cada uno empieza limpio («spawn») y con un solo hilo: así
+    no se estorban."""
+    hilos = {v: os.environ.get(v) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
+    os.environ.update(dict.fromkeys(hilos, "1"))
+    try:
+        with ProcessPoolExecutor(n, multiprocessing.get_context("spawn"), iniciar,
+                                 (cat, modelo.tipo, modelo.a_bytes() or None)) as grupo:
+            yield grupo
+    finally:
+        for v, antes in hilos.items():
+            os.environ.pop(v) if antes is None else os.environ.update({v: antes})
 
 
 def _cielo(semilla: int, k: int) -> tuple[simulador.Simulacion, np.random.Generator]:
@@ -85,7 +115,7 @@ def _paso4(respuesta: dict) -> dict:
 
 
 def foto(ruta: Path, campo: float | None = None) -> dict:
-    """Una foto real por los 5 pasos, igual que cuando se sube desde la pantalla Analizar."""
+    """Una foto real por todos los pasos, igual que cuando se sube desde la pantalla Analizar."""
     r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, campo=campo).respuesta
     centro = r.get("centro") or {}
     return dict(reconocida=r["reconocida"], estrellas=len(r["estrellas"]), segundos=r["segundos"], **_paso4(r),
@@ -95,7 +125,7 @@ def foto(ruta: Path, campo: float | None = None) -> dict:
 
 
 def foto_en_espejo(ruta: Path, campo: float | None = None) -> dict:
-    """La misma foto volteada de izquierda a derecha, también por los 5 pasos: ninguna se debe reconocer."""
+    """La misma foto volteada de izquierda a derecha, también por todos los pasos: ninguna se debe reconocer."""
     imagen = metadatos.preparar(ruta.read_bytes()).imagen.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     buf = io.BytesIO()
     imagen.save(buf, "PNG")
@@ -116,7 +146,7 @@ def _dice(respuesta: dict | None) -> str | None:
 
 
 def luna(ruta: Path, marca: list[float] | None = None) -> dict:
-    """Una foto de noche, con la Luna o con focos, por los 5 pasos y dos veces: sin saber nada más, y con la fecha y el
+    """Una foto de noche, con la Luna o con focos, por todos los pasos y dos veces: sin saber nada más, y con la fecha y el
     lugar de NOCHE_CON_LUNA. `marca` es dónde está la Luna (x, y, radio), marcado a ojo; en un foco no hay."""
     salida = {}
     for nombre, datos in (("solo_foto", {}), ("con_fecha", NOCHE_CON_LUNA)):
@@ -126,13 +156,29 @@ def luna(ruta: Path, marca: list[float] | None = None) -> dict:
 
 
 def sol(ruta: Path, marca: list[float] | None = None, exposicion: float | None = None) -> dict:
-    """Una foto de día, con el Sol o sin él, por los 5 pasos y tres veces: como la guardó la cámara (con cuánta luz había),
+    """Una foto de día, con el Sol o sin él, por todos los pasos y tres veces: como la guardó la cámara (con cuánta luz había),
     sin ese dato, como la deja WhatsApp, y con la fecha y el lugar de DIA_CON_SOL. `marca` es dónde está el Sol."""
     salida = {}
     for nombre, datos in (("solo_foto", dict(exposicion=exposicion)), ("sin_datos", {}),
                           ("con_fecha", dict(DIA_CON_SOL, exposicion=exposicion))):
         r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, **datos).respuesta
         salida[nombre] = dict(respuesta=_dice(r["sol"]), en_su_lugar=_en_su_lugar(r, "sun", marca), luna=_dice(r["luna"]))
+    return salida
+
+
+def explicacion(ruta: Path) -> list[dict]:
+    """Lo que dice el paso 6 de una foto, dos veces: sin saber nada más, y con la fecha y el lugar de NOCHE_CON_LUNA, que casi
+    nunca son los de la foto. `ahora` es siempre la misma noche, para que las cifras no cambien de un día a otro."""
+    ahora = metadatos.fecha_con_zona(NOCHE_CON_LUNA["fecha"])
+    salida = []
+    for datos in ({}, NOCHE_CON_LUNA):
+        r = analisis.analizar(ruta.read_bytes(), _cat, _modelo, ahora=ahora, **datos).respuesta
+        noche = r["recomendacion"]
+        salida.append(dict(
+            datos=len(revisar.datos(r, _cat)), sin_respaldo=revisar.sin_respaldo(r, _cat),
+            facilidad=revisar.facilidad(" ".join(revisar.textos(r))), recomendaciones=len(noche["lista"]),
+            palabras_resultado=len(" ".join([*revisar.de_la_foto(r), *revisar.de_la_noche(noche, 1)]).split()),
+            palabras_noche=len(" ".join(revisar.de_la_noche(noche)).split())))
     return salida
 
 

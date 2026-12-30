@@ -1,4 +1,4 @@
-"""La Luna, el Sol y los planetas (cuerpos.py): las 12 reglas, la corrección con la Luna y lo que se marca en la foto.
+"""La Luna, el Sol y los planetas (cuerpos.py): las 14 reglas, la corrección con la Luna y lo que se marca en la foto.
 
 `prueba_luna.jpg` es una foto del equipo y no está en el repositorio: vive en guia_personal/ y su prueba se salta si no
 está. Las demás pruebas usan una foto simulada con la Luna en el mismo lugar."""
@@ -43,7 +43,7 @@ def _luna_simulada(x=239.0, y=337.0, ancho=498, alto=666, radio=28.0, fondo=0.06
 
 
 def _cielo(fecha: str, lugar: dict | None = HUIXQUILUCAN) -> dict:
-    return astronomia.cielo(datetime.fromisoformat(fecha).replace(tzinfo=MEXICO), **(lugar or {}), con_eventos=False)
+    return astronomia.cielo(datetime.fromisoformat(fecha).replace(tzinfo=MEXICO), **(lugar or {}))
 
 
 CON_BRUJULA = dict(fecha=NOCHE, **HUIXQUILUCAN, altura=38, giro=0)
@@ -198,7 +198,7 @@ def test_el_sol_en_una_foto_simulada(datos, comienza):
     (marca,) = r["astros"]
     assert (marca["nombre"], marca["visto"]) == ("Sol", True) and math.hypot(marca["x"] - 500, marca["y"] - 200) <= 10
     # De día no se dibujan las constelaciones ni se califica el cielo, y siempre se avisa que es peligroso.
-    assert not r["reconocida"] and r["capas"] is None and r["calidad"] is None and [p["n"] for p in r["pasos"]] == [1, 2, 3, 4]
+    assert not r["reconocida"] and r["capas"] is None and r["calidad"] is None and [p["n"] for p in r["pasos"]] == [1, 2, 3, 4, 6]
     assert "Nunca lo mires directo" in r["sol"]["detalle"] and ("Estaba al" in r["sol"]["detalle"]) == ("lat" in datos)
 
 
@@ -223,7 +223,7 @@ def test_que_tan_claro_estaba_el_cielo(exposicion, fondo, de_dia):
 def test_sin_los_datos_de_la_camara_manda_el_cielo(monkeypatch, fondo, parecido, es):
     """Una foto que llegó por WhatsApp. Con el cielo claro basta que la luz se parezca al Sol. Si no salió ni claro ni negro,
     se tiene que parecer mucho. Si salió negro, era de noche."""
-    monkeypatch.setattr(analisis, "luz_del_sol", lambda *_: _luz(300, 200, parecido=parecido))
+    monkeypatch.setattr(analisis.sol, "luz_del_sol", lambda *_: _luz(300, 200, parecido=parecido))
     buf = io.BytesIO()
     Image.new("RGB", (600, 400), (round(255 * fondo),) * 3).save(buf, "JPEG")
     r = analisis.analizar(buf.getvalue(), CAT).respuesta
@@ -336,6 +336,18 @@ def test_las_reglas_del_sol():
     assert "Cuándo y dónde" in cuerpos.sol(mucho, CAMARA).pregunta
     assert cuerpos.sol(mucho, CAMARA, _cielo("2026-12-27T17:00", None)).pregunta.startswith("¿Dónde")
     assert cuerpos.sol(None, CAMARA, cielo) is None and cuerpos.sol(_luz(512, 384, parecido=SE_PARECE - 0.01), CAMARA) is None
+
+
+def test_las_reglas_de_la_fecha_y_el_lugar():
+    """Las estrellas también dicen si los datos son ciertos: de día no se ven, y ninguna se ve bajo el horizonte."""
+    de_noche, de_dia, arriba = _cielo("2026-12-29T21:00", CDMX), _cielo("2026-12-29T13:00", CDMX), np.array([10.0, 30, 50, 70])
+    assert cuerpos.datos(de_noche, arriba) is None and cuerpos.datos(None, arriba) is None
+    assert cuerpos.datos(de_dia, np.array([])) is None and cuerpos.datos(_cielo("2026-12-29T13:00", None), arriba) is None
+    trece, catorce = cuerpos.datos(de_dia, arriba), cuerpos.datos(de_noche, arriba - 45)
+    assert (trece.regla, catorce.regla) == (13, 14) and "era de día" in trece.porque and "no se veía" in catorce.porque
+    assert trece.respuesta == catorce.respuesta == cuerpos.NO_CUADRA
+    assert cuerpos.datos(de_noche, np.array([-20.0, 10, 20, 30, 40])) is None            # una mal reconocida se perdona
+    assert cuerpos.datos(de_noche, arriba - 12) is None                                  # y también 3° bajo el horizonte
 
 
 def test_corregir_deja_la_luz_en_la_luna_sin_inclinar_el_horizonte():

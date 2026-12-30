@@ -24,11 +24,9 @@ funciona»). Con la misma semilla da las mismas cifras, salvo los tiempos, que d
 from __future__ import annotations
 
 import json
-import multiprocessing
 import os
 import re
 import time
-from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
@@ -88,11 +86,7 @@ class Command(BaseCommand):
         desarrollo, examen, luna, sol = ([], [], [], []) if sin_fotos else (
             _de_desarrollo(), _con_lista(EXAMEN / "examen.json"), _con_lista(LUNA / "luna.json"), _con_lista(SOL / "examen.json"))
         mitad = max(1, casos // 2)
-        # Cada proceso empieza limpio («spawn») y con un solo hilo: así no se estorban.
-        hilos = {v: os.environ.get(v) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
-        os.environ.update(dict.fromkeys(hilos, "1"))
-        with ProcessPoolExecutor(procesos, multiprocessing.get_context("spawn"), evaluacion.iniciar,
-                                 (cat, modelo.tipo, modelo.a_bytes() or None)) as grupo:
+        with evaluacion.procesos(procesos, cat, modelo) as grupo:
             def simulados(funcion, n):
                 return grupo.map(funcion, [semilla] * n, range(n), chunksize=4)
 
@@ -111,8 +105,6 @@ class Command(BaseCommand):
             for nombre, resultados in tareas.items():
                 r[nombre] = list(resultados)
                 self.stdout.write(f"  {nombre}: {len(r[nombre])} casos ({time.perf_counter() - inicio:.0f} s)")
-        for v, antes in hilos.items():
-            os.environ.pop(v) if antes is None else os.environ.update({v: antes})
 
         salida = dict(fecha=date.today().isoformat(), semilla=semilla, modelo_segmentacion=modelo.tipo,
                       error_maximo_grados=evaluacion.ERROR_MAXIMO, simulados=evaluacion.resumen(r["ciegas"]),

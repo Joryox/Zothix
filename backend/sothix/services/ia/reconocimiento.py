@@ -70,6 +70,8 @@ P1 = 0.5                    # probabilidad de que una estrella de la foto coinci
 UMBRAL_CIEGAS = math.log(1e9)  # «mil millones de veces más probable que la casualidad»
 UMBRAL_PISTA = math.log(1e6)   # con la brújula ya apuntando ahí basta un millón
 DISTANCIA_PISTA = 40.0      # grados: lo más lejos que puede estar la orientación de lo que dijo la brújula
+# --- lo que se enseña de la búsqueda
+DESCARTADOS, OTRO_LADO = 3, 10.0  # hasta tres lugares donde el triángulo no encajó, a más de 10° de la respuesta
 
 
 @dataclass(frozen=True, eq=False)
@@ -78,6 +80,14 @@ class Indice:
     lados: np.ndarray     # (T, 3) sus lados en grados, de menor a mayor
     paridad: np.ndarray   # (T,) +1 o −1: si el triángulo se recorre en un sentido o en el otro
     arbol: cKDTree        # árbol KD sobre los tres rasgos (forma, forma, tamaño)
+
+
+@dataclass(frozen=True)
+class Triangulo:
+    """Una hipótesis: tres puntos de la foto y las tres estrellas del catálogo que forman un triángulo parecido."""
+    puntos: np.ndarray               # (3, 2) píxeles
+    estrellas: tuple[int, int, int]  # índices del catálogo, en el mismo orden que los puntos
+    coinciden: int                   # si la cámara apuntara ahí, cuántos de los puntos del conteo caerían en una estrella
 
 
 @dataclass
@@ -93,6 +103,8 @@ class Solucion:
     hipotesis: int = 0                          # cuántas orientaciones se pusieron a prueba
     segundos: float = 0.0
     intento: str | None = None                  # con qué estrellas se logró
+    triangulo: Triangulo | None = None          # el triángulo que propuso la respuesta
+    descartados: list[Triangulo] = field(default_factory=list)  # otros lugares del cielo que se probaron y no encajaron
 
     @property
     def veces_mas_probable(self) -> float:
@@ -194,13 +206,14 @@ def _rayos(q: np.ndarray) -> np.ndarray:
     return d / np.linalg.norm(d, axis=-1, keepdims=True)
 
 
-def _hipotesis(q: np.ndarray, ind: Indice, cat: Catalogo) -> tuple[np.ndarray, np.ndarray]:
+def _hipotesis(q: np.ndarray, ind: Indice, cat: Catalogo) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Orientaciones propuestas por los triángulos de la foto que se parecen a triángulos del catálogo.
 
     `q` son las coordenadas normalizadas de las estrellas con el campo supuesto. Como ese campo es solo una
     suposición, cada pareja de triángulos dice además cuánto hay que corregirlo: la escala s = (lados del catálogo) /
-    (lados de la foto). Con la escala corregida se calcula la rotación. Devuelve las rotaciones y sus escalas."""
-    vacio = np.empty((0, 3, 3)), np.empty(0)
+    (lados de la foto). Con la escala corregida se calcula la rotación. Devuelve las rotaciones, sus escalas y, de cada
+    pareja, los tres puntos de la foto y las tres estrellas del catálogo."""
+    vacio = np.empty((0, 3, 3)), np.empty(0), np.empty((0, 3), dtype=int), np.empty((0, 3), dtype=int)
     if len(q) < 3:
         return vacio
     rayos = _rayos(q)
@@ -222,7 +235,7 @@ def _hipotesis(q: np.ndarray, ind: Indice, cat: Catalogo) -> tuple[np.ndarray, n
         return vacio
     escala = ind.lados[catt].sum(axis=1) / lados[img].sum(axis=1)
     A = _rayos(q[trios[img]] * escala[:, None, None])
-    return _kabsch(A, cat.vec[ind.tri[catt]]), escala
+    return _kabsch(A, cat.vec[ind.tri[catt]]), escala, trios[img], ind.tri[catt]
 
 
 def _contar(Rs: np.ndarray, q: np.ndarray, escala: np.ndarray, mapa: np.ndarray, lote: int = 20_000) -> np.ndarray:
@@ -418,6 +431,19 @@ def _parecidas(R1: np.ndarray, R2: np.ndarray, grados: float = 3.0) -> bool:
     return float(np.trace(R1.T @ R2)) > 1 + 2 * math.cos(math.radians(grados))
 
 
+def _no_encajaron(candidatas: list[tuple], R: np.ndarray) -> list[Triangulo]:
+    """De las hipótesis que perdieron, las mejores que apuntaban a otra parte del cielo. No deciden nada: sirven para
+    enseñar que el triángulo se probó en varios lugares."""
+    vistas, otros = [R], []
+    for _, _, otra, triangulo in candidatas:
+        if len(otros) == DESCARTADOS:
+            break
+        if not any(_parecidas(otra, v, OTRO_LADO) for v in vistas):
+            vistas.append(otra)
+            otros.append(triangulo)
+    return otros
+
+
 def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, campo: float | None = None,
               pista: np.ndarray | None = None) -> Solucion:
     """Reconoce las estrellas de la foto. `xy` y `flujo` son los puntos del detector (paso 3); `campo`, el ángulo del
@@ -433,7 +459,7 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
                         segundos=time.perf_counter() - inicio)
     ind, mapa = indice(cat), _mapa(cat)
     umbral = UMBRAL_PISTA if pista is not None else UMBRAL_CIEGAS
-    hipotesis, mejor, logrado, probadas = 0, None, None, set()
+    hipotesis, mejor, logrado, ganador, probadas = 0, None, None, None, set()
     # Con brújula bastan los dos primeros intentos: si fallan, se busca a ciegas (analisis.py), y ahí se hacen todos.
     for nombre, estrellas in intentos(xy, por_zonas=pista is None):
         primeras = _separadas(estrellas, N_CONTEO, SEPARACION * max(ancho, alto))
@@ -445,17 +471,19 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
         for c in campos_a_probar(campo):
             cam = Camara.con_campo(ancho, alto, c)
             q = (primeras - np.array(cam.centro)) / cam.f
-            Rs, escala = _hipotesis(q[:N_TRIANGULO], ind, cat)
+            Rs, escala, puntos, trios = _hipotesis(q[:N_TRIANGULO], ind, cat)
             if pista is not None and len(Rs):
                 cerca = Rs[:, :, 2] @ pista[:, 2] >= math.cos(math.radians(DISTANCIA_PISTA))
-                Rs, escala = Rs[cerca], escala[cerca]
+                Rs, escala, puntos, trios = Rs[cerca], escala[cerca], puntos[cerca], trios[cerca]
             hipotesis += len(Rs)
             if len(Rs):
                 cuenta = _contar(Rs, q, escala, mapa)
-                candidatas += [(int(cuenta[t]), cam.f / escala[t], Rs[t]) for t in np.argsort(-cuenta, kind="stable")[:5]]
+                candidatas += [(int(cuenta[t]), cam.f / escala[t], Rs[t],
+                                Triangulo(primeras[puntos[t]], tuple(int(j) for j in trios[t]), int(cuenta[t])))
+                               for t in np.argsort(-cuenta, kind="stable")[:5]]
         candidatas.sort(key=lambda x: -x[0])
         revisadas: list[np.ndarray] = []
-        for _, f, R in candidatas:
+        for _, f, R, triangulo in candidatas:
             if len(revisadas) == MEJORES:
                 break
             if any(_parecidas(R, otra) for otra in revisadas):
@@ -463,7 +491,7 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
             revisadas.append(R)
             r = _afinar(R, Camara(ancho, alto, f), xy, cat, primeras)
             if mejor is None or r["log_pos"] > mejor["log_pos"]:
-                mejor, logrado = r, nombre
+                mejor, logrado, ganador = r, nombre, triangulo
             if mejor["log_pos"] >= umbral + 10:
                 break
         if mejor is not None and mejor["log_pos"] >= umbral:
@@ -481,4 +509,5 @@ def reconocer(xy, flujo, ancho: int, alto: int, cat: Catalogo | None = None, cam
     pares = [(int(orden[i]), j) for i, j in mejor["pares"]]
     return Solucion(True, f"{len(pares)} estrellas coinciden con el catálogo.", modo, R=mejor["R"], camara=mejor["camara"],
                     pares=pares, log_posibilidades=round(mejor["log_pos"], 2), error_px=round(mejor["error"], 2),
-                    hipotesis=hipotesis, segundos=segundos, intento=logrado)
+                    hipotesis=hipotesis, segundos=segundos, intento=logrado, triangulo=ganador,
+                    descartados=_no_encajaron(candidatas, mejor["R"]))

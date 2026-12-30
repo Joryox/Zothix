@@ -22,6 +22,10 @@ import numpy as np
 from sothix.setup import ruta
 
 CARPETA = ruta("catalogo")
+# Las constelaciones que se llaman como una cosa o un animal llevan artículo («el Cisne»); las demás no («Orión»).
+CON_EL = set("Aps Aql Ara Aur Boo CMa CMi Cae Cen Cha Cir Crv Cyg Del Dor Dra Equ For Hor Ind LMi Lac Lup Lyn Mic Mon Oct Pav "
+             "Phe PsA Ret Scl Sct Sex Tel TrA Tri Tuc Vol Vul".split())
+CON_LA = set("Ant Cam Cet Col Com CrA CrB Crt Cru Gru Hya Hyi Lep Lyr Men Mus Nor Pic Pup Pyx Ser Sge UMa UMi Vel".split())
 
 
 def vector(ra, dec) -> np.ndarray:
@@ -81,6 +85,21 @@ class Catalogo:
     def etiqueta(self, k: int) -> str:
         """Cómo se llama la estrella k: su nombre propio o, si no tiene, su designación («ε Cen»)."""
         return self.nombre[k] or self.designacion[k] or f"HIP {self.hip[k]}"
+
+    def constelacion_con_articulo(self, abreviatura: str) -> str:
+        """«el Cisne», «la Osa Mayor», «Orión»."""
+        nombre = self.constelaciones.get(abreviatura, {}).get("nombre", abreviatura)
+        articulo = "el " if abreviatura in CON_EL else "la " if abreviatura in CON_LA else "los " if abreviatura == "CVn" else ""
+        return articulo + nombre
+
+    def de_la_constelacion(self, abreviatura: str) -> str:
+        """«del Cisne», «de la Osa Mayor», «de Orión»."""
+        nombre = self.constelacion_con_articulo(abreviatura)
+        return "del " + nombre[3:] if nombre.startswith("el ") else "de " + nombre
+
+    def figura(self, abreviatura: str) -> np.ndarray:
+        """Las estrellas que une su dibujo, de la más brillante a la más débil."""
+        return np.unique(self.lineas[self.linea_constelacion == abreviatura])
 
     def hasta_magnitud(self, m: float) -> np.ndarray:
         """Índices de las estrellas con magnitud ≤ m (como están ordenadas, es un prefijo)."""

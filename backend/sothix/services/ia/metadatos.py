@@ -13,7 +13,7 @@ from __future__ import annotations
 import io
 import math
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
@@ -30,6 +30,7 @@ Image.MAX_IMAGE_PIXELS = MAX_PIXELES
 # la foto normal.
 FORMATOS = {"JPEG", "MPO", "PNG", "WEBP"}
 ZONA_POR_OMISION = "America/Mexico_City"
+LEJOS = 6.0                 # grados (unos 660 km) desde los que una ciudad de la lista ya no dice qué hora se usa
 LADO_35MM = 36.0            # mm: lado largo de una foto de 35 mm, la referencia de la «focal equivalente»
 
 # Etiquetas EXIF (estándar EXIF 2.32): la foto guarda pares número → valor.
@@ -160,11 +161,25 @@ def zona(nombre: str | None) -> ZoneInfo:
         return ZoneInfo(ZONA_POR_OMISION)
 
 
-def fecha_con_zona(fecha: datetime | str, nombre_zona: str | None = None) -> datetime:
+def zona_del_lugar(lat: float | None, lon: float | None) -> tzinfo:
+    """La hora que se usa en ese lugar: la de la ciudad más cercana de la lista o, si todas quedan lejos (otro país), la que
+    le toca por su longitud, una hora por cada 15°. Sin lugar, la del centro de México."""
+    if lat is None or lon is None:
+        return zona(None)
+
+    def lejos(x: dict) -> float:
+        return math.hypot(x["lat"] - lat, (x["lon"] - lon) * math.cos(math.radians(lat)))
+
+    cercana = min(lugares(), key=lejos)
+    return zona(cercana["zona"]) if lejos(cercana) <= LEJOS else timezone(timedelta(hours=round(lon / 15)))
+
+
+def fecha_con_zona(fecha: datetime | str, nombre_zona: str | None = None, lat: float | None = None,
+                   lon: float | None = None) -> datetime:
     """Una fecha sin zona horaria se interpreta como hora local del lugar (o de la Ciudad de México)."""
     if isinstance(fecha, str):
         fecha = datetime.fromisoformat(fecha.strip())
-    return fecha if fecha.tzinfo else fecha.replace(tzinfo=zona(nombre_zona))
+    return fecha if fecha.tzinfo else fecha.replace(tzinfo=zona(nombre_zona) if nombre_zona else zona_del_lugar(lat, lon))
 
 
 def _fecha_exif(exif, foto) -> datetime | None:
@@ -181,7 +196,7 @@ def _fecha_exif(exif, foto) -> datetime | None:
         hh, mm = desfase.lstrip("+-").split(":")
         return fecha.replace(tzinfo=timezone(signo * timedelta(hours=int(hh), minutes=int(mm))))
     except ValueError:
-        return fecha.replace(tzinfo=zona(None))  # sin zona: se supone la hora del centro de México
+        return fecha       # muchas cámaras no guardan la zona horaria: `combinar` pone la del lugar
 
 
 def _exposicion(foto) -> float | None:
@@ -202,11 +217,11 @@ def leer_metadatos(contenido: bytes) -> Metadatos:
     img = abrir(contenido)
     exif = img.getexif()
     foto, gps = exif.get_ifd(EXIF_IFD), exif.get_ifd(GPS_IFD)
-    fecha = _fecha_exif(exif, foto)
     lat = _grados(gps[GPS_LAT], gps.get(GPS_LAT_REF, "N")) if GPS_LAT in gps else None
     lon = _grados(gps[GPS_LON], gps.get(GPS_LON_REF, "E")) if GPS_LON in gps else None
     if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180) or (lat == 0 and lon == 0):
         lat = lon = None  # 0, 0 es lo que escriben algunas apps cuando no tienen GPS
+    fecha = _fecha_exif(exif, foto)
     alt = rumbo = None
     try:
         if GPS_ALT in gps:
@@ -227,14 +242,15 @@ def combinar(md: Metadatos, fecha: datetime | str | None = None, lat: float | No
              alt_m: float | None = None, nombre_zona: str | None = None, rumbo: float | None = None,
              altura: float | None = None, giro: float | None = None, campo: float | None = None,
              exposicion: float | None = None) -> Metadatos:
-    """Junta el EXIF con lo que llegó del formulario o de los sensores; lo que llegó manda. `campo` (grados del lado
-    largo) se guarda como una focal equivalente para que `campo_deg()` lo devuelva."""
+    """Junta el EXIF con lo que llegó del formulario o de los sensores; lo que llegó manda. Aquí ya se sabe el lugar, así que
+    aquí se decide a qué zona horaria pertenece la hora. `campo` (grados del lado largo) se guarda como una focal equivalente
+    para que `campo_deg()` lo devuelva."""
     del_exif = md.fecha is not None or md.lat is not None
     del_formulario = fecha is not None or lat is not None
-    if fecha is not None:
-        md.fecha = fecha_con_zona(fecha, nombre_zona)
     if lat is not None and lon is not None:
         md.lat, md.lon, md.alt_m = float(lat), float(lon), alt_m
+    if cuando := fecha or md.fecha:
+        md.fecha = fecha_con_zona(cuando, nombre_zona, md.lat, md.lon)
     if rumbo is not None:
         md.rumbo = round(float(rumbo) % 360, 1)
         md.altura = None if altura is None else round(max(-90.0, min(90.0, float(altura))), 1)

@@ -1,9 +1,9 @@
 """Paso 4 · Reconocer la Luna, el Sol y los planetas: qué es cada luz grande y qué puntos brillantes son planetas.
 
-Son 12 reglas: 9 para la Luna (REGLAS) y 3 para el Sol (REGLAS_DEL_SOL). Con reglas el sistema puede decir por qué lo
-decidió. Cada una junta lo que se ve en la foto (las luces grandes del paso 3 o, de día, la que se parece al Sol) con lo que
-se calcula para esa hora y ese lugar (astronomia.py). Se prueban en orden y vale la primera que se cumple; si no se cumple
-ninguna, no se dice nada.
+Son 14 reglas: 9 para la Luna (REGLAS), 3 para el Sol (REGLAS_DEL_SOL) y 2 que revisan la fecha y el lugar
+(REGLAS_DE_LOS_DATOS). Con reglas el sistema puede decir por qué lo decidió. Cada una junta lo que se ve en la foto (las
+luces grandes del paso 3 o, de día, la que se parece al Sol) con lo que se calcula para esa hora y ese lugar (astronomia.py).
+Se prueban en orden y vale la primera que se cumple; si no se cumple ninguna, no se dice nada.
 
 Por qué esos números:
 - La altura del celular sale de la gravedad y es confiable. El rumbo sale de la brújula, que falla cerca de metales.
@@ -13,6 +13,8 @@ Por qué esos números:
   torre). Un foco solo puede verse igual: por eso, sin estrellas ni brújula, la respuesta es «Parece».
 - Con el Sol arriba ninguna luz se toma por la Luna. El Sol se busca aparte y solo en fotos de día (sol.py).
 - El Sol se ve desde que está 1° debajo del horizonte, porque el aire dobla su luz y porque su disco mide medio grado.
+- Las estrellas reconocidas dicen si la fecha y el lugar pueden ser ciertos: de día no se ven, y las que están debajo del
+  horizonte tampoco. Se perdonan 3° y hasta una de cada cuatro, porque alguna se puede reconocer mal cerca de la orilla.
 """
 from __future__ import annotations
 
@@ -36,6 +38,8 @@ REDONDA = 0.85             # o qué tanto se debe parecer a un círculo completo
 SOL_ARRIBA = -1.0          # grados: desde esa altura se ve el Sol
 CERCA_DE_UN_PLANETA = 1.0  # grados entre el punto y el lugar calculado
 PUNTO_BRILLANTE = 3.0      # magnitud: un planeta que se ve a simple vista brilla al menos como una estrella así
+BAJO_EL_HORIZONTE = -3.0   # grados: una estrella más abajo que esto no se pudo ver desde ahí
+NO_SE_VEIAN = 0.25         # con esta parte de las reconocidas debajo del horizonte, los datos no cuadran con la foto
 MAS_BRILLANTES = 10        # si no se reconocieron estrellas no hay con qué medir magnitudes: uno de los 10 más brillantes
 POLO_ECLIPTICA = vector(270.0, 66.5607)   # el camino del Sol es el círculo que queda a 90° de este punto
 
@@ -66,6 +70,16 @@ REGLAS_DEL_SOL = [
     ("Solo la foto, de día", "La luz se parece al Sol", "Parece el Sol; pregunta cuándo y dónde, si no se sabe"),
 ]
 
+# Las de la fecha y el lugar cierran la cuenta. Se prueban antes que las de la Luna cuando sí se reconocieron estrellas: si
+# los datos están mal, no se puede decir dónde iban la Luna y los planetas.
+PRIMERA_DE_LOS_DATOS = PRIMERA_DEL_SOL + len(REGLAS_DEL_SOL)
+REGLAS_DE_LOS_DATOS = [
+    ("Estrellas reconocidas, fecha y lugar", "A esa hora el Sol estaba arriba",
+     "La fecha o el lugar no cuadran con la foto"),
+    ("Estrellas reconocidas, fecha y lugar", f"El {NO_SE_VEIAN * 100:.0f} % o más de las estrellas reconocidas estaba debajo del "
+     "horizonte", "La fecha o el lugar no cuadran con la foto"),
+]
+
 ES, CASI, PARECE, NO_ES, NO_CUADRA = "es", "casi seguro", "parece", "no es", "no cuadra"
 TITULOS = {ES: "Es la Luna, el satélite de la Tierra.", CASI: "Casi seguro es la Luna, el satélite de la Tierra.",
            PARECE: "Parece la Luna, el satélite de la Tierra."}
@@ -76,7 +90,7 @@ TITULOS_DEL_SOL = {c: t.replace("la Luna, el satélite de la Tierra", "el Sol, l
 @dataclass(frozen=True)
 class Respuesta:
     """Lo que el sistema dice de una luz grande y cómo lo supo."""
-    regla: int                        # cuál de las 12 se cumplió
+    regla: int                        # cuál de las 14 se cumplió
     respuesta: str                    # es, casi seguro, parece, no es o no cuadra
     titulo: str                       # la respuesta en una frase
     porque: str                       # cómo lo supo
@@ -90,11 +104,11 @@ class Respuesta:
 
     @property
     def es_el_sol(self) -> bool:
-        return self.luz is not None and self.regla >= PRIMERA_DEL_SOL
+        return self.luz is not None and PRIMERA_DEL_SOL <= self.regla < PRIMERA_DE_LOS_DATOS
 
     def como_dict(self) -> dict:
         return dict(regla=self.regla, respuesta=self.respuesta, titulo=self.titulo, porque=self.porque,
-                    pregunta=self.pregunta)
+                    pregunta=self.pregunta, separacion=self.separacion)
 
 
 def separacion(u: np.ndarray, v: np.ndarray) -> float:
@@ -168,8 +182,8 @@ def _con_estrellas(luces: list[LuzGrande], camara: Camara, R: np.ndarray, cielo:
     """Reglas 1 a 4. Las estrellas dicen con precisión hacia dónde apunta cada luz."""
     if cielo is None:
         luz = next((x for x in _parecidas(luces) if _camino(x, camara, R)), None)
-        return luz and Respuesta(3, CASI, TITULOS[CASI], "es una luz grande y, por las estrellas que la rodean, sé que está "
-                                 "en el camino que sigue la Luna en el cielo.", luz,
+        return luz and Respuesta(3, CASI, TITULOS[CASI], "es una luz grande en el camino que sigue la Luna. Lo sé por las "
+                                 "estrellas que la rodean.", luz,
                                  pregunta="¿Cuándo la tomaste? Así lo compruebo y agrego los planetas.")
     luna, hay_lugar = cielo["luna"], cielo["lugar"] is not None
     luces = [x for x in luces if not _es_planeta(x, camara, R, cielo)]
@@ -184,8 +198,9 @@ def _con_estrellas(luces: list[LuzGrande], camara: Camara, R: np.ndarray, cielo:
     if any(_camino(x, camara, R) for x in parecidas):
         dato = "La fecha o el lugar no cuadran" if hay_lugar else "La fecha no cuadra"
         return Respuesta(2, NO_CUADRA, f"{dato} con la foto.",
-                         f"en la foto hay una luz que parece la Luna, pero con esos datos la Luna estaría a "
+                         f"en la foto hay una luz que parece la Luna. Con esos datos, la Luna estaría a "
                          f"{_numero(min(lejos))} de ahí. Por eso no dibujo la Luna ni los planetas.",
+                         separacion=round(min(lejos), 1),
                          pregunta="Revisa la fecha y el lugar." if hay_lugar else "Revisa la fecha.")
     return _bajo_el_horizonte(luna) if parecidas and hay_lugar and not luna["sobre_horizonte"] else None
 
@@ -246,13 +261,29 @@ def luna(luces: list[LuzGrande], camara: Camara, R: np.ndarray | None = None, ci
         return None
     luz = parecidas[0]
     if hay_lugar:
-        return Respuesta(8, PARECE, TITULOS[PARECE], f"{_como_es(luz)}, y a esa hora la Luna estaba arriba, "
+        return Respuesta(8, PARECE, TITULOS[PARECE], f"{_como_es(luz)}. A esa hora, la Luna estaba "
                          f"{donde(cielo['luna'])}. Un foco podría verse igual.", luz,
                          pregunta="Para estar seguro necesito saber hacia dónde apuntabas: tómala con «Apuntar al cielo», "
                          "en el celular.")
     falta = "Dónde" if cielo is not None else "Cuándo y dónde"
     return Respuesta(9, PARECE, TITULOS[PARECE], f"{_como_es(luz)}. Un foco lejano podría verse igual.", luz,
                      pregunta=f"¿{falta} la tomaste? Así lo compruebo.")
+
+
+def datos(cielo: dict | None, alturas: np.ndarray) -> Respuesta | None:
+    """¿Pueden ser ciertos la fecha y el lugar? Reglas 13 y 14. `alturas` son los grados sobre el horizonte que tenían las
+    estrellas reconocidas a esa hora y en ese lugar."""
+    if cielo is None or cielo["lugar"] is None or not len(alturas):
+        return None
+    n = PRIMERA_DE_LOS_DATOS
+    if cielo["sol"]["alt"] >= SOL_ARRIBA:
+        porque = "en la foto hay estrellas, pero con esos datos era de día."
+    elif np.mean(alturas < BAJO_EL_HORIZONTE) >= NO_SE_VEIAN:
+        n, porque = n + 1, "con esos datos, esa parte del cielo no se veía desde ahí."
+    else:
+        return None
+    return Respuesta(n, NO_CUADRA, "La fecha o el lugar no cuadran con la foto.",
+                     f"{porque} Por eso no dibujo la Luna ni los planetas.", pregunta="Revisa la fecha, la hora y el lugar.")
 
 
 def sol(luz: LuzGrande | None, camara: Camara, cielo: dict | None = None, sensores: np.ndarray | None = None,
@@ -273,11 +304,11 @@ def sol(luz: LuzGrande | None, camara: Camara, cielo: dict | None = None, sensor
         if not altura_bien[0]:        # la altura es confiable: si no coincide, es una nube, un reflejo o un foco
             return None
     if hay_lugar and luz.parecido >= SE_PARECE_MUCHO:
-        return Respuesta(11, CASI, TITULOS_DEL_SOL[CASI], "su luz se parece mucho a la del Sol, y a esa hora estaba arriba, "
+        return Respuesta(11, CASI, TITULOS_DEL_SOL[CASI], "su luz se parece mucho a la del Sol. A esa hora, el Sol estaba "
                          f"{donde(astro)}.", luz)
     porque = "su luz se parece a la del Sol. Una nube muy clara o un reflejo podrían verse igual."
     if hay_lugar:
-        return Respuesta(12, PARECE, TITULOS_DEL_SOL[PARECE], f"{porque} A esa hora el Sol estaba {donde(astro)}.", luz)
+        return Respuesta(12, PARECE, TITULOS_DEL_SOL[PARECE], f"{porque} A esa hora, el Sol estaba {donde(astro)}.", luz)
     return Respuesta(12, PARECE, TITULOS_DEL_SOL[PARECE], porque, luz,
                      pregunta=f"¿{'Dónde' if cielo is not None else 'Cuándo y dónde'} la tomaste? Así lo compruebo.")
 

@@ -47,6 +47,14 @@ def trapecio(x: float, p: list[float]) -> float:
     return (x - a) / (b - a) if x < b else (d - x) / (d - c)
 
 
+def promediar(disparadas: list[tuple[float, float]]) -> float:
+    """El motor que comparten el paso 5 y el sistema experto del paso 6 (recomendacion.py). Cada regla que se cumple trae
+    su fuerza (de 0 a 1) y el valor de su conclusión. El resultado es el promedio de esos valores, pesado por las fuerzas
+    (defuzzificación por promedio ponderado, estilo Sugeno). Si no se cumplió ninguna, 0."""
+    suma = sum(fuerza for fuerza, _ in disparadas)
+    return sum(fuerza * valor for fuerza, valor in disparadas) / suma if suma else 0.0
+
+
 def magnitud_limite(flujo_detectadas, flujo_reconocidas, magnitud_reconocidas) -> dict | None:
     """Calibra la regla m = cero − 2.5·log10(brillo) con las estrellas reconocidas (mediana, para que una estrella
     saturada o tapada por una nube no la mueva) y la aplica a las detecciones más débiles (percentil 2)."""
@@ -74,9 +82,8 @@ def categoria(indice: float) -> str:
 
 def evaluar(brillo_fondo: float, magnitud: float, fase_clave: str | None = None, luna: dict | None = None) -> dict:
     """Índice de cielo oscuro de 0 (ciudad) a 1 (sin luz artificial). Cada regla dispara con la fuerza de su
-    condición (Y = el mínimo de los grados) y el índice es el promedio de los valores de las conclusiones pesado por
-    esas fuerzas (defuzzificación por promedio ponderado, estilo Sugeno). El índice lleva dos decimales: el mismo número
-    se enseña en la pantalla y se guarda en Oracle."""
+    condición (Y = el mínimo de los grados) y `promediar` junta sus conclusiones. El índice lleva dos decimales: el mismo
+    número se enseña en la pantalla y se guarda en Oracle."""
     mu_a = {k: round(trapecio(magnitud, p), 3) for k, p in CONJ_ALCANCE.items()}
     mu_f = {k: round(trapecio(brillo_fondo, p), 3) for k, p in CONJ_FONDO.items()}
     disparadas = []
@@ -85,8 +92,7 @@ def evaluar(brillo_fondo: float, magnitud: float, fase_clave: str | None = None,
         if fuerza > 0:
             disparadas.append(dict(regla=f"{_texto(a, f)} → cielo {concl}", conclusion=concl,
                                    fuerza=round(fuerza, 3)))
-    suma = sum(r["fuerza"] for r in disparadas)
-    indice = round(sum(r["fuerza"] * VALOR[r["conclusion"]] for r in disparadas) / suma, 2) if suma else 0.0
+    indice = round(promediar([(r["fuerza"], VALOR[r["conclusion"]]) for r in disparadas]), 2)
     notas = []
     if luna and luna.get("sobre_horizonte") and (luna.get("iluminacion") or 0) >= 0.5:
         notas.append(f"La Luna estaba arriba e iluminada al {luna['iluminacion']:.0%}: su luz aclara el cielo y oculta "

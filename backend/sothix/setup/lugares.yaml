@@ -2,7 +2,8 @@
 # Coordenadas aproximadas del centro de cada ciudad (grados decimales, oeste negativo) y altura sobre el mar.
 # Para el cálculo astronómico basta esa precisión: 10 km de diferencia mueven las estrellas menos de 0.1°.
 # Los dos observatorios usan las mismas coordenadas que backend/sothix/setup/seed.py (con su fuente ahí).
-# zona: zona horaria IANA, para interpretar la hora local que escribe la persona.
+# zona: zona horaria IANA, para interpretar la hora local que escribe la persona. Hay al menos una ciudad de cada zona del
+# país: si solo se conoce la latitud y la longitud, se usa la hora de la ciudad más cercana.
 lugares:
   - id: cdmx
     nombre: Ciudad de México
@@ -95,3 +96,45 @@ lugares:
     lon: -110.3847
     elev: 2480
     zona: America/Hermosillo
+  - id: cancun
+    nombre: Cancún
+    estado: Quintana Roo
+    lat: 21.1619
+    lon: -86.8515
+    elev: 10
+    zona: America/Cancun
+  - id: chihuahua
+    nombre: Chihuahua
+    estado: Chihuahua
+    lat: 28.6353
+    lon: -106.0889
+    elev: 1430
+    zona: America/Chihuahua
+  - id: ciudad-juarez
+    nombre: Ciudad Juárez
+    estado: Chihuahua
+    lat: 31.6904
+    lon: -106.4245
+    elev: 1130
+    zona: America/Ciudad_Juarez
+  - id: hermosillo
+    nombre: Hermosillo
+    estado: Sonora
+    lat: 29.0729
+    lon: -110.9559
+    elev: 210
+    zona: America/Hermosillo
+  - id: la-paz
+    nombre: La Paz
+    estado: Baja California Sur
+    lat: 24.1426
+    lon: -110.3128
+    elev: 30
+    zona: America/Mazatlan
+  - id: mazatlan
+    nombre: Mazatlán
+    estado: Sinaloa
+    lat: 23.2494
+    lon: -106.4111
+    elev: 10
+    zona: America/Mazatlan

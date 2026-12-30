@@ -4,7 +4,7 @@ Se usan cielos simulados con respuesta conocida (simulador.py): la orientación 
 que se puede comprobar que lo dibujado cae donde debe."""
 import io
 import math
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -14,7 +14,7 @@ from PIL import Image
 
 from sothix.services.ia import analisis, astronomia, calidad, metadatos, segmentacion, simulador, superposicion
 from sothix.services.ia.camara import ejes_locales, local_a_cielo, proyectar
-from sothix.services.ia.catalogo import desde_csv
+from sothix.services.ia.catalogo import desde_csv, vector
 
 CAT = desde_csv()
 FOTOS = Path(__file__).with_name("fotos")
@@ -58,6 +58,22 @@ def test_metadatos_del_exif_y_el_formulario_manda():
 ])
 def test_cuanta_luz_habia(ajustes, esperada):
     assert metadatos._exposicion(ajustes) == esperada
+
+
+def test_la_hora_es_la_del_lugar():
+    """Si la foto o la persona dicen la hora sin decir de dónde, es la del reloj de ese lugar: en Cancún son las 9 una hora
+    antes que en la Ciudad de México."""
+    def hora_mundial(**datos):
+        return metadatos.combinar(metadatos.leer_metadatos(_jpeg(np.full((60, 80), 0.1), exif)), **datos).fecha.astimezone(UTC).hour
+
+    exif = _exif()
+    del exif.get_ifd(0x8769)[36881]                          # la cámara no guardó su zona horaria
+    assert hora_mundial() == 3                               # 21:05 en el centro de México
+    assert hora_mundial(lat=21.16, lon=-86.85) == 2          # 21:05 en Cancún
+    assert hora_mundial(lat=32.5, lon=-117.0) == 5           # 21:05 en Tijuana, en invierno
+    assert hora_mundial(lat=40.4, lon=-3.7) == 21            # Madrid no está en la lista: su hora sale de la longitud
+    assert metadatos.combinar(metadatos.Metadatos(), fecha="2026-12-28T21:00", lat=21.16, lon=-86.85).fecha.utcoffset() \
+        == timedelta(hours=-5)
 
 
 def test_foto_invalida_y_heic():
@@ -112,7 +128,7 @@ def test_un_cielo_sin_reconocer_no_se_califica():
     r = analisis.analizar(_jpeg(gris), CAT)
     assert not r.respuesta["reconocida"] and r.registro["estrellas_detectadas"] >= 10
     assert r.respuesta["calidad"] is None and r.registro["calidad"] is None and r.registro["indice_calidad"] is None
-    assert [p["n"] for p in r.respuesta["pasos"]] == [1, 2, 3, 4, 5]
+    assert [p["n"] for p in r.respuesta["pasos"]] == [1, 2, 3, 4, 5, 6]
     assert "No califico" in r.respuesta["pasos"][4]["resumen"]
     assert "estrellas" not in r.respuesta["pasos"][2]["resumen"]       # mientras no se reconozcan, son puntos de luz
 
@@ -133,7 +149,7 @@ def test_magnitud_limite_con_regla_de_brillos():
 def test_la_luna_crece_y_mengua(momento, fase):
     """Antes de la luna llena crece y después mengua, aunque se vea igual de iluminada (hora del centro de México)."""
     fecha = datetime.fromisoformat(momento).replace(tzinfo=ZoneInfo("America/Mexico_City"))
-    assert astronomia.cielo(fecha, 19.36, -99.35, con_eventos=False)["luna"]["fase_lunar"] == fase
+    assert astronomia.cielo(fecha, 19.36, -99.35)["luna"]["fase_lunar"] == fase
     assert astronomia.cielo(fecha)["luna"]["fase_lunar"] == fase      # y sin lugar dice lo mismo
 
 
@@ -141,7 +157,7 @@ def test_planetas_luna_y_sol_sin_red():
     c = astronomia.cielo(datetime(2026, 12, 28, 21, 0, tzinfo=ZoneInfo("America/Mexico_City")), 19.36, -99.35)
     assert c["fase_clave"] == "noche" and len(c["planetas"]) == 7
     jupiter = next(p for p in c["planetas"] if p["nombre"] == "Júpiter")
-    assert jupiter["magnitud"] < -2 and jupiter["sobre_horizonte"] is not None and "sale" in jupiter
+    assert jupiter["magnitud"] < -2 and jupiter["sobre_horizonte"] is not None and -90 < jupiter["alt"] < 90
     assert 0 <= c["luna"]["iluminacion"] <= 1 and c["luna"]["fase_lunar"]
     sin_lugar = astronomia.cielo(datetime(2026, 12, 28, 21, 0, tzinfo=ZoneInfo("UTC")))
     assert sin_lugar["fase"] is None and "alt" not in sin_lugar["planetas"][0]
@@ -170,7 +186,14 @@ def test_analisis_completo_de_una_foto_simulada():
     r = analisis.analizar(_jpeg(gris), CAT, fecha="2026-12-28T21:00", lat=19.36, lon=-99.35)
     a = r.respuesta
     assert a["reconocida"] and a["modo"] == "a ciegas", a["mensaje"]
-    assert [p["n"] for p in a["pasos"]] == [1, 2, 3, 4, 5]
+    assert [p["n"] for p in a["pasos"]] == [1, 2, 3, 4, 5, 6]
+    assert [p["verbo"] for p in a["pasos"]] == ["Ve", "Ve", "Reconoce", "Reconoce", "Explica", "Explica"]
+    assert all(p["segundos"] >= 0 and all(modulo.endswith(".py") for modulo in p["modulos"]) for p in a["pasos"])
+    assert sum(p["segundos"] for p in a["pasos"]) == pytest.approx(a["segundos"], abs=0.1)
+    ganador = a["pasos"][3]["datos"]["triangulo"]       # tres puntos de la foto y las tres estrellas que les tocan
+    reales = proyectar(sim.R, sim.camara, vector([e["ra"] for e in ganador["estrellas"]], [e["dec"] for e in ganador["estrellas"]]))[0]
+    assert np.hypot(*(reales - np.array(ganador["puntos"])).T).max() < 5
+    assert all(t["coinciden"] < ganador["coinciden"] for t in a["pasos"][3]["datos"]["descartados"])
     eje = sim.R[:, 2]
     v = np.array([math.cos(math.radians(a["centro"]["dec"])) * math.cos(math.radians(a["centro"]["ra"])),
                   math.cos(math.radians(a["centro"]["dec"])) * math.sin(math.radians(a["centro"]["ra"])),
